@@ -356,6 +356,8 @@ Jira: ASDFLKJCVV92J3BSF
 <tr>
 <td align="center">
 
+<img src="docs/ddeockip_박병찬_circle.png" width="300" style="border-radius:50%; object-fit:cover;" alt="박병찬">
+
 **🏆 팀장**  
 **박병찬**  
 `Backend Developer`  
@@ -366,6 +368,8 @@ Jira: ASDFLKJCVV92J3BSF
 </td>
 <td align="center">
 
+<img src="docs/ddeockip_이태호_circle.png" width="300" style="border-radius:50%; object-fit:cover;" alt="이태호">
+
 **⚙️ 백엔드 팀장**  
 **이태호**  
 `Backend Developer`  
@@ -375,6 +379,8 @@ Jira: ASDFLKJCVV92J3BSF
 
 </td>
 <td align="center">
+
+<img src="docs/ddeockip_최경민_circle.png" width="300" style="border-radius:50%; object-fit:cover;" alt="최경민">
 
 **🔧 인프라 팀장**  
 **최경민**  
@@ -388,6 +394,8 @@ Jira: ASDFLKJCVV92J3BSF
 <tr>
 <td align="center">
 
+<img src="docs/ddeockip_김영규_circle.png" width="300" style="border-radius:50%; object-fit:cover;" alt="김영규">
+
 **🎨 프론트엔드 팀장**  
 **김영규**  
 `Frontend Developer`  
@@ -398,6 +406,8 @@ Jira: ASDFLKJCVV92J3BSF
 </td>
 <td align="center">
 
+<img src="docs/ddeockip_양재원_circle.png" width="300" style="border-radius:50%; object-fit:cover;" alt="양재원">
+
 **💻 프론트엔드**  
 **양재원**  
 `Frontend Developer`  
@@ -407,6 +417,8 @@ Jira: ASDFLKJCVV92J3BSF
 
 </td>
 <td align="center">
+
+<img src="docs/ddeokip_고영우_circle.png" width="300" style="border-radius:50%; object-fit:cover;" alt="고영우">
 
 **🖼️ 프론트엔드**  
 **고영우**  
