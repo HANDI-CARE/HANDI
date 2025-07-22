@@ -29,10 +29,10 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
 	
 	// PostgreSQL (commented out for initial setup)
-	// runtimeOnly 'org.postgresql:postgresql'
+	 runtimeOnly 'org.postgresql:postgresql'
 	
 	// H2 Database for development
-	runtimeOnly 'com.h2database:h2'
+//	runtimeOnly 'com.h2database:h2'
 	
 	// Lombok
 	compileOnly 'org.projectlombok:lombok'
@@ -45,10 +45,17 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
+	// Jackson for JSON processing (already included in spring-boot-starter-web, but explicit for time module)
+	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+
 
 	implementation 'org.springframework.boot:spring-boot-starter-websocket'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'org.java-websocket:Java-WebSocket:1.5.4'
+
+
+	//Firebase
+	implementation 'com.google.firebase:firebase-admin:9.2.0'
 
 }
 
