@@ -26,9 +26,11 @@ public class Consultations {
     @JoinColumn(name = "auto_schedule_match_id", nullable = false)
     private AutoScheduleMatches autoScheduleMatch;
 
+    // 상담 제목
     @Column(name = "title")
     private String title;
 
+    // 병원 분류
     @Column(name = "classification")
     private String classification;
 
