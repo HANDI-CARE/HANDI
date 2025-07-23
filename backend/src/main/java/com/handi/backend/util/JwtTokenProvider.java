@@ -1,4 +1,4 @@
-package com.handi.backend.config;
+package com.handi.backend.util;
 
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
@@ -10,7 +10,6 @@ import javax.crypto.SecretKey;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Date;
-import java.util.UUID;
 
 @Slf4j
 @Component

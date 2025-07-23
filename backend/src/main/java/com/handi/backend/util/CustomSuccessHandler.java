@@ -1,4 +1,4 @@
-package com.handi.backend.config;
+package com.handi.backend.util;
 
 import com.handi.backend.entity.Users;
 import com.handi.backend.repository.UsersRepository;
