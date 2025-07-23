@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>약품 탐지 결과</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .title {
+            color: #333;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1rem;
+        }
+        
+        .back-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result-section {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .uploaded-image {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .ocr-text {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .detection-summary {
+            background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+        
+        .best-match {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .best-match-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .drug-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        
+        .drug-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .drug-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .drug-card.best-match-card {
+            border-color: #4CAF50;
+            background: linear-gradient(135deg, #f8fff8 0%, #f0fdf0 100%);
+        }
+        
+        .drug-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 1rem;
+        }
+        
+        .drug-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .drug-info {
+            padding: 20px;
+        }
+        
+        .drug-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .drug-parsed-name {
+            font-size: 1.1rem;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .drug-score {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .drug-details {
+            display: grid;
+            gap: 8px;
+        }
+        
+        .drug-detail {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .drug-detail:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+            min-width: 80px;
+            margin-right: 15px;
+        }
+        
+        .detail-value {
+            color: #333;
+            flex: 1;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .no-results-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .detected-words {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .word-tag {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            background: linear-gradient(135deg, #667eea10 0%, #764ba210 100%);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🔍 약품 탐지 결과</h1>
+            <p class="subtitle">AI가 분석한 약품 정보를 확인하세요</p>
+        </div>
+        
+        <a href="/" class="back-btn">← 새로운 이미지 업로드</a>
+        
+        <div class="result-section">
+            <h2 class="section-title">📸 업로드된 이미지</h2>
+            <div style="text-align: center;">
+                <img id="uploaded-image" class="uploaded-image" alt="업로드된 이미지">
+            </div>
+        </div>
+        
+        <div class="result-section">
+            <h2 class="section-title">📄 OCR 추출 텍스트</h2>
+            <div class="ocr-text" id="ocr-text">
+                OCR 텍스트가 여기에 표시됩니다.
+            </div>
+            
+            <h3 style="margin-bottom: 10px; color: #333;">🏷️ 탐지된 단어</h3>
+            <div class="detected-words" id="detected-words">
+                <!-- 탐지된 단어 태그들이 여기에 표시됩니다 -->
+            </div>
+        </div>
+        
+        <div class="result-section">
+            <h2 class="section-title">📊 탐지 통계</h2>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="total-words">0</div>
+                    <div class="stat-label">추출된 단어</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="detected-drugs">0</div>
+                    <div class="stat-label">탐지된 약품</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="best-score">0.0</div>
+                    <div class="stat-label">최고 점수</div>
+                </div>
+            </div>
+            <div class="detection-summary" id="detection-summary">
+                탐지 요약이 여기에 표시됩니다.
+            </div>
+        </div>
+        
+        <div class="result-section">
+            <h2 class="section-title">💊 탐지된 약품 목록</h2>
+            <div id="drug-results">
+                <!-- 약품 카드들이 여기에 표시됩니다 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 세션 스토리지에서 결과 데이터 가져오기
+        const resultData = JSON.parse(sessionStorage.getItem('detectionResult'));
+        const uploadedImageSrc = sessionStorage.getItem('uploadedImage');
+        
+        if (!resultData) {
+            window.location.href = '/';
+        }
+        
+        // 업로드된 이미지 표시
+        document.getElementById('uploaded-image').src = uploadedImageSrc;
+        
+        // OCR 텍스트 표시
+        document.getElementById('ocr-text').textContent = resultData.ocr_text || '텍스트를 추출하지 못했습니다.';
+        
+        // 탐지된 단어 표시
+        const detectedWordsContainer = document.getElementById('detected-words');
+        if (resultData.detected_words && resultData.detected_words.length > 0) {
+            resultData.detected_words.forEach(word => {
+                const wordTag = document.createElement('span');
+                wordTag.className = 'word-tag';
+                wordTag.textContent = word;
+                detectedWordsContainer.appendChild(wordTag);
+            });
+        } else {
+            detectedWordsContainer.innerHTML = '<span style="color: #999;">탐지된 약품 관련 단어가 없습니다.</span>';
+        }
+        
+        // 통계 정보 표시
+        const totalWords = resultData.ocr_text ? resultData.ocr_text.split(' ').filter(word => word.trim()).length : 0;
+        document.getElementById('total-words').textContent = totalWords;
+        document.getElementById('detected-drugs').textContent = resultData.drug_candidates ? resultData.drug_candidates.length : 0;
+        document.getElementById('best-score').textContent = resultData.best_match ? resultData.best_match.score : '0.0';
+        document.getElementById('detection-summary').textContent = resultData.detection_summary;
+        
+        // 약품 결과 표시
+        const drugResultsContainer = document.getElementById('drug-results');
+        
+        if (resultData.drug_candidates && resultData.drug_candidates.length > 0) {
+            // 약품을 점수 순으로 정렬
+            const sortedCandidates = [...resultData.drug_candidates].sort((a, b) => b.score - a.score);
+            
+            drugResultsContainer.innerHTML = '<div class="drug-cards"></div>';
+            const drugCardsContainer = drugResultsContainer.querySelector('.drug-cards');
+            
+            sortedCandidates.forEach(drug => {
+                const drugCard = createDrugCard(drug, drug === resultData.best_match);
+                drugCardsContainer.appendChild(drugCard);
+            });
+        } else {
+            drugResultsContainer.innerHTML = `
+                <div class="no-results">
+                    <div class="no-results-icon">🚫</div>
+                    <h3>탐지된 약품이 없습니다</h3>
+                    <p>이미지에서 약품을 인식할 수 없었습니다. 다른 이미지를 시도해보세요.</p>
+                </div>
+            `;
+        }
+        
+        function createDrugCard(drug, isBestMatch = false) {
+            const card = document.createElement('div');
+            card.className = `drug-card ${isBestMatch ? 'best-match-card' : ''}`;
+            
+            const drugImageUrl = drug.metadata && drug.metadata['큰제품이미지'] ? drug.metadata['큰제품이미지'] : null;
+            
+            card.innerHTML = `
+                <div class="drug-image">
+                    ${drugImageUrl ? 
+                        `<img src="${drugImageUrl}" alt="${drug.파싱된품목명 || drug.품목명}" onerror="this.parentElement.innerHTML='<div style=\\"padding: 20px; text-align: center; color: #999;\\">이미지 없음</div>'">` :
+                        '<div style="padding: 20px; text-align: center; color: #999;">이미지 없음</div>'
+                    }
+                </div>
+                <div class="drug-info">
+                    ${isBestMatch ? '<div style="background: #4CAF50; color: white; padding: 8px 15px; border-radius: 20px; font-size: 0.9rem; font-weight: 600; text-align: center; margin-bottom: 15px;">🏆 최고 매치</div>' : ''}
+                    <div class="drug-name">${drug.품목명 || '품목명 없음'}</div>
+                    ${drug.파싱된품목명 ? `<div class="drug-parsed-name">${drug.파싱된품목명}</div>` : ''}
+                    <div class="drug-score">유사도: ${(drug.score * 100).toFixed(1)}%</div>
+                    <div class="drug-details">
+                        ${drug.용량 ? `<div class="drug-detail"><span class="detail-label">용량:</span><span class="detail-value">${drug.용량}</span></div>` : ''}
+                        ${drug.업소명 ? `<div class="drug-detail"><span class="detail-label">제조사:</span><span class="detail-value">${drug.업소명}</span></div>` : ''}
+                        ${drug.의약품제형 ? `<div class="drug-detail"><span class="detail-label">제형:</span><span class="detail-value">${drug.의약품제형}</span></div>` : ''}
+                        ${drug.성상 ? `<div class="drug-detail"><span class="detail-label">성상:</span><span class="detail-value">${drug.성상}</span></div>` : ''}
+                        ${drug.상세내용 ? `<div class="drug-detail"><span class="detail-label">상세:</span><span class="detail-value">${drug.상세내용}</span></div>` : ''}
+                        ${drug.metadata && drug.metadata['전문일반구분'] ? `<div class="drug-detail"><span class="detail-label">구분:</span><span class="detail-value">${drug.metadata['전문일반구분']}</span></div>` : ''}
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+    </script>
+</body>
+</html>
