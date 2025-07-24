@@ -77,15 +77,35 @@ pipeline {
                                 }
                             }
                             
-                            // Backend Deploy on EC2
-                            sh '''
-                                docker pull ''' + "${BE_IMAGE_NAME}:${BUILD_TAG}" + ''' &&
-                                docker stop ''' + "${BE_CONTAINER_NAME}" + ''' --time=30 || true &&
-                                docker rm ''' + "${BE_CONTAINER_NAME}" + ''' || true &&
-                                docker run -d --name ''' + "${BE_CONTAINER_NAME}" + ''' -p ''' + "${BE_PORT}:${BE_PORT}" + ''' ''' +
-                             "${BE_IMAGE_NAME}:${BUILD_TAG}" + ''' &&
-                                docker logs ''' + "${BE_CONTAINER_NAME}" + ''' || true
-                            '''
+                            // Deploy with Docker Compose
+                            dir('backend') {
+                                withCredentials([
+                                    string(credentialsId: 'oauth_naver_id', variable: 'NAVER_ID'),
+                                    string(credentialsId: 'oauth_naver_secret', variable: 'NAVER_SECRET'),
+                                    string(credentialsId: 'oauth_naver_uri', variable: 'NAVER_URI'),
+                                    string(credentialsId: 'oauth_google_id', variable: 'GOOGLE_ID'),
+                                    string(credentialsId: 'oauth_google_secret', variable: 'GOOGLE_SECRET'),
+                                    string(credentialsId: 'oauth_google_uri', variable: 'GOOGLE_URI'),
+                                    string(credentialsId: 'oauth_kakao_id', variable: 'KAKAO_ID'),
+                                    string(credentialsId: 'oauth_kakao_uri', variable: 'KAKAO_URI'),
+                                    string(credentialsId: 'auth_jwt_secret', variable: 'JWT_SECRET')
+                                ]) {
+                                    sh '''
+                                        # Stop existing services
+                                        docker-compose -f docker-compose-prod.yml down || true
+                                        
+                                        # Set environment variables for Docker Compose
+                                        export BUILD_TAG=''' + "${BUILD_TAG}" + '''
+                                        
+                                        # Start services with Production Docker Compose
+                                        docker-compose -f docker-compose-prod.yml up -d
+                                        
+                                        # Check service health
+                                        docker-compose -f docker-compose-prod.yml ps
+                                        docker-compose -f docker-compose-prod.yml logs backend
+                                    '''
+                                }
+                            }
                         }
                     }
                 }
