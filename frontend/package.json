@@ -18,14 +18,13 @@
     "react-scripts": "5.0.1",
     "styled-components": "^6.1.19",
     "tailwindcss": "^4.1.11",
-    "typescript": "^5.7.4",
     "web-vitals": "^4.2.4"
   },
   "devDependencies": {
     "cross-env": "^7.0.3"
   },
   "scripts": {
-    "start": "cross-env PORT=8090 react-scripts start",
+    "start": "cross-env PORT=3000 react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "test:coverage": "npm test -- --coverage --watchAll=false",
