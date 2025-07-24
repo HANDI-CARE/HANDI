@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
 import './App.css';
+
+import React, { useEffect, useState } from 'react';
 
 interface ApiResponse {
   status?: string;
@@ -29,7 +30,9 @@ function App() {
       const data = await response.json();
       setHealthData(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch health data');
+      setError(
+        err instanceof Error ? err.message : 'Failed to fetch health data'
+      );
     } finally {
       setLoading(false);
     }
@@ -46,7 +49,9 @@ function App() {
       const data = await response.json();
       setInfoData(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch info data');
+      setError(
+        err instanceof Error ? err.message : 'Failed to fetch info data'
+      );
     } finally {
       setLoading(false);
     }
@@ -61,10 +66,10 @@ function App() {
     <div className="App">
       <header className="App-header">
         <h1>🚀 Backend API Test</h1>
-        <p>React Frontend (Port: 8090) ↔ Spring Boot Backend (Port: 8080)</p>
-        
+        <p>React Frontend (Port: 3000) ↔ Spring Boot Backend (Port: 8080)</p>
+
         <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem' }}>
-          <button 
+          <button
             onClick={fetchHealthCheck}
             disabled={loading}
             style={{
@@ -74,13 +79,13 @@ function App() {
               color: 'white',
               border: 'none',
               borderRadius: '5px',
-              cursor: loading ? 'not-allowed' : 'pointer'
+              cursor: loading ? 'not-allowed' : 'pointer',
             }}
           >
             {loading ? 'Loading...' : 'Health Check'}
           </button>
-          
-          <button 
+
+          <button
             onClick={fetchInfo}
             disabled={loading}
             style={{
@@ -90,7 +95,7 @@ function App() {
               color: 'white',
               border: 'none',
               borderRadius: '5px',
-              cursor: loading ? 'not-allowed' : 'pointer'
+              cursor: loading ? 'not-allowed' : 'pointer',
             }}
           >
             {loading ? 'Loading...' : 'App Info'}
@@ -98,14 +103,16 @@ function App() {
         </div>
 
         {error && (
-          <div style={{
-            marginTop: '2rem',
-            padding: '1rem',
-            backgroundColor: '#f44336',
-            color: 'white',
-            borderRadius: '5px',
-            maxWidth: '600px'
-          }}>
+          <div
+            style={{
+              marginTop: '2rem',
+              padding: '1rem',
+              backgroundColor: '#f44336',
+              color: 'white',
+              borderRadius: '5px',
+              maxWidth: '600px',
+            }}
+          >
             <strong>Error:</strong> {error}
             <div style={{ marginTop: '0.5rem', fontSize: '14px' }}>
               Make sure the backend server is running on http://localhost:8080
@@ -114,15 +121,17 @@ function App() {
         )}
 
         {healthData && (
-          <div style={{
-            marginTop: '2rem',
-            padding: '1rem',
-            backgroundColor: '#4CAF50',
-            color: 'white',
-            borderRadius: '5px',
-            maxWidth: '600px',
-            textAlign: 'left'
-          }}>
+          <div
+            style={{
+              marginTop: '2rem',
+              padding: '1rem',
+              backgroundColor: '#4CAF50',
+              color: 'white',
+              borderRadius: '5px',
+              maxWidth: '600px',
+              textAlign: 'left',
+            }}
+          >
             <h3>Health Check Response:</h3>
             <pre style={{ margin: 0, fontSize: '14px' }}>
               {JSON.stringify(healthData, null, 2)}
@@ -131,15 +140,17 @@ function App() {
         )}
 
         {infoData && (
-          <div style={{
-            marginTop: '2rem',
-            padding: '1rem',
-            backgroundColor: '#2196F3',
-            color: 'white',
-            borderRadius: '5px',
-            maxWidth: '600px',
-            textAlign: 'left'
-          }}>
+          <div
+            style={{
+              marginTop: '2rem',
+              padding: '1rem',
+              backgroundColor: '#2196F3',
+              color: 'white',
+              borderRadius: '5px',
+              maxWidth: '600px',
+              textAlign: 'left',
+            }}
+          >
             <h3>App Info Response:</h3>
             <pre style={{ margin: 0, fontSize: '14px' }}>
               {JSON.stringify(infoData, null, 2)}
@@ -148,7 +159,17 @@ function App() {
         )}
 
         <div style={{ marginTop: '2rem', fontSize: '14px', color: '#ccc' }}>
-          <p>🔗 Backend Swagger UI: <a href="http://localhost:8080/swagger-ui.html" target="_blank" rel="noopener noreferrer" style={{ color: '#61dafb' }}>http://localhost:8080/swagger-ui.html</a></p>
+          <p>
+            🔗 Backend Swagger UI:{' '}
+            <a
+              href="http://localhost:8080/swagger-ui.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: '#61dafb' }}
+            >
+              http://localhost:8080/swagger-ui.html
+            </a>
+          </p>
         </div>
       </header>
     </div>
