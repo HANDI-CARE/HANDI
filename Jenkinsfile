@@ -6,6 +6,11 @@
 pipeline {
     agent any
 
+    tools {
+        // Node.js LTS 버전 설정
+        nodejs 'node-22-lts'
+    }
+
     environment {
         // Docker 경로 설정
         DOCKER_PATH = "/usr/local/bin:${env.PATH}"
