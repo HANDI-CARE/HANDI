@@ -1,0 +1,23 @@
+# ChromaDB directories
+chroma_db/
+chroma_db_path*/
+
+# AI Model directories  
+gemma-3-1b-it-GGUF/
+*.gguf
+
+# Other common AI model formats
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.h5
+*.pkl
+*.joblib
+
+# Model directories
+models/
+checkpoints/
+weights/
+
+*.env
