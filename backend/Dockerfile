@@ -5,7 +5,7 @@ FROM openjdk:17-jdk-slim
 WORKDIR /app
 
 # Jenkins에서 빌드된 JAR 파일을 컨테이너에 복사
-COPY build/libs/*.jar app.jar
+COPY build/libs/*.jar ./app.jar
 
 # Spring Boot 기본 포트 8080을 외부에 노출
 EXPOSE 8080
