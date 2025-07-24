@@ -228,7 +228,6 @@ uploads/
 storage/
 
 ### Docker ###
-.dockerignore
 Dockerfile.local
 
 ### Kubernetes ###
