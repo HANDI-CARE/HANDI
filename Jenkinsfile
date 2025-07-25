@@ -38,10 +38,10 @@ pipeline {
         stage('[CI] Build & Test') {
             when {
                 anyOf {
-                    changeRequest(targetBranch: 'be-dev')
-                    changeRequest(targetBranch: 'fe-dev')
-                    changeRequest(targetBranch: 'be-prod')
-                    changeRequest(targetBranch: 'fe-prod')
+                    changeRequest(target: 'be-dev')
+                    changeRequest(target: 'fe-dev')
+                    changeRequest(target: 'be-prod')
+                    changeRequest(target: 'fe-prod')
                 }
             }
             parallel {
@@ -49,8 +49,8 @@ pipeline {
                 stage('Backend CI') {
                     when {
                         anyOf {
-                            changeRequest(targetBranch: 'be-dev')
-                            changeRequest(targetBranch: 'be-prod')
+                            changeRequest(target: 'be-dev')
+                            changeRequest(target: 'be-prod')
                         }
                     }
                     steps {
@@ -71,8 +71,8 @@ pipeline {
                 stage('Frontend CI') {
                     when {
                         anyOf {
-                            changeRequest(targetBranch: 'fe-dev')
-                            changeRequest(targetBranch: 'fe-prod')
+                            changeRequest(target: 'fe-dev')
+                            changeRequest(target: 'fe-prod')
                         }
                     }
                     steps {
@@ -101,46 +101,50 @@ pipeline {
                     expression { return env.GIT_BRANCH?.endsWith('fe-prod') }
                 }
             }
-            steps {
-                // Docker 환경 확인 (CD 전체 공통 - 강화된 검증)
-                sh '''
-                    export PATH="/usr/local/bin:$DOCKER_PATH"
-                    echo "🐳 Docker 환경 확인 중..."
-                    
-                    # Docker 바이너리 확인
-                    if ! which docker > /dev/null 2>&1; then
-                        echo "❌ Docker not found in PATH"
-                        exit 1
-                    fi
-                    echo "✅ Docker binary found: $(which docker)"
-                    
-                    # Docker 버전 확인
-                    DOCKER_VERSION=$(docker --version 2>/dev/null || echo "")
-                    if [ -z "$DOCKER_VERSION" ]; then
-                        echo "❌ Docker version check failed"
-                        exit 1
-                    fi
-                    echo "✅ Docker version: $DOCKER_VERSION"
-                    
-                    # Docker 데몬 상태 확인
-                    if ! docker info > /dev/null 2>&1; then
-                        echo "❌ Docker daemon not running or not accessible"
-                        echo "Docker daemon status check failed"
-                        exit 1
-                    fi
-                    echo "✅ Docker daemon is running"
-                    
-                    # Docker 디스크 공간 확인
-                    DOCKER_SPACE=$(docker system df --format "table {{.Type}}\t{{.Size}}" 2>/dev/null || echo "")
-                    if [ -n "$DOCKER_SPACE" ]; then
-                        echo "📊 Docker disk usage:"
-                        echo "$DOCKER_SPACE"
-                    fi
-                    
-                    echo "🚀 Docker 환경 검증 완료!"
-                '''
-            }
-            parallel {
+            stages {
+                stage('Environment Check') {
+                    steps {
+                        // Docker 환경 확인 (CD 전체 공통 - 강화된 검증)
+                        sh '''
+                            export PATH="/usr/local/bin:$DOCKER_PATH"
+                            echo "🐳 Docker 환경 확인 중..."
+                            
+                            # Docker 바이너리 확인
+                            if ! which docker > /dev/null 2>&1; then
+                                echo "❌ Docker not found in PATH"
+                                exit 1
+                            fi
+                            echo "✅ Docker binary found: $(which docker)"
+                            
+                            # Docker 버전 확인
+                            DOCKER_VERSION=$(docker --version 2>/dev/null || echo "")
+                            if [ -z "$DOCKER_VERSION" ]; then
+                                echo "❌ Docker version check failed"
+                                exit 1
+                            fi
+                            echo "✅ Docker version: $DOCKER_VERSION"
+                            
+                            # Docker 데몬 상태 확인
+                            if ! docker info > /dev/null 2>&1; then
+                                echo "❌ Docker daemon not running or not accessible"
+                                echo "Docker daemon status check failed"
+                                exit 1
+                            fi
+                            echo "✅ Docker daemon is running"
+                            
+                            # Docker 디스크 공간 확인
+                            DOCKER_SPACE=$(docker system df --format "table {{.Type}}\t{{.Size}}" 2>/dev/null || echo "")
+                            if [ -n "$DOCKER_SPACE" ]; then
+                                echo "📊 Docker disk usage:"
+                                echo "$DOCKER_SPACE"
+                            fi
+                            
+                            echo "🚀 Docker 환경 검증 완료!"
+                        '''
+                    }
+                }
+                stage('Deploy') {
+                    parallel {
                 // Backend 배포 (be-prod 브랜치에서만)
                 stage('Backend Deploy') {
                     when {
@@ -319,6 +323,7 @@ pipeline {
                                 }
                             }
                         }
+                    }
                     }
                 }
             }
