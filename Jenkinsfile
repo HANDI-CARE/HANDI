@@ -29,8 +29,6 @@ pipeline {
         // 성능 최적화 환경변수
         GRADLE_OPTS = '-Dorg.gradle.daemon=true -Dorg.gradle.parallel=true -Dorg.gradle.caching=true -Xmx2g'
         NODE_OPTIONS = '--max_old_space_size=4096'
-        DOCKER_BUILDKIT = '1'
-        BUILDKIT_PROGRESS = 'plain'
     }
 
     stages {
@@ -321,12 +319,10 @@ pipeline {
                                             echo "  태그: ''' + "${BUILD_TAG}" + '''"
                                             
                                             # Docker 빌드 실행
-                                            if BUILDKIT_PROGRESS=plain DOCKER_BUILDKIT=1 docker build \
-                                                --cache-from ''' + "${BE_IMAGE_NAME}" + ''':latest \
+                                            if docker build \
                                                 -f Dockerfile.prod \
                                                 --platform linux/amd64 \
                                                 -t ''' + "${BE_IMAGE_NAME}:${BUILD_TAG}" + ''' \
-                                                --build-arg BUILDKIT_INLINE_CACHE=1 \
                                                 .; then
                                                 echo "✅ Backend Docker 이미지 빌드 완료"
                                             else
