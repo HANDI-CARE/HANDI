@@ -80,7 +80,49 @@ pipeline {
                             dir('frontend') {
                                 sh '''
                                     echo "⚙️ Frontend 빌드 및 테스트 시작..."
-                                    npm ci --prefer-offline --no-audit --silent
+                                    
+                                    # 환경 설정
+                                    export NODE_OPTIONS="--max_old_space_size=4096"
+                                    export NPM_CONFIG_REGISTRY="https://registry.npmjs.org/"
+                                    
+                                    # npm 버전 확인
+                                    echo "📋 npm 버전: $(npm --version)"
+                                    echo "📋 node 버전: $(node --version)"
+                                    
+                                    # package-lock.json 확인
+                                    if [ ! -f "package-lock.json" ]; then
+                                        echo "⚠️ package-lock.json 없음, npm install로 생성"
+                                        npm install --package-lock-only
+                                    fi
+                                    
+                                    # npm 캐시 정리 및 재구성
+                                    npm cache clean --force
+                                    npm cache verify
+                                    
+                                    # node_modules 완전 제거
+                                    rm -rf node_modules
+                                    
+                                    # 재시도 로직 (더 짧은 타임아웃)
+                                    for i in {1..3}; do
+                                        echo "🔄 의존성 설치 시도 $i/3..."
+                                        if timeout 180 npm ci --no-optional --no-audit --progress=false; then
+                                            echo "✅ 의존성 설치 완료"
+                                            break
+                                        else
+                                            echo "⚠️ 시도 $i 실패"
+                                            if [ $i -lt 3 ]; then
+                                                echo "🧹 정리 후 재시도..."
+                                                rm -rf node_modules package-lock.json
+                                                npm cache clean --force
+                                                npm install --package-lock-only
+                                                sleep 10
+                                            else
+                                                echo "❌ 의존성 설치 최종 실패"
+                                                exit 1
+                                            fi
+                                        fi
+                                    done
+                                    
                                     npm run test:ci
                                     npm run build
                                     echo "✅ Frontend 빌드 및 테스트 완료"
@@ -102,9 +144,15 @@ pipeline {
                 }
             }
             stages {
-                stage('Environment Check') {
+                stage('Backend Environment Check') {
+                    when {
+                        anyOf {
+                            branch 'be-prod'
+                            expression { return env.GIT_BRANCH?.endsWith('be-prod') }
+                        }
+                    }
                     steps {
-                        // Docker 환경 확인 (CD 전체 공통 - 강화된 검증)
+                        // Docker 환경 확인 (Backend CD 전용 - 강화된 검증)
                         sh '''
                             export PATH="/usr/local/bin:$DOCKER_PATH"
                             echo "🐳 Docker 환경 확인 중..."
@@ -167,7 +215,7 @@ pipeline {
                                     
                                     // Backend Docker Build & Push
                                     dir('backend') {
-                                        sh "echo '🐳 Backend Docker 이미지 빌드 시작...'; BUILDKIT_PROGRESS=plain DOCKER_BUILDKIT=1 docker build --cache-from ${BE_IMAGE_NAME}:latest -f Dockerfile.prod --platform linux/amd64 -t ${BE_IMAGE_NAME}:${BUILD_TAG} --build-arg BUILDKIT_INLINE_CACHE=1 . ; echo '✅ Backend Docker 이미지 빌드 완료'"
+                                        sh "echo '🐳 Backend Docker 이미지 빌드 시작...'; docker build --cache-from ${BE_IMAGE_NAME}:latest -f Dockerfile.prod --platform linux/amd64 -t ${BE_IMAGE_NAME}:${BUILD_TAG} . ; echo '✅ Backend Docker 이미지 빌드 완료'"
                                         withCredentials([usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                                             sh '''
                                                 echo "📦 Docker Hub에 이미지 푸시 시작..."
@@ -263,8 +311,48 @@ pipeline {
                                         // 의존성 설치 및 테스트 실행
                                         sh '''
                                             echo "📦 Frontend 의존성 설치 시작..."
-                                            npm ci --prefer-offline --no-audit --silent
-                                            echo "✅ 의존성 설치 완료"
+                                            
+                                            # 환경 설정
+                                            export NODE_OPTIONS="--max_old_space_size=4096"
+                                            export NPM_CONFIG_REGISTRY="https://registry.npmjs.org/"
+                                            
+                                            # npm 버전 확인
+                                            echo "📋 npm 버전: $(npm --version)"
+                                            echo "📋 node 버전: $(node --version)"
+                                            
+                                            # package-lock.json 확인
+                                            if [ ! -f "package-lock.json" ]; then
+                                                echo "⚠️ package-lock.json 없음, npm install로 생성"
+                                                npm install --package-lock-only
+                                            fi
+                                            
+                                            # npm 캐시 정리 및 재구성
+                                            npm cache clean --force
+                                            npm cache verify
+                                            
+                                            # node_modules 완전 제거
+                                            rm -rf node_modules
+                                            
+                                            # 재시도 로직 (더 짧은 타임아웃)
+                                            for i in {1..3}; do
+                                                echo "🔄 의존성 설치 시도 $i/3..."
+                                                if timeout 180 npm ci --no-optional --no-audit --progress=false; then
+                                                    echo "✅ 의존성 설치 완료"
+                                                    break
+                                                else
+                                                    echo "⚠️ 시도 $i 실패"
+                                                    if [ $i -lt 3 ]; then
+                                                        echo "🧹 정리 후 재시도..."
+                                                        rm -rf node_modules package-lock.json
+                                                        npm cache clean --force
+                                                        npm install --package-lock-only
+                                                        sleep 10
+                                                    else
+                                                        echo "❌ 의존성 설치 최종 실패"
+                                                        exit 1
+                                                    fi
+                                                fi
+                                            done
                                             
                                             echo "🔍 TypeScript 타입 검사 중..."
                                             npm run type-check
