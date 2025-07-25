@@ -58,9 +58,38 @@ pipeline {
                             dir('backend') {
                                 sh '''
                                     echo "⚙️ Backend 빌드 및 테스트 시작..."
-                                    chmod +x ./gradlew
-                                    ./gradlew clean build test --parallel --build-cache --daemon --max-workers=4 --configure-on-demand
-                                    echo "✅ Backend 빌드 및 테스트 완료"
+                                    
+                                    # Gradle 실행 권한 확인
+                                    if [ ! -x "./gradlew" ]; then
+                                        echo "🔧 gradlew 실행 권한 추가..."
+                                        chmod +x ./gradlew
+                                    fi
+                                    
+                                    # 환경 정보 확인
+                                    echo "📋 Gradle 버전: $(./gradlew --version | grep Gradle | head -1)"
+                                    echo "📋 Java 버전: $(java -version 2>&1 | head -n 1)"
+                                    
+                                    # 빌드 및 테스트 실행
+                                    if ./gradlew clean build test --parallel --build-cache --daemon --max-workers=4 --configure-on-demand; then
+                                        echo "✅ Backend 빌드 및 테스트 완료"
+                                    else
+                                        echo "❌ Backend 빌드 또는 테스트 실패"
+                                        exit 1
+                                    fi
+                                    
+                                    # 빌드 결과 확인
+                                    echo "📊 빌드 결과 확인..."
+                                    if [ -d "build/reports/tests/test" ]; then
+                                        echo "✅ 테스트 리포트 생성됨"
+                                    fi
+                                    
+                                    if ls build/libs/*.jar 1> /dev/null 2>&1; then
+                                        echo "✅ JAR 파일 생성 확인:"
+                                        ls -la build/libs/*.jar
+                                    else
+                                        echo "❌ JAR 파일이 생성되지 않았습니다"
+                                        exit 1
+                                    fi
                                 '''
                             }
                         }
@@ -123,9 +152,20 @@ pipeline {
                                         fi
                                     done
                                     
-                                    npm run test:ci
-                                    npm run build
-                                    echo "✅ Frontend 빌드 및 테스트 완료"
+                                    if npm run test:ci; then
+                                        echo "✅ CI 테스트 통과"
+                                    else
+                                        echo "❌ CI 테스트 실패"
+                                        exit 1
+                                    fi
+                                    
+                                    if npm run build; then
+                                        echo "✅ CI 빌드 완료"
+                                    else
+                                        echo "❌ CI 빌드 실패"
+                                        exit 1
+                                    fi
+                                    echo "✅ Frontend CI 완료"
                                 '''
                             }
                         }
@@ -207,22 +247,140 @@ pipeline {
                                     dir('backend') {
                                         sh '''
                                             echo "⚙️ Backend 프로덕션 빌드 시작..."
-                                            chmod +x ./gradlew
-                                            ./gradlew clean build test --parallel --build-cache --daemon --max-workers=4 --configure-on-demand
-                                            echo "✅ Backend 프로덕션 빌드 완료"
+                                            
+                                            # Gradle 실행 권한 확인
+                                            if [ ! -x "./gradlew" ]; then
+                                                echo "🔧 gradlew 실행 권한 추가..."
+                                                chmod +x ./gradlew
+                                            fi
+                                            
+                                            # Gradle 및 Java 버전 확인
+                                            echo "📋 Gradle 버전 확인..."
+                                            ./gradlew --version
+                                            echo "📋 Java 버전: $(java -version 2>&1 | head -n 1)"
+                                            
+                                            # 빌드 실행
+                                            if ./gradlew clean build test --parallel --build-cache --daemon --max-workers=4 --configure-on-demand; then
+                                                echo "✅ Backend 프로덕션 빌드 완료"
+                                            else
+                                                echo "❌ Backend 프로덕션 빌드 실패"
+                                                exit 1
+                                            fi
+                                            
+                                            # JAR 파일 생성 확인
+                                            echo "📦 JAR 파일 확인..."
+                                            if ls build/libs/*.jar 1> /dev/null 2>&1; then
+                                                echo "✅ JAR 파일 생성 확인:"
+                                                ls -la build/libs/*.jar
+                                                
+                                                # 실행 가능한 JAR 파일 확인
+                                                EXECUTABLE_JAR=$(ls build/libs/*.jar | grep -v plain | head -1)
+                                                if [ -z "$EXECUTABLE_JAR" ]; then
+                                                    echo "❌ 실행 가능한 JAR 파일을 찾을 수 없습니다"
+                                                    exit 1
+                                                fi
+                                                echo "📦 사용할 JAR: $EXECUTABLE_JAR"
+                                            else
+                                                echo "❌ JAR 파일이 생성되지 않았습니다"
+                                                exit 1
+                                            fi
                                         '''
                                     }
                                     
                                     // Backend Docker Build & Push
                                     dir('backend') {
-                                        sh "echo '🐳 Backend Docker 이미지 빌드 시작...'; docker build --cache-from ${BE_IMAGE_NAME}:latest -f Dockerfile.prod --platform linux/amd64 -t ${BE_IMAGE_NAME}:${BUILD_TAG} . ; echo '✅ Backend Docker 이미지 빌드 완료'"
+                                        sh '''
+                                            echo "🐳 Backend Docker 이미지 빌드 시작..."
+                                            
+                                            # Docker 환경 재확인
+                                            echo "📋 Docker 버전: $(docker --version)"
+                                            
+                                            # Dockerfile.prod 존재 확인
+                                            if [ ! -f "Dockerfile.prod" ]; then
+                                                echo "❌ Dockerfile.prod 파일이 존재하지 않습니다"
+                                                exit 1
+                                            fi
+                                            echo "✅ Dockerfile.prod 확인됨"
+                                            
+                                            # JAR 파일 재확인
+                                            if ! ls build/libs/*.jar 1> /dev/null 2>&1; then
+                                                echo "❌ JAR 파일이 없습니다. Docker 빌드를 진행할 수 없습니다."
+                                                exit 1
+                                            fi
+                                            
+                                            # plain JAR 임시 백업 (Docker 빌드에서 혼란 방지)
+                                            echo "🧹 Docker 빌드를 위한 JAR 파일 정리..."
+                                            if [ -f "build/libs/backend-0.0.1-SNAPSHOT-plain.jar" ]; then
+                                                mv build/libs/backend-0.0.1-SNAPSHOT-plain.jar build/libs/backend-0.0.1-SNAPSHOT-plain.jar.bak
+                                                echo "✅ plain JAR 임시 백업"
+                                            fi
+                                            
+                                            # 빌드 정보 출력
+                                            echo "📋 빌드 정보:"
+                                            echo "  이미지명: ''' + "${BE_IMAGE_NAME}" + '''"
+                                            echo "  태그: ''' + "${BUILD_TAG}" + '''"
+                                            
+                                            # Docker 빌드 실행
+                                            if BUILDKIT_PROGRESS=plain DOCKER_BUILDKIT=1 docker build \
+                                                --cache-from ''' + "${BE_IMAGE_NAME}" + ''':latest \
+                                                -f Dockerfile.prod \
+                                                --platform linux/amd64 \
+                                                -t ''' + "${BE_IMAGE_NAME}:${BUILD_TAG}" + ''' \
+                                                --build-arg BUILDKIT_INLINE_CACHE=1 \
+                                                .; then
+                                                echo "✅ Backend Docker 이미지 빌드 완료"
+                                            else
+                                                echo "❌ Backend Docker 이미지 빌드 실패"
+                                                # plain JAR 복원
+                                                if [ -f "build/libs/backend-0.0.1-SNAPSHOT-plain.jar.bak" ]; then
+                                                    mv build/libs/backend-0.0.1-SNAPSHOT-plain.jar.bak build/libs/backend-0.0.1-SNAPSHOT-plain.jar
+                                                fi
+                                                exit 1
+                                            fi
+                                            
+                                            # 빌드된 이미지 확인
+                                            echo "📦 빌드된 Docker 이미지 확인..."
+                                            docker images | grep "''' + "${BE_IMAGE_NAME}" + '''" | head -3
+                                            
+                                            # 이미지 크기 확인
+                                            IMAGE_SIZE=$(docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.Size}}" | grep "''' + "${BE_IMAGE_NAME}" + '''" | head -1)
+                                            echo "📊 이미지 정보: $IMAGE_SIZE"
+                                            
+                                            # plain JAR 복원
+                                            if [ -f "build/libs/backend-0.0.1-SNAPSHOT-plain.jar.bak" ]; then
+                                                mv build/libs/backend-0.0.1-SNAPSHOT-plain.jar.bak build/libs/backend-0.0.1-SNAPSHOT-plain.jar
+                                                echo "✅ plain JAR 복원"
+                                            fi
+                                        '''
                                         withCredentials([usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                                             sh '''
                                                 echo "📦 Docker Hub에 이미지 푸시 시작..."
-                                                echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
-                                                docker push ''' + "${BE_IMAGE_NAME}:${BUILD_TAG}" + '''
+                                                
+                                                # Docker Hub 로그인
+                                                if echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin; then
+                                                    echo "✅ Docker Hub 로그인 성공"
+                                                else
+                                                    echo "❌ Docker Hub 로그인 실패"
+                                                    exit 1
+                                                fi
+                                                
+                                                # 이미지 푸시
+                                                echo "📤 이미지 푸시 중: ''' + "${BE_IMAGE_NAME}:${BUILD_TAG}" + '''"
+                                                if docker push ''' + "${BE_IMAGE_NAME}:${BUILD_TAG}" + '''; then
+                                                    echo "✅ Docker Hub 푸시 완료"
+                                                else
+                                                    echo "❌ Docker Hub 푸시 실패"
+                                                    docker logout
+                                                    exit 1
+                                                fi
+                                                
+                                                # 최신 태그도 푸시 (선택사항)
+                                                echo "🏷️ latest 태그 생성 및 푸시..."
+                                                docker tag ''' + "${BE_IMAGE_NAME}:${BUILD_TAG}" + ''' ''' + "${BE_IMAGE_NAME}" + ''':latest
+                                                docker push ''' + "${BE_IMAGE_NAME}" + ''':latest
+                                                
                                                 docker logout
-                                                echo "✅ Docker Hub 푸시 완료"
+                                                echo "✅ Docker Hub 작업 완료"
                                             '''
                                         }
                                     }
@@ -355,16 +513,28 @@ pipeline {
                                             done
                                             
                                             echo "🔍 TypeScript 타입 검사 중..."
-                                            npm run type-check
-                                            echo "✅ 타입 검사 통과"
+                                            if npm run type-check; then
+                                                echo "✅ 타입 검사 통과"
+                                            else
+                                                echo "❌ 타입 검사 실패"
+                                                exit 1
+                                            fi
                                             
                                             echo "🧪 Frontend 테스트 실행 중..."
-                                            npm run test:ci
-                                            echo "✅ 테스트 통과"
+                                            if npm run test:ci; then
+                                                echo "✅ 테스트 통과"
+                                            else
+                                                echo "❌ 테스트 실패"
+                                                exit 1
+                                            fi
                                             
                                             echo "⚙️ Frontend 빌드 시작..."
-                                            NODE_OPTIONS="--max_old_space_size=4096" npm run build
-                                            echo "✅ Frontend 빌드 완료"
+                                            if NODE_OPTIONS="--max_old_space_size=4096" npm run build; then
+                                                echo "✅ Frontend 빌드 완료"
+                                            else
+                                                echo "❌ Frontend 빌드 실패"
+                                                exit 1
+                                            fi
                                         '''
                                         
                                         // S3 배포 및 CloudFront 캐시 무효화
@@ -381,30 +551,62 @@ pipeline {
                                                 echo "S3 버킷: $S3_BUCKET"
                                                 echo "CloudFront 배포 ID: $CLOUDFRONT_DISTRIBUTION_ID"
                                                 
+                                                # build 디렉토리 존재 확인
+                                                if [ ! -d "build" ]; then
+                                                    echo "❌ build 디렉토리가 존재하지 않습니다"
+                                                    exit 1
+                                                fi
+                                                
                                                 echo "📁 S3에 정적 파일 업로드 중..."
-                                                aws s3 sync build/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60 || \
-                                                (echo "⚠️ S3 업로드 재시도 중..." && sleep 5 && aws s3 sync build/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60)
+                                                if ! aws s3 sync build/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                    echo "⚠️ S3 업로드 재시도 중..."
+                                                    sleep 5
+                                                    if ! aws s3 sync build/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                        echo "❌ S3 업로드 최종 실패"
+                                                        exit 1
+                                                    fi
+                                                fi
+                                                echo "✅ S3 업로드 완료"
                                                 
                                                 echo "🔄 index.html 캐시 설정 재지정..."
-                                                aws s3 cp build/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60 || \
-                                                (echo "⚠️ index.html 업로드 재시도 중..." && sleep 5 && aws s3 cp build/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60)
+                                                if ! aws s3 cp build/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                    echo "⚠️ index.html 업로드 재시도 중..."
+                                                    sleep 5
+                                                    if ! aws s3 cp build/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                        echo "❌ index.html 업로드 최종 실패"
+                                                        exit 1
+                                                    fi
+                                                fi
+                                                echo "✅ index.html 캐시 설정 완료"
                                                 
                                                 echo "♻️ CloudFront 캐시 무효화 요청 중..."
                                                 INVALIDATION_ID=$(aws cloudfront create-invalidation \
                                                 --distribution-id $CLOUDFRONT_DISTRIBUTION_ID \
                                                 --paths "/*" \
                                                 --query "Invalidation.Id" \
-                                                --output text)
+                                                --output text 2>/dev/null)
                                                 
+                                                if [ -z "$INVALIDATION_ID" ] || [ "$INVALIDATION_ID" = "None" ]; then
+                                                    echo "❌ CloudFront 무효화 요청 실패"
+                                                    exit 1
+                                                fi
                                                 echo "📋 무효화 ID: $INVALIDATION_ID"
                                                 
                                                 echo "⏳ 무효화 완료 대기 중..."
-                                                aws cloudfront wait invalidation-completed \
+                                                if ! aws cloudfront wait invalidation-completed \
                                                 --distribution-id $CLOUDFRONT_DISTRIBUTION_ID \
-                                                --id $INVALIDATION_ID
+                                                --id $INVALIDATION_ID; then
+                                                    echo "❌ CloudFront 무효화 대기 실패"
+                                                    exit 1
+                                                fi
+                                                echo "✅ CloudFront 무효화 완료"
                                                 
                                                 echo "🔍 배포 상태 확인..."
-                                                aws s3 ls s3://$S3_BUCKET/dist/index.html
+                                                if ! aws s3 ls s3://$S3_BUCKET/dist/index.html > /dev/null 2>&1; then
+                                                    echo "❌ 배포 상태 확인 실패"
+                                                    exit 1
+                                                fi
+                                                echo "✅ 배포 상태 확인 완료"
                                                 
                                                 echo "🎉 프론트엔드 배포 완료!"
                                             '''

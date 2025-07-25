@@ -1,5 +1,6 @@
-# Build outputs
+# Build outputs (JAR 파일은 필요하므로 build/libs는 포함)
 build/
+!build/libs/
 .gradle/
 bin/
 out/
