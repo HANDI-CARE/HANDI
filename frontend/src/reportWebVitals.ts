@@ -1,6 +1,6 @@
 import { Metric } from 'web-vitals';
 
-type ReportHandler = (metric: Metric) => void;
+type ReportHandler = (_metric: Metric) => void;
 
 const reportWebVitals = (onPerfEntry?: ReportHandler) => {
   if (onPerfEntry && onPerfEntry instanceof Function) {
