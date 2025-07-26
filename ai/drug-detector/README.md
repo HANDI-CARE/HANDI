@@ -74,11 +74,7 @@ DRUG_DETECTION_THRESHOLD=0.7
 
 ```bash
 # ChromaDB를 8000:8000 포트로 실행
-docker run -d --rm --name chromadb -p 8000:8000 \
-  -v ./chroma_db_path:/chroma/chroma \
-  -e IS_PERSISTENT=TRUE \
-  -e ANONYMIZED_TELEMETRY=TRUE \
-  chromadb/chroma:latest
+docker run -d --rm --name chromadb -p 8000:8000 -v ./chroma_db_path:/chroma/chroma -e IS_PERSISTENT=TRUE -e ANONYMIZED_TELEMETRY=TRUE chromadb/chroma:latest
 ```
 
 ### ChromaDB 연결 테스트
@@ -143,7 +139,24 @@ python fastapi_app.py
 
 ## 6. API 엔드포인트
 
-### 1. 약품 정보 검색
+### 🚀Router
+- **URL**: `GET /`
+- **설명**: 메인 페이지 - 이미지 업로드 인터페이스
+
+- **URL**: `GET /result`
+- **설명**: 결과 페이지 - 약품 탐지 결과 표시
+
+### 💊 ChromaDB
+- **URL**: `GET /health-chromadb`
+- **설명**: ChromaDB 연결 상태와 컬렉션 존재 여부를 확인
+
+- **URL**: `GET /count`
+- **설명**: ChromaDB 의약품 테이블의 전체 데이터 개수를 반환
+
+- **URL**: `POST /detect-drug-from-image`
+- **설명**: 이미지를 업로드하여 Google Vision API로 OCR을 수행하고, 추출된 텍스트에서 약품명을 탐지
+- **파라미터**: multipart/form-data로 이미지 파일 업로드
+
 - **URL**: `POST /search`
 - **설명**: 품목명을 기반으로 유사도가 높은 약제 정보 5개를 검색
 - **파라미터**: 
@@ -154,23 +167,50 @@ python fastapi_app.py
   }
   ```
 
-### 2. 데이터 개수 조회
-- **URL**: `GET /count`
-- **설명**: ChromaDB 의약품 테이블의 전체 데이터 개수를 반환
+### 🤖 LLM Info
+- **URL**: `GET /llm-info`
+- **설명**: LLM 서비스 정보를 반환
 
-### 3. 헬스체크
-- **URL**: `GET /healthcheck`
-- **설명**: ChromaDB 연결 상태와 컬렉션 존재 여부를 확인
+- **URL**: `GET /llm-health`
+- **설명**: LLM 모델 상태 및 정보를 확인
 
-### 4. 이미지 약품 탐지
-- **URL**: `POST /detect-drug-from-image`
-- **설명**: 이미지를 업로드하여 Google Vision API로 OCR을 수행하고, 추출된 텍스트에서 약품명을 탐지
-- **파라미터**: multipart/form-data로 이미지 파일 업로드
+### 📊 LLM Drug Analysis
+- **URL**: `POST /drug-warning`
+- **설명**: Gemma 모델을 사용한 약물 복용 주의사항 생성
+
+- **URL**: `POST /drug-warning-llama`
+- **설명**: Llama 모델을 사용한 약물 복용 주의사항 생성
+
+## 주요 기능
+- 💊 **ChromaDB 약물 검색**: 유사도 기반 약물 정보 검색
+- 🔍 **OCR 약물 탐지**: 이미지에서 약물명 자동 탐지
+- 🤖 **AI 채팅**: Gemma/Llama 모델과의 자연스러운 대화
+- 🌊 **스트리밍 채팅**: 실시간으로 응답 받기
+- ⚠️ **약물 주의사항**: LLM 기반 복약 주의사항 생성
+- 🎛️ **파라미터 조절**: 온도, 최대 토큰 수 조절 가능
+- 📊 **상태 모니터링**: AI 모델 상태 및 정보 확인
+- 🚀 **GPU 가속**: NVIDIA GPU 지원으로 고성능 추론
+
+## 사용 가능한 모델
+- **Gemma-3-1B**: 범용 대화 및 약물 분석 (Q4_K_M 양자화)
+- **Llama-3.2-Korean-Bllossom-3B**: 한국어 특화 분석 (Q4_K_M 양자화)
+
+## AI 모델 정보
+- **파라미터**: Gemma 약 10억 개, Llama 약 30억 개
+- **메모리 사용량**: GPU 사용 시 약 2-6GB (VRAM), CPU 사용 시 약 2-6GB (RAM)
+- **실행 모드**: GPU 우선, CPU 대체 지원
+- **언어 지원**: 한국어 및 다국어
+
+## 하드웨어 최적화
+- **GPU 레이어**: 환경변수 `MAX_GPU_LAYERS`로 조절 (기본값: -1, 모든 레이어)
+- **컨텍스트 크기**: 환경변수 `CONTEXT_SIZE`로 조절 (기본값: 4096)
+- **배치 크기**: 환경변수 `N_BATCH`로 조절 (기본값: 512)
 
 ## 7. 포트 설정
 
 - **ChromaDB**: 8000번 포트
-- **FastAPI**: 9090번 포트
+- **약물 검색 API (fastapi_app.py)**: 9090번 포트
+- **AI 채팅 API (FastAPI_LLM.py)**: 9080번 포트
 - **PostgreSQL**: 5432번 포트 (기존 프로젝트)
 - **Redis**: 6379번 포트 (기존 프로젝트)
 
@@ -181,16 +221,29 @@ python fastapi_app.py
 - 코사인 유사도 기반 벡터 검색
 - 품목명, 용량, 업소명 등 상세 정보 제공
 
-### 8.2 이미지 OCR 및 약품 탐지
+### 8.2 약물 복용 주의사항 분석
+- LLM 기반 약물 복용 주의사항 생성
+- Gemma/Llama 모델을 활용한 개인화된 분석
+- 다중 약물 복용 시 상호작용 검토
+- JSON 형태의 구조화된 응답 제공
+
+### 8.3 이미지 OCR 및 약품 탐지
 - Google Vision API를 통한 텍스트 추출
 - 추출된 텍스트에서 약품명 자동 탐지
 - 용량 정보 매칭을 통한 정확도 향상
 - 임계값 기반 약품 후보 필터링
 
-### 8.3 웹 인터페이스
+### 8.4 AI 채팅 서비스
+- Gemma-3-1B 모델을 활용한 자연스러운 대화
+- 한국어 및 다국어 지원
+- 실시간 스트리밍 응답 제공
+- CPU 최적화로 효율적 동작
+
+### 8.5 웹 인터페이스
 - 직관적인 이미지 업로드 인터페이스
 - 실시간 약품 탐지 결과 표시
 - 약품 정보 상세 보기
+- Swagger UI를 통한 API 문서화
 
 ## 9. 문제 해결
 
