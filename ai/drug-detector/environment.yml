@@ -6,8 +6,6 @@ channels:
 dependencies:
   - python=3.11
   - pip
-  - pytorch=2.5.1
-  - pytorch-cuda=12.1  # or cpu version if no GPU
   - pip:
       # FastAPI and web server
       - fastapi==0.116.1
@@ -46,8 +44,8 @@ dependencies:
       - opencv-python==4.11.0
       
       # ML and scientific computing
-      - torch==2.5.1
-      - torchvision==0.20.1
+      - torch==2.7.1
+      - torchvision==0.22.1
       - transformers==4.53.3
       - tokenizers==0.21.2
       - huggingface-hub==0.33.4

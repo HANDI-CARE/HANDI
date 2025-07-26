@@ -86,7 +86,12 @@ def get_llm(model_type: str = "gemma") -> Llama:
 
 def init_llm_models():
     """LLM 모델들을 초기화합니다."""
+    import logging
+    logger = logging.getLogger(__name__)
     global llm_instances
+    
+    models_loaded = []
+    models_failed = []
     
     # 1. Gemma 모델 로딩
     try:
@@ -114,12 +119,23 @@ def init_llm_models():
         finally:
             sys.stderr = original_stderr
         
-        llm_instances["gemma"] = gemma_llm
-        return True
+        # 모델 연결 테스트
+        test_response = gemma_llm.create_completion(
+            prompt="test",
+            max_tokens=1,
+            temperature=0.1
+        )
+        if test_response and 'choices' in test_response:
+            llm_instances["gemma"] = gemma_llm
+            logger.info("✅ ㄴ Gemma-3.1b .... 모델 로드 및 연결 완료!")
+            models_loaded.append("Gemma-3.1b")
+        else:
+            raise Exception("모델 연결 테스트 실패")
         
     except Exception as e:
-        print(f"Gemma 모델 로딩 실패: {e}")
+        logger.error(f"❌ ㄴ Gemma 모델 로딩 실패: {e}")
         llm_instances["gemma"] = None
+        models_failed.append("Gemma-3.1b")
     
     # 2. Llama 모델 로딩 (선택적)
     try:
@@ -143,15 +159,32 @@ def init_llm_models():
             finally:
                 sys.stderr = original_stderr
             
-            llm_instances["llama"] = llama_llm
+            # 모델 연결 테스트
+            test_response = llama_llm.create_completion(
+                prompt="test",
+                max_tokens=1,
+                temperature=0.1
+            )
+            if test_response and 'choices' in test_response:
+                llm_instances["llama"] = llama_llm
+                logger.info("✅ ㄴ Llama-3.2-3b .... 모델 로드 및 연결 완료!")
+                models_loaded.append("Llama-3.2-3b")
+            else:
+                raise Exception("모델 연결 테스트 실패")
         else:
             llm_instances["llama"] = None
             
     except Exception as e:
-        print(f"Llama 모델 로딩 실패: {e}")
+        if find_local_model("llama"):
+            logger.error(f"❌ ㄴ Llama 모델 로딩 실패: {e}")
+            models_failed.append("Llama-3.2-3b")
         llm_instances["llama"] = None
     
-    return llm_instances["gemma"] is not None or llm_instances["llama"] is not None
+    # 최소 하나의 모델은 로드되어야 함
+    if not models_loaded:
+        raise Exception("모든 모델 로딩 실패")
+    
+    return True
 
 def cleanup_llm_models():
     """LLM 모델들을 정리합니다."""

@@ -14,7 +14,7 @@ from app.core.config import (
 
 router = APIRouter()
 
-@router.get("/llm-info", response_model=ServiceInfo)
+@router.get("/llm-info", response_model=ServiceInfo, tags=["🤖 LLM Info"])
 async def llm_service_info():
     """
     LLM 서비스 정보를 반환합니다.
@@ -30,7 +30,7 @@ async def llm_service_info():
         }
     )
 
-@router.get("/llm-health", response_model=HealthResponse)
+@router.get("/llm-health", response_model=HealthResponse, tags=["🤖 LLM Info"])
 async def llm_health_check():
     """
     LLM 모델 상태 및 정보를 확인합니다.

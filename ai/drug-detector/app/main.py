@@ -61,37 +61,73 @@ async def lifespan(app: FastAPI):
     except ImportError:
         from core.config import CHROMADB_HOST, CHROMADB_PORT, MAX_GPU_LAYERS
     logger.info(f"🔄 [ ChromaDB ] 벡터 DB 연결 중... http://{CHROMADB_HOST}:{CHROMADB_PORT}")
-    if init_chromadb():
-        logger.info("✅ [ ChromaDB ] 벡터 DB 연결 성공")
-    else:
-        logger.warning("⚠️ [ ChromaDB ] 벡터 DB 연결 실패")
+    try:
+        if init_chromadb():
+            logger.info("✅ [ ChromaDB ] 벡터 DB 연결 성공")
+        else:
+            logger.error("❌ [ ChromaDB ] 벡터 DB 연결 실패")
+            raise Exception("ChromaDB connection failed")
+    except Exception as e:
+        logger.error(f"❌ [ ChromaDB ] 벡터 DB 연결 중 오류 발생: {e}")
+        raise Exception("ChromaDB initialization failed")
     logger.info("=" * 50)
     
     # 3. NVIDIA GPU 환경 확인
     logger.info("🔄 [ NVIDIA ] GPU 설치 환경 확인 중...")
     hardware_mode = "GPU" if MAX_GPU_LAYERS != 0 else "CPU"
+    gpu_available = False
+    cuda_available = False
+    
     if hardware_mode == "GPU":
+        # GPU 정보 확인
         try:
             result = subprocess.run(['nvidia-smi', '--query-gpu=name,memory.total', '--format=csv,noheader,nounits'], 
                                   capture_output=True, text=True, timeout=5)
             if result.returncode == 0 and result.stdout.strip():
-                gpu_info = result.stdout.strip().split('\n')[0]
-                gpu_name, gpu_memory = gpu_info.split(', ')
-                logger.info(f"✅ [ NVIDIA ] GPU 모드 활성화 완료 - {gpu_name.strip()} VRAM {gpu_memory.strip()}MB")
+                gpu_info = result.stdout.strip().split('\n')
+                gpu_count = len(gpu_info)
+                gpu_name = gpu_info[0].split(', ')[0] if gpu_info else "Unknown GPU"
+                logger.info(f"✅ ㄴ GPU {gpu_count}개: {gpu_name.strip()}")
+                gpu_available = True
             else:
-                logger.info("✅ [ NVIDIA ] GPU 모드 활성화 완료 - GPU 정보 확인 불가")
-        except:
-            logger.info("✅ [ NVIDIA ] GPU 모드 활성화 완료 - GPU 정보 확인 불가")
+                logger.error("❌ ㄴ GPU 감지 실패")
+                raise Exception("GPU not detected")
+        except Exception as e:
+            logger.error(f"❌ ㄴ GPU 확인 실패: {e}")
+            raise Exception("GPU validation failed")
+        
+        # CUDA 사용 가능 여부 확인
+        try:
+            import torch
+            cuda_available = torch.cuda.is_available()
+            logger.info(f"✅ ㄴ CUDA available: {cuda_available}")
+            if not cuda_available:
+                logger.error("❌ ㄴ CUDA 사용 불가")
+                raise Exception("CUDA not available")
+        except Exception as e:
+            logger.error(f"❌ ㄴ CUDA 확인 실패: {e}")
+            raise Exception("CUDA validation failed")
+        
+        if gpu_available and cuda_available:
+            logger.info("✅ [ NVIDIA ] GPU 모드 활성화 완료")
+        else:
+            raise Exception("GPU/CUDA validation failed")
     else:
         logger.info("✅ [ NVIDIA ] CPU 모드 활성화 완료")
+    
     logger.info("=" * 50)
     
     # 4. LLM 모델들 초기화
     logger.info(f"🔄 모델 로딩 중... ({hardware_mode} 모드)")
-    if init_llm_models():
-        logger.info(f"✅ 모델 로딩 완료 ({hardware_mode} 모드)")
-    else:
-        logger.warning("⚠️ 모델 로딩 실패")
+    try:
+        if init_llm_models():
+            logger.info(f"✅ 모델 로딩 완료 ({hardware_mode} 모드)")
+        else:
+            logger.error("❌ 모델 로딩 실패")
+            raise Exception("Model loading failed")
+    except Exception as e:
+        logger.error(f"❌ 모델 초기화 중 오류 발생: {e}")
+        raise Exception("Model initialization failed")
     logger.info("=" * 50)
     
     # 5. 서비스 준비 완료
