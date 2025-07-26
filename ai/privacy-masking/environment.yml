@@ -1,0 +1,26 @@
+name: ner_ko
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - numpy=2.3.0
+  - pillow=10.4.0
+  - pip:
+      # Web framework
+      - fastapi==0.116.1
+      - uvicorn==0.35.0
+      - python-multipart==0.0.20
+      
+      # Environment variables
+      - python-dotenv==1.1.1
+      
+      # Google Vision API
+      - google-cloud-vision==3.10.2
+      
+      # Korean NER
+      - gliner==0.2.21
+      
+      # HTTP requests
+      - requests==2.32.3
