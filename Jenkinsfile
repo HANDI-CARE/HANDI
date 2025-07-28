@@ -8,7 +8,7 @@ pipeline {
     
     tools {
         // Node.js LTS 버전 설정
-        nodejs 'NodeJS-18_20_8'
+        nodejs 'NodeJS-22_17_1'
     }
 
     environment {
