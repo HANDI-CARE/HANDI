@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from typing import Optional
 import logging
 
-from app.core.config import CHROMADB_HOST, CHROMADB_PORT, CHROMADB_COLLECTION_NAME, EMBEDDING_MODEL_NAME
+from app.core.config.config import CHROMADB_HOST, CHROMADB_PORT, CHROMADB_COLLECTION_NAME, EMBEDDING_MODEL_NAME
 
 logger = logging.getLogger(__name__)
 
@@ -85,6 +85,12 @@ def init_chromadb():
         # 연결 테스트를 위해 컬렉션 목록 조회
         collections = chroma_client.list_collections()
         collection_names = [col.name for col in collections]
+        
+        # 탐지된 컬렉션 로깅
+        if collection_names:
+            logger.info(f"✅ ChromaDB 연결 테스트 완료 - 탐지된 컬렉션: {', '.join(collection_names)}")
+        else:
+            logger.info("✅ ChromaDB 연결 테스트 완료 - 컬렉션 없음")
         
         # 임베딩 함수 초기화
         embedding_function_instance = KoreanEmbeddingFunction(EMBEDDING_MODEL_NAME)

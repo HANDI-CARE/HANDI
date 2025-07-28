@@ -2,7 +2,7 @@
 약물 관련 Pydantic 모델들
 """
 from typing import List, Optional, Dict, Any
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 class DrugInfo(BaseModel):
     id: str
@@ -25,10 +25,16 @@ class SearchRequest(BaseModel):
     query: str
     limit: Optional[int] = 5
 
+class CollectionInfo(BaseModel):
+    name: str
+    count: int
+    accessible: bool
+
 class HealthCheckResponse(BaseModel):
     status: str
     chromadb_connected: bool
-    collection_exists: bool
+    collections: List[CollectionInfo]
+    total_collections: int
     message: str
 
 class CountResponse(BaseModel):
@@ -37,8 +43,8 @@ class CountResponse(BaseModel):
 
 class OCRDrugDetectionResponse(BaseModel):
     ocr_text: str
-    detected_drugs: List[DrugInfo]
-    total_detected: int
-    confidence_threshold: float
+    detected_words: List[str] = []  # result.html에서 기대하는 필드
+    drug_candidates: List[DrugInfo]  # result.html에서 기대하는 필드명
     best_match: Optional[DrugInfo]
     detection_summary: str
+

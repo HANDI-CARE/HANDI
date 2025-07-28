@@ -7,31 +7,23 @@ from fastapi import HTTPException
 from llama_cpp import Llama
 from huggingface_hub import hf_hub_download
 
-from app.core.config import (
+from app.core.config.config import (
     GEMMA_REPO_ID, GEMMA_MODEL_FILENAME, GEMMA_LOCAL_MODEL_DIR,
-    LLAMA_MODEL_FILENAME, LLAMA_LOCAL_MODEL_DIR, BACKUP_MODEL_DIR,
     MAX_GPU_LAYERS, CONTEXT_SIZE, N_BATCH, N_THREADS
 )
 
 # 전역 LLM 인스턴스들
 llm_instances: Dict[str, Optional[Llama]] = {
-    "gemma": None,
-    "llama": None
+    "gemma": None
 }
+
 
 def find_local_model(model_type: str) -> Optional[str]:
     """로컬에서 모델 파일을 찾습니다."""
     if model_type == "gemma":
         paths_to_check = [
             os.path.join(GEMMA_LOCAL_MODEL_DIR, GEMMA_MODEL_FILENAME),
-            os.path.join(BACKUP_MODEL_DIR, GEMMA_MODEL_FILENAME),
             GEMMA_MODEL_FILENAME
-        ]
-    elif model_type == "llama":
-        paths_to_check = [
-            os.path.join(LLAMA_LOCAL_MODEL_DIR, LLAMA_MODEL_FILENAME),
-            os.path.join(BACKUP_MODEL_DIR, LLAMA_MODEL_FILENAME),
-            LLAMA_MODEL_FILENAME
         ]
     else:
         return None
@@ -127,7 +119,7 @@ def init_llm_models():
         )
         if test_response and 'choices' in test_response:
             llm_instances["gemma"] = gemma_llm
-            logger.info("✅ ㄴ Gemma-3.1b .... 모델 로드 및 연결 완료!")
+            logger.info("✅ AI Model 로딩 완료")
             models_loaded.append("Gemma-3.1b")
         else:
             raise Exception("모델 연결 테스트 실패")
@@ -137,48 +129,7 @@ def init_llm_models():
         llm_instances["gemma"] = None
         models_failed.append("Gemma-3.1b")
     
-    # 2. Llama 모델 로딩 (선택적)
-    try:
-        llama_model_path = find_local_model("llama")
-        if llama_model_path:
-            original_stderr = sys.stderr
-            sys.stderr = StringIO()
-            try:
-                llama_llm = Llama(
-                    model_path=llama_model_path,
-                    n_gpu_layers=MAX_GPU_LAYERS,
-                    n_ctx=CONTEXT_SIZE,
-                    n_batch=N_BATCH,
-                    n_threads=N_THREADS,
-                    verbose=False,
-                    chat_format="llama-3",
-                    use_mlock=True,
-                    use_mmap=True,
-                    logits_all=False,
-                )
-            finally:
-                sys.stderr = original_stderr
-            
-            # 모델 연결 테스트
-            test_response = llama_llm.create_completion(
-                prompt="test",
-                max_tokens=1,
-                temperature=0.1
-            )
-            if test_response and 'choices' in test_response:
-                llm_instances["llama"] = llama_llm
-                logger.info("✅ ㄴ Llama-3.2-3b .... 모델 로드 및 연결 완료!")
-                models_loaded.append("Llama-3.2-3b")
-            else:
-                raise Exception("모델 연결 테스트 실패")
-        else:
-            llm_instances["llama"] = None
-            
-    except Exception as e:
-        if find_local_model("llama"):
-            logger.error(f"❌ ㄴ Llama 모델 로딩 실패: {e}")
-            models_failed.append("Llama-3.2-3b")
-        llm_instances["llama"] = None
+    
     
     # 최소 하나의 모델은 로드되어야 함
     if not models_loaded:
@@ -186,8 +137,8 @@ def init_llm_models():
     
     return True
 
+
 def cleanup_llm_models():
     """LLM 모델들을 정리합니다."""
     global llm_instances
     llm_instances["gemma"] = None
-    llm_instances["llama"] = None
