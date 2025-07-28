@@ -8,9 +8,9 @@ from app.schemas.drug import (
     SearchRequest, SearchResponse, DrugInfo,
     HealthCheckResponse, CountResponse, OCRDrugDetectionResponse
 )
-from app.utils.chromadb_utils import get_collection_with_embedding, chroma_client, collection
-from app.utils.ocr_utils import perform_ocr_with_google_vision, detect_drugs_from_ocr_text
-from app.core.config import CHROMADB_COLLECTION_NAME, DRUG_DETECTION_THRESHOLD
+from app.services.chromadb_service import get_collection_with_embedding, chroma_client, collection
+from app.services.ocr_service import perform_ocr_with_google_vision, detect_drugs_from_ocr_text
+from app.core.config.config import CHROMADB_COLLECTION_NAME, DRUG_DETECTION_THRESHOLD
 
 router = APIRouter()
 
@@ -236,9 +236,8 @@ async def detect_drug_from_image(file: UploadFile = File(...)):
         
         return OCRDrugDetectionResponse(
             ocr_text=ocr_text,
-            detected_drugs=detection_result["detected_drugs"],
-            total_detected=detection_result["total_detected"],
-            confidence_threshold=DRUG_DETECTION_THRESHOLD,
+            detected_words=detection_result["detected_words"],
+            drug_candidates=detection_result["detected_drugs"],
             best_match=detection_result["best_match"],
             detection_summary=detection_result["detection_summary"]
         )

@@ -66,6 +66,7 @@ chroma_db_path*/
 # AI 모델 파일들 (용량이 큰 파일들)
 gemma-3-1b-it-GGUF/
 llama-3.2-Korean-Bllossom-3B-gguf-Q4_K_M/
+app/core/model/gemma-3-1b/
 *.gguf
 *.bin
 *.safetensors
@@ -100,6 +101,10 @@ test_*.py
 debug_*.py
 simple_test.py
 test_connection.py
+
+# 연구 및 개발 파일들
+app/research/
+*.ipynb
 
 # 업로드된 파일들
 uploads/
@@ -136,3 +141,9 @@ dmypy.json
 
 # Conda 환경
 .conda/
+
+# Claude Code 설정
+.claude/
+
+# 프라이버시 마스킹 테스트 파일
+../privacy-masking/test_ko.py

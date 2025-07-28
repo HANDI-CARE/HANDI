@@ -21,14 +21,7 @@ DRUG_DETECTION_THRESHOLD = float(os.getenv("DRUG_DETECTION_THRESHOLD", 0.7))
 # Gemma 모델 설정
 GEMMA_REPO_ID = "MaziyarPanahi/gemma-3-1b-it-GGUF"
 GEMMA_MODEL_FILENAME = "gemma-3-1b-it.Q4_K_M.gguf"
-GEMMA_LOCAL_MODEL_DIR = "gemma-3-1b-it-GGUF"
-
-# Llama-3.2 Korean Bllossom 모델 설정
-LLAMA_MODEL_FILENAME = "llama-3.2-Korean-Bllossom-3B-gguf-Q4_K_M.gguf"
-LLAMA_LOCAL_MODEL_DIR = "llama-3.2-Korean-Bllossom-3B-gguf-Q4_K_M"
-
-# 공통 설정
-BACKUP_MODEL_DIR = "models"
+GEMMA_LOCAL_MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "model", "gemma-3-1b")
 
 # LLM 설정
 MAX_GPU_LAYERS = int(os.getenv("MAX_GPU_LAYERS", "-1"))

@@ -1,4 +1,4 @@
-# drug_ingestor.py
+# medicine_total_info_ingestor.py
 import pandas as pd
 import chromadb
 from chromadb.utils import embedding_functions
@@ -10,7 +10,7 @@ CHROMADB_HOST = "localhost"
 CHROMADB_PORT = 8000
 CHROMADB_COLLECTION_NAME = "drug_information" # 컬렉션 이름은 이전 보고서와 동일하게 유지
 EMBEDDING_MODEL_NAME = "upskyy/bge-m3-korean" # 한국어에 최적화된 임베딩 모델
-DRUG_DATA_CSV_PATH = "drugInfo.csv" # 사용자 요청에 따라 파일명 변경
+DRUG_DATA_CSV_PATH = "medicine_total_info.csv"  # 사용자 요청에 따라 파일명 변경
 BATCH_SIZE = 500 # 26,000개 데이터를 효율적으로 처리하기 위한 배치 크기
 
 # 사용자 정의 임베딩 함수 정의

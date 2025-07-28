@@ -3,7 +3,7 @@ LLM 관련 Pydantic 모델들
 """
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field
-from app.core.config import MAX_TOKENS_DEFAULT, TEMPERATURE_DEFAULT
+from app.core.config.config import MAX_TOKENS_DEFAULT, TEMPERATURE_DEFAULT
 
 
 class HealthResponse(BaseModel):
