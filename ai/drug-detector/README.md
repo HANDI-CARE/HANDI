@@ -2,6 +2,8 @@
 
 약물 이미지 및 정보 검색을 위한 AI 시스템
 
+노인 위험 약물 검색 및 AI 기반 약물 분석 서비스
+
 ## 시스템 요구사항
 
 - Python 3.12+
@@ -72,21 +74,40 @@ python -c "import chromadb; client = chromadb.HttpClient(host='localhost', port=
 
 ## 4. 데이터 입력 과정
 
-### 4.1 약물 데이터 파일 준비
-
-- `drugInfo.csv` 파일이 `vector_db/` 디렉토리에 있어야 함
-- CSV 파일 형식: 품목명, 업소명, 성상, 의약품제형 등의 컬럼 포함
-
-### 4.2 ChromaDB에 데이터 삽입
+### 4.1 자동 설정 (권장)
 
 ```bash
-# 전체 데이터 삽입 (약 26,000개 데이터, 시간이 오래 걸림)
+# Windows
+cd vector_db
+setup_chromadb.bat
+
+# Linux/Mac
+cd vector_db
+chmod +x setup_chromadb.sh
+./setup_chromadb.sh
+```
+
+### 4.2 수동 데이터 입력
+
+#### 의약품 정보 데이터 
+- `medicine_total_info.csv` 파일이 `vector_db/` 디렉토리에 있어야 함
+
+```bash
+# 의약품 정보 데이터 삽입 (약 26,000개 데이터)
 python vector_db/medicine_total_info_ingestor.py
+```
+
+#### 노인 위험 약물 데이터
+- `senior_danger_medicine.csv` 파일이 `vector_db/` 디렉토리에 있어야 함
+
+```bash
+# 노인 위험 약물 데이터 삽입
+python vector_db/senior_danger_medicine_ingestor.py
 ```
 
 **데이터 삽입 과정:**
 
-1. **CSV 파일 로딩**: `drugInfo.csv` 파일을 읽어옴
+1. **CSV 파일 로딩**: CSV 파일들을 읽어옴
 2. **데이터 전처리**: 
    - 품목명에서 용량 정보 추출 및 파싱
    - 불필요한 특수문자 및 공백 제거
@@ -101,12 +122,20 @@ python vector_db/medicine_total_info_ingestor.py
 ### 4.3 데이터 삽입 확인
 
 ```bash
-# 삽입된 데이터 개수 확인
+# 의약품 정보 데이터 개수 확인
 python -c "
 import chromadb
 client = chromadb.HttpClient(host='localhost', port=8000)
-collection = client.get_collection('drug_information')
-print(f'총 {collection.count()}개 데이터 삽입 완료')
+collection = client.get_collection('medicine_total_info')
+print(f'의약품 정보: {collection.count()}개 데이터')
+"
+
+# 노인 위험 약물 데이터 개수 확인
+python -c "
+import chromadb
+client = chromadb.HttpClient(host='localhost', port=8000)
+collection = client.get_collection('senior_danger_medicine')
+print(f'노인 위험 약물: {collection.count()}개 데이터')
 "
 ```
 
@@ -153,6 +182,23 @@ python app/research/demo_app.py
   }
   ```
 
+### ⚠️ 노인 위험 약물 검색 (`/api/v1/senior-danger`)
+- **URL**: `GET /api/v1/senior-danger/health`
+- **설명**: 노인 위험 약물 서비스 상태 및 ChromaDB 연결 확인
+
+- **URL**: `GET /api/v1/senior-danger/count`
+- **설명**: 노인 위험 약물 컬렉션의 전체 데이터 개수를 반환
+
+- **URL**: `POST /api/v1/senior-danger/medicine-search`
+- **설명**: 노인에게 위험한 약물을 검색 (임계값 0.9 이상, 최상위 1개 결과 반환)
+- **파라미터**:
+  ```json
+  {
+    "name": "아스피린",
+    "capacity": "100mg"
+  }
+  ```
+
 ### 🤖 LLM 서비스 (`/api/v1/llm`)
 - **URL**: `GET /api/v1/llm/health`
 - **설명**: LLM 모델 상태 및 정보를 확인
@@ -165,6 +211,7 @@ python app/research/demo_app.py
 
 ## 주요 기능
 - 💊 **ChromaDB 약물 검색**: 유사도 기반 약물 정보 검색
+- ⚠️ **노인 위험 약물 검색**: 고령자에게 위험한 약물 검색 및 분석
 - 🔍 **OCR 약물 탐지**: 이미지에서 약물명 자동 탐지
 - 🤖 **AI 채팅**: Gemma/Llama 모델과의 자연스러운 대화
 - 🌊 **스트리밍 채팅**: 실시간으로 응답 받기
@@ -298,9 +345,10 @@ print('Model downloaded successfully')
 
 ## 11. 참고사항
 
-- `drugInfo.csv` 파일이 프로젝트 루트에 있어야 함
+- `medicine_total_info.csv`와 `senior_danger_medicine.csv` 파일이 `vector_db/` 디렉토리에 있어야 함
 - 한국어 임베딩 모델 `upskyy/bge-m3-korean` 사용 (최초 실행 시 자동 다운로드)
 - ChromaDB는 코사인 유사도를 사용하여 벡터 검색 수행
+- 노인 위험 약물 검색은 임계값 0.9 이상에서만 결과 반환
 - 이미지 파일 크기 제한: 최대 10MB
 - 지원 이미지 형식: JPG, PNG, GIF 등
 
@@ -309,28 +357,37 @@ print('Model downloaded successfully')
 ```
 drug-detector/
 ├── app/                           # 메인 애플리케이션
-│   ├── main.py                   # FastAPI 메인 서버
+│   ├── main.py                   # FastAPI 메인 서버 (통합 서버)
 │   ├── core/                     # 핵심 설정 및 모델
-│   │   ├── config/              # 설정 파일들
+│   │   ├── config/              # 설정 파일들 및 미들웨어
+│   │   │   ├── config.py        # 프로젝트 설정
+│   │   │   └── middleware/      # 요청 시간 측정 등
 │   │   └── model/               # AI 모델 파일들
 │   │       └── gemma-3-1b/     # Gemma 3B 모델 (GGUF 파일들)
 │   ├── router/                  # API 라우터
-│   │   ├── drug_router.py      # 약품 검색 API
-│   │   └── gemma_router.py     # LLM 서비스 API
+│   │   ├── drug_router.py      # 💊 약품 검색 API
+│   │   ├── gemma_router.py     # 🤖 LLM 서비스 API
+│   │   └── senior_danger_router.py # ⚠️ 노인 위험 약물 API
 │   ├── services/                # 비즈니스 로직
 │   │   ├── chromadb_service.py # ChromaDB 연동
 │   │   ├── llm_service.py      # LLM 모델 서비스
-│   │   └── ocr_service.py      # OCR 처리
-│   ├── schemas/                 # 데이터 스키마
+│   │   ├── ocr_service.py      # OCR 처리 (Google Vision API)
+│   │   └── senior_danger_service.py # 노인 위험 약물 서비스
+│   ├── schemas/                 # 데이터 스키마 (Pydantic 모델)
 │   │   ├── drug.py             # 약품 관련 스키마
-│   │   └── llm.py              # LLM 관련 스키마
+│   │   ├── llm.py              # LLM 관련 스키마
+│   │   └── senior_danger.py    # 노인 위험 약물 스키마
 │   └── research/                # 연구 및 개발용
 │       └── demo_app.py         # 데모 애플리케이션
 ├── vector_db/                   # 벡터 데이터베이스
-│   ├── drugInfo.csv            # 약품 정보 데이터
-│   ├── drug_ingestor.py        # 데이터 삽입 스크립트
-│   └── *.csv                   # 기타 데이터 파일들
-├── chroma_db_path/             # ChromaDB 데이터 저장소
+│   ├── setup_chromadb.bat      # Windows 자동 설정 스크립트
+│   ├── setup_chromadb.sh       # Linux/Mac 자동 설정 스크립트
+│   ├── medicine_total_info.csv # 의약품 정보 데이터 (26,000+ 건)
+│   ├── senior_danger_medicine.csv # 노인 위험 약물 데이터
+│   ├── medicine_total_info_ingestor.py # 의약품 데이터 삽입 스크립트
+│   ├── senior_danger_medicine_ingestor.py # 노인 위험 약물 데이터 삽입
+│   └── README.md               # 자동 설정 가이드
+├── chroma_db_path/             # ChromaDB 데이터 저장소 (Docker 볼륨)
 ├── templates/                   # HTML 템플릿
 ├── requirements.txt             # Python 의존성
 └── README.md                   # 이 파일
@@ -339,9 +396,11 @@ drug-detector/
 ## 13. 개발자 정보
 
 - 프로젝트: S13P11A306 Drug Detector
-- 현재 브랜치: ai-dev
+- 현재 브랜치: S13P11A306-135
 - 주요 파일:
-  - `app/main.py`: 통합 FastAPI 서버
-  - `vector_db/drug_ingestor.py`: ChromaDB 데이터 삽입 스크립트
-  - `vector_db/drugInfo.csv`: 약품 정보 데이터
-  - `app/core/model/gemma-3-1b/`: AI 모델 파일들
+  - `app/main.py`: 통합 FastAPI 서버 (9090 포트)
+  - `vector_db/medicine_total_info_ingestor.py`: 의약품 데이터 삽입 스크립트
+  - `vector_db/senior_danger_medicine_ingestor.py`: 노인 위험 약물 데이터 삽입 스크립트
+  - `vector_db/setup_chromadb.sh|.bat`: 자동 환경 설정 스크립트
+  - `app/core/model/gemma-3-1b/`: AI 모델 파일들 (GGUF)
+  - `app/router/senior_danger_router.py`: 노인 위험 약물 API 라우터

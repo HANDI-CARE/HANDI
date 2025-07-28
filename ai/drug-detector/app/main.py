@@ -81,7 +81,7 @@ app.add_middleware(
 )
 
 # API 라우터 등록
-app.include_router(drug_router, tags=["💊 Drug Detection"])
-app.include_router(gemma_router, tags=["🤖 Gemma LLM"])
+app.include_router(drug_router, prefix="/api/v1/drug", tags=["💊 Drug Detection"])
+app.include_router(gemma_router, prefix="/api/v1/llm", tags=["🤖 Gemma LLM"])
 app.include_router(senior_danger_router, tags=["⚠️ Senior Danger Medicine"])
 

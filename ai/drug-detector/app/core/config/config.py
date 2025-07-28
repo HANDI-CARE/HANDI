@@ -11,7 +11,7 @@ load_dotenv()
 # ChromaDB 설정
 CHROMADB_HOST = os.getenv("CHROMADB_HOST", "localhost")
 CHROMADB_PORT = int(os.getenv("CHROMADB_PORT", "8000"))
-CHROMADB_COLLECTION_NAME = os.getenv("CHROMADB_COLLECTION_NAME", "drug_information")
+CHROMADB_COLLECTION_NAME = os.getenv("CHROMADB_COLLECTION_NAME", "medicine_total_info")
 EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "upskyy/bge-m3-korean")
 
 # Google Vision API 설정

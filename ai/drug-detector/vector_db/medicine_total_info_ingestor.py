@@ -8,7 +8,7 @@ import re
 # --- ChromaDB 및 임베딩 모델 설정 ---
 CHROMADB_HOST = "localhost"
 CHROMADB_PORT = 8000
-CHROMADB_COLLECTION_NAME = "drug_information" # 컬렉션 이름은 이전 보고서와 동일하게 유지
+CHROMADB_COLLECTION_NAME = "medicine_total_info" # 컬렉션 이름을 medicine_total_info로 변경
 EMBEDDING_MODEL_NAME = "upskyy/bge-m3-korean" # 한국어에 최적화된 임베딩 모델
 DRUG_DATA_CSV_PATH = "medicine_total_info.csv"  # 사용자 요청에 따라 파일명 변경
 BATCH_SIZE = 500 # 26,000개 데이터를 효율적으로 처리하기 위한 배치 크기

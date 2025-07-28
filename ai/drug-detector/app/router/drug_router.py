@@ -6,11 +6,12 @@ from typing import List
 
 from app.schemas.drug import (
     SearchRequest, SearchResponse, DrugInfo,
-    HealthCheckResponse, CountResponse, OCRDrugDetectionResponse
+    HealthCheckResponse, CollectionInfo, CountResponse, OCRDrugDetectionResponse
 )
 from app.services.chromadb_service import get_collection_with_embedding, chroma_client, collection
 from app.services.ocr_service import perform_ocr_with_google_vision, detect_drugs_from_ocr_text
-from app.core.config.config import CHROMADB_COLLECTION_NAME, DRUG_DETECTION_THRESHOLD
+from app.core.config.config import CHROMADB_COLLECTION_NAME, DRUG_DETECTION_THRESHOLD, CHROMADB_HOST, CHROMADB_PORT
+import chromadb
 
 router = APIRouter()
 
@@ -77,85 +78,114 @@ async def search_drugs_by_name(request: SearchRequest):
 @router.get("/health-chromadb", response_model=HealthCheckResponse)
 async def healthcheck():
     """
-    3. ChromaDB 헬스체크 API - ChromaDB 연결 상태와 컬렉션 존재 여부를 확인합니다.
+    3. ChromaDB 헬스체크 API - ChromaDB 연결 상태와 모든 컬렉션의 정보를 확인합니다.
     
     **확인 항목:**
     - ChromaDB 서버 연결 상태
-    - 지정된 컬렉션 존재 여부
-    - 컬렉션 내 문서 개수
+    - 모든 컬렉션 목록 및 각 컬렉션의 데이터 개수
+    - 각 컬렉션의 접근 가능 여부
     
     **응답 예시:**
     ```json
     {
         "status": "healthy",
         "chromadb_connected": true,
-        "collection_exists": true,
-        "message": "ChromaDB 정상 작동 중. 컬렉션 'drug_information'에 25518개 문서 존재"
+        "collections": [
+            {"name": "medicine_total_info", "count": 25518, "accessible": true},
+            {"name": "senior_danger_medicine", "count": 1205, "accessible": true}
+        ],
+        "total_collections": 2,
+        "message": "ChromaDB 정상 작동 중. 총 2개 컬렉션 발견"
     }
     ```
     """
     try:
-        # ChromaDB 연결 상태 확인
-        if not chroma_client:
-            return HealthCheckResponse(
-                status="error",
-                chromadb_connected=False,
-                collection_exists=False,
-                message="ChromaDB 클라이언트가 초기화되지 않았습니다"
-            )
+        # ChromaDB 연결 상태 확인 - 전역 클라이언트가 없으면 직접 연결 시도
+        client = chroma_client
+        if not client:
+            try:
+                client = chromadb.HttpClient(host=CHROMADB_HOST, port=CHROMADB_PORT)
+            except Exception as connect_error:
+                return HealthCheckResponse(
+                    status="error",
+                    chromadb_connected=False,
+                    collections=[],
+                    total_collections=0,
+                    message=f"ChromaDB 연결 실패: {str(connect_error)}"
+                )
         
         try:
-            # 컬렉션 존재 여부 및 문서 개수 확인
-            if collection:
+            # 모든 컬렉션 목록 조회
+            collection_list = client.list_collections()
+            collection_names = [col.name for col in collection_list]
+            
+            if not collection_names:
+                return HealthCheckResponse(
+                    status="warning",
+                    chromadb_connected=True,
+                    collections=[],
+                    total_collections=0,
+                    message="ChromaDB 연결됨. 하지만 컬렉션이 존재하지 않음"
+                )
+            
+            # 각 컬렉션의 정보 수집
+            collection_info_list = []
+            total_accessible = 0
+            
+            for col_name in collection_names:
                 try:
-                    count = collection.count()
-                    return HealthCheckResponse(
-                        status="healthy",
-                        chromadb_connected=True,
-                        collection_exists=True,
-                        message=f"ChromaDB 정상 작동 중. 컬렉션 '{CHROMADB_COLLECTION_NAME}'에 {count}개 문서 존재"
-                    )
-                except Exception as count_error:
-                    return HealthCheckResponse(
-                        status="warning", 
-                        chromadb_connected=True,
-                        collection_exists=True,
-                        message=f"ChromaDB 연결됨. 컬렉션 '{CHROMADB_COLLECTION_NAME}' 액세스 중 문제 발생"
-                    )
+                    # 컬렉션 접근 및 카운트 조회
+                    col = client.get_collection(col_name)
+                    count = col.count()
+                    collection_info_list.append(CollectionInfo(
+                        name=col_name,
+                        count=count,
+                        accessible=True
+                    ))
+                    total_accessible += 1
+                except Exception as col_error:
+                    # 접근할 수 없는 컬렉션
+                    collection_info_list.append(CollectionInfo(
+                        name=col_name,
+                        count=0,
+                        accessible=False
+                    ))
+            
+            # 상태 결정
+            if total_accessible == len(collection_names):
+                status = "healthy"
+                message = f"ChromaDB 정상 작동 중. 총 {len(collection_names)}개 컬렉션 발견, 모든 컬렉션 접근 가능"
+            elif total_accessible > 0:
+                status = "warning"
+                message = f"ChromaDB 연결됨. 총 {len(collection_names)}개 컬렉션 중 {total_accessible}개만 접근 가능"
             else:
-                # 컬렉션이 로드되지 않은 경우 직접 확인
-                collection_list = chroma_client.list_collections()
-                collection_names = [col.name for col in collection_list]
-                
-                if CHROMADB_COLLECTION_NAME in collection_names:
-                    return HealthCheckResponse(
-                        status="warning",
-                        chromadb_connected=True,
-                        collection_exists=True,
-                        message=f"ChromaDB 연결됨. 컬렉션 '{CHROMADB_COLLECTION_NAME}'이 존재하나 로드되지 않음"
-                    )
-                else:
-                    return HealthCheckResponse(
-                        status="warning",
-                        chromadb_connected=True,
-                        collection_exists=False,
-                        message=f"ChromaDB 연결됨. 하지만 컬렉션 '{CHROMADB_COLLECTION_NAME}'이 존재하지 않음"
-                    )
-        
+                status = "error"
+                message = f"ChromaDB 연결됨. 총 {len(collection_names)}개 컬렉션이 존재하지만 모두 접근 불가"
+            
+            return HealthCheckResponse(
+                status=status,
+                chromadb_connected=True,
+                collections=collection_info_list,
+                total_collections=len(collection_names),
+                message=message
+            )
+            
         except Exception as collection_error:
             return HealthCheckResponse(
                 status="error",
                 chromadb_connected=True,
-                collection_exists=False,
-                message=f"ChromaDB 연결 확인 실패"
+                collections=[],
+                total_collections=0,
+                message=f"ChromaDB 컬렉션 조회 실패: {str(collection_error)}"
             )
     
     except Exception as e:
         return HealthCheckResponse(
             status="error",
             chromadb_connected=False,
-            collection_exists=False,
-            message=f"ChromaDB 연결 확인 실패"
+            collections=[],
+            total_collections=0,
+            message=f"ChromaDB 연결 확인 실패: {str(e)}"
         )
 
 @router.get("/count", response_model=CountResponse)
@@ -170,7 +200,7 @@ async def get_total_count():
     **응답 예시:**
     ```json
     {
-        "collection_name": "drug_information",
+        "collection_name": "medicine_total_info",
         "total_count": 25518
     }
     ```

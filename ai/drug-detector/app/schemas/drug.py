@@ -25,10 +25,16 @@ class SearchRequest(BaseModel):
     query: str
     limit: Optional[int] = 5
 
+class CollectionInfo(BaseModel):
+    name: str
+    count: int
+    accessible: bool
+
 class HealthCheckResponse(BaseModel):
     status: str
     chromadb_connected: bool
-    collection_exists: bool
+    collections: List[CollectionInfo]
+    total_collections: int
     message: str
 
 class CountResponse(BaseModel):
