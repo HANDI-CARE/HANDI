@@ -1,51 +1,51 @@
 @echo off
-REM ChromaDB 및 데이터 초기화 자동 설정 스크립트 (Windows용)
-REM 사용법: setup_chromadb.bat
+REM ChromaDB and Data Initialization Auto Setup Script (Windows)
+REM Usage: setup_chromadb.bat
 
 setlocal enabledelayedexpansion
 
 echo ==========================================
-echo   ChromaDB 및 데이터 초기화 시작
+echo   ChromaDB and Data Initialization Start
 echo ==========================================
 
-REM 스크립트가 있는 디렉토리로 이동
+REM Navigate to script directory
 cd /d "%~dp0"
-echo 현재 작업 디렉토리: %CD%
+echo Current working directory: %CD%
 
-REM 1. 기존 ChromaDB 컨테이너가 실행 중인지 확인하고 정리
-echo 1. 기존 ChromaDB 컨테이너 확인 및 정리...
+REM 1. Check and cleanup existing ChromaDB containers
+echo 1. Checking and cleaning up existing ChromaDB containers...
 
-REM 실행 중인 컨테이너 확인 및 중지
+REM Check and stop running containers
 for /f "tokens=*" %%i in ('docker ps -q -f name=chromadb 2^>nul') do (
-    echo    기존 ChromaDB 컨테이너를 중지합니다...
+    echo    Stopping existing ChromaDB container...
     docker stop chromadb >nul 2>&1
 )
 
-REM 모든 컨테이너 확인 및 제거
+REM Check and remove all containers
 for /f "tokens=*" %%i in ('docker ps -a -q -f name=chromadb 2^>nul') do (
-    echo    기존 ChromaDB 컨테이너를 제거합니다...
+    echo    Removing existing ChromaDB container...
     docker rm chromadb >nul 2>&1
 )
 
-REM 2. ChromaDB 볼륨 디렉토리 생성
-echo 2. ChromaDB 볼륨 디렉토리 생성...
+REM 2. Create ChromaDB volume directory
+echo 2. Creating ChromaDB volume directory...
 set "CHROMA_DB_PATH=.\chroma_db_path"
 if not exist "%CHROMA_DB_PATH%" mkdir "%CHROMA_DB_PATH%"
-echo    ChromaDB 데이터 저장 경로: %CD%\%CHROMA_DB_PATH%
+echo    ChromaDB data storage path: %CD%\%CHROMA_DB_PATH%
 
-REM 3. ChromaDB 컨테이너 실행
-echo 3. ChromaDB 컨테이너 실행 중...
+REM 3. Run ChromaDB container
+echo 3. Starting ChromaDB container...
 docker run -d --rm --name chromadb -p 8000:8000 -v "%CD%\chroma_db_path:/chroma/chroma" -e IS_PERSISTENT=TRUE -e ANONYMIZED_TELEMETRY=TRUE chromadb/chroma:latest
 
 if errorlevel 1 (
-    echo    오류: ChromaDB 컨테이너 실행 실패
+    echo    Error: ChromaDB container startup failed
     exit /b 1
 )
 
-echo    ChromaDB 컨테이너가 백그라운드에서 실행되었습니다.
+echo    ChromaDB container is running in background.
 
-REM 4. ChromaDB 서버가 준비될 때까지 대기
-echo 4. ChromaDB 서버 준비 대기...
+REM 4. Wait for ChromaDB server to be ready
+echo 4. Waiting for ChromaDB server to be ready...
 set /a max_attempts=30
 set /a attempt=0
 
@@ -53,101 +53,131 @@ set /a attempt=0
 set /a attempt+=1
 curl -s http://localhost:8000/api/v1/heartbeat >nul 2>&1
 if not errorlevel 1 (
-    echo    ChromaDB 서버가 준비되었습니다!
+    echo    ChromaDB server is ready!
     goto server_ready
 )
 
 if !attempt! geq !max_attempts! (
-    echo    오류: ChromaDB 서버가 시작되지 않았습니다.
-    echo    컨테이너 로그 확인: docker logs chromadb
+    echo    Error: ChromaDB server failed to start.
+    echo    Check container logs: docker logs chromadb
     exit /b 1
 )
 
-echo    ChromaDB 서버 대기 중... (!attempt!/!max_attempts!)
+echo    Waiting for ChromaDB server... (!attempt!/!max_attempts!)
 timeout /t 2 /nobreak >nul
 goto wait_loop
 
 :server_ready
 
-REM 5. 필요한 파일들이 존재하는지 확인
-echo 5. 데이터 파일 및 스크립트 확인...
+REM 5. Check if required files exist
+echo 5. Checking data files and scripts...
 
 set "SKIP_MEDICINE=false"
-set "SKIP_SENIOR=false"
+set "SKIP_SENIOR_MEDICINE=false"
+set "SKIP_SENIOR_INGREDIENT=false"
 
 if not exist "medicine_total_info.csv" (
-    echo    경고: medicine_total_info.csv 파일이 없습니다.
-    echo    의약품 정보 데이터를 건너뜁니다.
+    echo    Warning: medicine_total_info.csv file not found.
+    echo    Skipping medicine information data.
     set "SKIP_MEDICINE=true"
 ) else (
-    echo    ✓ medicine_total_info.csv 파일 확인됨
+    echo    ✓ medicine_total_info.csv file found
 )
 
 if not exist "senior_danger_medicine.csv" (
-    echo    경고: senior_danger_medicine.csv 파일이 없습니다.
-    echo    노인 위험 약물 데이터를 건너뜁니다.
-    set "SKIP_SENIOR=true"
+    echo    Warning: senior_danger_medicine.csv file not found.
+    echo    Skipping senior danger medicine data.
+    set "SKIP_SENIOR_MEDICINE=true"
 ) else (
-    echo    ✓ senior_danger_medicine.csv 파일 확인됨
+    echo    ✓ senior_danger_medicine.csv file found
+)
+
+if not exist "senior_danger_ingredient.csv" (
+    echo    Warning: senior_danger_ingredient.csv file not found.
+    echo    Skipping senior danger ingredient data.
+    set "SKIP_SENIOR_INGREDIENT=true"
+) else (
+    echo    ✓ senior_danger_ingredient.csv file found
 )
 
 if not exist "medicine_total_info_ingestor.py" (
-    echo    오류: medicine_total_info_ingestor.py 파일이 없습니다.
+    echo    Error: medicine_total_info_ingestor.py file not found.
     exit /b 1
 )
 
 if not exist "senior_danger_medicine_ingestor.py" (
-    echo    오류: senior_danger_medicine_ingestor.py 파일이 없습니다.
+    echo    Error: senior_danger_medicine_ingestor.py file not found.
     exit /b 1
 )
 
-REM 6. 의약품 정보 데이터 수집
+if not exist "senior_danger_ingredient_ingestor.py" (
+    echo    Error: senior_danger_ingredient_ingestor.py file not found.
+    exit /b 1
+)
+
+REM 6. Load medicine information data
 if "%SKIP_MEDICINE%" == "false" (
-    echo 6. 의약품 정보 데이터 수집 시작...
-    echo    python medicine_total_info_ingestor.py 실행 중...
+    echo 6. Starting medicine information data collection...
+    echo    Running python medicine_total_info_ingestor.py...
     
     python medicine_total_info_ingestor.py
     if errorlevel 1 (
-        echo    오류: 의약품 정보 데이터 수집 실패
-        echo    ChromaDB 컨테이너 로그: docker logs chromadb
+        echo    Error: Medicine information data collection failed
+        echo    ChromaDB container logs: docker logs chromadb
         exit /b 1
     )
-    echo    ✓ 의약품 정보 데이터 수집 완료
+    echo    ✓ Medicine information data collection completed
 ) else (
-    echo 6. 의약품 정보 데이터 수집 건너뜀 ^(파일 없음^)
+    echo 6. Skipping medicine information data collection ^(file not found^)
 )
 
-REM 7. 노인 위험 약물 데이터 수집
-if "%SKIP_SENIOR%" == "false" (
-    echo 7. 노인 위험 약물 데이터 수집 시작...
-    echo    python senior_danger_medicine_ingestor.py 실행 중...
+REM 7. Load senior danger medicine data
+if "%SKIP_SENIOR_MEDICINE%" == "false" (
+    echo 7. Starting senior danger medicine data collection...
+    echo    Running python senior_danger_medicine_ingestor.py...
     
     python senior_danger_medicine_ingestor.py
     if errorlevel 1 (
-        echo    오류: 노인 위험 약물 데이터 수집 실패
-        echo    ChromaDB 컨테이너 로그: docker logs chromadb
+        echo    Error: Senior danger medicine data collection failed
+        echo    ChromaDB container logs: docker logs chromadb
         exit /b 1
     )
-    echo    ✓ 노인 위험 약물 데이터 수집 완료
+    echo    ✓ Senior danger medicine data collection completed
 ) else (
-    echo 7. 노인 위험 약물 데이터 수집 건너뜀 ^(파일 없음^)
+    echo 7. Skipping senior danger medicine data collection ^(file not found^)
 )
 
-REM 8. 완료 메시지 및 상태 확인
+REM 8. Load senior danger ingredient data
+if "%SKIP_SENIOR_INGREDIENT%" == "false" (
+    echo 8. Starting senior danger ingredient data collection...
+    echo    Running python senior_danger_ingredient_ingestor.py...
+    
+    python senior_danger_ingredient_ingestor.py
+    if errorlevel 1 (
+        echo    Error: Senior danger ingredient data collection failed
+        echo    ChromaDB container logs: docker logs chromadb
+        exit /b 1
+    )
+    echo    ✓ Senior danger ingredient data collection completed
+) else (
+    echo 8. Skipping senior danger ingredient data collection ^(file not found^)
+)
+
+REM 9. Completion message and status check
 echo ==========================================
-echo   설정 완료!
+echo   Setup Complete!
 echo ==========================================
-echo ChromaDB 서버: http://localhost:8000
-echo ChromaDB 데이터 경로: %CD%\chroma_db_path
+echo ChromaDB Server: http://localhost:8000
+echo ChromaDB Data Path: %CD%\chroma_db_path
 echo.
-echo 컨테이너 상태 확인:
+echo Container Status Check:
 docker ps -f name=chromadb --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 echo.
-echo 사용 가능한 명령어:
-echo   - 컨테이너 중지: docker stop chromadb
-echo   - 컨테이너 로그 확인: docker logs chromadb
-echo   - ChromaDB API 테스트: curl http://localhost:8000/api/v1/heartbeat
+echo Available Commands:
+echo   - Stop container: docker stop chromadb
+echo   - Check container logs: docker logs chromadb
+echo   - Test ChromaDB API: curl http://localhost:8000/api/v1/heartbeat
 echo.
-echo 데이터 초기화가 완료되었습니다!
+echo Data initialization completed successfully!
 
 pause

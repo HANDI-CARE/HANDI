@@ -8,6 +8,7 @@
 - `setup_chromadb.bat` - Windows용 자동 설정 스크립트
 - `medicine_total_info_ingestor.py` - 의약품 정보 데이터 로더
 - `senior_danger_medicine_ingestor.py` - 노인 위험 약물 데이터 로더
+- `senior_danger_ingredient_ingestor.py` - 노인 위험 성분 데이터 로더
 
 ## 사용 방법
 
@@ -42,6 +43,7 @@ chmod +x setup_chromadb.sh
 6. **데이터 로드**: 
    - `medicine_total_info.csv` → `medicine_total_info` 컬렉션
    - `senior_danger_medicine.csv` → `senior_danger_medicine` 컬렉션
+   - `senior_danger_ingredient.csv` → `senior_danger_ingredient` 컬렉션
 
 ## 필요한 파일들
 
@@ -49,8 +51,10 @@ chmod +x setup_chromadb.sh
 
 - `medicine_total_info.csv` - 의약품 정보 데이터
 - `senior_danger_medicine.csv` - 노인 위험 약물 데이터
+- `senior_danger_ingredient.csv` - 노인 위험 성분 데이터
 - `medicine_total_info_ingestor.py`
 - `senior_danger_medicine_ingestor.py`
+- `senior_danger_ingredient_ingestor.py`
 
 파일이 없으면 해당 데이터 로드 과정을 건너뜁니다.
 
@@ -79,9 +83,36 @@ docker stop chromadb
 docker run -d --rm --name chromadb -p 8000:8000 -v ./chroma_db_path:/chroma/chroma -e IS_PERSISTENT=TRUE -e ANONYMIZED_TELEMETRY=TRUE chromadb/chroma:latest
 ```
 
+## API 엔드포인트
+
+### 노인 위험 약물
+- **GET** `/api/v1/senior-danger/count` - 데이터 개수 조회
+- **POST** `/api/v1/senior-danger/medicine-search` - 약물명과 용량으로 검색
+- **GET** `/api/v1/senior-danger/health` - 서비스 상태 확인
+
+### 노인 위험 성분  
+- **GET** `/api/v1/senior-danger-ingredient/count` - 성분 데이터 개수 조회
+- **POST** `/api/v1/senior-danger-ingredient/ingredient-search` - 성분명으로 검색
+- **GET** `/api/v1/senior-danger-ingredient/health` - 서비스 상태 확인
+
+성분 검색 요청 예시:
+```json
+{
+  "name": "퀴누프라민"
+}
+```
+
+## 한국어 임베딩 모델
+
+시스템은 한국어 텍스트 처리를 위해 `upskyy/bge-m3-korean` 임베딩 모델을 사용합니다:
+- 서버 시작 시 모델을 미리 로드하여 빠른 응답 시간 제공
+- 한국어 약물명 및 성분명에 대한 의미 검색 지원
+- 높은 정확도를 위해 임계값 0.9와 코사인 유사도 사용
+
 ## 주의사항
 
 - Docker가 설치되어 있고 실행 중이어야 합니다
 - Python 환경에 필요한 패키지들이 설치되어 있어야 합니다
 - 8000 포트가 사용 가능해야 합니다
 - 충분한 디스크 공간이 필요합니다 (데이터 크기에 따라)
+- 한국어 임베딩 모델은 약 1-2GB 메모리가 필요합니다

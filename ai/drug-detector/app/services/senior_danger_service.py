@@ -63,3 +63,13 @@ def get_senior_danger_collection():
         "senior_danger_medicine", 
         embedding_function=embedding_function
     )
+
+def get_senior_danger_ingredient_collection():
+    """고령자 위험 약물 성분 컬렉션 반환 (한국어 임베딩 사용)"""
+    client = get_chromadb_client()
+    embedding_function = get_korean_embedding_function()
+    
+    return client.get_collection(
+        "senior_danger_ingredient", 
+        embedding_function=embedding_function
+    )

@@ -34,6 +34,6 @@ MAX_TOKENS_DEFAULT = 512
 TEMPERATURE_DEFAULT = 0.7
 
 # 프로젝트 메타데이터
-PROJECT_NAME = "Drug Information & AI Chat API"
-VERSION = "2.0.0"
-DESCRIPTION = "약제 정보 검색 및 LLM 분석 통합 API"
+PROJECT_NAME = "RAG 기반 이미지 약품 정보 요약 서비스"
+VERSION = "1.0.0"
+DESCRIPTION = "이미지 속 약품을 RAG(검색 증강 생성) 기술로 분석하여, 복용법과 주의사항을 자동으로 요약해주는 지능형 약품 정보 서비스"
