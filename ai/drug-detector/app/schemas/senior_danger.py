@@ -9,6 +9,10 @@ class SeniorDangerSearchRequest(BaseModel):
     name: str = Field(..., description="검색할 약물명", example="자이프렉사정")
     capacity: Optional[str] = Field(None, description="용량 (선택사항)", example="2.5밀리그램")
 
+class SeniorDangerIngredientSearchRequest(BaseModel):
+    """고령자 위험 약물 성분 검색 요청"""
+    name: str = Field(..., description="검색할 성분명", example="퀴누프라민")
+
 class SeniorDangerSearchResult(BaseModel):
     """고령자 위험 약물 검색 결과"""
     id: str = Field(..., description="제품 ID")
@@ -25,11 +29,29 @@ class SeniorDangerSearchResult(BaseModel):
     급여구분: str = Field(..., description="급여구분")
     약품상세정보: str = Field(..., description="약품상세정보")
 
+class SeniorDangerIngredientSearchResult(BaseModel):
+    """고령자 위험 약물 성분 검색 결과"""
+    id: str = Field(..., description="성분 코드")
+    similarity: float = Field(..., description="성분명 유사도 점수 (0-1)")
+    final_score: float = Field(..., description="최종 점수")
+    DUR성분명: str = Field(..., description="DUR성분명")
+    DUR성분명영문: str = Field(..., description="DUR성분명영문")
+    복합제: str = Field(..., description="복합제")
+    관계성분: str = Field(..., description="관계성분")
+    금기내용: str = Field(..., description="금기내용")
+
 class SeniorDangerSearchResponse(BaseModel):
     """고령자 위험 약물 검색 응답"""
     status: str = Field(..., description="응답 상태")
     query: SeniorDangerSearchRequest = Field(..., description="검색 쿼리")
     results: List[SeniorDangerSearchResult] = Field(..., description="검색 결과 목록")
+    total_found: int = Field(..., description="찾은 결과 총 개수")
+
+class SeniorDangerIngredientSearchResponse(BaseModel):
+    """고령자 위험 약물 성분 검색 응답"""
+    status: str = Field(..., description="응답 상태")
+    query: SeniorDangerIngredientSearchRequest = Field(..., description="검색 쿼리")
+    results: List[SeniorDangerIngredientSearchResult] = Field(..., description="검색 결과 목록")
     total_found: int = Field(..., description="찾은 결과 총 개수")
 
 class SeniorDangerCountResponse(BaseModel):

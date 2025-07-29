@@ -1,40 +1,40 @@
 #!/bin/bash
 
-# ChromaDB 및 데이터 초기화 자동 설정 스크립트
-# 사용법: ./setup_chromadb.sh
+# ChromaDB and Data Initialization Auto Setup Script
+# Usage: ./setup_chromadb.sh
 
-set -e  # 오류 발생 시 스크립트 중단
+set -e  # Exit script on error
 
 echo "=========================================="
-echo "  ChromaDB 및 데이터 초기화 시작"
+echo "  ChromaDB and Data Initialization Start"
 echo "=========================================="
 
-# 스크립트가 있는 디렉토리로 이동
+# Navigate to script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-echo "현재 작업 디렉토리: $(pwd)"
+echo "Current working directory: $(pwd)"
 
-# 1. 기존 ChromaDB 컨테이너가 실행 중인지 확인하고 정리
-echo "1. 기존 ChromaDB 컨테이너 확인 및 정리..."
+# 1. Check and cleanup existing ChromaDB containers
+echo "1. Checking and cleaning up existing ChromaDB containers..."
 if docker ps -q -f name=chromadb | grep -q .; then
-    echo "   기존 ChromaDB 컨테이너를 중지합니다..."
+    echo "   Stopping existing ChromaDB container..."
     docker stop chromadb
 fi
 
 if docker ps -a -q -f name=chromadb | grep -q .; then
-    echo "   기존 ChromaDB 컨테이너를 제거합니다..."
+    echo "   Removing existing ChromaDB container..."
     docker rm chromadb
 fi
 
-# 2. ChromaDB 볼륨 디렉토리 생성
-echo "2. ChromaDB 볼륨 디렉토리 생성..."
+# 2. Create ChromaDB volume directory
+echo "2. Creating ChromaDB volume directory..."
 CHROMA_DB_PATH="./chroma_db_path"
 mkdir -p "$CHROMA_DB_PATH"
-echo "   ChromaDB 데이터 저장 경로: $(realpath $CHROMA_DB_PATH)"
+echo "   ChromaDB data storage path: $(realpath $CHROMA_DB_PATH)"
 
-# 3. ChromaDB 컨테이너 실행
-echo "3. ChromaDB 컨테이너 실행 중..."
+# 3. Run ChromaDB container
+echo "3. Starting ChromaDB container..."
 docker run -d \
     --rm \
     --name chromadb \
@@ -44,108 +44,138 @@ docker run -d \
     -e ANONYMIZED_TELEMETRY=TRUE \
     chromadb/chroma:latest
 
-echo "   ChromaDB 컨테이너가 백그라운드에서 실행되었습니다."
+echo "   ChromaDB container is running in background."
 
-# 4. ChromaDB 서버가 준비될 때까지 대기
-echo "4. ChromaDB 서버 준비 대기..."
+# 4. Wait for ChromaDB server to be ready
+echo "4. Waiting for ChromaDB server to be ready..."
 max_attempts=30
 attempt=0
 
 while [ $attempt -lt $max_attempts ]; do
     if curl -s http://localhost:8000/api/v1/heartbeat > /dev/null 2>&1; then
-        echo "   ChromaDB 서버가 준비되었습니다!"
+        echo "   ChromaDB server is ready!"
         break
     fi
     
     attempt=$((attempt + 1))
-    echo "   ChromaDB 서버 대기 중... ($attempt/$max_attempts)"
+    echo "   Waiting for ChromaDB server... ($attempt/$max_attempts)"
     sleep 2
 done
 
 if [ $attempt -eq $max_attempts ]; then
-    echo "   오류: ChromaDB 서버가 시작되지 않았습니다."
-    echo "   컨테이너 로그 확인: docker logs chromadb"
+    echo "   Error: ChromaDB server failed to start."
+    echo "   Check container logs: docker logs chromadb"
     exit 1
 fi
 
-# 5. 필요한 파일들이 존재하는지 확인
-echo "5. 데이터 파일 및 스크립트 확인..."
+# 5. Check if required files exist
+echo "5. Checking data files and scripts..."
 
-# CSV 파일 확인
+# Check CSV files
 if [ ! -f "medicine_total_info.csv" ]; then
-    echo "   경고: medicine_total_info.csv 파일이 없습니다."
-    echo "   의약품 정보 데이터를 건너뜁니다."
+    echo "   Warning: medicine_total_info.csv file not found."
+    echo "   Skipping medicine information data."
     SKIP_MEDICINE=true
 else
-    echo "   ✓ medicine_total_info.csv 파일 확인됨"
+    echo "   ✓ medicine_total_info.csv file found"
     SKIP_MEDICINE=false
 fi
 
 if [ ! -f "senior_danger_medicine.csv" ]; then
-    echo "   경고: senior_danger_medicine.csv 파일이 없습니다."
-    echo "   노인 위험 약물 데이터를 건너뜁니다."
-    SKIP_SENIOR=true
+    echo "   Warning: senior_danger_medicine.csv file not found."
+    echo "   Skipping senior danger medicine data."
+    SKIP_SENIOR_MEDICINE=true
 else
-    echo "   ✓ senior_danger_medicine.csv 파일 확인됨"
-    SKIP_SENIOR=false
+    echo "   ✓ senior_danger_medicine.csv file found"
+    SKIP_SENIOR_MEDICINE=false
 fi
 
-# Python 스크립트 파일 확인
+if [ ! -f "senior_danger_ingredient.csv" ]; then
+    echo "   Warning: senior_danger_ingredient.csv file not found."
+    echo "   Skipping senior danger ingredient data."
+    SKIP_SENIOR_INGREDIENT=true
+else
+    echo "   ✓ senior_danger_ingredient.csv file found"
+    SKIP_SENIOR_INGREDIENT=false
+fi
+
+# Check Python script files
 if [ ! -f "medicine_total_info_ingestor.py" ]; then
-    echo "   오류: medicine_total_info_ingestor.py 파일이 없습니다."
+    echo "   Error: medicine_total_info_ingestor.py file not found."
     exit 1
 fi
 
 if [ ! -f "senior_danger_medicine_ingestor.py" ]; then
-    echo "   오류: senior_danger_medicine_ingestor.py 파일이 없습니다."
+    echo "   Error: senior_danger_medicine_ingestor.py file not found."
     exit 1
 fi
 
-# 6. 의약품 정보 데이터 수집
+if [ ! -f "senior_danger_ingredient_ingestor.py" ]; then
+    echo "   Error: senior_danger_ingredient_ingestor.py file not found."
+    exit 1
+fi
+
+# 6. Load medicine information data
 if [ "$SKIP_MEDICINE" = false ]; then
-    echo "6. 의약품 정보 데이터 수집 시작..."
-    echo "   python medicine_total_info_ingestor.py 실행 중..."
+    echo "6. Starting medicine information data collection..."
+    echo "   Running python medicine_total_info_ingestor.py..."
     
     if python medicine_total_info_ingestor.py; then
-        echo "   ✓ 의약품 정보 데이터 수집 완료"
+        echo "   ✓ Medicine information data collection completed"
     else
-        echo "   오류: 의약품 정보 데이터 수집 실패"
-        echo "   ChromaDB 컨테이너 로그: docker logs chromadb"
+        echo "   Error: Medicine information data collection failed"
+        echo "   ChromaDB container logs: docker logs chromadb"
         exit 1
     fi
 else
-    echo "6. 의약품 정보 데이터 수집 건너뜀 (파일 없음)"
+    echo "6. Skipping medicine information data collection (file not found)"
 fi
 
-# 7. 노인 위험 약물 데이터 수집
-if [ "$SKIP_SENIOR" = false ]; then
-    echo "7. 노인 위험 약물 데이터 수집 시작..."
-    echo "   python senior_danger_medicine_ingestor.py 실행 중..."
+# 7. Load senior danger medicine data
+if [ "$SKIP_SENIOR_MEDICINE" = false ]; then
+    echo "7. Starting senior danger medicine data collection..."
+    echo "   Running python senior_danger_medicine_ingestor.py..."
     
     if python senior_danger_medicine_ingestor.py; then
-        echo "   ✓ 노인 위험 약물 데이터 수집 완료"
+        echo "   ✓ Senior danger medicine data collection completed"
     else
-        echo "   오류: 노인 위험 약물 데이터 수집 실패"
-        echo "   ChromaDB 컨테이너 로그: docker logs chromadb"
+        echo "   Error: Senior danger medicine data collection failed"
+        echo "   ChromaDB container logs: docker logs chromadb"
         exit 1
     fi
 else
-    echo "7. 노인 위험 약물 데이터 수집 건너뜀 (파일 없음)"
+    echo "7. Skipping senior danger medicine data collection (file not found)"
 fi
 
-# 8. 완료 메시지 및 상태 확인
+# 8. Load senior danger ingredient data
+if [ "$SKIP_SENIOR_INGREDIENT" = false ]; then
+    echo "8. Starting senior danger ingredient data collection..."
+    echo "   Running python senior_danger_ingredient_ingestor.py..."
+    
+    if python senior_danger_ingredient_ingestor.py; then
+        echo "   ✓ Senior danger ingredient data collection completed"
+    else
+        echo "   Error: Senior danger ingredient data collection failed"
+        echo "   ChromaDB container logs: docker logs chromadb"
+        exit 1
+    fi
+else
+    echo "8. Skipping senior danger ingredient data collection (file not found)"
+fi
+
+# 9. Completion message and status check
 echo "=========================================="
-echo "  설정 완료!"
+echo "  Setup Complete!"
 echo "=========================================="
-echo "ChromaDB 서버: http://localhost:8000"
-echo "ChromaDB 데이터 경로: $(realpath $CHROMA_DB_PATH)"
+echo "ChromaDB Server: http://localhost:8000"
+echo "ChromaDB Data Path: $(realpath $CHROMA_DB_PATH)"
 echo ""
-echo "컨테이너 상태 확인:"
+echo "Container Status Check:"
 docker ps -f name=chromadb --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 echo ""
-echo "사용 가능한 명령어:"
-echo "  - 컨테이너 중지: docker stop chromadb"
-echo "  - 컨테이너 로그 확인: docker logs chromadb"
-echo "  - ChromaDB API 테스트: curl http://localhost:8000/api/v1/heartbeat"
+echo "Available Commands:"
+echo "  - Stop container: docker stop chromadb"
+echo "  - Check container logs: docker logs chromadb"
+echo "  - Test ChromaDB API: curl http://localhost:8000/api/v1/heartbeat"
 echo ""
-echo "데이터 초기화가 완료되었습니다!"
+echo "Data initialization completed successfully!"
