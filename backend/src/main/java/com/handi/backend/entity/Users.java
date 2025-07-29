@@ -25,7 +25,7 @@ public class Users {
 
     // 소속기관
     @Schema(description = "소속기관")
-    private String organizationId;
+    private Integer organizationId;
 
     // email
     @Schema(description = "email")
