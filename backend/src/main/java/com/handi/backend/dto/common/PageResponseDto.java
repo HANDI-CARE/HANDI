@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.domain.Page;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +30,7 @@ public class PageResponseDto<T> {
     private PageInfo pageInfo;
 
     // Spring Data Page에서 직접 변환 (가장 자주 사용)
-    public static <T> PageResponseDto<T> success(org.springframework.data.domain.Page<T> page) {
+    public static <T> PageResponseDto<T> success(Page<T> page) {
         return new PageResponseDto<>(
                 true,
                 "목록 조회가 성공적으로 처리되었습니다.",
@@ -39,7 +40,7 @@ public class PageResponseDto<T> {
     }
 
     // 커스텀 메시지와 함께
-    public static <T> PageResponseDto<T> success(String message, org.springframework.data.domain.Page<T> page) {
+    public static <T> PageResponseDto<T> success(String message, Page<T> page) {
         return new PageResponseDto<>(
                 true,
                 message,
