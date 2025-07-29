@@ -142,6 +142,9 @@ pipeline {
                                                 rm -rf node_modules package-lock.json
                                                 npm cache clean --force
                                                 npm install --package-lock-only
+                                                # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                # 참고: https://velog.io/@dpldpl/NPM-%EC%9D%98%EC%A1%B4%EC%84%B1-%EB%AC%B8%EC%A0%9C-%ED%95%B4%EA%B2%B0-rolluprollup-linux-x64-gnu-%EC%9D%B4%EC%8A%88-%EB%AC%B8%EC%A0%9C-%ED%95%B4%EA%B2%B0
+                                                npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
                                                 sleep 10
                                             else
                                                 echo "❌ 의존성 설치 최종 실패"
@@ -500,6 +503,9 @@ pipeline {
                                                         rm -rf node_modules package-lock.json
                                                         npm cache clean --force
                                                         npm install --package-lock-only
+                                                        # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                        # 참고: https://velog.io/@dpldpl/NPM-%EC%9D%98%EC%A1%B4%EC%84%B1-%EB%AC%B8%EC%A0%9C-%ED%95%B4%EA%B2%B0-rolluprollup-linux-x64-gnu-%EC%9D%B4%EC%8A%88-%EB%AC%B8%EC%A0%9C-%ED%95%B4%EA%B2%B0
+                                                        npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
                                                         sleep 10
                                                     else
                                                         echo "❌ 의존성 설치 최종 실패"
