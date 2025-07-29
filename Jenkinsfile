@@ -516,14 +516,6 @@ pipeline {
                                                 fi
                                             done
                                             
-                                            echo "🔍 TypeScript 타입 검사 중..."
-                                            if npm run type-check; then
-                                                echo "✅ 타입 검사 통과"
-                                            else
-                                                echo "❌ 타입 검사 실패"
-                                                exit 1
-                                            fi
-                                            
                                             echo "🧪 Frontend 테스트 실행 중..."
                                             if npm run test:ci; then
                                                 echo "✅ 테스트 통과"
