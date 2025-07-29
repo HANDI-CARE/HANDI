@@ -79,6 +79,16 @@ spring:
             token-uri: https://kauth.kakao.com/oauth/token
             user-info-uri: https://kapi.kakao.com/v2/user/me
             user-name-attribute: id
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false  # 배열 형식 비활성화
+      write-date-timestamps-as-nanoseconds: false
+    deserialization:
+      read-date-timestamps-as-nanoseconds: false
+    date-format: yyyy-MM-dd  # 날짜만 표시할 때 형식
+    time-zone: Asia/Seoul
+    property-naming-strategy: SNAKE_CASE  # 필요에 따라 제거 가능
+
 
 server:
   port: 8080
@@ -87,4 +97,4 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
   api-docs:
-    path: /api-docs 
+    path: /api-docs
