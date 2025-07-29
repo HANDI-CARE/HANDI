@@ -66,24 +66,7 @@ public class SwaggerConfig {
                         new Server()
                                 .url("http://localhost:" + serverPort)
                                 .description("Local Server")
-                ))
-
-
-                // 보안 설정
-                .components(new Components()
-                        .addSecuritySchemes("Bearer Authentication",
-                                new SecurityScheme()
-                                        .type(SecurityScheme.Type.HTTP)
-                                        .scheme("bearer")
-                                        .bearerFormat("JWT")
-                                        .description("JWT 토큰을 입력하세요 (Bearer 접두사 없이)")))
-
-
-                .addSecurityItem(new SecurityRequirement()
-                        .addList("Bearer Authentication"));
-
-
-
+                ));
     }
 
 }
