@@ -134,7 +134,7 @@ pipeline {
                                         echo "🔄 의존성 설치 시도 $i/3..."
                                         # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
                                         if timeout 180 npm ci --no-optional --no-audit --progress=false &&
-                                            npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
+                                            timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
                                             echo "✅ 의존성 설치 완료"
                                             break
                                         else
@@ -496,7 +496,7 @@ pipeline {
                                                 echo "🔄 의존성 설치 시도 $i/3..."
                                                 # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
                                                 if timeout 180 npm ci --no-optional --no-audit --progress=false &&
-                                                    npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
+                                                    timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
                                                     echo "✅ 의존성 설치 완료"
                                                     break
                                                 else
