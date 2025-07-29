@@ -13,10 +13,11 @@ from app.core.config.middleware.timing import RequestTimingMiddleware
 from app.services.chromadb_service import init_chromadb
 from app.services.llm_service import init_llm_models, cleanup_llm_models
 from app.services.senior_danger_service import get_korean_embedding_function
-from app.router.drug_router import router as drug_router
+from app.router.medicine_total_router import router as medicine_total_router
 from app.router.gemma_router import router as gemma_router
 from app.router.senior_danger_router import router as senior_danger_router
 from app.router.senior_danger_ingredient_router import router as senior_danger_ingredient_router
+from app.router.medicine_detail_router import router as medicine_detail_router
 
 # 로깅 설정
 logging.basicConfig(
@@ -88,8 +89,9 @@ app.add_middleware(
 )
 
 # API 라우터 등록
-app.include_router(drug_router, prefix="/api/v1/drug", tags=["💊 Drug Detection"])
+app.include_router(medicine_total_router, prefix="/api/v1/drug", tags=["💊 Medicine Total"])
 app.include_router(gemma_router, prefix="/api/v1/llm", tags=["🤖 Gemma LLM"])
 app.include_router(senior_danger_router, tags=["⚠️ Senior Danger Medicine"])
 app.include_router(senior_danger_ingredient_router, tags=["🧪 Senior Danger Ingredient"])
+app.include_router(medicine_detail_router, prefix="/api/v1/medicine-detail", tags=["💊 Medicine Detail Info"])
 
