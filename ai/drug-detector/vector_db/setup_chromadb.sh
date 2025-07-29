@@ -81,6 +81,15 @@ else
     SKIP_MEDICINE=false
 fi
 
+if [ ! -f "medicine_detail_info.csv" ]; then
+    echo "   Warning: medicine_detail_info.csv file not found."
+    echo "   Skipping medicine detail information data."
+    SKIP_MEDICINE_DETAIL=true
+else
+    echo "   ✓ medicine_detail_info.csv file found"
+    SKIP_MEDICINE_DETAIL=false
+fi
+
 if [ ! -f "senior_danger_medicine.csv" ]; then
     echo "   Warning: senior_danger_medicine.csv file not found."
     echo "   Skipping senior danger medicine data."
@@ -102,6 +111,11 @@ fi
 # Check Python script files
 if [ ! -f "medicine_total_info_ingestor.py" ]; then
     echo "   Error: medicine_total_info_ingestor.py file not found."
+    exit 1
+fi
+
+if [ ! -f "medicine_detail_info_ingestor.py" ]; then
+    echo "   Error: medicine_detail_info_ingestor.py file not found."
     exit 1
 fi
 
@@ -131,9 +145,25 @@ else
     echo "6. Skipping medicine information data collection (file not found)"
 fi
 
-# 7. Load senior danger medicine data
+# 7. Load medicine detail information data
+if [ "$SKIP_MEDICINE_DETAIL" = false ]; then
+    echo "7. Starting medicine detail information data collection..."
+    echo "   Running python medicine_detail_info_ingestor.py..."
+    
+    if python medicine_detail_info_ingestor.py; then
+        echo "   ✓ Medicine detail information data collection completed"
+    else
+        echo "   Error: Medicine detail information data collection failed"
+        echo "   ChromaDB container logs: docker logs chromadb"
+        exit 1
+    fi
+else
+    echo "7. Skipping medicine detail information data collection (file not found)"
+fi
+
+# 8. Load senior danger medicine data
 if [ "$SKIP_SENIOR_MEDICINE" = false ]; then
-    echo "7. Starting senior danger medicine data collection..."
+    echo "8. Starting senior danger medicine data collection..."
     echo "   Running python senior_danger_medicine_ingestor.py..."
     
     if python senior_danger_medicine_ingestor.py; then
@@ -144,12 +174,12 @@ if [ "$SKIP_SENIOR_MEDICINE" = false ]; then
         exit 1
     fi
 else
-    echo "7. Skipping senior danger medicine data collection (file not found)"
+    echo "8. Skipping senior danger medicine data collection (file not found)"
 fi
 
-# 8. Load senior danger ingredient data
+# 9. Load senior danger ingredient data
 if [ "$SKIP_SENIOR_INGREDIENT" = false ]; then
-    echo "8. Starting senior danger ingredient data collection..."
+    echo "9. Starting senior danger ingredient data collection..."
     echo "   Running python senior_danger_ingredient_ingestor.py..."
     
     if python senior_danger_ingredient_ingestor.py; then
@@ -160,10 +190,10 @@ if [ "$SKIP_SENIOR_INGREDIENT" = false ]; then
         exit 1
     fi
 else
-    echo "8. Skipping senior danger ingredient data collection (file not found)"
+    echo "9. Skipping senior danger ingredient data collection (file not found)"
 fi
 
-# 9. Completion message and status check
+# 10. Completion message and status check
 echo "=========================================="
 echo "  Setup Complete!"
 echo "=========================================="
