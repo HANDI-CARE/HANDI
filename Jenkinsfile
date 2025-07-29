@@ -132,7 +132,9 @@ pipeline {
                                     # 재시도 로직 (더 짧은 타임아웃)
                                     for i in {1..3}; do
                                         echo "🔄 의존성 설치 시도 $i/3..."
-                                        if timeout 180 npm ci --no-optional --no-audit --progress=false; then
+                                        # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                        if timeout 180 npm ci --no-optional --no-audit --progress=false &&
+                                            npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
                                             echo "✅ 의존성 설치 완료"
                                             break
                                         else
@@ -143,7 +145,6 @@ pipeline {
                                                 npm cache clean --force
                                                 npm install --package-lock-only
                                                 # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
-                                                # 참고: https://velog.io/@dpldpl/NPM-%EC%9D%98%EC%A1%B4%EC%84%B1-%EB%AC%B8%EC%A0%9C-%ED%95%B4%EA%B2%B0-rolluprollup-linux-x64-gnu-%EC%9D%B4%EC%8A%88-%EB%AC%B8%EC%A0%9C-%ED%95%B4%EA%B2%B0
                                                 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
                                                 sleep 10
                                             else
@@ -493,7 +494,9 @@ pipeline {
                                             # 재시도 로직 (더 짧은 타임아웃)
                                             for i in {1..3}; do
                                                 echo "🔄 의존성 설치 시도 $i/3..."
-                                                if timeout 180 npm ci --no-optional --no-audit --progress=false; then
+                                                # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                if timeout 180 npm ci --no-optional --no-audit --progress=false &&
+                                                    npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
                                                     echo "✅ 의존성 설치 완료"
                                                     break
                                                 else
@@ -504,7 +507,6 @@ pipeline {
                                                         npm cache clean --force
                                                         npm install --package-lock-only
                                                         # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
-                                                        # 참고: https://velog.io/@dpldpl/NPM-%EC%9D%98%EC%A1%B4%EC%84%B1-%EB%AC%B8%EC%A0%9C-%ED%95%B4%EA%B2%B0-rolluprollup-linux-x64-gnu-%EC%9D%B4%EC%8A%88-%EB%AC%B8%EC%A0%9C-%ED%95%B4%EA%B2%B0
                                                         npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
                                                         sleep 10
                                                     else
