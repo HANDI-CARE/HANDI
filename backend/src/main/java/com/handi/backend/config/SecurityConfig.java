@@ -44,8 +44,9 @@ public class SecurityConfig {
 //                        // 기타 모든 요청은 인증 필요
 //                        .anyRequest().authenticated()
 
+                         .requestMatchers("/api/**").permitAll()
 
-                        
+
                         // 임시로 모든 경로 모두 허용
                         .anyRequest().permitAll()
                 )
