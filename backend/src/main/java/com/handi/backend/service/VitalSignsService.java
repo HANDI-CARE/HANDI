@@ -127,6 +127,7 @@ public class VitalSignsService {
         if(vitalSignsUpdateRequest.getTemperature() != null) vitalSigns.setTemperature(vitalSignsUpdateRequest.getTemperature());
         if(vitalSignsUpdateRequest.getHeight() != null) vitalSigns.setHeight(vitalSignsUpdateRequest.getHeight());
         if(vitalSignsUpdateRequest.getWeight() != null) vitalSigns.setWeight(vitalSignsUpdateRequest.getWeight());
+        vitalSigns.setMeasuredDate(LocalDate.now());
 
         VitalSigns existingVitalSigns = vitalSignsRepository.save(vitalSigns);
 
