@@ -8,7 +8,7 @@ pipeline {
     
     tools {
         // Node.js LTS 버전 설정
-        nodejs 'NodeJS-18_20_8'
+        nodejs 'NodeJS-22_17_1'
     }
 
     environment {
@@ -29,8 +29,6 @@ pipeline {
         // 성능 최적화 환경변수
         GRADLE_OPTS = '-Dorg.gradle.daemon=true -Dorg.gradle.parallel=true -Dorg.gradle.caching=true -Xmx2g'
         NODE_OPTIONS = '--max_old_space_size=4096'
-        DOCKER_BUILDKIT = '1'
-        BUILDKIT_PROGRESS = 'plain'
     }
 
     stages {
@@ -134,7 +132,9 @@ pipeline {
                                     # 재시도 로직 (더 짧은 타임아웃)
                                     for i in {1..3}; do
                                         echo "🔄 의존성 설치 시도 $i/3..."
-                                        if timeout 180 npm ci --no-optional --no-audit --progress=false; then
+                                        # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                        if timeout 180 npm ci --no-optional --no-audit --progress=false &&
+                                            timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
                                             echo "✅ 의존성 설치 완료"
                                             break
                                         else
@@ -144,6 +144,8 @@ pipeline {
                                                 rm -rf node_modules package-lock.json
                                                 npm cache clean --force
                                                 npm install --package-lock-only
+                                                # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
                                                 sleep 10
                                             else
                                                 echo "❌ 의존성 설치 최종 실패"
@@ -321,12 +323,10 @@ pipeline {
                                             echo "  태그: ''' + "${BUILD_TAG}" + '''"
                                             
                                             # Docker 빌드 실행
-                                            if BUILDKIT_PROGRESS=plain DOCKER_BUILDKIT=1 docker build \
-                                                --cache-from ''' + "${BE_IMAGE_NAME}" + ''':latest \
+                                            if docker build \
                                                 -f Dockerfile.prod \
                                                 --platform linux/amd64 \
                                                 -t ''' + "${BE_IMAGE_NAME}:${BUILD_TAG}" + ''' \
-                                                --build-arg BUILDKIT_INLINE_CACHE=1 \
                                                 .; then
                                                 echo "✅ Backend Docker 이미지 빌드 완료"
                                             else
@@ -494,7 +494,9 @@ pipeline {
                                             # 재시도 로직 (더 짧은 타임아웃)
                                             for i in {1..3}; do
                                                 echo "🔄 의존성 설치 시도 $i/3..."
-                                                if timeout 180 npm ci --no-optional --no-audit --progress=false; then
+                                                # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                if timeout 180 npm ci --no-optional --no-audit --progress=false &&
+                                                    timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
                                                     echo "✅ 의존성 설치 완료"
                                                     break
                                                 else
@@ -504,6 +506,8 @@ pipeline {
                                                         rm -rf node_modules package-lock.json
                                                         npm cache clean --force
                                                         npm install --package-lock-only
+                                                        # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                        npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
                                                         sleep 10
                                                     else
                                                         echo "❌ 의존성 설치 최종 실패"
