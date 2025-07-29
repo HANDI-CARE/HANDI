@@ -15,7 +15,7 @@ public class VitalSignsResponse {
     private Integer seniorId;
     private Integer systolic;
     private Integer diastolic;
-    private Integer bloodGoucose;
+    private Integer bloodGlucose;
     private BigDecimal temperature;
     private BigDecimal height;
     private BigDecimal weight;
