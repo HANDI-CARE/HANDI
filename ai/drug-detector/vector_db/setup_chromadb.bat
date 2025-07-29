@@ -73,6 +73,7 @@ REM 5. Check if required files exist
 echo 5. Checking data files and scripts...
 
 set "SKIP_MEDICINE=false"
+set "SKIP_MEDICINE_DETAIL=false"
 set "SKIP_SENIOR_MEDICINE=false"
 set "SKIP_SENIOR_INGREDIENT=false"
 
@@ -82,6 +83,14 @@ if not exist "medicine_total_info.csv" (
     set "SKIP_MEDICINE=true"
 ) else (
     echo    ✓ medicine_total_info.csv file found
+)
+
+if not exist "medicine_detail_info.csv" (
+    echo    Warning: medicine_detail_info.csv file not found.
+    echo    Skipping medicine detail information data.
+    set "SKIP_MEDICINE_DETAIL=true"
+) else (
+    echo    ✓ medicine_detail_info.csv file found
 )
 
 if not exist "senior_danger_medicine.csv" (
@@ -102,6 +111,11 @@ if not exist "senior_danger_ingredient.csv" (
 
 if not exist "medicine_total_info_ingestor.py" (
     echo    Error: medicine_total_info_ingestor.py file not found.
+    exit /b 1
+)
+
+if not exist "medicine_detail_info_ingestor.py" (
+    echo    Error: medicine_detail_info_ingestor.py file not found.
     exit /b 1
 )
 
@@ -131,9 +145,25 @@ if "%SKIP_MEDICINE%" == "false" (
     echo 6. Skipping medicine information data collection ^(file not found^)
 )
 
-REM 7. Load senior danger medicine data
+REM 7. Load medicine detail information data
+if "%SKIP_MEDICINE_DETAIL%" == "false" (
+    echo 7. Starting medicine detail information data collection...
+    echo    Running python medicine_detail_info_ingestor.py...
+    
+    python medicine_detail_info_ingestor.py
+    if errorlevel 1 (
+        echo    Error: Medicine detail information data collection failed
+        echo    ChromaDB container logs: docker logs chromadb
+        exit /b 1
+    )
+    echo    ✓ Medicine detail information data collection completed
+) else (
+    echo 7. Skipping medicine detail information data collection ^(file not found^)
+)
+
+REM 8. Load senior danger medicine data
 if "%SKIP_SENIOR_MEDICINE%" == "false" (
-    echo 7. Starting senior danger medicine data collection...
+    echo 8. Starting senior danger medicine data collection...
     echo    Running python senior_danger_medicine_ingestor.py...
     
     python senior_danger_medicine_ingestor.py
@@ -144,12 +174,12 @@ if "%SKIP_SENIOR_MEDICINE%" == "false" (
     )
     echo    ✓ Senior danger medicine data collection completed
 ) else (
-    echo 7. Skipping senior danger medicine data collection ^(file not found^)
+    echo 8. Skipping senior danger medicine data collection ^(file not found^)
 )
 
-REM 8. Load senior danger ingredient data
+REM 9. Load senior danger ingredient data
 if "%SKIP_SENIOR_INGREDIENT%" == "false" (
-    echo 8. Starting senior danger ingredient data collection...
+    echo 9. Starting senior danger ingredient data collection...
     echo    Running python senior_danger_ingredient_ingestor.py...
     
     python senior_danger_ingredient_ingestor.py
@@ -160,10 +190,10 @@ if "%SKIP_SENIOR_INGREDIENT%" == "false" (
     )
     echo    ✓ Senior danger ingredient data collection completed
 ) else (
-    echo 8. Skipping senior danger ingredient data collection ^(file not found^)
+    echo 9. Skipping senior danger ingredient data collection ^(file not found^)
 )
 
-REM 9. Completion message and status check
+REM 10. Completion message and status check
 echo ==========================================
 echo   Setup Complete!
 echo ==========================================

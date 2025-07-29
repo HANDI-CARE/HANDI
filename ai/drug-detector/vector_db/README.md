@@ -7,6 +7,7 @@
 - `setup_chromadb.sh` - Linux/Mac용 자동 설정 스크립트
 - `setup_chromadb.bat` - Windows용 자동 설정 스크립트
 - `medicine_total_info_ingestor.py` - 의약품 정보 데이터 로더
+- `medicine_detail_info_ingestor.py` - 의약품 상세 정보 데이터 로더
 - `senior_danger_medicine_ingestor.py` - 노인 위험 약물 데이터 로더
 - `senior_danger_ingredient_ingestor.py` - 노인 위험 성분 데이터 로더
 
@@ -42,6 +43,7 @@ chmod +x setup_chromadb.sh
 5. **파일 확인**: 필요한 CSV 파일과 Python 스크립트 파일 존재 여부 확인
 6. **데이터 로드**: 
    - `medicine_total_info.csv` → `medicine_total_info` 컬렉션
+   - `medicine_detail_info.csv` → `medicine_detail_info` 컬렉션
    - `senior_danger_medicine.csv` → `senior_danger_medicine` 컬렉션
    - `senior_danger_ingredient.csv` → `senior_danger_ingredient` 컬렉션
 
@@ -50,9 +52,11 @@ chmod +x setup_chromadb.sh
 스크립트 실행 전에 다음 파일들이 `vector_db` 디렉토리에 있어야 합니다:
 
 - `medicine_total_info.csv` - 의약품 정보 데이터
+- `medicine_detail_info.csv` - 의약품 상세 정보 데이터
 - `senior_danger_medicine.csv` - 노인 위험 약물 데이터
 - `senior_danger_ingredient.csv` - 노인 위험 성분 데이터
 - `medicine_total_info_ingestor.py`
+- `medicine_detail_info_ingestor.py`
 - `senior_danger_medicine_ingestor.py`
 - `senior_danger_ingredient_ingestor.py`
 
@@ -85,6 +89,11 @@ docker run -d --rm --name chromadb -p 8000:8000 -v ./chroma_db_path:/chroma/chro
 
 ## API 엔드포인트
 
+### 의약품 상세 정보
+- **GET** `/api/v1/medicine-detail/count` - 데이터 개수 조회
+- **POST** `/api/v1/medicine-detail/search` - 약물명과 용량으로 검색
+- **GET** `/api/v1/medicine-detail/health` - 서비스 상태 확인
+
 ### 노인 위험 약물
 - **GET** `/api/v1/senior-danger/count` - 데이터 개수 조회
 - **POST** `/api/v1/senior-danger/medicine-search` - 약물명과 용량으로 검색
@@ -95,12 +104,46 @@ docker run -d --rm --name chromadb -p 8000:8000 -v ./chroma_db_path:/chroma/chro
 - **POST** `/api/v1/senior-danger-ingredient/ingredient-search` - 성분명으로 검색
 - **GET** `/api/v1/senior-danger-ingredient/health` - 서비스 상태 확인
 
+검색 요청 예시:
+```json
+{
+  "name": "타가틴정",
+  "capacity": "200mg"
+}
+```
+
 성분 검색 요청 예시:
 ```json
 {
   "name": "퀴누프라민"
 }
 ```
+
+## 데이터 출처 및 정보
+
+### 1. medicine_detail_info.csv (의약품 상세 정보)
+- **출처**: [약학정보원](https://www.health.kr/main.asp)
+- **제공기관**: 식품의약품안전처
+- **내용**: 약품별 효능 및 주의사항, 복약 지도 데이터
+- **특징**: 공공데이터로 제공되는 의약품 상세 정보
+
+### 2. medicine_total_info.csv (의약품 통합 정보)
+- **출처**: [의약품 안전나라](https://nedrug.mfds.go.kr/pbp/CCBGA01/getItem?limit=10&totalPages=8&page=2&&openDataInfoSeq=11)
+- **제공기관**: 대한민국 공식 전자정부 누리집 의약품통합정보시스템
+- **데이터 세트**: 공공데이터 공개 → 의약품 낱알식별
+- **규모**: 약 25,000건의 의약품 통합 데이터
+
+### 3. senior_danger_medicine.csv (노인 위험 약물)
+- **출처**: [의약품 안전나라](https://nedrug.mfds.go.kr/pbp/CCBGA01/getItem?limit=10&totalPages=8&page=1&&openDataInfoSeq=1)
+- **제공기관**: 대한민국 공식 전자정부 누리집 의약품통합정보시스템
+- **데이터 세트**: 공공데이터 공개 → DUR유형별 성분 현황 → 노인주의
+- **규모**: 593건의 노인 주의 약물 데이터
+
+### 4. senior_danger_ingredient.csv (노인 위험 성분)
+- **출처**: [의약품 안전나라](https://nedrug.mfds.go.kr/pbp/CCBGA01/getItem?limit=10&totalPages=8&page=1&&openDataInfoSeq=2)
+- **제공기관**: 대한민국 공식 전자정부 누리집 의약품통합정보시스템
+- **데이터 세트**: 공공데이터 공개 → DUR유형별 품목 현황 → 노인주의
+- **규모**: 약 105건의 노인 주의 의약 성분 데이터
 
 ## 한국어 임베딩 모델
 

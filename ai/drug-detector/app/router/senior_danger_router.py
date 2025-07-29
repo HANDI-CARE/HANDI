@@ -5,10 +5,10 @@ from fastapi import APIRouter, HTTPException
 import re
 from typing import List
 from app.services.senior_danger_service import get_senior_danger_collection
-from app.schemas.senior_danger import (
-    SeniorDangerSearchRequest, 
-    SeniorDangerSearchResult,
-    SeniorDangerSearchResponse,
+from app.schemas.senior_danger_medicine import (
+    SeniorDangerMedicineSearchRequest,
+    SeniorDangerMedicineDto,
+    SeniorDangerMedicineSearchResponse,
     SeniorDangerCountResponse,
     SeniorDangerHealthResponse
 )
@@ -106,8 +106,8 @@ async def get_senior_danger_medicine_count():
             )
         raise HTTPException(status_code=500, detail=f"데이터 개수 조회 실패: {str(e)}")
 
-@router.post("/medicine-search", response_model=SeniorDangerSearchResponse)  
-async def search_senior_danger_medicine(request: SeniorDangerSearchRequest):
+@router.post("/medicine-search", response_model=SeniorDangerMedicineSearchResponse)  
+async def search_senior_danger_medicine(request: SeniorDangerMedicineSearchRequest):
     """
     고령자 위험 약물을 검색합니다.
     임계값 0.9 이상인 경우에만 용량으로 추가 검색을 수행하며, 가장 높은 1개의 결과만 반환합니다.
@@ -122,11 +122,9 @@ async def search_senior_danger_medicine(request: SeniorDangerSearchRequest):
         )
         
         if not results['ids'][0]:
-            return SeniorDangerSearchResponse(
-                status="no_results",
-                query=request,
-                results=[],
-                total_found=0
+            return SeniorDangerMedicineSearchResponse(
+                found=False,
+                data=None
             )
         
         # 2단계: 임계값 필터링 및 용량 매칭
@@ -153,11 +151,9 @@ async def search_senior_danger_medicine(request: SeniorDangerSearchRequest):
                 else:
                     final_score = similarity
                 
-                result = SeniorDangerSearchResult(
+                medicine_dto = SeniorDangerMedicineDto(
                     id=item_id,
-                    similarity=round(similarity, 4),
-                    dosage_score=round(dosage_score, 4),
-                    final_score=round(final_score, 4),
+                    score=round(final_score, 4),
                     품목명=metadata.get('품목명', ''),
                     상세내용=metadata.get('상세내용', ''),
                     용량=metadata.get('용량', ''),
@@ -169,26 +165,22 @@ async def search_senior_danger_medicine(request: SeniorDangerSearchRequest):
                     약품상세정보=metadata.get('약품상세정보', '')
                 )
                 
-                filtered_results.append(result)
+                filtered_results.append(medicine_dto)
         
         # 0.9 이상인 결과가 없으면
         if not filtered_results:
-            return SeniorDangerSearchResponse(
-                status="no_results",
-                query=request,
-                results=[],
-                total_found=0
+            return SeniorDangerMedicineSearchResponse(
+                found=False,
+                data=None
             )
         
         # 최종 점수로 정렬하고 가장 높은 1개만 반환
-        filtered_results.sort(key=lambda x: x.final_score, reverse=True)
-        top_result = [filtered_results[0]]  # 최고 점수 1개만
+        filtered_results.sort(key=lambda x: x.score, reverse=True)
+        top_result = filtered_results[0]  # 최고 점수 1개만
         
-        return SeniorDangerSearchResponse(
-            status="success",
-            query=request, 
-            results=top_result,
-            total_found=len(filtered_results)
+        return SeniorDangerMedicineSearchResponse(
+            found=True,
+            data=top_result
         )
         
     except Exception as e:

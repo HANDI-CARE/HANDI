@@ -89,20 +89,36 @@ chmod +x setup_chromadb.sh
 
 ### 4.2 수동 데이터 입력
 
-#### 의약품 정보 데이터 
+#### 의약품 통합 정보 데이터 
 - `medicine_total_info.csv` 파일이 `vector_db/` 디렉토리에 있어야 함
 
 ```bash
-# 의약품 정보 데이터 삽입 (약 26,000개 데이터)
+# 의약품 통합 정보 데이터 삽입 (약 25,000개 데이터)
 python vector_db/medicine_total_info_ingestor.py
+```
+
+#### 의약품 상세 정보 데이터
+- `medicine_detail_info.csv` 파일이 `vector_db/` 디렉토리에 있어야 함
+
+```bash
+# 의약품 상세 정보 데이터 삽입
+python vector_db/medicine_detail_info_ingestor.py
 ```
 
 #### 노인 위험 약물 데이터
 - `senior_danger_medicine.csv` 파일이 `vector_db/` 디렉토리에 있어야 함
 
 ```bash
-# 노인 위험 약물 데이터 삽입
+# 노인 위험 약물 데이터 삽입 (593건)
 python vector_db/senior_danger_medicine_ingestor.py
+```
+
+#### 노인 위험 성분 데이터
+- `senior_danger_ingredient.csv` 파일이 `vector_db/` 디렉토리에 있어야 함
+
+```bash
+# 노인 위험 성분 데이터 삽입 (105건)
+python vector_db/senior_danger_ingredient_ingestor.py
 ```
 
 **데이터 삽입 과정:**
@@ -122,12 +138,20 @@ python vector_db/senior_danger_medicine_ingestor.py
 ### 4.3 데이터 삽입 확인
 
 ```bash
-# 의약품 정보 데이터 개수 확인
+# 의약품 통합 정보 데이터 개수 확인
 python -c "
 import chromadb
 client = chromadb.HttpClient(host='localhost', port=8000)
 collection = client.get_collection('medicine_total_info')
-print(f'의약품 정보: {collection.count()}개 데이터')
+print(f'의약품 통합 정보: {collection.count()}개 데이터')
+"
+
+# 의약품 상세 정보 데이터 개수 확인
+python -c "
+import chromadb
+client = chromadb.HttpClient(host='localhost', port=8000)
+collection = client.get_collection('medicine_detail_info')
+print(f'의약품 상세 정보: {collection.count()}개 데이터')
 "
 
 # 노인 위험 약물 데이터 개수 확인
@@ -136,6 +160,14 @@ import chromadb
 client = chromadb.HttpClient(host='localhost', port=8000)
 collection = client.get_collection('senior_danger_medicine')
 print(f'노인 위험 약물: {collection.count()}개 데이터')
+"
+
+# 노인 위험 성분 데이터 개수 확인
+python -c "
+import chromadb
+client = chromadb.HttpClient(host='localhost', port=8000)
+collection = client.get_collection('senior_danger_ingredient')
+print(f'노인 위험 성분: {collection.count()}개 데이터')
 "
 ```
 
@@ -182,6 +214,23 @@ python app/research/demo_app.py
   }
   ```
 
+### 💊 의약품 상세 정보 (`/api/v1/medicine-detail`)
+- **URL**: `GET /api/v1/medicine-detail/health`
+- **설명**: 의약품 상세 정보 서비스 상태 및 ChromaDB 연결 확인
+
+- **URL**: `GET /api/v1/medicine-detail/count`
+- **설명**: 의약품 상세 정보 컬렉션의 전체 데이터 개수를 반환
+
+- **URL**: `POST /api/v1/medicine-detail/search`
+- **설명**: 의약품 상세 정보 검색 (임계값 0.9 이상, 최상위 1개 결과 반환)
+- **파라미터**:
+  ```json
+  {
+    "name": "타가틴정",
+    "capacity": "200mg"
+  }
+  ```
+
 ### ⚠️ 노인 위험 약물 검색 (`/api/v1/senior-danger`)
 - **URL**: `GET /api/v1/senior-danger/health`
 - **설명**: 노인 위험 약물 서비스 상태 및 ChromaDB 연결 확인
@@ -199,6 +248,22 @@ python app/research/demo_app.py
   }
   ```
 
+### 🧪 노인 위험 성분 검색 (`/api/v1/senior-danger-ingredient`)
+- **URL**: `GET /api/v1/senior-danger-ingredient/health`
+- **설명**: 노인 위험 성분 서비스 상태 및 ChromaDB 연결 확인
+
+- **URL**: `GET /api/v1/senior-danger-ingredient/count`
+- **설명**: 노인 위험 성분 컬렉션의 전체 데이터 개수를 반환
+
+- **URL**: `POST /api/v1/senior-danger-ingredient/ingredient-search`
+- **설명**: 노인에게 위험한 성분을 검색 (임계값 0.9 이상, 최상위 1개 결과 반환)
+- **파라미터**:
+  ```json
+  {
+    "name": "퀴누프라민"
+  }
+  ```
+
 ### 🤖 LLM 서비스 (`/api/v1/llm`)
 - **URL**: `GET /api/v1/llm/health`
 - **설명**: LLM 모델 상태 및 정보를 확인
@@ -208,6 +273,32 @@ python app/research/demo_app.py
 
 - **URL**: `POST /api/v1/llm/chat-stream`
 - **설명**: 스트리밍 기반 AI 채팅 기능
+
+## 데이터 출처 및 정보
+
+### 1. medicine_detail_info.csv (의약품 상세 정보)
+- **출처**: [약학정보원](https://www.health.kr/main.asp)
+- **제공기관**: 식품의약품안전처
+- **내용**: 약품별 효능 및 주의사항, 복약 지도 데이터
+- **특징**: 공공데이터로 제공되는 의약품 상세 정보
+
+### 2. medicine_total_info.csv (의약품 통합 정보)
+- **출처**: [의약품 안전나라](https://nedrug.mfds.go.kr/pbp/CCBGA01/getItem?limit=10&totalPages=8&page=2&&openDataInfoSeq=11)
+- **제공기관**: 대한민국 공식 전자정부 누리집 의약품통합정보시스템
+- **데이터 세트**: 공공데이터 공개 → 의약품 낱알식별
+- **규모**: 약 25,000건의 의약품 통합 데이터
+
+### 3. senior_danger_medicine.csv (노인 위험 약물)
+- **출처**: [의약품 안전나라](https://nedrug.mfds.go.kr/pbp/CCBGA01/getItem?limit=10&totalPages=8&page=1&&openDataInfoSeq=1)
+- **제공기관**: 대한민국 공식 전자정부 누리집 의약품통합정보시스템
+- **데이터 세트**: 공공데이터 공개 → DUR유형별 성분 현황 → 노인주의
+- **규모**: 593건의 노인 주의 약물 데이터
+
+### 4. senior_danger_ingredient.csv (노인 위험 성분)
+- **출처**: [의약품 안전나라](https://nedrug.mfds.go.kr/pbp/CCBGA01/getItem?limit=10&totalPages=8&page=1&&openDataInfoSeq=2)
+- **제공기관**: 대한민국 공식 전자정부 누리집 의약품통합정보시스템
+- **데이터 세트**: 공공데이터 공개 → DUR유형별 품목 현황 → 노인주의
+- **규모**: 약 105건의 노인 주의 의약 성분 데이터
 
 ## 주요 기능
 - 💊 **ChromaDB 약물 검색**: 유사도 기반 약물 정보 검색
@@ -345,10 +436,14 @@ print('Model downloaded successfully')
 
 ## 11. 참고사항
 
-- `medicine_total_info.csv`와 `senior_danger_medicine.csv` 파일이 `vector_db/` 디렉토리에 있어야 함
+- 다음 CSV 파일들이 `vector_db/` 디렉토리에 있어야 함:
+  - `medicine_total_info.csv` (의약품 통합 정보, 25,000건)
+  - `medicine_detail_info.csv` (의약품 상세 정보)
+  - `senior_danger_medicine.csv` (노인 위험 약물, 593건)
+  - `senior_danger_ingredient.csv` (노인 위험 성분, 105건)
 - 한국어 임베딩 모델 `upskyy/bge-m3-korean` 사용 (최초 실행 시 자동 다운로드)
 - ChromaDB는 코사인 유사도를 사용하여 벡터 검색 수행
-- 노인 위험 약물 검색은 임계값 0.9 이상에서만 결과 반환
+- 모든 검색 API는 임계값 0.9 이상에서만 결과 반환
 - 이미지 파일 크기 제한: 최대 10MB
 - 지원 이미지 형식: JPG, PNG, GIF 등
 

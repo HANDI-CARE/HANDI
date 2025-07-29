@@ -8,7 +8,7 @@ import requests
 from typing import Dict, Any, Optional, Tuple
 # from google.cloud import vision  # 필요시에만 동적으로 import
 from app.core.config.config import GOOGLE_VISION_API_KEY, DRUG_DETECTION_THRESHOLD
-from app.schemas.drug import DrugInfo
+from app.schemas.medicine_total import DrugInfo
 
 def perform_ocr_with_google_vision(image_content: bytes) -> str:
     """

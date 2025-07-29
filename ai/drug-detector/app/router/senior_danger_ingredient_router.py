@@ -4,9 +4,9 @@
 from fastapi import APIRouter, HTTPException
 from typing import List
 from app.services.senior_danger_service import get_senior_danger_ingredient_collection
-from app.schemas.senior_danger import (
+from app.schemas.senior_danger_ingredient import (
     SeniorDangerIngredientSearchRequest, 
-    SeniorDangerIngredientSearchResult,
+    SeniorDangerIngredientDto,
     SeniorDangerIngredientSearchResponse,
     SeniorDangerCountResponse,
     SeniorDangerHealthResponse
@@ -57,10 +57,8 @@ async def search_senior_danger_ingredient(request: SeniorDangerIngredientSearchR
         
         if not results['ids'][0]:
             return SeniorDangerIngredientSearchResponse(
-                status="no_results",
-                query=request,
-                results=[],
-                total_found=0
+                found=False,
+                data=None
             )
         
         # 임계값 0.9 이상 필터링
@@ -74,10 +72,9 @@ async def search_senior_danger_ingredient(request: SeniorDangerIngredientSearchR
                 metadata = results['metadatas'][0][i]
                 item_id = results['ids'][0][i]
                 
-                result = SeniorDangerIngredientSearchResult(
+                ingredient_dto = SeniorDangerIngredientDto(
                     id=item_id,
-                    similarity=round(similarity, 4),
-                    final_score=round(similarity, 4),
+                    score=round(similarity, 4),
                     DUR성분명=metadata.get('DUR성분명', ''),
                     DUR성분명영문=metadata.get('DUR성분명영문', ''),
                     복합제=metadata.get('복합제', ''),
@@ -85,26 +82,22 @@ async def search_senior_danger_ingredient(request: SeniorDangerIngredientSearchR
                     금기내용=metadata.get('금기내용', '')
                 )
                 
-                filtered_results.append(result)
+                filtered_results.append(ingredient_dto)
         
         # 0.9 이상인 결과가 없으면
         if not filtered_results:
             return SeniorDangerIngredientSearchResponse(
-                status="no_results",
-                query=request,
-                results=[],
-                total_found=0
+                found=False,
+                data=None
             )
         
         # 유사도로 정렬하고 가장 높은 1개만 반환
-        filtered_results.sort(key=lambda x: x.final_score, reverse=True)
-        top_result = [filtered_results[0]]  # 최고 점수 1개만
+        filtered_results.sort(key=lambda x: x.score, reverse=True)
+        top_result = filtered_results[0]  # 최고 점수 1개만
         
         return SeniorDangerIngredientSearchResponse(
-            status="success",
-            query=request, 
-            results=top_result,
-            total_found=len(filtered_results)
+            found=True,
+            data=top_result
         )
         
     except Exception as e:
