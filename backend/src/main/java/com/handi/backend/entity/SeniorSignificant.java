@@ -29,13 +29,17 @@ public class SeniorSignificant {
     // 내용
     private String content;
 
-    // 중요도 ( HIGH, MEDIUM, LOW )
-    @Enumerated(EnumType.STRING)
-    private Level level;
+    // 중요도 ( 1:위험 , 2: 경고,  3:안전 )
+    @Column(name = "level")
+    private Integer level;
 
     // 생성 시간
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+
+    // 삭제 여부
+    @Column(name = "isdeleted")
+    private Boolean isDeleted;
 
     // 생성 시간 default
     @PrePersist
