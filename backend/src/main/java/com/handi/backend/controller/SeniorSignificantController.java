@@ -1,6 +1,8 @@
 package com.handi.backend.controller;
 
+import com.handi.backend.dto.SeniorSignificant.CreateSeniorSignificantRequest;
 import com.handi.backend.dto.SeniorSignificant.SeniorSignificantDto;
+import com.handi.backend.dto.SeniorSignificant.SeniorSignificantRecentDto;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.entity.SeniorSignificant;
@@ -12,6 +14,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +23,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 @RestController
@@ -32,15 +37,16 @@ public class SeniorSignificantController {
     private final SeniorSignificantService seniorSignificantService;
 
     // 생성
-    @PostMapping()
+    @PostMapping("{seniorId}")
     @Operation(summary = "특이사항 생성", description = "당일 특이 사항 생성")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "생성 완료")})
     public ResponseEntity<CommonResponseDto<SeniorSignificant>> createSeniorSignificant(
-            @RequestBody SeniorSignificantDto seniorSignificantDto) {
+            @PathVariable Integer seniorId,
+            @RequestBody CreateSeniorSignificantRequest createSeniorSignificantRequest) {
 
-        log.info("특이사항 생성 요청 {}", seniorSignificantDto);
+        log.info("특이사항 생성 요청 {}", createSeniorSignificantRequest);
 
-        SeniorSignificant savedSeniorSignificant = seniorSignificantService.createSeniorSignificant(seniorSignificantDto);
+        SeniorSignificant savedSeniorSignificant = seniorSignificantService.createSeniorSignificant(seniorId, createSeniorSignificantRequest);
 
         return ResponseEntity.ok().body(CommonResponseDto.success("특이사항이 생성되었습니다.", savedSeniorSignificant));
     }
@@ -89,5 +95,22 @@ public class SeniorSignificantController {
         return ResponseEntity.ok().body(PageResponseDto.success("특정 환자의 특이사항 목록이 조회되었습니다.", seniorSignificantsPage));
     }
 
+    @GetMapping("/recent")
+    @Operation(summary = "최근 7일 위험 특이사항 조회", description = "현재 간호사 담당 환자의 특이사항 중 최근 7일의 특이사항 중 가장 위험한 1개의 특이사항을 조회한다.")
+    public ResponseEntity<CommonResponseDto<List<SeniorSignificantRecentDto>>> getRecentSeniorSignificant(HttpServletRequest request) {
+        Integer userId = (Integer) request.getAttribute("user_id");
 
+        if(userId == null) {
+            log.warn("인증되지 않은 사용자");
+            return ResponseEntity.status(401)
+                    .body(CommonResponseDto.error("로그인이 필요합니다."));
+        }
+
+        log.info("최근 7일 중 위험 특이사항 1개씩 조회 : userId={}", userId );
+
+        List<SeniorSignificantRecentDto> recentSeniorSignificant =
+                seniorSignificantService.getRecentSignificant(userId);
+
+        return ResponseEntity.ok().body(CommonResponseDto.success("최근 환자별 특이사항 조회 완료", recentSeniorSignificant));
+    }
 }

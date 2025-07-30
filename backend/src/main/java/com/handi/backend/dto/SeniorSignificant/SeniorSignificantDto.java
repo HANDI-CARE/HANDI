@@ -12,9 +12,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SeniorSignificantDto {
-    private Integer seniorId;
+    private String seniorName;
     private String content;
     private Integer level;
     private LocalDateTime createdAt;
-    private boolean isDeleted;
 }
