@@ -1,6 +1,7 @@
 package com.handi.backend.entity;
 
 import com.handi.backend.enums.Gender;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -20,6 +21,10 @@ public class Seniors {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
+    // 소속기관
+    @Schema(description = "소속기관")
+    private Integer organizationId;
 
     // 환자이름
     @Column(nullable = false)

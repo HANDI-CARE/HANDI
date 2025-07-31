@@ -57,6 +57,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (accessToken != null && jwtTokenProvider.validateToken(accessToken)) {
                 // Access Token이 유효한 경우 - 인증 성공
                 log.debug("Access Token 유효 - 인증 성공");
+                
+                // request 에 accessToken 저장
                 setAuthenticationContext(request, accessToken);
                 filterChain.doFilter(request, response);
                 return;

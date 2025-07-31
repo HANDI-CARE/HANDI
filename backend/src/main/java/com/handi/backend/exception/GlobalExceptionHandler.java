@@ -1,0 +1,173 @@
+package com.handi.backend.exception;
+
+import com.handi.backend.dto.common.CommonResponseDto;
+import com.handi.backend.dto.common.PageResponseDto;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.ConstraintViolation;
+
+/**
+ * 예외 핸들러
+ */
+@Slf4j
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    /**
+     * Not Found 핸들러
+     *
+     * @param e       NotFoundException
+     * @param request 요청 타입을 찾기 위한 매개 변수
+     */
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<?> handleNotFound(NotFoundException e, WebRequest request) {
+        log.warn("[NotFoundException] {}", e.getMessage());
+
+        String errorMessage = getErrorMessage(e.getMessage(), "요청한 리소스를 찾을 수 없습니다");
+
+        if (isPageRequest(request)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                                 .body(PageResponseDto.error(errorMessage));
+        }
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                             .body(CommonResponseDto.error(errorMessage));
+    }
+
+    /**
+     * 유효성 검증 에러 핸들러
+     * MethodArgumentNotValidException -> `@Valid` 검증이 실패했을 때 자동으로 발생하는 예외
+     *
+     * @param e       MethodArgumentNotValidException
+     * @param request 요청 타입을 찾기 위한 매개 변수
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<?> handleValidationErrors(MethodArgumentNotValidException e, WebRequest request) {
+        log.warn("[MethodArgumentNotValidException] {}", e.getMessage());
+
+        BindingResult bindingResult = e.getBindingResult();
+        StringBuilder errorMessages = new StringBuilder();
+
+        for (FieldError fieldError : bindingResult.getFieldErrors()) {
+            if (!errorMessages.isEmpty()) {
+                errorMessages.append(", ");
+            }
+            errorMessages.append(fieldError.getDefaultMessage());
+        }
+
+        String errorMessage = getErrorMessage(errorMessages.toString(), "유효성 검사에 실패했습니다");
+
+        if (isPageRequest(request)) {
+            return ResponseEntity.badRequest()
+                                 .body(PageResponseDto.error(errorMessage));
+        }
+
+        return ResponseEntity.badRequest()
+                             .body(CommonResponseDto.error(errorMessage));
+    }
+
+    /**
+     * PathVariable, RequestParam 검증 에러 핸들러
+     * ConstraintViolationException -> @Min, @Max 등 검증이 실패했을 때 발생하는 예외
+     *
+     * @param e       ConstraintViolationException
+     * @param request 요청 타입을 찾기 위한 매개 변수
+     */
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<?> handleConstraintViolation(ConstraintViolationException e, WebRequest request) {
+        log.warn("[ConstraintViolationException] {}", e.getMessage());
+
+        StringBuilder errorMessages = new StringBuilder();
+        for (ConstraintViolation<?> violation : e.getConstraintViolations()) {
+            if (!errorMessages.isEmpty()) {
+                errorMessages.append(", ");
+            }
+            errorMessages.append(violation.getMessage());
+        }
+
+        String errorMessage = getErrorMessage(errorMessages.toString(), "요청 파라미터가 올바르지 않습니다");
+
+        if (isPageRequest(request)) {
+            return ResponseEntity.badRequest()
+                                 .body(PageResponseDto.error(errorMessage));
+        }
+
+        return ResponseEntity.badRequest()
+                             .body(CommonResponseDto.error(errorMessage));
+    }
+
+    /**
+     * Bad Request 핸들러
+     *
+     * @param e       IllegalArgumentException
+     * @param request 요청 타입을 찾기 위한 매개 변수
+     */
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<?> handleBadRequest(IllegalArgumentException e, WebRequest request) {
+        log.warn("[IllegalArgumentException] {}", e.getMessage());
+
+        String errorMessage = getErrorMessage(e.getMessage(), "잘못된 요청입니다");
+
+        if (isPageRequest(request)) {
+            return ResponseEntity.badRequest()
+                                 .body(PageResponseDto.error(errorMessage));
+        }
+
+        return ResponseEntity.badRequest()
+                             .body(CommonResponseDto.error(errorMessage));
+    }
+
+
+    /**
+     * Internal Server Error 핸들러
+     *
+     * @param e       Exception
+     * @param request 요청 타입을 찾기 위한 매개 변수
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<?> handleInternalServerError(Exception e, WebRequest request) {
+        log.error("[Exception] {}", e.getMessage(), e);
+
+        String errorMessage = getErrorMessage(e.getMessage(), "서버 내부 오류가 발생했습니다");
+
+        if (isPageRequest(request)) {
+            return ResponseEntity.internalServerError()
+                                 .body(PageResponseDto.error(errorMessage));
+        }
+
+        return ResponseEntity.internalServerError()
+                             .body(CommonResponseDto.error(errorMessage));
+    }
+
+    /**
+     * 페이지 요청인지 체크
+     *
+     * @param request WebRequest
+     * @return boolean
+     */
+    private boolean isPageRequest(WebRequest request) {
+        String uri = request.getDescription(false);
+        return uri.contains("page=") || uri.contains("size=") || uri.contains("/list");
+    }
+
+    /**
+     * 순수 에러 메시지 추출
+     *
+     * @param exceptionMessage 예외 메시지
+     * @param defaultMessage   기본 메시지
+     * @return message
+     */
+    private String getErrorMessage(String exceptionMessage, String defaultMessage) {
+        return (exceptionMessage != null && !exceptionMessage.trim().isEmpty())
+                ? exceptionMessage
+                : defaultMessage;
+    }
+}

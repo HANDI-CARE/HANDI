@@ -164,7 +164,8 @@ public class NotificationScheduleService {
     // 투약 알림 시간 찾기
     private void checkMedicationTimings(Users employee, Seniors senior, MedicationSchedules schedule, LocalTime now, LocalDate today) {
         // 해당 환자의 소속 기관 정보 조회 ( 식사 시간 맞추기 )
-        Organizations organization = organizationsRepository.findById(Integer.parseInt(employee.getOrganizationId())).orElse(null);
+        if (employee.getOrganizationId() == null) return;
+        Organizations organization = organizationsRepository.findById(employee.getOrganizationId()).orElse(null);
         if (organization == null) return;
 
         // 각 투약 시간대별로 확인
