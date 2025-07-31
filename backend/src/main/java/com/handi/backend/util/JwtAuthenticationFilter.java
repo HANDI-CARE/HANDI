@@ -32,7 +32,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/oauth2",
             "/auth/refresh",
             "/error",
-            "/api/v1"
+            "/api/v1",
+            "/api"
     );
 
     @Override
