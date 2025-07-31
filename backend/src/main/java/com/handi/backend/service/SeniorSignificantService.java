@@ -93,18 +93,17 @@ public class SeniorSignificantService {
 
         log.info("조회 기간 : {} ~ {}", startDate, endDate);
 
-        List<SeniorSignificant> recentSignificants = seniorSignificantRepository.findBySeniorIdInAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(seniorIds, startDate, endDate);
+        List<SeniorSignificant> seniorSignificants = seniorSignificantRepository.findBySeniorIdInAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(seniorIds, startDate, endDate);
 
-        log.info("조회된 특이사항 수 : {}", recentSignificants.size());
+        log.info("조회된 특이사항 수 : {}", seniorSignificants.size());
 
 
         // 환자 이름까지 넣기 위해서 새로운 List 생성
         List<SeniorSignificantRecentDto> result = new ArrayList<>();
 
-        for (SeniorSignificant seniorSignificant : recentSignificants) {
+        for (SeniorSignificant seniorSignificant : seniorSignificants) {
             SeniorSignificantRecentDto now = new SeniorSignificantRecentDto();
-            now.setSeniorId(seniorSignificant.getSenior().getId());
-            now.setSeniorName(seniorSignificant.getSenior().getName());
+            now.setSenior(seniorSignificant.getSenior());
             now.setLevel(seniorSignificant.getLevel());
             now.setCreatedAt(seniorSignificant.getCreatedAt());
             now.setContent(seniorSignificant.getContent());

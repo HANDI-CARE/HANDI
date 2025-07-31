@@ -1,5 +1,6 @@
 package com.handi.backend.dto.SeniorSignificant;
 
+import com.handi.backend.entity.Seniors;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,9 +15,7 @@ import java.time.LocalDateTime;
 public class SeniorSignificantRecentDto {
     private Integer significantId;
 
-    private Integer seniorId;
-
-    private String seniorName;
+    private Seniors senior;
 
     private String content;
 
