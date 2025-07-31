@@ -52,14 +52,15 @@ public class SecurityConfig {
                 )
                 
                 // JWT 인증 필터 추가
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                
-                .oauth2Login(oauth2 -> oauth2
-                        .loginPage("/login")
-                        .userInfoEndpoint(userInfo ->
-                                userInfo.userService(customOAuth2UserService))
-                        .successHandler(customSuccessHandler)
-                );
+//                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+//
+//                .oauth2Login(oauth2 -> oauth2
+//                        .loginPage("/login")
+//                        .userInfoEndpoint(userInfo ->
+//                                userInfo.userService(customOAuth2UserService))
+//                        .successHandler(customSuccessHandler)
+//                )
+        ;
 
         return http.build();
     }
