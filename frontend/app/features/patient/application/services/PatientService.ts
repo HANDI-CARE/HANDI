@@ -1,9 +1,12 @@
 import { PatientMapper } from '../mappers/PatientMapper'
-import type { Patient, HealthRecord, ConsultationSchedule } from '../../domain/Patient'
+import type { Patient, HealthRecord, ConsultationSchedule, PatientData, HospitalScheduleData, ConsultationScheduleData } from '../../domain/Patient'
 import type {
   CreatePatientRequestDto,
   UpdatePatientRequestDto,
-  CreateHealthRecordRequestDto
+  CreateHealthRecordRequestDto,
+  PatientDataDto,
+  HospitalScheduleDataDto,
+  ConsultationScheduleDataDto
 } from '../../infrastructure/dto/PatientDto'
 import { patientApi } from '../../infrastructure/api/patientApi'
 
@@ -23,6 +26,218 @@ export class PatientService {
   
   // 생성자를 private으로 만들어 외부에서 new로 생성 불가
   private constructor() {}
+
+  /**
+   * 대시보드용 환자 데이터 조회
+   */
+  async getPatientDataForDashboard(nurseId: string): Promise<PatientData[]> {
+    // Mock nurse ID인 경우 바로 mock 데이터 반환
+    if (nurseId === 'mock-nurse-id') {
+      return this.getMockPatientData()
+    }
+    
+    try {
+      const response = await patientApi.getPatientDataForDashboard(nurseId)
+      return response.map(dto => this.mapDtoToEntity(dto))
+    } catch (error) {
+      console.warn('Patient dashboard API not available, using mock data')
+      return this.getMockPatientData()
+    }
+  }
+
+  /**
+   * 대시보드용 병원 일정 데이터 조회
+   */
+  async getHospitalScheduleDataForDashboard(nurseId: string): Promise<HospitalScheduleData[]> {
+    // Mock nurse ID인 경우 바로 mock 데이터 반환
+    if (nurseId === 'mock-nurse-id') {
+      return this.getMockHospitalScheduleData()
+    }
+    
+    try {
+      const response = await patientApi.getHospitalScheduleDataForDashboard(nurseId)
+      return response.map(dto => this.mapHospitalScheduleDtoToEntity(dto))
+    } catch (error) {
+      console.warn('Hospital schedule dashboard API not available, using mock data')
+      return this.getMockHospitalScheduleData()
+    }
+  }
+
+  /**
+   * 대시보드용 상담 일정 데이터 조회
+   */
+  async getConsultationScheduleData(nurseId: string): Promise<ConsultationScheduleData[]> {
+    // Mock nurse ID인 경우 바로 mock 데이터 반환
+    if (nurseId === 'mock-nurse-id') {
+      return this.getMockConsultationScheduleData()
+    }
+    
+    try {
+      const response = await patientApi.getConsultationScheduleData(nurseId)
+      return response.map(dto => this.mapConsultationScheduleDtoToEntity(dto))
+    } catch (error) {
+      console.warn('Consultation schedule dashboard API not available, using mock data')
+      return this.getMockConsultationScheduleData()
+    }
+  }
+
+  /**
+   * Mock 환자 데이터 반환
+   */
+  private getMockPatientData(): PatientData[] {
+    const mockPatientData: PatientDataDto[] = [
+      {
+        id: '1',
+        name: '김환자',
+        age: 65,
+        diagnosis: '당뇨 관리',
+        last_visit: '2025-01-02',
+        status: '위험',
+        note: '최근 혈당 수치가 높아 주의가 필요합니다.'
+      },
+      {
+        id: '2',
+        name: '이할머니',
+        age: 78,
+        diagnosis: '관절염 관리',
+        last_visit: '2025-01-01',
+        status: '주의',
+        note: '관절 통증이 심해져서 약물 조정이 필요합니다.'
+      },
+      {
+        id: '3',
+        name: '박할아버지',
+        age: 72,
+        diagnosis: '심장병 관리',
+        last_visit: '2024-12-30',
+        status: '양호',
+        note: '혈압이 안정적으로 유지되고 있습니다.'
+      },
+      {
+        id: '4',
+        name: '최환자',
+        age: 58,
+        diagnosis: '천식 관리',
+        last_visit: '2024-12-29',
+        status: '주의',
+        note: '기침이 심해져서 흡입기 사용법을 재교육했습니다.'
+      },
+      {
+        id: '5',
+        name: '정환자',
+        age: 45,
+        diagnosis: '비만 관리',
+        last_visit: '2024-12-28',
+        status: '양호',
+        note: '체중 감량이 순조롭게 진행되고 있습니다.'
+      }
+    ]
+    
+    return mockPatientData.map(dto => this.mapDtoToEntity(dto))
+  }
+
+  /**
+   * Mock 병원 일정 데이터 반환
+   */
+  private getMockHospitalScheduleData(): HospitalScheduleData[] {
+    const mockHospitalScheduleData: HospitalScheduleDataDto[] = [
+      {
+        id: '1',
+        patient_name: '김할머니',
+        hospital: '서울대병원',
+        department: '내분비내과',
+        date_time: '2024-01-15 14:00'
+      },
+      {
+        id: '2',
+        patient_name: '박할아버지',
+        hospital: '연세대병원',
+        department: '심장내과',
+        date_time: '2024-01-15 16:00'
+      },
+      {
+        id: '3',
+        patient_name: '이할머니',
+        hospital: '삼성서울병원',
+        department: '정형외과',
+        date_time: '2024-01-16 10:00'
+      }
+    ]
+    
+    return mockHospitalScheduleData.map(dto => this.mapHospitalScheduleDtoToEntity(dto))
+  }
+
+  /**
+   * Mock 상담 일정 데이터 반환
+   */
+  private getMockConsultationScheduleData(): ConsultationScheduleData[] {
+    const mockConsultationScheduleData: ConsultationScheduleDataDto[] = [
+      {
+        id: '1',
+        patient_name: '김할머니',
+        topic: '당뇨 관리',
+        guardian: '김아들',
+        date_time: '2024-01-15 10:00'
+      },
+      {
+        id: '2',
+        patient_name: '박할아버지',
+        topic: '혈압 관리',
+        guardian: '박딸',
+        date_time: '2024-01-15 14:00'
+      },
+      {
+        id: '3',
+        patient_name: '이할머니',
+        topic: '관절염 관리',
+        guardian: '이아들',
+        date_time: '2024-01-16 11:00'
+      }
+    ]
+    
+    return mockConsultationScheduleData.map(dto => this.mapConsultationScheduleDtoToEntity(dto))
+  }
+
+  /**
+   * DTO를 Entity로 변환
+   */
+  private mapDtoToEntity(dto: PatientDataDto): PatientData {
+    return {
+      id: dto.id,
+      name: dto.name,
+      age: dto.age,
+      diagnosis: dto.diagnosis,
+      lastVisit: dto.last_visit,
+      status: dto.status,
+      note: dto.note
+    }
+  }
+
+  /**
+   * 병원 일정 DTO를 Entity로 변환
+   */
+  private mapHospitalScheduleDtoToEntity(dto: HospitalScheduleDataDto): HospitalScheduleData {
+    return {
+      id: dto.id,
+      patientName: dto.patient_name,
+      hospital: dto.hospital,
+      department: dto.department,
+      dateTime: dto.date_time
+    }
+  }
+
+  /**
+   * 상담 일정 DTO를 Entity로 변환
+   */
+  private mapConsultationScheduleDtoToEntity(dto: ConsultationScheduleDataDto): ConsultationScheduleData {
+    return {
+      id: dto.id,
+      patientName: dto.patient_name,
+      topic: dto.topic,
+      guardian: dto.guardian,
+      dateTime: dto.date_time
+    }
+  }
 
   /**
    * 환자 목록 조회
@@ -58,6 +273,7 @@ export class PatientService {
       // API가 없는 경우 목업 데이터 반환
       console.warn('Patients API not available, using mock data')
       
+      // 여기는 어디에 활용되는 목업인지 모르겠음
       const mockPatients: any[] = [
         {
           id: '1',
@@ -94,12 +310,40 @@ export class PatientService {
           gender: 'male',
           phone_number: '010-5555-1234',
           address: '서울시 송파구',
-          nurse_id: 'nurse-2',
+          nurse_id: 'nurse-user-1',
           created_at: new Date('2024-01-08').toISOString(),
           updated_at: new Date('2024-01-19').toISOString(),
           emergency_contact: '010-5555-9999',
           medical_history: ['심장병'],
           allergies: ['아스피린']
+        },
+        {
+          id: '4',
+          name: '최환자',
+          age: 58,
+          gender: 'female',
+          phone_number: '010-7777-8888',
+          address: '서울시 마포구',
+          nurse_id: 'nurse-user-1',
+          created_at: new Date('2024-01-12').toISOString(),
+          updated_at: new Date('2024-01-21').toISOString(),
+          emergency_contact: '010-7777-1111',
+          medical_history: ['천식'],
+          allergies: ['황사']
+        },
+        {
+          id: '5',
+          name: '정환자',
+          age: 45,
+          gender: 'male',
+          phone_number: '010-9999-0000',
+          address: '서울시 영등포구',
+          nurse_id: 'nurse-user-1',
+          created_at: new Date('2024-01-05').toISOString(),
+          updated_at: new Date('2024-01-17').toISOString(),
+          emergency_contact: '010-9999-2222',
+          medical_history: ['비만'],
+          allergies: []
         }
       ]
 
@@ -140,21 +384,83 @@ export class PatientService {
       // API가 없는 경우 목업 데이터 반환
       console.warn('Patient API not available, using mock data')
       
-      const mockPatient: any = {
-        id: patientId,
-        name: '김환자',
-        age: 65,
-        gender: 'male',
-        phone_number: '010-1234-5678',
-        address: '서울시 강남구 테헤란로 123',
-        nurse_id: 'nurse-user-1',
-        created_at: new Date('2024-01-15').toISOString(),
-        updated_at: new Date('2024-01-20').toISOString(),
-        emergency_contact: '010-1234-9999',
-        medical_history: ['고혈압', '당뇨'],
-        allergies: ['페니실린']
-      }
+      // patientId에 따라 다른 mock 데이터 반환
+      const mockPatients: any[] = [
+        {
+          id: '1',
+          name: '김환자',
+          age: 65,
+          gender: 'male',
+          phone_number: '010-1234-5678',
+          address: '서울시 강남구 테헤란로 123',
+          nurse_id: 'nurse-user-1',
+          created_at: new Date('2024-01-15').toISOString(),
+          updated_at: new Date('2024-01-20').toISOString(),
+          emergency_contact: '010-1234-9999',
+          medical_history: ['고혈압', '당뇨'],
+          allergies: ['페니실린']
+        },
+        {
+          id: '2',
+          name: '이할머니',
+          age: 78,
+          gender: 'female',
+          phone_number: '010-9876-5432',
+          address: '서울시 서초구 서초대로 456',
+          nurse_id: 'nurse-user-1',
+          created_at: new Date('2024-01-10').toISOString(),
+          updated_at: new Date('2024-01-18').toISOString(),
+          emergency_contact: '010-9876-1111',
+          medical_history: ['관절염'],
+          allergies: []
+        },
+        {
+          id: '3',
+          name: '박할아버지',
+          age: 72,
+          gender: 'male',
+          phone_number: '010-5555-1234',
+          address: '서울시 송파구 올림픽로 789',
+          nurse_id: 'nurse-user-1',
+          created_at: new Date('2024-01-08').toISOString(),
+          updated_at: new Date('2024-01-19').toISOString(),
+          emergency_contact: '010-5555-9999',
+          medical_history: ['심장병'],
+          allergies: ['아스피린']
+        },
+        {
+          id: '4',
+          name: '최환자',
+          age: 58,
+          gender: 'female',
+          phone_number: '010-7777-8888',
+          address: '서울시 마포구 와우산로 321',
+          nurse_id: 'nurse-user-1',
+          created_at: new Date('2024-01-12').toISOString(),
+          updated_at: new Date('2024-01-21').toISOString(),
+          emergency_contact: '010-7777-1111',
+          medical_history: ['천식'],
+          allergies: ['황사']
+        },
+        {
+          id: '5',
+          name: '정환자',
+          age: 45,
+          gender: 'male',
+          phone_number: '010-9999-0000',
+          address: '서울시 영등포구 여의대로 654',
+          nurse_id: 'nurse-user-1',
+          created_at: new Date('2024-01-05').toISOString(),
+          updated_at: new Date('2024-01-17').toISOString(),
+          emergency_contact: '010-9999-2222',
+          medical_history: ['비만'],
+          allergies: []
+        }
+      ]
 
+      // patientId에 해당하는 환자 찾기
+      const mockPatient = mockPatients.find(p => p.id === patientId) || mockPatients[0]
+      
       return PatientMapper.toEntity(mockPatient)
     }
   }

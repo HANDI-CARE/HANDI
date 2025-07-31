@@ -5,6 +5,42 @@ import type { CreatePatientRequestDto, UpdatePatientRequestDto, CreateHealthReco
 const patientService = PatientService.getInstance()
 
 /**
+ * 대시보드용 환자 데이터 조회 훅
+ */
+export const usePatientDataForDashboard = (nurseId?: string) => {
+  return useQuery({
+    queryKey: ['patientDataForDashboard', nurseId],
+    queryFn: () => patientService.getPatientDataForDashboard(nurseId || 'mock-nurse-id'),
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  })
+}
+
+/**
+ * 대시보드용 병원 일정 데이터 조회 훅
+ */
+export const useHospitalScheduleDataForDashboard = (nurseId?: string) => {
+  return useQuery({
+    queryKey: ['hospitalScheduleDataForDashboard', nurseId],
+    queryFn: () => patientService.getHospitalScheduleDataForDashboard(nurseId || 'mock-nurse-id'),
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  })
+}
+
+/**
+ * 대시보드용 상담 일정 데이터 조회 훅
+ */
+export const useConsultationScheduleData = (nurseId?: string) => {
+  return useQuery({
+    queryKey: ['consultationScheduleData', nurseId],
+    queryFn: () => patientService.getConsultationScheduleData(nurseId || 'mock-nurse-id'),
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  })
+}
+
+/**
  * 환자 목록 조회 훅
  */
 export const usePatients = (filters?: {

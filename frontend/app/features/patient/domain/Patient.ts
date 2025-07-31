@@ -4,6 +4,35 @@ import type {
   ConsultationScheduleResponseDto 
 } from '../infrastructure/dto/PatientDto'
 
+// 환자 데이터 타입
+export interface PatientData {
+  id: string;
+  name: string;
+  age: number;
+  diagnosis: string;
+  lastVisit: string;
+  status: '위험' | '주의' | '양호';
+  note: string;
+}
+
+// 병원 일정 데이터 타입
+export interface HospitalScheduleData {
+  id: string;
+  patientName: string;
+  hospital: string;
+  department: string;
+  dateTime: string;
+}
+
+// 상담 일정 데이터 타입
+export interface ConsultationScheduleData {
+  id: string;
+  patientName: string;
+  topic: string;
+  guardian: string;
+  dateTime: string;
+}
+
 export interface Patient {
   id: string
   name: string

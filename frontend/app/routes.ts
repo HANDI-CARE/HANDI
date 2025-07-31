@@ -7,6 +7,8 @@ export default [
   // 간호사 모드 라우트
   route("nurse/dashboard", "presentation/pages/nurse/Dashboard.tsx"),
   route("nurse/consultation", "presentation/pages/nurse/Consultation.tsx"),
+  route("nurse/consultation-schedules", "presentation/pages/nurse/ConsultationSchedules.tsx"),
+  route("nurse/hospital-schedules", "presentation/pages/nurse/HospitalSchedules.tsx"),
   route("nurse/patients", "presentation/pages/nurse/Patients.tsx"),
   route("nurse/patients/:id", "presentation/pages/nurse/PatientDetail.tsx"),
   route("nurse/video-call", "presentation/pages/nurse/VideoCall.tsx"),

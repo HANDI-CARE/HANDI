@@ -14,6 +14,35 @@ export interface PatientResponseDto {
   allergies?: string[]
 }
 
+// 대시보드용 환자 데이터 DTO
+export interface PatientDataDto {
+  id: string
+  name: string
+  age: number
+  diagnosis: string
+  last_visit: string
+  status: '위험' | '주의' | '양호'
+  note: string
+}
+
+// 대시보드용 병원 일정 DTO
+export interface HospitalScheduleDataDto {
+  id: string
+  patient_name: string
+  hospital: string
+  department: string
+  date_time: string
+}
+
+// 대시보드용 상담 일정 DTO
+export interface ConsultationScheduleDataDto {
+  id: string
+  patient_name: string
+  topic: string
+  guardian: string
+  date_time: string
+}
+
 // 환자 생성 요청 DTO
 export interface CreatePatientRequestDto {
   name: string
