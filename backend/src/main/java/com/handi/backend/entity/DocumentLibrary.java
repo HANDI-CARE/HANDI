@@ -36,4 +36,8 @@ public class DocumentLibrary {
     // 업르드 시간
     @Column(name = "uploaded_at")
     private LocalDateTime uploadedAt;
+    
+    // 삭제여부
+    @Column(name = "isDeleted")
+    private Boolean isDeleted;
 }
