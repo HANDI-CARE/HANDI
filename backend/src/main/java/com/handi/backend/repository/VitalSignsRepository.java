@@ -2,6 +2,12 @@ package com.handi.backend.repository;
 
 import com.handi.backend.entity.VitalSigns;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDate;
 
 public interface VitalSignsRepository extends JpaRepository<VitalSigns, Integer> {
+    @Query("SELECT v FROM VitalSigns v WHERE v.senior.id = :seniorId AND v.measuredDate = :measuredDate")
+    VitalSigns findBySeniorIdAndMeasuredDate(@Param("seniorId") Integer seniorId, @Param("measuredDate") LocalDate measuredDate);
 }

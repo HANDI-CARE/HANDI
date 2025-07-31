@@ -44,21 +44,23 @@ public class SecurityConfig {
 //                        // 기타 모든 요청은 인증 필요
 //                        .anyRequest().authenticated()
 
+                         .requestMatchers("/api/**").permitAll()
 
-                        
+
                         // 임시로 모든 경로 모두 허용
                         .anyRequest().permitAll()
                 )
                 
                 // JWT 인증 필터 추가
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                
-                .oauth2Login(oauth2 -> oauth2
-                        .loginPage("/login")
-                        .userInfoEndpoint(userInfo ->
-                                userInfo.userService(customOAuth2UserService))
-                        .successHandler(customSuccessHandler)
-                );
+//                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+//
+//                .oauth2Login(oauth2 -> oauth2
+//                        .loginPage("/login")
+//                        .userInfoEndpoint(userInfo ->
+//                                userInfo.userService(customOAuth2UserService))
+//                        .successHandler(customSuccessHandler)
+//                )
+        ;
 
         return http.build();
     }
