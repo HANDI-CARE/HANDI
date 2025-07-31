@@ -9,9 +9,5 @@ import java.time.LocalDate;
 
 public interface VitalSignsRepository extends JpaRepository<VitalSigns, Integer> {
     @Query("SELECT v FROM VitalSigns v WHERE v.senior.id = :seniorId AND v.measuredDate = :measuredDate")
-    VitalSigns findBySeniorIdAndMeasuredDate(@Param("seniorId") Integer seniorId,
-                                                       @Param("measuredDate") LocalDate measuredDate);
-
-
-
+    VitalSigns findBySeniorIdAndMeasuredDate(@Param("seniorId") Integer seniorId, @Param("measuredDate") LocalDate measuredDate);
 }
