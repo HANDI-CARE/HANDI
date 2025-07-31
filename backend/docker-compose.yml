@@ -48,6 +48,21 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  minio:
+    image: minio/minio:latest
+    container_name: minio-storage
+    ports:
+      - "9000:9000"  # REST API 호출용
+      - "9001:9001"  # 브라우저 GUI 확인용
+    environment:
+      MINIO_ROOT_USER: handi
+      MINIO_ROOT_PASSWORD: handi123
+      MINIO_CONSOLE_ADDRESS: ":9001"
+    command: server /data --console-address  # server로 실행 -> /data 에 저장
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
+
 volumes:
   redis_data:
   postgres_data:
