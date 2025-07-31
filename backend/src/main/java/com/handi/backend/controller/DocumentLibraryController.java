@@ -2,6 +2,7 @@ package com.handi.backend.controller;
 
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
+import com.handi.backend.dto.documentLibrary.DocumentResponseDto;
 import com.handi.backend.entity.DocumentLibrary;
 import com.handi.backend.enums.SortDirection;
 import com.handi.backend.service.DocumentLibraryService;
@@ -17,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -59,6 +61,19 @@ public class DocumentLibraryController {
         return ResponseEntity.ok().body(CommonResponseDto.success("문서 삭제 성공", null));
     }
 
+    @PostMapping("/{seniorId}")
+    @Operation(summary = "문서 업로드", description = "환자 문서 업로드 API")
+    public ResponseEntity<CommonResponseDto<DocumentResponseDto>> updateDocumentBySeniorId(
+            @Parameter(description = "환자 ID", example = "1", required = true) @PathVariable Integer seniorId,
+            @Parameter(description = "업로드할 파일", required = true) @RequestParam("file") MultipartFile file){
+
+        log.info("문서 업로드 요청, fileName={}, Type={}", file.getOriginalFilename(), file.getContentType());
+
+
+
+        return null;
+
+    }
 
 
 }

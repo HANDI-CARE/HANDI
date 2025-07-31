@@ -17,6 +17,8 @@ import java.time.LocalDateTime;
 public class DocumentResponseDto {
     private Integer id;
 
+    private Integer SeniorId;
+
     private String documentName;
 
     private String originalPhotoPaths;
