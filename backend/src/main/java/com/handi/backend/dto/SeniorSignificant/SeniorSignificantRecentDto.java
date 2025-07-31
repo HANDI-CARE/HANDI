@@ -1,0 +1,45 @@
+package com.handi.backend.dto.SeniorSignificant;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class SeniorSignificantRecentDto {
+    private Integer significantId;
+
+    private Integer seniorId;
+
+    private String seniorName;
+
+    private String content;
+
+    private Integer level;
+
+    private String levelText;
+
+    private LocalDateTime createdAt;
+
+    public void setLevel(Integer level) {
+        this.level = level;
+        switch (level) {
+            case 1:
+                this.levelText = "위험";
+                break;
+            case 2:
+                this.levelText = "경고";
+                break;
+            case 3:
+                this.levelText = "안전";
+                break;
+            default:
+                this.levelText = "알 수 없음";
+        }
+    }
+}
