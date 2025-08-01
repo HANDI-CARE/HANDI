@@ -23,11 +23,11 @@ public class DocumentLibraryService {
     private final DocumentLibraryRepository documentLibraryRepository;
     private final MinioUtil minioUtil;
 
-    public Page<DocumentLibrary> getDocumentList(Integer seniorId, String keyword, Pageable pageable) {
+    public Page<DocumentLibrary> getDocumentList(Integer seniorId, Pageable pageable) {
         Seniors senior = seniorsRepository.findById(seniorId)
                 .orElseThrow(()->new NotFoundException("해당 환자가 없습니다."));
 
-        return documentLibraryRepository.findBySeniorAndDocumentNameContainingAndIsDeletedFalse(senior, keyword, pageable);
+        return documentLibraryRepository.findBySeniorAndIsDeletedFalse(senior, pageable);
 
     }
 
