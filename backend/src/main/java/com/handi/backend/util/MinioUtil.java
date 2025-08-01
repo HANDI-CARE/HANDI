@@ -1,4 +1,4 @@
-package com.handi.backend.service;
+package com.handi.backend.util;
 
 
 import io.minio.MinioClient;
@@ -7,6 +7,7 @@ import io.minio.RemoveObjectArgs;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -14,10 +15,10 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-@Service
+@Component
 @RequiredArgsConstructor
 @Slf4j
-public class MinioService {
+public class MinioUtil {
 
    private final MinioClient minioClient;
 
