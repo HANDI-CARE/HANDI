@@ -27,7 +27,7 @@ public class DocumentLibraryService {
         Seniors senior = seniorsRepository.findById(seniorId)
                 .orElseThrow(()->new NotFoundException("해당 환자가 없습니다."));
 
-        return documentLibraryRepository.findBySeniorAndDocumentNameContaining(senior, keyword, pageable);
+        return documentLibraryRepository.findBySeniorAndDocumentNameContainingAndIsDeletedFalse(senior, keyword, pageable);
 
     }
 
@@ -49,12 +49,16 @@ public class DocumentLibraryService {
         Seniors senior = seniorsRepository.findById(seniorId).orElseThrow(
                 ()-> new NotFoundException("환자가 없습니다."));
 
+
         DocumentLibrary documentLibrary = new DocumentLibrary();
+
+        String url = minioUtil.generateFileUrl(minioUtil.uploadFile(seniorId, documentUploadRequestDto.getFile()));
+
         documentLibrary.setSenior(senior);
-        documentLibrary.setOriginalPhotoPaths(minioUtil.uploadFile(seniorId, documentUploadRequestDto.getFile()));
+        documentLibrary.setDocumentName(documentUploadRequestDto.getFileName());
+        documentLibrary.setOriginalPhotoPaths(url);
         documentLibrary.setUploadedAt(LocalDateTime.now());
         documentLibrary.setIsDeleted(false);
-        documentLibrary.setDocumentName(documentUploadRequestDto.getFileName());
 
         documentLibraryRepository.save(documentLibrary);
 

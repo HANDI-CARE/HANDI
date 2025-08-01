@@ -38,13 +38,11 @@ public class DocumentLibraryController {
             @PathVariable Integer seniorId,
             @Parameter(description = "페이지 번호 (0부터 시작)", example = "0") @RequestParam(defaultValue = "0") @Min(value = 0, message = "페이지는 0 이상이어야 합니다") int page,
             @Parameter(description = "한 페이지당 항목 수 (1-100)", example = "10") @RequestParam(defaultValue = "10") @Min(value = 1, message = "사이즈는 1 이상이어야 합니다") @Max(value = 100, message = "사이즈는 100 이하여야 합니다") int size,
-            @Parameter(description = "검색 키워드 (사용자명에 포함된 문자열 검색)", example = "김철수") @RequestParam(required = false) String keyword,
-            @Parameter(description = "정렬 기준 필드 (name: 이름, createdAt: 생성일시)", example = "name") @RequestParam(defaultValue = "name") String sortBy,
-            @Parameter(description = "정렬 방향", example = "asc") @RequestParam(defaultValue = "asc") SortDirection sortDirection){
+            @Parameter(description = "검색 키워드 (사용자명에 포함된 문자열 검색)", example = "김철수") @RequestParam(required = false) String keyword){
 
         log.info("전체 문서 목록 조회 요청 : seniorId = {}", seniorId);
 
-        Pageable pageable = PageableUtils.createPageable(page, size, sortBy, sortDirection);
+        Pageable pageable = PageableUtils.createPageable(page, size);
 
         Page<DocumentLibrary> documentLibraryPage = documentLibraryService.getDocumentList(seniorId, keyword, pageable);
 

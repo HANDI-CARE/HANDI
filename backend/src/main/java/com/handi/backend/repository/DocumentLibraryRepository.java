@@ -9,5 +9,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface DocumentLibraryRepository extends JpaRepository<DocumentLibrary, Integer> {
-    Page<DocumentLibrary> findBySeniorAndDocumentNameContaining(Seniors senior, String keyword, Pageable pageable);
+    Page<DocumentLibrary> findBySeniorAndDocumentNameContainingAndIsDeletedFalse(Seniors senior, String keyword, Pageable pageable);
 }
