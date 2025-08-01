@@ -1,9 +1,11 @@
 package com.handi.backend.dto.organization;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.*;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalTime;
 
@@ -20,19 +22,20 @@ public class OrganizationRequestDto {
     @Schema(description = "소속기관명")
     private String name;
 
-    @Pattern(regexp = "^([01]?[0-9]|2[0-3]):[0-5][0-9]$", message = "시간 형식이 올바르지 않습니다 (HH:mm)")
+    // Json 요청 처리시 JsonFormat annotation을 사용함
+    @JsonFormat(pattern = "HH:mm")
     @Schema(description = "아침시간")
     private LocalTime breakfastTime;
 
-    @Pattern(regexp = "^([01]?[0-9]|2[0-3]):[0-5][0-9]$", message = "시간 형식이 올바르지 않습니다 (HH:mm)")
+    @JsonFormat(pattern = "HH:mm")
     @Schema(description = "점심시간")
     private LocalTime lunchTime;
 
-    @Pattern(regexp = "^([01]?[0-9]|2[0-3]):[0-5][0-9]$", message = "시간 형식이 올바르지 않습니다 (HH:mm)")
+    @JsonFormat(pattern = "HH:mm")
     @Schema(description = "저녁시간")
     private LocalTime dinnerTime;
 
-    @Pattern(regexp = "^([01]?[0-9]|2[0-3]):[0-5][0-9]$", message = "시간 형식이 올바르지 않습니다 (HH:mm)")
+    @JsonFormat(pattern = "HH:mm")
     @Schema(description = "취침시간")
     private LocalTime sleepTime;
 }

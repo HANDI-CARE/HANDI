@@ -18,9 +18,17 @@ spring:
         format_sql: true
     show-sql: true
     database-platform: org.hibernate.dialect.PostgreSQLDialect
-  
-  # Redis configuration
+
   data:
+    # Pageble 객체가 page를 1부터 받을 수 있도록함
+    # 내부적으로는 offset처럼 0으로 처리됨
+    web:
+      pageable:
+        default-page-size: 10
+        max-page-size: 200
+        one-indexed-parameters: true
+        
+    # Redis configuration
     redis:
       host: ${SPRING_DATA_REDIS_HOST:localhost}
       port: ${SPRING_DATA_REDIS_PORT:6379}
