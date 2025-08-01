@@ -2,6 +2,8 @@ package com.handi.backend.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.stereotype.Component;
 
 /**
  * 정렬 순서 enum
@@ -32,14 +34,14 @@ public enum SortDirection {
         if (value == null) {
             return ASC;
         }
-        
+
         for (SortDirection direction : SortDirection.values()) {
-            if (direction.value.equalsIgnoreCase(value) || 
+            if (direction.value.equalsIgnoreCase(value) ||
                 direction.name().equalsIgnoreCase(value)) {
                 return direction;
             }
         }
-        
+
         throw new IllegalArgumentException("적절하지 않은 정렬 순서입니다: " + value +
                 "\n asc, desc, ASC, DESC만 가능합니다");
     }
