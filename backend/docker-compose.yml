@@ -48,6 +48,27 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+
+  minio:
+    image: minio/minio:latest
+    container_name: minio-db
+    restart: unless-stopped
+    ports:
+      - "9000:9000"      # MinIO API 포트
+      - "9001:9001"      # MinIO Console 포트
+    environment:
+      MINIO_ROOT_USER: handi            # 관리자 사용자명
+      MINIO_ROOT_PASSWORD: handi123     # 관리자 비밀번호
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data               # 데이터 저장 경로
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
 volumes:
   redis_data:
   postgres_data:
+  minio_data:

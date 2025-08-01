@@ -67,6 +67,11 @@ dependencies {
 	// oauth2-client
 	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
 
+	// MiniO
+	implementation("io.minio:minio:8.5.17")
+
+	// Apache Tika for file type detection ( 파일 확장자 검증 )
+	implementation 'org.apache.tika:tika-core:2.9.1'
 }
 
 
