@@ -101,7 +101,7 @@ minio:
   access-key: ${MINIO_ACCESS_KEY:handi}
   secret-key: ${MINIO_SECRET_KEY:handi123}
   bucket: handi-documents
-  allowed-extensions: png, jpg, pdf
+  allowed-extensions: png, jpg, pdf, webp
 
 server:
   port: 8080
