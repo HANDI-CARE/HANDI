@@ -3,6 +3,7 @@ package com.handi.backend.controller;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.documentLibrary.DocumentResponseDto;
+import com.handi.backend.dto.documentLibrary.DocumentUploadRequestDto;
 import com.handi.backend.entity.DocumentLibrary;
 import com.handi.backend.enums.SortDirection;
 import com.handi.backend.service.DocumentLibraryService;
@@ -61,17 +62,24 @@ public class DocumentLibraryController {
         return ResponseEntity.ok().body(CommonResponseDto.success("문서 삭제 성공", null));
     }
 
-    @PostMapping("/{seniorId}")
+    @PostMapping(consumes = "multipart/form-data", path = "/{seniorId}")
     @Operation(summary = "문서 업로드", description = "환자 문서 업로드 API")
-    public ResponseEntity<CommonResponseDto<DocumentResponseDto>> updateDocumentBySeniorId(
+    public ResponseEntity<CommonResponseDto<DocumentLibrary>> updateDocumentBySeniorId (
             @Parameter(description = "환자 ID", example = "1", required = true) @PathVariable Integer seniorId,
-            @Parameter(description = "업로드할 파일", required = true) @RequestParam("file") MultipartFile file){
+            @Parameter(description = "업로드할 파일", required = true) @ModelAttribute DocumentUploadRequestDto documentUploadRequestDto ) throws Exception {
 
-        log.info("문서 업로드 요청, fileName={}, Type={}", file.getOriginalFilename(), file.getContentType());
+        log.info("문서 업로드 요청, fileName={}, Type={}", documentUploadRequestDto.getFileName(), documentUploadRequestDto.getFile().getSize());
+
+        documentLibraryService.uploadFileBySeniorId(seniorId, documentUploadRequestDto);
+
+        if(documentUploadRequestDto.getFile().isEmpty()){
+            return ResponseEntity.badRequest().body(CommonResponseDto.error("파일이 없습니다"));
+        }
+
+        DocumentLibrary  document = documentLibraryService.uploadFileBySeniorId(seniorId, documentUploadRequestDto);
 
 
-
-        return null;
+        return ResponseEntity.ok().body(CommonResponseDto.success("파일이 업로드 되었습니다.", document));
 
     }
 

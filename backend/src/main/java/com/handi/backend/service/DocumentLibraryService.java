@@ -1,19 +1,19 @@
 package com.handi.backend.service;
 
 import com.handi.backend.dto.documentLibrary.DocumentResponseDto;
+import com.handi.backend.dto.documentLibrary.DocumentUploadRequestDto;
 import com.handi.backend.entity.DocumentLibrary;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.DocumentLibraryRepository;
 import com.handi.backend.repository.SeniorsRepository;
-import com.handi.backend.repository.UsersRepository;
+import com.handi.backend.util.MinioUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -21,7 +21,7 @@ public class DocumentLibraryService {
 
     private final SeniorsRepository seniorsRepository;
     private final DocumentLibraryRepository documentLibraryRepository;
-
+    private final MinioUtil minioUtil;
 
     public Page<DocumentLibrary> getDocumentList(Integer seniorId, String keyword, Pageable pageable) {
         Seniors senior = seniorsRepository.findById(seniorId)
@@ -41,5 +41,23 @@ public class DocumentLibraryService {
         documentLibrary.setIsDeleted(true);
         documentLibraryRepository.save(documentLibrary);
 
+    }
+
+
+    // 파일 업로드
+    public DocumentLibrary uploadFileBySeniorId(Integer seniorId, DocumentUploadRequestDto documentUploadRequestDto) throws Exception{
+        Seniors senior = seniorsRepository.findById(seniorId).orElseThrow(
+                ()-> new NotFoundException("환자가 없습니다."));
+
+        DocumentLibrary documentLibrary = new DocumentLibrary();
+        documentLibrary.setSenior(senior);
+        documentLibrary.setOriginalPhotoPaths(minioUtil.uploadFile(seniorId, documentUploadRequestDto.getFile()));
+        documentLibrary.setUploadedAt(LocalDateTime.now());
+        documentLibrary.setIsDeleted(false);
+        documentLibrary.setDocumentName(documentUploadRequestDto.getFileName());
+
+        documentLibraryRepository.save(documentLibrary);
+
+        return documentLibrary;
     }
 }

@@ -10,7 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class DocumentUploadDto {
+public class DocumentUploadRequestDto {
     private String fileName;
     private MultipartFile file;
 }
