@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/meeting/redis")
+@RequestMapping("/api/v1/meeting/redis")
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Redis Meeting Management", description = "Redis 기반 미팅 데이터 관리 API")

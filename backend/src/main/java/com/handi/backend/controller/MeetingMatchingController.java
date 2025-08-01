@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/meeting/matching")
+@RequestMapping("/api/v1/meeting/matching")
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Meeting Matching", description = "간호사-보호자 미팅 매칭 시스템 API")
