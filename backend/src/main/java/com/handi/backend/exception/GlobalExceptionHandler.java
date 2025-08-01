@@ -13,6 +13,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.ConstraintViolation;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * 예외 핸들러
@@ -73,6 +74,41 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest()
                              .body(CommonResponseDto.error(errorMessage));
     }
+
+
+    /**
+     * 타입 변환 에러 핸들러
+     * MethodArgumentTypeMismatchException -> Spring이 특정 파라미터를 요청하는 타입으로 변환하지 못할 때 발생하는 예외
+     *
+     * @param e       MethodArgumentTypeMismatchException
+     * @param request 요청 타입을 찾기 위한 매개 변수
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<?> handleValidationErrors(MethodArgumentTypeMismatchException e, WebRequest request) {
+        log.warn("[MethodArgumentTypeMismatchException] {}", e.getMessage());
+
+        String errorMessage;
+
+        // Converter에서 던진 IllegalArgumentException의 메시지를 추출
+        if (e.getCause() instanceof IllegalArgumentException) {
+            errorMessage = e.getCause().getMessage();
+        } else {
+            String parameterName = e.getName();
+            String parameterValue = String.valueOf(e.getValue());
+            String requiredType = e.getRequiredType().getSimpleName();
+            errorMessage = String.format("파라미터 '%s'의 값 '%s'을(를) %s 타입으로 변환할 수 없습니다", parameterName, parameterValue, requiredType);
+        }
+
+
+        if (isPageRequest(request)) {
+            return ResponseEntity.badRequest()
+                                 .body(PageResponseDto.error(errorMessage));
+        }
+
+        return ResponseEntity.badRequest()
+                             .body(CommonResponseDto.error(errorMessage));
+    }
+
 
     /**
      * PathVariable, RequestParam 검증 에러 핸들러
