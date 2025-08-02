@@ -27,7 +27,7 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("api/v1/significant")
+@RequestMapping("/api/v1/significant")
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Significant API", description = "환자 특이사항 (관찰일지) API")
