@@ -26,7 +26,7 @@ public class SwaggerConfig {
     public OpenAPI openAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Backend API Documentation")
+                        .title("2025 A306 Handi API Doc")
                         .description("""
                                 ## 서울 3반 A306 Backend API
                                 
