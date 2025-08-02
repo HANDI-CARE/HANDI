@@ -63,4 +63,29 @@ public class MeetingMatches {
             status = "SCHEDULED";
         }
     }
+
+
+    @Schema(description = "상담 제목")
+    @Column(name = "title")
+    private String title;
+
+    @Schema(description = "상담 분류", allowableValues = {"withEmployee", "withDoctor"})
+    @Column(name = "meeting_type")
+    private String meetingType;
+
+    @Schema(description = "상담 내용")
+    @Column(name = "content")
+    private String content;
+
+    @Schema(description = "수정 시각")
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Schema(description = "화상회의 코드")
+    @Column(name = "code")
+    private String code;
+
+
+
+
 }
