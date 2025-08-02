@@ -14,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -23,11 +24,11 @@ public class DocumentLibraryService {
     private final DocumentLibraryRepository documentLibraryRepository;
     private final MinioUtil minioUtil;
 
-    public Page<DocumentLibrary> getDocumentList(Integer seniorId, Pageable pageable) {
+    public Page<DocumentLibrary> getDocumentList(Integer seniorId, String keyword, Pageable pageable) {
         Seniors senior = seniorsRepository.findById(seniorId)
                 .orElseThrow(()->new NotFoundException("해당 환자가 없습니다."));
 
-        return documentLibraryRepository.findBySeniorAndIsDeletedFalse(senior, pageable);
+        return documentLibraryRepository.findBySeniorAndIsDeletedFalseAndDocumentNameContaining(senior, keyword, pageable);
 
     }
 
@@ -63,5 +64,12 @@ public class DocumentLibraryService {
         documentLibraryRepository.save(documentLibrary);
 
         return documentLibrary;
+    }
+
+    public List<DocumentLibrary> getList(Integer seniorId) {
+        Seniors senior = seniorsRepository.findById(seniorId)
+                .orElseThrow(()->new NotFoundException("해당 환자가 없습니다."));
+
+        return documentLibraryRepository.findBySeniorAndIsDeletedFalse(senior);
     }
 }
