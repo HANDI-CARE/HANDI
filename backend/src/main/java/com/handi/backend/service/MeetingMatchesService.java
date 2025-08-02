@@ -1,9 +1,14 @@
 package com.handi.backend.service;
 
+import com.handi.backend.dto.meeting.MeetingCreateRequestDto;
 import com.handi.backend.dto.meeting.MeetingUpdateRequestDto;
 import com.handi.backend.entity.MeetingMatches;
+import com.handi.backend.entity.Seniors;
+import com.handi.backend.entity.Users;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.MeetingMatchesRepository;
+import com.handi.backend.repository.SeniorsRepository;
+import com.handi.backend.repository.UsersRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -16,7 +21,8 @@ import java.time.LocalDateTime;
 public class MeetingMatchesService {
 
     private final MeetingMatchesRepository meetingMatchesRepository;
-
+    private final UsersRepository usersRepository;
+    private final SeniorsRepository seniorsRepository;
 
     public MeetingMatches findById(Integer id) {
         MeetingMatches meetingMatches = meetingMatchesRepository.findById(id).orElseThrow(
@@ -51,5 +57,33 @@ public class MeetingMatchesService {
         MeetingMatches result = meetingMatchesRepository.save(meetingMatches);
 
         return result;
+    }
+
+    public MeetingMatches createMeetingMatches(MeetingCreateRequestDto meetingCreateRequestDto) {
+        Users employee = usersRepository.findById(meetingCreateRequestDto.getEmployeeId()).orElseThrow(
+                () -> new NotFoundException("해당 간호사가 존재하지 않습니다."));
+
+        Users guardian = usersRepository.findById(meetingCreateRequestDto.getGuardianId()).orElseThrow(
+                () -> new NotFoundException("해당 보호자가 존재하지 않습니다."));
+
+        Seniors senior = seniorsRepository.findById(meetingCreateRequestDto.getSeniorId()).orElseThrow(
+                () -> new NotFoundException("해당 환자가 존재하지 않습니다."));
+
+        MeetingMatches meetingMatches = new MeetingMatches();
+        meetingMatches.setEmployee(employee);
+        meetingMatches.setGuardian(guardian);
+        meetingMatches.setSenior(senior);
+        meetingMatches.setMeetingTime(meetingCreateRequestDto.getMeetingTime());
+        meetingMatches.setMatchedAt(LocalDateTime.now());
+        meetingMatches.setStatus("SCHEDULED");
+        meetingMatches.setAlgorithmInfo(null);
+        meetingMatches.setTitle(meetingCreateRequestDto.getTitle());
+        meetingMatches.setMeetingType("withDoctor");
+        meetingMatches.setContent(null);
+        meetingMatches.setUpdatedAt(LocalDateTime.now());
+        meetingMatches.setCode(null);
+        meetingMatchesRepository.save(meetingMatches);
+
+        return meetingMatches;
     }
 }

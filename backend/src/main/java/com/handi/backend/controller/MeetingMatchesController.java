@@ -1,6 +1,7 @@
 package com.handi.backend.controller;
 
 import com.handi.backend.dto.common.CommonResponseDto;
+import com.handi.backend.dto.meeting.MeetingCreateRequestDto;
 import com.handi.backend.dto.meeting.MeetingUpdateRequestDto;
 import com.handi.backend.entity.MeetingMatches;
 import com.handi.backend.entity.Users;
@@ -15,6 +16,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -254,7 +256,7 @@ public class MeetingMatchesController {
         return ResponseEntity.ok().body(CommonResponseDto.success("해당 상세정보가 조회되었습니다.", meetingMatches));
     }
 
-    @PostMapping("{/id}")
+    @PostMapping("/{id}")
     @Operation(summary = "상담 정보 수정", description = "특정 상담 정보 내용 추가 및 수정")
     public ResponseEntity<CommonResponseDto<MeetingMatches>> updateMatchById(
             @PathVariable Integer id,
@@ -281,6 +283,23 @@ public class MeetingMatchesController {
         return ResponseEntity.ok().body(CommonResponseDto.success("상담 상태가 수정되었습니다.", meetingMatches));
 
     }
+
+    // 상담 직접 생성 ( 의사랑 상담은 직접 만드는 방법으로만 구현 )
+    @PostMapping()
+    @Operation(summary = "상담 생성", description = "자동 매칭이 아닌 의사와의 상담은 직접 상담 일정 생성")
+    public ResponseEntity<CommonResponseDto<MeetingMatches>> createMatch(
+        @RequestBody MeetingCreateRequestDto meetingCreateRequestDto){
+
+        log.info("상담 직접 생성 요청");
+
+        MeetingMatches meetingMatches = meetingMatchesService.createMeetingMatches(meetingCreateRequestDto);
+
+
+        return ResponseEntity.ok().body(CommonResponseDto.success("상담이 생성되었습니다.", meetingMatches));
+    }
+
+
+
 
 
 }
