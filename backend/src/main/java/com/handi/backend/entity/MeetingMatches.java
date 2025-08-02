@@ -21,7 +21,7 @@ public class MeetingMatches {
     @Schema(description = "매칭 ID (PK)")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
     @Schema(description = "간호사 사용자")
     @ManyToOne(fetch = FetchType.LAZY)
@@ -54,16 +54,6 @@ public class MeetingMatches {
     @Column(name = "algorithm_info")
     private String algorithmInfo;
 
-    @PrePersist
-    protected void onCreate() {
-        if (matchedAt == null) {
-            matchedAt = LocalDateTime.now();
-        }
-        if (status == null) {
-            status = "SCHEDULED";
-        }
-    }
-
 
     @Schema(description = "상담 제목")
     @Column(name = "title")
@@ -85,7 +75,18 @@ public class MeetingMatches {
     @Column(name = "code")
     private String code;
 
-
+    @PrePersist
+    protected void onCreate() {
+        if (matchedAt == null) {
+            matchedAt = LocalDateTime.now();
+        }
+        if (status == null) {
+            status = "SCHEDULED";
+        }
+        if(meetingType == null){
+            meetingType = "withEmployee";
+        }
+    }
 
 
 }

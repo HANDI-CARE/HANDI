@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
-public interface MeetingMatchesRepository extends JpaRepository<MeetingMatches, Long> {
+public interface MeetingMatchesRepository extends JpaRepository<MeetingMatches, Integer> {
 
     /**
      * 특정 간호사의 매칭 결과 조회
