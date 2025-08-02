@@ -1,11 +1,15 @@
 package com.handi.backend.controller;
 
+import com.handi.backend.dto.common.CommonResponseDto;
+import com.handi.backend.dto.meeting.MeetingUpdateRequestDto;
 import com.handi.backend.entity.MeetingMatches;
 import com.handi.backend.entity.Users;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.repository.MeetingMatchesRepository;
 import com.handi.backend.repository.UsersRepository;
 import com.handi.backend.repository.SeniorsRepository;
+import com.handi.backend.service.MeetingMatchesService;
+import com.handi.backend.service.MeetingMatchingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -33,6 +37,8 @@ public class MeetingMatchesController {
     private final MeetingMatchesRepository meetingMatchesRepository;
     private final UsersRepository usersRepository;
     private final SeniorsRepository seniorsRepository;
+    private final MeetingMatchingService meetingMatchingService;
+    private final MeetingMatchesService meetingMatchesService;
 
     @GetMapping("/employee/{employeeId}")
     @Operation(
@@ -235,4 +241,46 @@ public class MeetingMatchesController {
             return ResponseEntity.internalServerError().body(response);
         }
     }
+
+
+    @GetMapping("/{id}")
+    @Operation(summary = "상담 상세정보 조회", description = "고유 id로 상담 정보 조회")
+    public ResponseEntity<CommonResponseDto<MeetingMatches>> getMatchById(
+            @PathVariable Integer id){
+        log.info("상담 상세정보 조회 : id={}", id);
+
+        MeetingMatches meetingMatches = meetingMatchesService.findById(id);
+
+        return ResponseEntity.ok().body(CommonResponseDto.success("해당 상세정보가 조회되었습니다.", meetingMatches));
+    }
+
+    @PostMapping("{/id}")
+    @Operation(summary = "상담 정보 수정", description = "특정 상담 정보 내용 추가 및 수정")
+    public ResponseEntity<CommonResponseDto<MeetingMatches>> updateMatchById(
+            @PathVariable Integer id,
+            @RequestBody MeetingUpdateRequestDto meetingUpdateRequestDto){
+
+        log.info("상담 정보 추가 및 수정 : id={}", id);
+
+        MeetingMatches meetingMatches = meetingMatchesService.updateById(id, meetingUpdateRequestDto);
+
+        return ResponseEntity.ok().body(CommonResponseDto.success("상담 정보가 수정되었습니다.", meetingMatches));
+    }
+
+
+    @PostMapping("/status/{id}")
+    @Operation(summary = "매칭 상태 수정", description = "상담 매칭 상태 수정")
+    public ResponseEntity<CommonResponseDto<MeetingMatches>> updateMatchStatus(
+            @PathVariable Integer id,
+            @RequestParam String statusCode){
+
+        log.info("상담 상태 수정 id={}", id);
+
+        MeetingMatches meetingMatches = meetingMatchesService.updateStatusById(id, statusCode);
+
+        return ResponseEntity.ok().body(CommonResponseDto.success("상담 상태가 수정되었습니다.", meetingMatches));
+
+    }
+
+
 }
