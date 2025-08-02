@@ -1,7 +1,9 @@
 package com.handi.backend.service;
 
 import com.handi.backend.dto.organization.OrganizationRequestDto;
+import com.handi.backend.dto.organization.OrganizationResponseDto;
 import com.handi.backend.entity.Organizations;
+import com.handi.backend.mapper.OrganizationMapper;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.Users;
 import com.handi.backend.exception.NotFoundException;
@@ -26,6 +28,7 @@ public class OrganizationService {
     private final OrganizationsRepository organizationsRepository;
     private final UsersRepository usersRepository;
     private final SeniorsRepository seniorsRepository;
+    private final OrganizationMapper organizationMapper;
 
     /**
      * 기관 생성
@@ -33,37 +36,32 @@ public class OrganizationService {
      * @param requestDto 기관 생성 요청 DTO
      * @return 생성된 기관
      */
-    public Organizations createOne(OrganizationRequestDto requestDto) {
+    public OrganizationResponseDto createOne(OrganizationRequestDto requestDto) {
         log.info("기관 생성 서비스 시작: 기관명={}", requestDto.getName());
 
         // 중복 기관명 검증
         validateUniqueName(requestDto.getName());
 
-        // DTO → Entity 변환
-        Organizations org = new Organizations();
-        org.setName(requestDto.getName());
+        // 시간 유효성 검증
         if (requestDto.getBreakfastTime() != null) {
             validateMealTimeRange(requestDto.getBreakfastTime());
-            org.setBreakfastTime(requestDto.getBreakfastTime());
         }
         if (requestDto.getLunchTime() != null) {
             validateMealTimeRange(requestDto.getLunchTime());
-            org.setLunchTime(requestDto.getLunchTime());
         }
         if (requestDto.getDinnerTime() != null) {
             validateMealTimeRange(requestDto.getDinnerTime());
-            org.setDinnerTime(requestDto.getDinnerTime());
         }
-        if (requestDto.getSleepTime() != null) {
-            org.setSleepTime(requestDto.getSleepTime());
-        }
+
+        // DTO → Entity 변환
+        Organizations org = organizationMapper.toEntity(requestDto);
 
         // 데이터베이스에 저장
         Organizations savedOrganization = organizationsRepository.save(org);
 
         log.info("기관 생성 완료: ID={}, 기관명={}", savedOrganization.getId(), savedOrganization.getName());
 
-        return savedOrganization;
+        return organizationMapper.toResponseDto(savedOrganization);
     }
 
     /**
@@ -72,10 +70,12 @@ public class OrganizationService {
      * @param id 기관 ID
      * @return 조회된 기관
      */
-    public Organizations getOne(Integer id) {
+    public OrganizationResponseDto getOne(Integer id) {
         log.info("기관 조회 서비스 시작: ID={}", id);
-        return organizationsRepository.findById(id)
-                                      .orElseThrow(() -> new NotFoundException("기관을 찾을 수 없습니다: " + id));
+        Organizations org = organizationsRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("기관을 찾을 수 없습니다: " + id));
+        log.info("기관 조회 완료: ID={}, 기관명={}", id, org.getName());
+        return organizationMapper.toResponseDto(org);
     }
 
     /**
@@ -85,43 +85,38 @@ public class OrganizationService {
      * @param requestDto 기관 수정 요청 DTO
      * @return 생성된 기관
      */
-    public Organizations updateOne(Integer id, OrganizationRequestDto requestDto) {
+    public OrganizationResponseDto updateOne(Integer id, OrganizationRequestDto requestDto) {
         log.info("기관 수정 서비스 시작: ID={}, 기관명={}", id, requestDto.getName());
 
         // 1. 기관 조회
-        Organizations org = getOne(id);
+        Organizations org = organizationsRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("기관을 찾을 수 없습니다: " + id));
 
-        // 2. 중복 기관명 검증 + 기관명 업데이트
+        // 2. 중복 기관명 검증
         if (!org.getName().equals(requestDto.getName())) {
             validateUniqueName(requestDto.getName());
-            org.setName(requestDto.getName());
         }
 
-        // 3. 필드 업데이트
-
-        // 아래 시간은 null값이 가능하므로 update 시 체크가 필요함
+        // 3. 시간 유효성 검증
         if (requestDto.getBreakfastTime() != null) {
             validateMealTimeRange(requestDto.getBreakfastTime());
-            org.setBreakfastTime(requestDto.getBreakfastTime());
         }
         if (requestDto.getLunchTime() != null) {
             validateMealTimeRange(requestDto.getLunchTime());
-            org.setLunchTime(requestDto.getLunchTime());
         }
         if (requestDto.getDinnerTime() != null) {
             validateMealTimeRange(requestDto.getDinnerTime());
-            org.setDinnerTime(requestDto.getDinnerTime());
         }
-        if (requestDto.getSleepTime() != null) {
-            org.setSleepTime(requestDto.getSleepTime());
-        }
+
+        // 4. 엔티티 업데이트
+        organizationMapper.updateEntity(org, requestDto);
 
         // 4. 데이터베이스에 수정
         Organizations savedOrganization = organizationsRepository.save(org);
 
         log.info("기관 수정 완료: ID={}, 기관명={}", savedOrganization.getId(), savedOrganization.getName());
 
-        return savedOrganization;
+        return organizationMapper.toResponseDto(savedOrganization);
     }
 
     /**
@@ -133,7 +128,8 @@ public class OrganizationService {
         log.info("기관 삭제 서비스 시작: id={}", id);
 
         // 삭제 전 존재 여부 확인
-        Organizations org = getOne(id);
+        Organizations org = organizationsRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("기관을 찾을 수 없습니다: " + id));
 
         organizationsRepository.deleteById(id);
         log.info("기관 삭제 완료: ID={}, 기관명={}", org.getId(), org.getName());
@@ -147,12 +143,17 @@ public class OrganizationService {
      * @param pageable page 정보
      * @return 기관 목록
      */
-    public Page<Organizations> getList(String keyword, Pageable pageable) {
+    public Page<OrganizationResponseDto> getList(String keyword, Pageable pageable) {
         log.info("기관 목록 조회 서비스 시작");
+
         if (keyword == null || keyword.trim().isEmpty()) {
-            return organizationsRepository.findAll(pageable);
+            // organizationMapper::toResponseDto => 'Method reference'
+            // Lamda 표현식보다 간결
+            // "organizationMapper의 toResponseDto() 메서드를 호출한다" 라는 의미가 잘 전달됨
+            // 컴파일러 최적화
+            return organizationsRepository.findAll(pageable).map(organizationMapper::toResponseDto);
         }
-        return organizationsRepository.findByNameContaining(keyword, pageable);
+        return organizationsRepository.findByNameContaining(keyword, pageable).map(organizationMapper::toResponseDto);
     }
 
     /**
@@ -191,7 +192,6 @@ public class OrganizationService {
      * 기관명 중복 검증
      *
      * @param name 기관명
-     * @return 중복 여부
      */
     private void validateUniqueName(String name) {
         Organizations existing = organizationsRepository.findByName(name);
