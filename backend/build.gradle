@@ -70,6 +70,9 @@ dependencies {
 	// MiniO
 	implementation("io.minio:minio:8.5.17")
 
+	// Twilio
+	implementation 'com.twilio.sdk:twilio:11.0.0-rc.3'
+
 	// Apache Tika for file type detection ( 파일 확장자 검증 )
 	implementation 'org.apache.tika:tika-core:2.9.1'
 }

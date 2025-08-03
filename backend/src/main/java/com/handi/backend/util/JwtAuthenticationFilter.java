@@ -1,13 +1,18 @@
 package com.handi.backend.util;
 
 
+import com.handi.backend.dto.user.UserResponseDto;
+import com.handi.backend.entity.Users;
 import com.handi.backend.service.AuthService;
+import com.handi.backend.service.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -23,6 +28,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtTokenProvider jwtTokenProvider;
     private final CookieUtil cookieUtil;
     private final AuthService authService;
+    private final UserService userService;
+
 
     // 인증이 필요하지 않은 경로들
     private static final List<String> EXCLUDED_PATHS = Arrays.asList(
@@ -31,9 +38,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/login",
             "/oauth2",
             "/auth/refresh",
-            "/error",
-            "/api/v1",
-            "/api"
+            "/error"
     );
 
     @Override
@@ -58,7 +63,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (accessToken != null && jwtTokenProvider.validateToken(accessToken)) {
                 // Access Token이 유효한 경우 - 인증 성공
                 log.debug("Access Token 유효 - 인증 성공");
-                
+
                 // request 에 accessToken 저장
                 setAuthenticationContext(request, accessToken);
                 filterChain.doFilter(request, response);
@@ -110,6 +115,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             request.setAttribute("userId", userId);
             request.setAttribute("userEmail", email);
             request.setAttribute("userName", name);
+
+            // Users 객체 조회 필요
+            Users user = userService.findById(userId);
+
+            if (user != null) {
+                // SecurityContext에 Authentication 설정
+                UsernamePasswordAuthenticationToken auth =
+                        new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+                SecurityContextHolder.getContext().setAuthentication(auth);
+            }
 
             log.debug("인증 컨텍스트 설정 완료 - userId: {}, email: {}", userId, email);
 

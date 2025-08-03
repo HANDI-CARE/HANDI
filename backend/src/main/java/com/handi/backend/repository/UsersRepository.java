@@ -7,11 +7,33 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface UsersRepository extends JpaRepository<Users, Integer> {
-    Users findByEmail(String email);
+    /**
+     * 이메일로 사용자 조회
+     */
+    Optional<Users> findByEmail(String email);
 
-    Users findByEmailAndSocialProvider(String email, String socialProvider);
+    /**
+     * 이메일 중복 검사
+     */
+    boolean existsByEmail(String email);
+
+    /**
+     * 휴대폰 번호 중복 검사
+     */
+    boolean existsByPhoneNumber(String phoneNumber);
+
+    /**
+     * 삭제되지 않은 사용자 목록 조회
+     */
+    Page<Users> findByIsDeletedFalse(Pageable pageable);
+
+    /**
+     * 삭제되지 않은 사용자 중 이름 또는 이메일에 키워드를 포함하는 목록 조회
+     */
+    Page<Users> findByNameContainingOrEmailContainingAndIsDeletedFalse(String nameKeyword, String emailKeyword, Pageable pageable);
 
     /**
      * 특정 역할의 사용자 목록 조회
@@ -41,4 +63,39 @@ public interface UsersRepository extends JpaRepository<Users, Integer> {
      * 특정 조직의 특정 역할 사용자 목록 조회
      */
     List<Users> findByOrganizationIdAndRole(Integer organizationId, Role role);
+
+    /**
+     * 전체 사용자 이름 또는 이메일 검색 (삭제된 사용자 포함)
+     */
+    Page<Users> findByNameContainingOrEmailContaining(String nameKeyword, String emailKeyword, Pageable pageable);
+
+    /**
+     * 승인 대기 중인 사용자 목록 조회
+     */
+    Page<Users> findByIsApprovedFalseAndIsDeletedFalse(Pageable pageable);
+
+    /**
+     * 승인 대기 중인 사용자 이름 또는 이메일 검색
+     */
+    Page<Users> findByIsApprovedFalseAndIsDeletedFalseAndNameContainingOrEmailContaining(String nameKeyword, String emailKeyword, Pageable pageable);
+
+    /**
+     * 특정 기관의 사용자 목록 조회 (삭제되지 않은)
+     */
+    Page<Users> findByOrganizationIdAndIsDeletedFalse(Integer organizationId, Pageable pageable);
+
+    /**
+     * 특정 기관의 사용자 이름 검색 (삭제되지 않은)
+     */
+    Page<Users> findByOrganizationIdAndNameContainingAndIsDeletedFalse(Integer organizationId, String keyword, Pageable pageable);
+
+    /**
+     * 특정 기관의 특정 역할 사용자 목록 (삭제되지 않고 승인된)
+     */
+    Page<Users> findByOrganizationIdAndRoleAndIsDeletedFalseAndIsApprovedTrue(Integer organizationId, Role role, Pageable pageable);
+
+    /**
+     * 특정 기관의 특정 역할 사용자 이름 검색 (삭제되지 않고 승인된)
+     */
+    Page<Users> findByOrganizationIdAndRoleAndNameContainingAndIsDeletedFalseAndIsApprovedTrue(Integer organizationId, Role role, String keyword, Pageable pageable);
 }

@@ -1,5 +1,7 @@
 package com.handi.backend.controller;
 
+import com.handi.backend.dto.auth.OrganizationVerificationCodeResponseDto;
+import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -10,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.HashMap;
@@ -19,13 +22,13 @@ import java.util.Map;
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Auth Controller" , description = "jwt 인증 API")
+@Tag(name = "Auth Controller", description = "jwt 인증 API")
 public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/refresh")
-    @Operation(summary = "Access Token 갱신" , description = "Refresh Token을 사용하여 새로운 Access Token 발급")
-    public ResponseEntity<Map<String, Object>> refreshToken(HttpServletRequest request, HttpServletResponse response){
+    @Operation(summary = "Access Token 갱신", description = "Refresh Token을 사용하여 새로운 Access Token 발급")
+    public ResponseEntity<Map<String, Object>> refreshToken(HttpServletRequest request, HttpServletResponse response) {
         Map<String, Object> result = new HashMap<>();
 
         try {
@@ -82,6 +85,17 @@ public class AuthController {
         }
     }
 
+    @PostMapping("/request-verification-code")
+    @Operation(summary = "기관 인증 코드 요청", description = "사용자의 소속기관과 휴대폰 번호를 입력하면 인증 번호가 SMS로 전송됩니다.")
+    public ResponseEntity<CommonResponseDto<OrganizationVerificationCodeResponseDto>> requestOrganizationVerificationCode(
+            @RequestParam(required = true) int organizationId,
+            @RequestParam(required = true) String phoneNumber) {
+        log.info("기관 인증 코드 요청: organizationId={}, phoneNumber={}", organizationId, phoneNumber);
+
+        OrganizationVerificationCodeResponseDto res = authService.requestOrganizationVerificationCode(organizationId, phoneNumber);
+
+        return ResponseEntity.ok().body(CommonResponseDto.success(res));
+    }
 
 
 }

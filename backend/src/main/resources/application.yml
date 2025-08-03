@@ -111,6 +111,12 @@ minio:
   bucket: handi-documents
   allowed-extensions: png, jpg, pdf, webp
 
+twilio:
+  verify-service-sid: ${TWILIO_VERIFY_SERVICE_SID}
+  account-sid: ${TWILIO_ACCOUNT_SID}
+  auth-token: ${TWILIO_AUTH_TOKEN}
+  from-number: ${TWILIO_FROM_NUMBER}
+
 server:
   port: 8080
 
