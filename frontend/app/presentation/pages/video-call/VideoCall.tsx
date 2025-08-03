@@ -25,13 +25,15 @@ import {
 } from "antd";
 import {
   ConnectionState as LiveKitConnectionState,
+  RoomEvent,
   Track,
 } from "livekit-client";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AppLayout } from "~/presentation/components/templates/AppLayout";
 import { useVideoCallStore } from "~/presentation/stores/videoCallStore";
 import { LIVEKIT_URL, VIDEO_CALL_SERVER_URL } from "~/shared/constants/url";
 import { CustomControlBar } from "./components/CustomControlBar";
+import { useParams } from "react-router";
 
 const { Title, Text } = Typography;
 
@@ -41,33 +43,40 @@ export default function VideoCall() {
   const [participantName, setParticipantName] = useState(
     "Participant" + Math.floor(Math.random() * 100)
   );
-  const [roomName, setRoomName] = useState("Test Room");
+  const {roomName}=useParams<{roomName?: string}>();
 
-  const { token, setToken, removeToken } = useVideoCallStore();
+  if (roomName === undefined) {
+    throw new Error("Room name is required");
+  }
 
-  async function joinRoom() {
+  const videoCallState = useVideoCallStore();
+
+  useEffect(()=>{
+    console.log('mounted')
+  },[])
+
+  const joinRoom = useCallback(async () => {
     try {
       const token = await getToken(roomName, participantName);
-      setToken(token);
-
+      videoCallState.setToken(token);
+      videoCallState.setConnectionState(LiveKitConnectionState.Connecting);
+      room.on(RoomEvent.Disconnected, ()=>{
+        videoCallState.setConnectionState(LiveKitConnectionState.Disconnected);
+      })
       await room.connect(LIVEKIT_URL, token);
+      videoCallState.setConnectionState(LiveKitConnectionState.Connected);
     } catch (error) {
       console.log(
         "There was an error connecting to the room:",
         (error as Error).message
       );
-      await leaveRoom();
-    }
-  }
-
-  const leaveRoom = useCallback(
-    async (stopTracks?: boolean) => {
       room.removeAllListeners();
-      await room.disconnect(stopTracks);
-    },
-    [room]
-  );
-  async function getToken(roomName: string, participantName: string) {
+      await room.disconnect(true);
+      videoCallState.setConnectionState(LiveKitConnectionState.Disconnected);
+    }
+  }, [room]);
+
+  const getToken = useCallback(async (roomName: string, participantName: string) => {
     const response = await fetch(VIDEO_CALL_SERVER_URL + "token", {
       method: "POST",
       headers: {
@@ -86,7 +95,7 @@ export default function VideoCall() {
 
     const data = await response.json();
     return data.token;
-  }
+  }, []);
 
   return (
     <AppLayout>
@@ -95,7 +104,7 @@ export default function VideoCall() {
           algorithm: theme.darkAlgorithm,
         }}
       >
-        {room.state === LiveKitConnectionState.Connected ? (
+        {videoCallState.connectionState === LiveKitConnectionState.Connected ? (
           <div data-lk-theme="default">
             <RoomName />
             <ConnectionState />
@@ -127,18 +136,6 @@ export default function VideoCall() {
                   value={participantName}
                   onChange={(e) => setParticipantName(e.target.value)}
                   placeholder="참가자 이름을 입력하세요"
-                />
-              </Form.Item>
-
-              <Form.Item
-                label="룸 이름"
-                name="roomName"
-                rules={[{ required: true, message: "룸 이름을 입력해주세요!" }]}
-              >
-                <Input
-                  value={roomName}
-                  onChange={(e) => setRoomName(e.target.value)}
-                  placeholder="룸 이름을 입력하세요"
                 />
               </Form.Item>
 
