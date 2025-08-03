@@ -139,7 +139,11 @@ export function CustomMediaDeviceMenu({
         <div
           className="lk-device-menu"
           ref={tooltip}
-          style={{ display: isOpen ? "block" : "none" }}
+          style={{
+            display: isOpen ? "block" : "none",
+            backgroundColor: "white",
+            borderColor: "#d9d9d9",
+          }}
         >
           {kind ? (
             <CustomMediaDeviceSelect

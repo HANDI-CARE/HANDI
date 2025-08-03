@@ -102,15 +102,12 @@ export default function VideoCall() {
 
   return (
     <AppLayout>
-      <ConfigProvider
-        theme={{
-          algorithm: theme.darkAlgorithm,
-        }}
-      >
+      <ConfigProvider>
         {videoCallState.connectionState === LiveKitConnectionState.Connected ? (
           <div data-lk-theme="default">
-            <RoomName />
-            <ConnectionState />
+            <Title level={3}>
+              <RoomName />
+            </Title>
             <RoomAudioRenderer />
             <Stage />
             <CustomControlBar variation="minimal" />
