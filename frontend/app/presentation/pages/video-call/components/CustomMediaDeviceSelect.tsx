@@ -153,27 +153,6 @@ export const CustomMediaDeviceSelect: (
     [devices]
   );
 
-  React.useEffect(() => {
-    console.log("radioOptions", radioOptions);
-  }, [radioOptions]);
-
-  // 현재 활성 디바이스 ID 찾기
-  //   const currentActiveDeviceId = React.useMemo(
-  //     () =>
-  //       devices.find((device, index) =>
-  //         isActive(device.deviceId, activeDeviceId, index)
-  //       )?.deviceId || activeDeviceId,
-  //     [devices]
-  //   );
-
-  React.useEffect(() => {
-    console.log("activeDeviceId", activeDeviceId);
-  }, [activeDeviceId]);
-
-  //   React.useEffect(() => {
-  //     console.log("currentActiveDeviceId", currentActiveDeviceId);
-  //   }, [currentActiveDeviceId]);
-
   return (
     <div ref={ref} {...mergedProps}>
       <Radio.Group

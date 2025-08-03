@@ -3,7 +3,7 @@
  * https://github.com/livekit/components-js 의 컴포넌트를 기반으로 제작함
  */
 
-import { ArrowLeftOutlined, BackwardOutlined } from "@ant-design/icons";
+import { ArrowLeftOutlined } from "@ant-design/icons";
 import {
   ParticipantTile,
   RoomAudioRenderer,
@@ -12,19 +12,17 @@ import {
   useTracks,
 } from "@livekit/components-react";
 import "@livekit/components-styles";
-import { ConfigProvider, theme, Typography } from "antd";
+import { ConfigProvider, theme } from "antd";
 import {
   ConnectionState as LiveKitConnectionState,
-  RemoteTrackPublication,
   Track,
 } from "livekit-client";
-import { Link, useLocation, useMatch } from "react-router";
-import { AppLayout } from "~/presentation/components/templates/AppLayout";
+import { Link, useMatch } from "react-router";
 import { useVideoCallStore } from "~/presentation/stores/videoCallStore";
 
 export default function MiniVideoCall() {
   const room = useRoomContext();
-  const match=useMatch('video-call/:roomName')
+  const match = useMatch("video-call/:roomName");
   const videoCallState = useVideoCallStore();
   const cameraTracks = useTracks([Track.Source.Camera]);
 

@@ -11,7 +11,7 @@ import {
   RoomName,
   TrackRefContext,
   useRoomContext,
-  useTracks
+  useTracks,
 } from "@livekit/components-react";
 import "@livekit/components-styles";
 import {
@@ -29,11 +29,11 @@ import {
   Track,
 } from "livekit-client";
 import { useCallback, useEffect, useState } from "react";
+import { useParams } from "react-router";
 import { AppLayout } from "~/presentation/components/templates/AppLayout";
 import { useVideoCallStore } from "~/presentation/stores/videoCallStore";
 import { LIVEKIT_URL, VIDEO_CALL_SERVER_URL } from "~/shared/constants/url";
 import { CustomControlBar } from "./components/CustomControlBar";
-import { useParams } from "react-router";
 
 const { Title, Text } = Typography;
 
@@ -43,7 +43,7 @@ export default function VideoCall() {
   const [participantName, setParticipantName] = useState(
     "Participant" + Math.floor(Math.random() * 100)
   );
-  const {roomName}=useParams<{roomName?: string}>();
+  const { roomName } = useParams<{ roomName?: string }>();
 
   if (roomName === undefined) {
     throw new Error("Room name is required");
@@ -51,18 +51,18 @@ export default function VideoCall() {
 
   const videoCallState = useVideoCallStore();
 
-  useEffect(()=>{
-    console.log('mounted')
-  },[])
+  useEffect(() => {
+    console.log("mounted");
+  }, []);
 
   const joinRoom = useCallback(async () => {
     try {
       const token = await getToken(roomName, participantName);
       videoCallState.setToken(token);
       videoCallState.setConnectionState(LiveKitConnectionState.Connecting);
-      room.on(RoomEvent.Disconnected, ()=>{
+      room.on(RoomEvent.Disconnected, () => {
         videoCallState.setConnectionState(LiveKitConnectionState.Disconnected);
-      })
+      });
       await room.connect(LIVEKIT_URL, token);
       videoCallState.setConnectionState(LiveKitConnectionState.Connected);
     } catch (error) {
@@ -76,26 +76,29 @@ export default function VideoCall() {
     }
   }, [room]);
 
-  const getToken = useCallback(async (roomName: string, participantName: string) => {
-    const response = await fetch(VIDEO_CALL_SERVER_URL + "token", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        roomName: roomName,
-        participantName: participantName,
-      }),
-    });
+  const getToken = useCallback(
+    async (roomName: string, participantName: string) => {
+      const response = await fetch(VIDEO_CALL_SERVER_URL + "token", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          roomName: roomName,
+          participantName: participantName,
+        }),
+      });
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(`Failed to get token: ${error.errorMessage}`);
-    }
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(`Failed to get token: ${error.errorMessage}`);
+      }
 
-    const data = await response.json();
-    return data.token;
-  }, []);
+      const data = await response.json();
+      return data.token;
+    },
+    []
+  );
 
   return (
     <AppLayout>

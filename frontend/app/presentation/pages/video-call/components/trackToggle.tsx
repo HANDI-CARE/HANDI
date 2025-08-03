@@ -78,8 +78,6 @@ export const CustomTrackToggle: <T extends ToggleSource>(
 
   delete restButtonProps.className;
 
-  console.log(restButtonProps);
-
   return (
     isClient && (
       <Button ref={ref} type={type} {...restButtonProps}>
