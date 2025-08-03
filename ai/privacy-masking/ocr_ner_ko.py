@@ -2,12 +2,22 @@ import os
 import requests
 import base64
 import json
+import uuid
+import datetime
+import hashlib
+import hmac
+import time
+from urllib.parse import quote, unquote
+from cryptography.fernet import Fernet
 from fastapi import FastAPI, File, UploadFile, Form
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 from dotenv import load_dotenv
 from PIL import Image, ImageDraw
 import io
+from minio import Minio
+from minio.error import S3Error
 try:
     from google.cloud import vision
     GOOGLE_VISION_AVAILABLE = True
@@ -34,7 +44,31 @@ load_dotenv()
 # Google Vision API 키 설정
 GOOGLE_VISION_API_KEY = os.getenv("GOOGLE_VISION_API_KEY")
 
-# 2. FastAPI 앱 생성
+# 암호화 키 설정 (환경변수에서 로드하거나 기본값 생성)
+ENCRYPTION_KEY = os.getenv("ENCRYPTION_KEY")
+if not ENCRYPTION_KEY:
+    # 운영환경에서는 반드시 환경변수로 설정해야 함
+    ENCRYPTION_KEY = Fernet.generate_key()
+    print("⚠️  ENCRYPTION_KEY가 설정되지 않아 임시 키를 생성했습니다. 운영환경에서는 반드시 환경변수로 설정하세요.")
+else:
+    ENCRYPTION_KEY = ENCRYPTION_KEY.encode() if isinstance(ENCRYPTION_KEY, str) else ENCRYPTION_KEY
+
+cipher_suite = Fernet(ENCRYPTION_KEY)
+
+# 2. MinIO 클라이언트 설정
+minio_client = Minio(
+    "localhost:9000",
+    access_key="minioadmin",
+    secret_key="minioadmin",
+    secure=False
+)
+
+# 3. Pydantic 모델 정의
+class MaskingRequest(BaseModel):
+    file_url: str  # 암호화된 토큰 또는 일반 URL (하위 호환성)
+    word_boxes: list
+
+# 4. FastAPI 앱 생성
 app = FastAPI(title="OCR + NER (Ko) API")
 
 # (선택) CORS 허용 설정
@@ -44,6 +78,183 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# 5. 암호화/복호화 헬퍼 함수들
+def encrypt_file_url(file_url: str, expiry_hours: int = 24) -> str:
+    """
+    파일 URL을 암호화하고 만료시간을 추가하여 안전한 토큰 생성
+    """
+    try:
+        # 만료시간 계산 (현재시간 + expiry_hours)
+        expiry_timestamp = int(time.time()) + (expiry_hours * 3600)
+        
+        # 페이로드 생성 (URL + 만료시간)
+        payload = {
+            "url": file_url,
+            "expires": expiry_timestamp
+        }
+        
+        # JSON으로 직렬화 후 암호화
+        payload_json = json.dumps(payload)
+        encrypted_data = cipher_suite.encrypt(payload_json.encode())
+        
+        # Base64 인코딩하여 URL 안전하게 만들기
+        encrypted_token = base64.urlsafe_b64encode(encrypted_data).decode()
+        
+        return encrypted_token
+        
+    except Exception as e:
+        raise Exception(f"URL 암호화 실패: {str(e)}")
+
+def decrypt_file_url(encrypted_token: str) -> str:
+    """
+    암호화된 토큰을 복호화하여 원본 파일 URL 반환
+    만료시간 검증 포함
+    """
+    try:
+        # Base64 디코딩
+        encrypted_data = base64.urlsafe_b64decode(encrypted_token.encode())
+        
+        # 복호화
+        decrypted_data = cipher_suite.decrypt(encrypted_data)
+        
+        # JSON 파싱
+        payload = json.loads(decrypted_data.decode())
+        
+        # 만료시간 검증
+        current_timestamp = int(time.time())
+        if current_timestamp > payload["expires"]:
+            raise Exception("토큰이 만료되었습니다")
+        
+        return payload["url"]
+        
+    except Exception as e:
+        raise Exception(f"URL 복호화 실패: {str(e)}")
+
+def generate_encrypted_file_url(bucket_name: str, object_name: str, expiry_hours: int = 24) -> str:
+    """
+    MinIO 파일 URL을 생성하고 암호화된 토큰으로 변환
+    """
+    try:
+        # 원본 MinIO URL 생성
+        original_url = f"http://localhost:9000/{bucket_name}/{object_name}"
+        
+        # URL 암호화
+        encrypted_token = encrypt_file_url(original_url, expiry_hours)
+        
+        return encrypted_token
+        
+    except Exception as e:
+        raise Exception(f"암호화된 URL 생성 실패: {str(e)}")
+
+# 6. MinIO 헬퍼 함수들
+def upload_image_to_tmp_bucket(image_data: bytes, filename: str = None) -> str:
+    """이미지를 tmp-document 버킷에 업로드하고 암호화된 URL 반환"""
+    try:
+        if filename is None:
+            filename = f"{uuid.uuid4()}.jpg"
+        
+        # 이미지 데이터를 BytesIO로 변환
+        image_stream = io.BytesIO(image_data)
+        image_size = len(image_data)
+        
+        # tmp-document 버킷에 업로드
+        minio_client.put_object(
+            "tmp-document",
+            filename,
+            image_stream,
+            image_size,
+            content_type="image/jpeg"
+        )
+        
+        # 암호화된 URL 생성 (24시간 만료)
+        encrypted_url = generate_encrypted_file_url("tmp-document", filename, 24)
+        return encrypted_url
+        
+    except S3Error as e:
+        raise Exception(f"MinIO 임시 업로드 실패: {str(e)}")
+
+def upload_image_to_masked_bucket(image_data: bytes, filename: str = None) -> str:
+    """이미지를 masked-document 버킷에 업로드하고 URL 반환"""
+    try:
+        if filename is None:
+            filename = f"masked_{uuid.uuid4()}.jpg"
+        
+        # 이미지 데이터를 BytesIO로 변환
+        image_stream = io.BytesIO(image_data)
+        image_size = len(image_data)
+        
+        # masked-document 버킷에 업로드
+        minio_client.put_object(
+            "masked-document",
+            filename,
+            image_stream,
+            image_size,
+            content_type="image/jpeg"
+        )
+        
+        # URL 생성
+        file_url = f"http://localhost:9000/masked-document/{filename}"
+        return file_url
+        
+    except S3Error as e:
+        raise Exception(f"MinIO 마스킹 업로드 실패: {str(e)}")
+
+def download_image_from_minio(file_url_or_token: str) -> bytes:
+    """MinIO URL 또는 암호화된 토큰에서 이미지 다운로드"""
+    try:
+        # 암호화된 토큰인지 일반 URL인지 판단
+        if file_url_or_token.startswith("http"):
+            # 일반 URL인 경우 (기존 호환성)
+            file_url = file_url_or_token
+        else:
+            # 암호화된 토큰인 경우 복호화
+            file_url = decrypt_file_url(file_url_or_token)
+        
+        # URL에서 버킷과 객체 이름 추출
+        if "/tmp-document/" in file_url:
+            bucket_name = "tmp-document"
+            object_name = file_url.split("/tmp-document/")[-1]
+        elif "/masked-document/" in file_url:
+            bucket_name = "masked-document"
+            object_name = file_url.split("/masked-document/")[-1]
+        else:
+            # 기존 호환성을 위해 fastapi 버킷도 지원
+            bucket_name = "fastapi"
+            object_name = file_url.split("/fastapi/")[-1]
+        
+        # MinIO에서 객체 다운로드
+        response = minio_client.get_object(bucket_name, object_name)
+        image_data = response.read()
+        response.close()
+        response.release_conn()
+        
+        return image_data
+        
+    except S3Error as e:
+        raise Exception(f"MinIO 다운로드 실패: {str(e)}")
+
+def delete_image_from_tmp_bucket(file_url_or_token: str):
+    """tmp-document 버킷에서 이미지 삭제"""
+    try:
+        # 암호화된 토큰인지 일반 URL인지 판단
+        if file_url_or_token.startswith("http"):
+            # 일반 URL인 경우 (기존 호환성)
+            file_url = file_url_or_token
+        else:
+            # 암호화된 토큰인 경우 복호화
+            file_url = decrypt_file_url(file_url_or_token)
+        
+        # URL에서 객체 이름 추출
+        object_name = file_url.split("/tmp-document/")[-1]
+        
+        # tmp-document 버킷에서 객체 삭제
+        minio_client.remove_object("tmp-document", object_name)
+        
+    except S3Error as e:
+        print(f"MinIO 임시 파일 삭제 실패: {str(e)}")  # 로그만 남기고 에러는 무시
+    except Exception as e:
+        print(f"토큰 복호화 또는 파일 삭제 실패: {str(e)}")  # 로그만 남기고 에러는 무시
 
 # GLiNER-ko 엔티티 라벨 한국어 매핑
 GLINER_LABEL_MAPPING = {
@@ -181,260 +392,8 @@ def perform_ocr_with_google_vision(image_content: bytes) -> tuple[str, list]:
         raise Exception(f"OCR 처리 중 오류 발생: {str(e)}")
 
 # 6. API 엔드포인트
-@app.post("/extract_entities")
-async def extract_entities(file: UploadFile = File(...)):
-    try:
-        # 임시 파일로 저장
-        with NamedTemporaryFile(delete=False, suffix=".jpg") as tmp:
-            tmp.write(await file.read())
-            tmp_path = tmp.name
 
-        # OCR 수행 (텍스트와 바운딩박스 정보 추출)
-        raw_text, word_boxes = extract_text_from_image(tmp_path)
-        if not raw_text:
-            return JSONResponse(status_code=400, content={"error": "텍스트를 추출할 수 없습니다."})
 
-        # GLiNER-ko를 사용한 NER 수행
-        labels = ["PERSON", "LOCATION", "ORGANIZATION", "DATE", "TIME", "QUANTITY", 
-                 "ARTIFACTS", "ANIMAL", "CIVILIZATION", "EVENT", "STUDY_FIELD", 
-                 "MATERIAL", "PLANT", "TERM", "THEORY"]
-        
-        entities = gliner_model.predict_entities(raw_text, labels)
-        
-        # GLiNER 결과를 표준 형태로 변환하고 바운딩박스 매핑
-        extracted = []
-        for entity in entities:
-            entity_text = entity["text"]
-            entity_start = entity["start"]
-            entity_end = entity["end"]
-            
-            # 정확한 바운딩박스 찾기를 위한 개선된 로직
-            entity_boxes = []
-            
-            # 방법 1: 엔티티 텍스트가 단일 단어인 경우 정확한 매칭
-            exact_matches = [wb for wb in word_boxes if wb['text'].strip() == entity_text.strip()]
-            if exact_matches:
-                for match in exact_matches:
-                    bbox = match['bounding_box']
-                    if _is_valid_bbox(bbox):
-                        entity_boxes.append(bbox)
-            else:
-                # 방법 2: 엔티티를 구성하는 개별 단어들 찾기
-                entity_words = entity_text.split()
-                for entity_word in entity_words:
-                    if len(entity_word.strip()) > 0:
-                        word_matches = [wb for wb in word_boxes 
-                                      if entity_word in wb['text'] or wb['text'] in entity_word]
-                        for match in word_matches:
-                            bbox = match['bounding_box']
-                            if _is_valid_bbox(bbox) and bbox not in entity_boxes:
-                                entity_boxes.append(bbox)
-            
-            # 바운딩박스 병합 및 검증
-            merged_box = _merge_bounding_boxes(entity_boxes)
-            
-            # 유효한 바운딩박스가 있는 경우만 추가
-            if merged_box:
-                extracted.append({
-                    "word": entity_text,
-                    "entity": entity["label"],
-                    "entity_type": entity["label"],
-                    "entity_type_ko": GLINER_LABEL_MAPPING.get(entity["label"], entity["label"]),
-                    "score": float(round(entity["score"], 3)),
-                    "bounding_box": merged_box
-                })
-        
-        # 중복 제거 및 정렬 (점수 내림차순)
-        extracted = sorted(extracted, key=lambda x: x["score"], reverse=True)
-
-        # 엔티티가 인식된 경우에만 응답 반환
-        if not extracted:
-            return JSONResponse(status_code=204, content={"message": "인식된 개체명이 없습니다."})
-
-        return {
-            "entities": extracted
-        }
-
-    except Exception as e:
-        return JSONResponse(status_code=500, content={"error": f"처리 중 오류 발생: {str(e)}"})
-    finally:
-        # 임시 파일 정리
-        try:
-            if 'tmp_path' in locals() and os.path.exists(tmp_path):
-                os.remove(tmp_path)
-        except Exception:
-            pass
-
-@app.post("/extract_all")
-async def extract_all(file: UploadFile = File(...)):
-    try:
-        # 임시 파일로 저장
-        with NamedTemporaryFile(delete=False, suffix=".jpg") as tmp:
-            tmp.write(await file.read())
-            tmp_path = tmp.name
-
-        # OCR 수행 (텍스트와 바운딩박스 정보 추출)
-        raw_text, word_boxes = extract_text_from_image(tmp_path)
-        if not raw_text:
-            return JSONResponse(status_code=400, content={"error": "텍스트를 추출할 수 없습니다."})
-
-        # GLiNER-ko를 사용한 NER 수행
-        labels = ["PERSON", "LOCATION", "ORGANIZATION", "DATE", "TIME", "QUANTITY", 
-                 "ARTIFACTS", "ANIMAL", "CIVILIZATION", "EVENT", "STUDY_FIELD", 
-                 "MATERIAL", "PLANT", "TERM", "THEORY"]
-        
-        entities = gliner_model.predict_entities(raw_text, labels)
-        
-        # GLiNER 결과를 표준 형태로 변환하고 바운딩박스 매핑 (entities)
-        extracted_entities = []
-        entity_texts = set()
-        
-        for entity in entities:
-            entity_text = entity["text"]
-            entity_texts.add(entity_text)
-            entity_start = entity["start"]
-            entity_end = entity["end"]
-            
-            # 정확한 바운딩박스 찾기를 위한 개선된 로직
-            entity_boxes = []
-            
-            # 방법 1: 엔티티 텍스트가 단일 단어인 경우 정확한 매칭
-            exact_matches = [wb for wb in word_boxes if wb['text'].strip() == entity_text.strip()]
-            if exact_matches:
-                for match in exact_matches:
-                    bbox = match['bounding_box']
-                    if _is_valid_bbox(bbox):
-                        entity_boxes.append(bbox)
-            else:
-                # 방법 2: 엔티티를 구성하는 개별 단어들 찾기
-                entity_words = entity_text.split()
-                for entity_word in entity_words:
-                    if len(entity_word.strip()) > 0:
-                        word_matches = [wb for wb in word_boxes 
-                                      if entity_word in wb['text'] or wb['text'] in entity_word]
-                        for match in word_matches:
-                            bbox = match['bounding_box']
-                            if _is_valid_bbox(bbox) and bbox not in entity_boxes:
-                                entity_boxes.append(bbox)
-            
-            # 바운딩박스 병합 및 검증
-            merged_box = _merge_bounding_boxes(entity_boxes)
-            
-            # 유효한 바운딩박스가 있는 경우만 추가
-            if merged_box:
-                extracted_entities.append({
-                    "word": entity_text,
-                    "entity": entity["label"],
-                    "entity_type": entity["label"],
-                    "entity_type_ko": GLINER_LABEL_MAPPING.get(entity["label"], entity["label"]),
-                    "score": float(round(entity["score"], 3)),
-                    "bounding_box": merged_box
-                })
-        
-        # 엔티티가 아닌 단어들 처리 (1글자 제외)
-        filtered_word_boxes = []
-        for word_box in word_boxes:
-            word_text = word_box['text']
-            
-            # 1글자이면서 엔티티가 아닌 경우 제외
-            if len(word_text) == 1 and word_text not in entity_texts:
-                continue
-                
-            # 엔티티가 아닌 경우만 추가
-            if word_text not in entity_texts:
-                filtered_word_boxes.append({
-                    "text": word_text,
-                    "bounding_box": word_box['bounding_box']
-                })
-        
-        return {
-            "entities": extracted_entities,
-            "word_boxes": filtered_word_boxes
-        }
-
-    except Exception as e:
-        return JSONResponse(status_code=500, content={"error": f"처리 중 오류 발생: {str(e)}"})
-    finally:
-        # 임시 파일 정리
-        try:
-            if 'tmp_path' in locals() and os.path.exists(tmp_path):
-                os.remove(tmp_path)
-        except Exception:
-            pass
-
-@app.post("/mask_image")
-async def mask_image(file: UploadFile = File(...), mask_data: str = Form(...)):
-    try:
-        # 이미지 파일 읽기
-        image_content = await file.read()
-        image = Image.open(io.BytesIO(image_content))
-        
-        # RGB 모드로 변환 (RGBA나 다른 모드일 경우)
-        if image.mode != 'RGB':
-            image = image.convert('RGB')
-        
-        # 마스킹 데이터 파싱
-        try:
-            mask_data_obj = json.loads(mask_data)
-        except json.JSONDecodeError:
-            return JSONResponse(status_code=400, content={"error": "잘못된 JSON 형식입니다."})
-        
-        # targets 배열 추출
-        if 'targets' not in mask_data_obj:
-            return JSONResponse(status_code=400, content={"error": "targets 키가 없습니다."})
-            
-        targets = mask_data_obj['targets']
-        
-        # 이미지에 마스킹 적용
-        draw = ImageDraw.Draw(image)
-        image_width, image_height = image.size
-        
-        masked_count = 0
-        for target in targets:
-            if 'bounding_box' in target and target['bounding_box']:
-                bbox = target['bounding_box']
-                
-                # 바운딩박스 좌표 추출 및 정수 변환
-                try:
-                    x1 = int(bbox.get('x1', 0))
-                    y1 = int(bbox.get('y1', 0))
-                    x2 = int(bbox.get('x2', 0))
-                    y2 = int(bbox.get('y2', 0))
-                except (ValueError, TypeError):
-                    continue
-                
-                # 좌표 유효성 검증
-                if x1 >= x2 or y1 >= y2:
-                    continue
-                    
-                # 이미지 경계 내에서만 마스킹
-                x1 = max(0, min(x1, image_width))
-                y1 = max(0, min(y1, image_height))
-                x2 = max(0, min(x2, image_width))
-                y2 = max(0, min(y2, image_height))
-                
-                # 여전히 유효한 영역인지 재확인
-                if x1 < x2 and y1 < y2:
-                    # 검정색 사각형으로 마스킹 (정확한 좌표 사용)
-                    draw.rectangle([(x1, y1), (x2, y2)], fill='black')
-                    masked_count += 1
-        
-        print(f"마스킹된 영역 수: {masked_count}")
-        
-        # 마스킹된 이미지를 바이트로 변환
-        img_buffer = io.BytesIO()
-        image.save(img_buffer, format='JPEG', quality=95)
-        img_buffer.seek(0)
-        
-        # 이미지 응답 반환
-        return StreamingResponse(
-            io.BytesIO(img_buffer.getvalue()),
-            media_type="image/jpeg",
-            headers={"Content-Disposition": "attachment; filename=masked_image.jpg"}
-        )
-        
-    except Exception as e:
-        return JSONResponse(status_code=500, content={"error": f"이미지 마스킹 중 오류 발생: {str(e)}"})
 
 # 헬퍼 함수들 추가
 def _is_valid_bbox(bbox):
@@ -540,16 +499,20 @@ def should_exclude_text(text):
         
     return False
 
-@app.post("/new_extract_all")
+@app.post("/api/v1/document/detect-all-from-image")
 async def new_extract_all(file: UploadFile = File(...)):
     """
     새로운 바운딩박스 계산 방식
     전체 word_boxes를 반환하되, entity에 속하는 데이터는 entity 속성 추가
+    이미지를 MinIO에 임시 저장하고 암호화된 file_url 토큰 반환 (24시간 유효)
     """
     try:
+        # 파일 데이터 읽기
+        file_data = await file.read()
+        
         # 임시 파일로 저장
         with NamedTemporaryFile(delete=False, suffix=".jpg") as tmp:
-            tmp.write(await file.read())
+            tmp.write(file_data)
             tmp_path = tmp.name
 
         # OCR 수행 (텍스트와 바운딩박스 정보 추출)
@@ -582,11 +545,13 @@ async def new_extract_all(file: UploadFile = File(...)):
                 enriched_word_boxes.append({
                     "text": word_text,
                     "bounding_box": word_box['bounding_box'],
-                    "word": entity_match["word"],
-                    "entity": entity_match["entity"],
-                    "entity_type": entity_match["entity_type"],
-                    "entity_type_ko": entity_match["entity_type_ko"],
-                    "score": entity_match["score"]
+                    "detected_entity": {
+                        "word": entity_match["word"],
+                        "entity": entity_match["entity"],
+                        "entity_type": entity_match["entity_type"],
+                        "entity_type_ko": entity_match["entity_type_ko"],
+                        "score": entity_match["score"]
+                    }
                 })
             else:
                 # entity에 속하지 않는 경우 기본 형태
@@ -595,7 +560,11 @@ async def new_extract_all(file: UploadFile = File(...)):
                     "bounding_box": word_box['bounding_box']
                 })
         
+        # 이미지를 tmp-document 버킷에 업로드하고 암호화된 토큰 생성
+        encrypted_file_token = upload_image_to_tmp_bucket(file_data)
+        
         return {
+            "file_url": encrypted_file_token,
             "word_boxes": enriched_word_boxes
         }
 
@@ -609,16 +578,20 @@ async def new_extract_all(file: UploadFile = File(...)):
         except Exception:
             pass
 
-@app.post("/new_extract_entities")
+@app.post("/api/v1/document/detect-entities-from-image")
 async def new_extract_entities(file: UploadFile = File(...)):
     """
     새로운 바운딩박스 계산 방식
     entity에 속하는 word_boxes 데이터만 반환
+    이미지를 MinIO에 임시 저장하고 암호화된 file_url 토큰 반환 (24시간 유효)
     """
     try:
+        # 파일 데이터 읽기
+        file_data = await file.read()
+        
         # 임시 파일로 저장
         with NamedTemporaryFile(delete=False, suffix=".jpg") as tmp:
-            tmp.write(await file.read())
+            tmp.write(file_data)
             tmp_path = tmp.name
 
         # OCR 수행 (텍스트와 바운딩박스 정보 추출)
@@ -651,15 +624,21 @@ async def new_extract_entities(file: UploadFile = File(...)):
                 entity_word_boxes.append({
                     "text": word_text,
                     "bounding_box": word_box['bounding_box'],
-                    "word": entity_match["word"],
-                    "entity": entity_match["entity"],
-                    "entity_type": entity_match["entity_type"],
-                    "entity_type_ko": entity_match["entity_type_ko"],
-                    "score": entity_match["score"]
+                    "detected_entity": {
+                        "word": entity_match["word"],
+                        "entity": entity_match["entity"],
+                        "entity_type": entity_match["entity_type"],
+                        "entity_type_ko": entity_match["entity_type_ko"],
+                        "score": entity_match["score"]
+                    }
                 })
         
+        # 이미지를 tmp-document 버킷에 업로드하고 암호화된 토큰 생성
+        encrypted_file_token = upload_image_to_tmp_bucket(file_data)
+        
         return {
-            "entities": entity_word_boxes
+            "file_url": encrypted_file_token,
+            "word_boxes": entity_word_boxes
         }
 
     except Exception as e:
@@ -672,6 +651,81 @@ async def new_extract_entities(file: UploadFile = File(...)):
         except Exception:
             pass
 
+@app.post("/api/v1/document/mask-image")
+async def document_masking(request: MaskingRequest):
+    """
+    JSON 데이터로 이미지 마스킹 처리
+    암호화된 file_url 토큰을 복호화하여 이미지를 다운로드하고 마스킹 처리
+    마스킹된 이미지는 일반 URL로 반환 (DB 저장용)
+    처리 완료 후 입력 임시 이미지 삭제
+    """
+    try:
+        # file_url에서 이미지 다운로드
+        image_data = download_image_from_minio(request.file_url)
+        image = Image.open(io.BytesIO(image_data))
+        
+        # RGB 모드로 변환 (RGBA나 다른 모드일 경우)
+        if image.mode != 'RGB':
+            image = image.convert('RGB')
+        
+        # 이미지에 마스킹 적용
+        draw = ImageDraw.Draw(image)
+        image_width, image_height = image.size
+        
+        masked_count = 0
+        
+        # word_boxes에서 마스킹 처리
+        for word_box in request.word_boxes:
+            if 'bounding_box' in word_box and word_box['bounding_box']:
+                bbox = word_box['bounding_box']
+                
+                # 바운딩박스 좌표 추출 및 정수 변환
+                try:
+                    x1 = int(bbox.get('x1', 0))
+                    y1 = int(bbox.get('y1', 0))
+                    x2 = int(bbox.get('x2', 0))
+                    y2 = int(bbox.get('y2', 0))
+                except (ValueError, TypeError):
+                    continue
+                
+                # 좌표 유효성 검증
+                if x1 >= x2 or y1 >= y2:
+                    continue
+                    
+                # 이미지 경계 내에서만 마스킹
+                x1 = max(0, min(x1, image_width))
+                y1 = max(0, min(y1, image_height))
+                x2 = max(0, min(x2, image_width))
+                y2 = max(0, min(y2, image_height))
+                
+                # 여전히 유효한 영역인지 재확인
+                if x1 < x2 and y1 < y2:
+                    # 검정색 사각형으로 마스킹
+                    draw.rectangle([(x1, y1), (x2, y2)], fill='black')
+                    masked_count += 1
+        
+        print(f"마스킹된 영역 수: {masked_count}")
+        
+        # 마스킹된 이미지를 바이트로 변환
+        img_buffer = io.BytesIO()
+        image.save(img_buffer, format='JPEG', quality=95)
+        img_buffer.seek(0)
+        
+        # 마스킹된 이미지를 masked-document 버킷에 업로드 (일반 URL 반환)
+        masked_image_data = img_buffer.getvalue()
+        masked_filename = f"masked_{uuid.uuid4()}.jpg"
+        file_url = upload_image_to_masked_bucket(masked_image_data, masked_filename)
+        
+        # tmp-document 버킷에서 입력 임시 이미지 삭제
+        delete_image_from_tmp_bucket(request.file_url)
+        
+        return {
+            "file_url": file_url
+        }
+        
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"error": f"이미지 마스킹 중 오류 발생: {str(e)}"})
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8080)
+    uvicorn.run(app, host="0.0.0.0", port=9090)

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { ScaleLoader } from 'react-spinners';
 import './App.css';
 
 function App() {
@@ -11,12 +12,19 @@ function App() {
   const [imagePreview, setImagePreview] = useState(null);
   const [wordBoxes, setWordBoxes] = useState([]);
   const [checkedItems, setCheckedItems] = useState({});
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(null); // null, 'scanning', 'generating'
   const [maskedImage, setMaskedImage] = useState(null);
   const [searchText, setSearchText] = useState('');
   
+  // 사용자 드래그 박스 기능 상태들
+  const [isDrawing, setIsDrawing] = useState(false);
+  const [drawStart, setDrawStart] = useState({ x: 0, y: 0 });
+  const [drawEnd, setDrawEnd] = useState({ x: 0, y: 0 });
+  const [userBoxes, setUserBoxes] = useState([]);
+  const [isDrawMode, setIsDrawMode] = useState(false);
+  
   // 문서 목록 (예시 데이터)
-  const [documents] = useState([
+  const [documents, setDocuments] = useState([
     {
       id: 1,
       title: "개인정보처리방침.pdf",
@@ -50,6 +58,8 @@ function App() {
     setCheckedItems({});
     setMaskedImage(null);
     setSearchText('');
+    setUserBoxes([]);
+    setIsDrawMode(false);
   };
 
   const closeUploadModal = () => {
@@ -61,6 +71,8 @@ function App() {
     setCheckedItems({});
     setMaskedImage(null);
     setSearchText('');
+    setUserBoxes([]);
+    setIsDrawMode(false);
   };
 
   // 파일 선택 핸들러
@@ -105,12 +117,12 @@ function App() {
 
   // API 호출하여 이미지 처리
   const processImage = async (file) => {
-    setLoading(true);
+    setLoading('scanning');
     try {
       const formData = new FormData();
       formData.append('file', file);
 
-      const response = await axios.post('http://localhost:8080/new_extract_all', formData, {
+      const response = await axios.post('http://localhost:9090/api/v1/document/detect-all-from-image', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -132,7 +144,7 @@ function App() {
       console.error('API 호출 실패:', error);
       alert('이미지 처리 중 오류가 발생했습니다.');
     } finally {
-      setLoading(false);
+      setLoading(null);
     }
   };
 
@@ -144,8 +156,142 @@ function App() {
     }));
   };
 
-  // 이미지 클릭 핸들러
+  // 이미지 드래그 이벤트 핸들러들
+  const handleImageMouseDown = (e) => {
+    if (!isDrawMode) return;
+    
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const imageElement = e.target;
+    const rect = imageElement.getBoundingClientRect();
+    
+    // 클릭 좌표 (이미지 컨테이너 기준)
+    const clickX = e.clientX - rect.left;
+    const clickY = e.clientY - rect.top;
+    
+    // 이미지의 실제 표시 크기와 자연 크기 비율 계산
+    const containerRect = imageElement.parentElement.getBoundingClientRect();
+    const imageAspectRatio = imageElement.naturalWidth / imageElement.naturalHeight;
+    const containerAspectRatio = containerRect.width / containerRect.height;
+    
+    let displayWidth, displayHeight, offsetX = 0, offsetY = 0;
+    
+    if (imageAspectRatio > containerAspectRatio) {
+      displayWidth = containerRect.width;
+      displayHeight = containerRect.width / imageAspectRatio;
+      offsetY = (containerRect.height - displayHeight) / 2;
+    } else {
+      displayHeight = containerRect.height;
+      displayWidth = containerRect.height * imageAspectRatio;
+      offsetX = (containerRect.width - displayWidth) / 2;
+    }
+    
+    // 실제 이미지 영역 내 클릭인지 확인
+    const imageClickX = clickX - offsetX;
+    const imageClickY = clickY - offsetY;
+    
+    if (imageClickX < 0 || imageClickX > displayWidth || imageClickY < 0 || imageClickY > displayHeight) {
+      return; // 이미지 외부 클릭은 무시
+    }
+    
+    // 스케일 계산
+    const scaleX = displayWidth / imageElement.naturalWidth;
+    const scaleY = displayHeight / imageElement.naturalHeight;
+    
+    // 원본 이미지 좌표로 변환
+    const originalX = imageClickX / scaleX;
+    const originalY = imageClickY / scaleY;
+    
+    setIsDrawing(true);
+    setDrawStart({ x: originalX, y: originalY });
+    setDrawEnd({ x: originalX, y: originalY });
+  };
+
+  const handleImageMouseMove = (e) => {
+    if (!isDrawMode || !isDrawing) return;
+    
+    e.preventDefault();
+    
+    const imageElement = e.target;
+    const rect = imageElement.getBoundingClientRect();
+    
+    // 클릭 좌표 (이미지 컨테이너 기준)
+    const clickX = e.clientX - rect.left;
+    const clickY = e.clientY - rect.top;
+    
+    // 이미지의 실제 표시 크기와 자연 크기 비율 계산
+    const containerRect = imageElement.parentElement.getBoundingClientRect();
+    const imageAspectRatio = imageElement.naturalWidth / imageElement.naturalHeight;
+    const containerAspectRatio = containerRect.width / containerRect.height;
+    
+    let displayWidth, displayHeight, offsetX = 0, offsetY = 0;
+    
+    if (imageAspectRatio > containerAspectRatio) {
+      displayWidth = containerRect.width;
+      displayHeight = containerRect.width / imageAspectRatio;
+      offsetY = (containerRect.height - displayHeight) / 2;
+    } else {
+      displayHeight = containerRect.height;
+      displayWidth = containerRect.height * imageAspectRatio;
+      offsetX = (containerRect.width - displayWidth) / 2;
+    }
+    
+    // 실제 이미지 영역 내 클릭인지 확인
+    const imageClickX = clickX - offsetX;
+    const imageClickY = clickY - offsetY;
+    
+    if (imageClickX < 0 || imageClickX > displayWidth || imageClickY < 0 || imageClickY > displayHeight) {
+      return; // 이미지 외부 클릭은 무시
+    }
+    
+    // 스케일 계산
+    const scaleX = displayWidth / imageElement.naturalWidth;
+    const scaleY = displayHeight / imageElement.naturalHeight;
+    
+    // 원본 이미지 좌표로 변환
+    const originalX = imageClickX / scaleX;
+    const originalY = imageClickY / scaleY;
+    
+    setDrawEnd({ x: originalX, y: originalY });
+  };
+
+  const handleImageMouseUp = (e) => {
+    if (!isDrawMode || !isDrawing) return;
+    
+    e.preventDefault();
+    e.stopPropagation();
+    
+    // 최소 크기 체크 (5px x 5px)
+    const width = Math.abs(drawEnd.x - drawStart.x);
+    const height = Math.abs(drawEnd.y - drawStart.y);
+    
+    if (width > 5 && height > 5) {
+      const newBox = {
+        id: Date.now(),
+        bounding_box: {
+          x1: Math.min(drawStart.x, drawEnd.x),
+          y1: Math.min(drawStart.y, drawEnd.y),
+          x2: Math.max(drawStart.x, drawEnd.x),
+          y2: Math.max(drawStart.y, drawEnd.y)
+        }
+      };
+      
+      setUserBoxes(prev => [...prev, newBox]);
+    }
+    
+    setIsDrawing(false);
+  };
+
+  // 사용자 박스 클릭 핸들러 (삭제)
+  const handleUserBoxClick = (boxId) => {
+    setUserBoxes(prev => prev.filter(box => box.id !== boxId));
+  };
+
+  // 이미지 클릭 핸들러 (기존 wordBoxes 선택용)
   const handleImageClick = (e) => {
+    if (isDrawMode) return; // 드로잉 모드일 때는 기존 클릭 기능 비활성화
+    
     const imageElement = e.target;
     const rect = imageElement.getBoundingClientRect();
     
@@ -209,7 +355,7 @@ function App() {
       return;
     }
 
-    setLoading(true);
+    setLoading('generating');
     try {
       const formData = new FormData();
       formData.append('file', selectedFile);
@@ -222,13 +368,19 @@ function App() {
           bounding_box: box.bounding_box
         }));
 
+      // 사용자 박스들도 마스킹 대상에 추가
+      const userTargets = userBoxes.map(box => ({
+        text: '', // 사용자 박스는 텍스트가 없음
+        bounding_box: box.bounding_box
+      }));
+
       const maskData = {
-        targets: selectedTargets
+        targets: [...selectedTargets, ...userTargets]
       };
 
       formData.append('mask_data', JSON.stringify(maskData));
 
-      const response = await axios.post('http://localhost:8080/mask_image', formData, {
+      const response = await axios.post('http://localhost:9090/api/v1/document/mask-image', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -244,7 +396,7 @@ function App() {
       console.error('마스킹 이미지 생성 실패:', error);
       alert('마스킹 이미지 생성 중 오류가 발생했습니다.');
     } finally {
-      setLoading(false);
+      setLoading(null);
     }
   };
 
@@ -396,14 +548,25 @@ function App() {
               ) : (
                 <div className="processing-container">
                   <div className="image-section">
-                    <div className="image-container">
-                      <img 
+                                  <div 
+                className={`image-container ${loading === 'scanning' ? 'scanning' : ''}`}
+                onMouseMove={handleImageMouseMove}
+                onMouseUp={handleImageMouseUp}
+              >
+                <img 
                   src={imagePreview} 
                   alt="업로드된 이미지" 
                   className="uploaded-image"
                   onClick={handleImageClick}
-                  style={{ cursor: 'pointer' }}
+                  onMouseDown={handleImageMouseDown}
+                  style={{ cursor: isDrawMode ? 'crosshair' : 'pointer' }}
                 />
+                
+                {/* 스캔 애니메이션 */}
+                {loading === 'scanning' && (
+                  <div className="scan-animation"></div>
+                )}
+                
                 {/* 바운딩박스 오버레이 */}
                 <div className="overlay-container">
                   {wordBoxes.map((box, index) => {
@@ -463,19 +626,123 @@ function App() {
                       />
                     );
                   })}
+                  
+                  {/* 사용자 박스 오버레이 */}
+                  {userBoxes.map((box) => {
+                    const { x1, y1, x2, y2 } = box.bounding_box;
+                    const imageElement = document.querySelector('.uploaded-image');
+                    
+                    if (!imageElement) return null;
+                    
+                    // 이미지의 실제 표시 크기와 자연 크기 비율 계산
+                    const containerRect = imageElement.parentElement.getBoundingClientRect();
+                    const imageAspectRatio = imageElement.naturalWidth / imageElement.naturalHeight;
+                    const containerAspectRatio = containerRect.width / containerRect.height;
+                    
+                    let displayWidth, displayHeight, offsetX = 0, offsetY = 0;
+                    
+                    if (imageAspectRatio > containerAspectRatio) {
+                      displayWidth = containerRect.width;
+                      displayHeight = containerRect.width / imageAspectRatio;
+                      offsetY = (containerRect.height - displayHeight) / 2;
+                    } else {
+                      displayHeight = containerRect.height;
+                      displayWidth = containerRect.height * imageAspectRatio;
+                      offsetX = (containerRect.width - displayWidth) / 2;
+                    }
+                    
+                    // 스케일 계산
+                    const scaleX = displayWidth / imageElement.naturalWidth;
+                    const scaleY = displayHeight / imageElement.naturalHeight;
+                    
+                    return (
+                      <div
+                        key={box.id}
+                        className="bounding-box-overlay selected"
+                        style={{
+                          left: `${offsetX + x1 * scaleX}px`,
+                          top: `${offsetY + y1 * scaleY}px`,
+                          width: `${(x2 - x1) * scaleX}px`,
+                          height: `${(y2 - y1) * scaleY}px`,
+                          pointerEvents: 'auto',
+                        }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleUserBoxClick(box.id);
+                        }}
+                        title="클릭하여 삭제"
+                      />
+                    );
+                  })}
+                  
+                  {/* 드래그 중인 박스 미리보기 */}
+                  {isDrawing && (
+                    (() => {
+                      const imageElement = document.querySelector('.uploaded-image');
+                      if (!imageElement) return null;
+                      
+                      const containerRect = imageElement.parentElement.getBoundingClientRect();
+                      const imageAspectRatio = imageElement.naturalWidth / imageElement.naturalHeight;
+                      const containerAspectRatio = containerRect.width / containerRect.height;
+                      
+                      let displayWidth, displayHeight, offsetX = 0, offsetY = 0;
+                      
+                      if (imageAspectRatio > containerAspectRatio) {
+                        displayWidth = containerRect.width;
+                        displayHeight = containerRect.width / imageAspectRatio;
+                        offsetY = (containerRect.height - displayHeight) / 2;
+                      } else {
+                        displayHeight = containerRect.height;
+                        displayWidth = containerRect.height * imageAspectRatio;
+                        offsetX = (containerRect.width - displayWidth) / 2;
+                      }
+                      
+                      const scaleX = displayWidth / imageElement.naturalWidth;
+                      const scaleY = displayHeight / imageElement.naturalHeight;
+                      
+                      const x1 = Math.min(drawStart.x, drawEnd.x);
+                      const y1 = Math.min(drawStart.y, drawEnd.y);
+                      const x2 = Math.max(drawStart.x, drawEnd.x);
+                      const y2 = Math.max(drawStart.y, drawEnd.y);
+                      
+                      return (
+                        <div
+                          className="bounding-box-overlay selected"
+                          style={{
+                            left: `${offsetX + x1 * scaleX}px`,
+                            top: `${offsetY + y1 * scaleY}px`,
+                            width: `${(x2 - x1) * scaleX}px`,
+                            height: `${(y2 - y1) * scaleY}px`,
+                            pointerEvents: 'none',
+                          }}
+                        />
+                      );
+                    })()
+                  )}
                 </div>
               </div>
               
               <div className="image-controls">
-                <button onClick={() => {
-                  setSelectedFile(null);
-                  setImagePreview(null);
-                  setWordBoxes([]);
-                  setCheckedItems({});
-                  setSearchText('');
-                }} className="reset-button">
-                  🔄 새 이미지 업로드
-                </button>
+                <div className="control-buttons">
+                  <button 
+                    onClick={() => setIsDrawMode(!isDrawMode)} 
+                    className={`draw-mode-button ${isDrawMode ? 'active' : ''}`}
+                  >
+                    {isDrawMode ? '✏️ 드로잉 모드 ON' : '✏️ 드로잉 모드 OFF'}
+                  </button>
+                  <button onClick={() => {
+                    setSelectedFile(null);
+                    setImagePreview(null);
+                    setWordBoxes([]);
+                    setCheckedItems({});
+                    setSearchText('');
+                    setUserBoxes([]);
+                    setIsDrawMode(false);
+                  }} className="reset-button">
+                    🔄 새 이미지 업로드
+                  </button>
+                </div>
+
               </div>
             </div>
 
@@ -496,8 +763,8 @@ function App() {
               </div>
               
               <div className="word-list">
-                {loading ? (
-                  <div className="loading">처리 중...</div>
+                {loading === 'scanning' ? (
+                  <div className="loading">텍스트 스캔 중...</div>
                 ) : (
                   wordBoxes
                     .filter(box => 
@@ -540,7 +807,7 @@ function App() {
                   disabled={loading || Object.keys(checkedItems).filter(key => checkedItems[key]).length === 0}
                   className="generate-button"
                 >
-                  {loading ? '처리 중...' : '🎭 마스킹 이미지 생성'}
+                  {loading === 'generating' ? '마스킹 생성 중...' : '🎭 마스킹 이미지 생성'}
                 </button>
               </div>
             </div>
@@ -571,6 +838,20 @@ function App() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* 마스킹 생성 중 오버레이 */}
+      {loading === 'generating' && (
+        <div className="generating-overlay">
+          <div className="generating-text">생성 중...</div>
+          <ScaleLoader 
+            color="#ffffff" 
+            height={60} 
+            width={6} 
+            radius={3} 
+            margin={4}
+          />
         </div>
       )}
     </div>
