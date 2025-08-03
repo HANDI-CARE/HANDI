@@ -322,7 +322,7 @@ def detect_drugs_from_ocr_text(ocr_text: str, collection) -> Dict[str, Any]:
     # 탐지 요약 생성 및 로그 출력
     summary = f"OCR에서 {len(words)}개 단어 추출, {len(drug_candidates)}개 약품 후보 탐지"
     if best_match:
-        summary += f", 최고 매치: {best_match.품목명} (점수: {best_match.score})"
+        summary += f", 최고 매치: {best_match.productName} (점수: {best_match.score})"
     
     return {
         "detected_drugs": drug_candidates,

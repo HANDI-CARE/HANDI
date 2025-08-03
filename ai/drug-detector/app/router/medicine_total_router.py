@@ -3,13 +3,16 @@
 """
 from fastapi import APIRouter, HTTPException, UploadFile, File
 from typing import List
-import httpx
 import asyncio
 import json
+import httpx
 
 from app.schemas.medicine_total import (
     SearchRequest, SearchResponse, DrugInfo,
-    HealthCheckResponse, CollectionInfo, CountResponse, OCRDrugDetectionResponse, MedicineTotalDTO
+    HealthCheckResponse, CollectionInfo, CountResponse, 
+    OCRDrugDetectionBasicResponse, OCRDrugDetectionDetailResponse,
+    DrugInfoBasic, DrugInfoDetail, MedicineTotalDTO, DrugSummary,
+    DrugSummaryRequest, DrugDetailInfo, GetAllInfoResponse
 )
 from app.services.chromadb_service import get_collection_with_embedding, chroma_client, collection
 from app.services.ocr_service import perform_ocr_with_google_vision, detect_drugs_from_ocr_text
@@ -45,7 +48,7 @@ async def search_drugs_by_name(request: SearchRequest):
             include=['documents', 'metadatas', 'distances']
         )
         
-        # 검색 결과를 DrugInfo 객체로 변환
+        # 검색 결과를 DrugInfoBasic 객체로 변환
         drug_results = []
         if results['ids'] and len(results['ids'][0]) > 0:
             for i in range(len(results['ids'][0])):
@@ -53,25 +56,25 @@ async def search_drugs_by_name(request: SearchRequest):
                 similarity_score = 1 - distance  # 거리를 유사도로 변환
                 metadata = results['metadatas'][0][i]
                 
-                drug_info = DrugInfo(
-                    id=results['ids'][0][i],
-                    score=round(similarity_score, 4),
-                    품목명=metadata.get('품목명', ''),
-                    상세내용=metadata.get('상세내용', ''),
-                    용량=metadata.get('용량', ''),
-                    원본품목명=metadata.get('원본품목명', ''),
-                    업소명=metadata.get('업소명', ''),
-                    성상=metadata.get('성상', ''),
-                    의약품제형=metadata.get('의약품제형', ''),
-                    metadata=metadata
+                drug_info = DrugInfoBasic(
+                    productName=metadata.get('품목명', ''),
+                    extraInfo=metadata.get('상세내용', ''),
+                    dosage=metadata.get('용량', ''),
+                    manufacturer=metadata.get('업소명', ''),
+                    appearance=metadata.get('성상', ''),
+                    dosageForm=metadata.get('의약품제형', ''),
+                    image=metadata.get('큰제품이미지', ''),
+                    category=metadata.get('분류명', ''),
+                    formCodeName=metadata.get('제형코드명', ''),
+                    thicknessMm=metadata.get('크기두께', '')
                 )
                 drug_results.append(drug_info)
         
-        return SearchResponse(
-            query=request.query,
-            results=drug_results,
-            total_found=len(drug_results)
-        )
+        return {
+            "query": request.query,
+            "results": drug_results,
+            "total_found": len(drug_results)
+        }
         
     except HTTPException:
         raise
@@ -225,16 +228,16 @@ async def get_total_count():
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"데이터 개수 조회 중 오류 발생: {str(e)}")
 
-@router.post("/detect-drug-from-image", response_model=OCRDrugDetectionResponse)
+@router.post("/detect-drug-from-image")
 async def detect_drug_from_image(file: UploadFile = File(...)):
     """
-    4. 이미지 약품 탐지 API - 업로드된 이미지에서 OCR을 통해 약품명을 탐지하고 데이터베이스에서 매칭되는 정보를 검색합니다.
+    4. 이미지 약품 탐지 API - 업로드된 이미지에서 OCR을 통해 약품명을 탐지하고 데이터베이스에서 매칭되는 기본 정보를 검색합니다.
     
     **처리 과정:**
     1. 업로드된 이미지 파일 검증
     2. Google Vision API를 통한 OCR 텍스트 추출
     3. 추출된 텍스트에서 약품명을 탐지하여 ChromaDB에서 검색
-    4. 유사도 기반으로 매칭되는 약품 정보 반환
+    4. 유사도 기반으로 매칭되는 기본 약품 정보 반환 (노인 위험 정보 제외)
     
     **지원 형식:** JPG, PNG, GIF 등
     **파일 크기 제한:** 최대 10MB
@@ -267,116 +270,236 @@ async def detect_drug_from_image(file: UploadFile = File(...)):
         # 약품 탐지 수행
         detection_result = detect_drugs_from_ocr_text(ocr_text, detection_collection)
         
-        # Convert DrugInfo to MedicineTotalDTO
-        medicine_total_dtos = []
-        for drug_info in detection_result["detected_drugs"]:
-            medicine_dto = MedicineTotalDTO(
-                품목명=drug_info.품목명 or "",
-                상세내용=drug_info.상세내용 or "",
-                용량=drug_info.용량 or "",
-                업소명=drug_info.업소명 or "",
-                성상=drug_info.성상 or "",
-                의약품제형=drug_info.의약품제형 or "",
-                큰제품이미지=drug_info.metadata.get('큰제품이미지', ''),
-                분류명=drug_info.metadata.get('분류명', ''),
-                제형코드명=drug_info.metadata.get('제형코드명', ''),
-                크기두께=drug_info.metadata.get('크기두께', '')
-            )
-            medicine_total_dtos.append(medicine_dto)
+        # Convert DrugInfo to DrugInfoBasic (기본 정보만, Spring 호환 형태)
+        drug_info_basics = []
+        drug_summaries = []
         
-        return OCRDrugDetectionResponse(
-            ocr_text=ocr_text,
-            drug_candidates=medicine_total_dtos
-        )
+        for drug_info in detection_result["detected_drugs"]:
+            # Spring 호환 형태로 생성 (camelCase 필드명 사용)
+            basic_dto = DrugInfoBasic(
+                productName=drug_info.productName or "",
+                extraInfo=drug_info.extraInfo or "",
+                dosage=drug_info.dosage or "",
+                manufacturer=drug_info.manufacturer or "",
+                appearance=drug_info.appearance or "",
+                dosageForm=drug_info.dosageForm or "",
+                image=drug_info.metadata.get('큰제품이미지', ''),
+                category=drug_info.metadata.get('분류명', ''),
+                formCodeName=drug_info.metadata.get('제형코드명', ''),
+                thicknessMm=drug_info.metadata.get('크기두께', '')
+            )
+            drug_info_basics.append(basic_dto)
+            
+            # 약물 요약 정보 생성
+            summary = DrugSummary(
+                name=drug_info.productName or "",
+                capacity=drug_info.dosage or ""
+            )
+            drug_summaries.append(summary)
+        
+        # Spring 호환 형태로 결과 변환
+        spring_compatible_candidates = []
+        for drug in drug_info_basics:
+            spring_drug = {
+                "productName": drug.productName,
+                "extraInfo": drug.extraInfo,
+                "dosage": drug.dosage,
+                "manufacturer": drug.manufacturer,
+                "appearance": drug.appearance,
+                "dosageForm": drug.dosageForm,
+                "image": drug.image,
+                "category": drug.category,
+                "formCodeName": drug.formCodeName,
+                "thicknessMm": drug.thicknessMm
+            }
+            spring_compatible_candidates.append(spring_drug)
+        
+        return {
+            "drug_candidates": spring_compatible_candidates,
+            "drug_summary": [{"name": summary.name, "capacity": summary.capacity} for summary in drug_summaries]
+        }
         
     except HTTPException:
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"약품 탐지 중 오류 발생: {str(e)}")
 
-@router.post("/get-all-info-from-image", response_model=OCRDrugDetectionResponse)
-async def get_all_info_from_image(file: UploadFile = File(...)):
+@router.post("/get-all-info-from-image", response_model=GetAllInfoResponse)
+async def get_all_info_from_image(request: DrugSummaryRequest):
     """
-    이미지에서 약품을 탐지하고 모든 관련 정보를 수집합니다.
+    drug_summary 입력을 받아 약품의 모든 관련 정보를 수집합니다.
     
     **처리 과정:**
-    1. 업로드된 이미지에서 OCR을 통해 약품명을 탐지
-    2. 각 약품에 대해 노인 위험 약물 검색
-    3. 성분별 노인 위험 성분 검색
-    4. 약품 상세 정보 검색
+    1. 입력받은 drug_summary (약물명, 용량)를 기반으로 검색
+    2. 각 약품에 대해 의약품 상세 정보 검색
+    3. 노인 위험 약물 검색 (있는 경우만)
+    4. 성분별 노인 위험 성분 검색 (있는 경우만)
     5. 모든 정보를 통합하여 반환
+    
+    **입력 형식:**
+    ```json
+    {
+      "drug_summary": [
+        {"name": "타가틴정", "capacity": "100mg"},
+        {"name": "팜시버정", "capacity": "250mg"}
+      ]
+    }
+    ```
+    
+    **출력 형식:**
+    ```json
+    {
+      "drug_details": [
+        {
+          "의약품_상세_정보": { /* 의약품 상세 정보 */ },
+          "노인_위험_약물_결과": { /* 노인 위험 약물 정보 (있는 경우만) */ },
+          "노인_위험_성분_결과": [ /* 노인 위험 성분 정보 (있는 경우만) */ ]
+        }
+      ]
+    }
+    ```
     """
     try:
-        # 기본 약품 탐지 수행 (기존 detect-drug-from-image와 동일)
-        if not file.filename:
-            raise HTTPException(status_code=400, detail="파일이 업로드되지 않았습니다")
+        drug_details = []
         
-        allowed_extensions = {'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'}
-        file_extension = '.' + file.filename.split('.')[-1].lower()
-        if file_extension not in allowed_extensions:
-            raise HTTPException(
-                status_code=400, 
-                detail=f"지원되지 않는 파일 형식입니다. 지원 형식: {', '.join(allowed_extensions)}"
+        # 서비스 함수 직접 호출로 변경
+        from app.services.medicine_search_service import (
+            search_medicine_detail_direct,
+            search_senior_danger_medicine_direct,
+            search_senior_danger_ingredients_direct
+        )
+        
+        for drug_summary in request.drug_summary:
+            # 1. 의약품 상세 정보 검색
+            medicine_detail_info = search_medicine_detail_direct(
+                drug_summary.name, drug_summary.capacity
             )
-        
-        file_content = await file.read()
-        if len(file_content) > 10 * 1024 * 1024:  # 10MB
-            raise HTTPException(status_code=400, detail="파일 크기가 10MB를 초과합니다")
-        
-        # OCR 수행
-        ocr_text = perform_ocr_with_google_vision(file_content)
-        
-        # ChromaDB 컬렉션 가져오기
-        detection_collection = get_collection_with_embedding(CHROMADB_COLLECTION_NAME)
-        
-        # 약품 탐지 수행
-        detection_result = detect_drugs_from_ocr_text(ocr_text, detection_collection)
-        
-        # Convert DrugInfo to MedicineTotalDTO with additional searches
-        medicine_total_dtos = []
-        
-        async with httpx.AsyncClient() as client:
-            for drug_info in detection_result["detected_drugs"]:
-                # 기본 정보 설정
-                medicine_dto = MedicineTotalDTO(
-                    품목명=drug_info.품목명 or "",
-                    상세내용=drug_info.상세내용 or "",
-                    용량=drug_info.용량 or "",
-                    업소명=drug_info.업소명 or "",
-                    성상=drug_info.성상 or "",
-                    의약품제형=drug_info.의약품제형 or "",
-                    큰제품이미지=drug_info.metadata.get('큰제품이미지', ''),
-                    분류명=drug_info.metadata.get('분류명', ''),
-                    제형코드명=drug_info.metadata.get('제형코드명', ''),
-                    크기두께=drug_info.metadata.get('크기두께', ''),
-                    노인_위험_약물_결과=None,
-                    노인_위험_성분_결과=None,
-                    의약품_상세_정보=None
+            
+            # 중복 필드 제거 - id, 품목명, 제품명 중 품목명만 유지
+            if medicine_detail_info:
+                # id 제거 (품목명과 동일한 경우)
+                if medicine_detail_info.get('id') == medicine_detail_info.get('품목명'):
+                    medicine_detail_info.pop('id', None)
+                
+                # 제품명 제거 (품목명과 동일한 경우)
+                if medicine_detail_info.get('제품명') == medicine_detail_info.get('품목명'):
+                    medicine_detail_info.pop('제품명', None)
+            
+            # 2. 노인 위험 약물 검색
+            senior_danger_medicine = search_senior_danger_medicine_direct(
+                drug_summary.name, drug_summary.capacity
+            )
+            
+            # 3. 노인 위험 성분 검색 (의약품 상세 정보에서 성분 추출 후 검색)
+            senior_danger_ingredients = []
+            if medicine_detail_info and medicine_detail_info.get('성분'):
+                senior_danger_ingredients = search_senior_danger_ingredients_direct(
+                    medicine_detail_info.get('성분', '')
                 )
-                
-                # 1. 노인 위험 약물 검색
-                await search_senior_danger_medicine(client, medicine_dto)
-                
-                # 2. 노인 위험 성분 검색
-                await search_senior_danger_ingredients(client, medicine_dto)
-                
-                # 3. 의약품 상세 정보 검색
-                await search_medicine_detail(client, medicine_dto)
-                
-                medicine_total_dtos.append(medicine_dto)
+            
+            # DrugDetailInfo 구성 - null 값은 전달하지 않음 (exclude_none=True로 인해 응답에서 제외됨)
+            drug_detail_data = {
+                "의약품_상세_정보": medicine_detail_info or {}
+            }
+            
+            # null이 아닌 경우만 추가
+            if senior_danger_medicine:
+                drug_detail_data["노인_위험_약물_결과"] = senior_danger_medicine
+            if senior_danger_ingredients:
+                drug_detail_data["노인_위험_성분_결과"] = senior_danger_ingredients
+            
+            drug_detail = DrugDetailInfo(**drug_detail_data)
+            drug_details.append(drug_detail)
         
-        return OCRDrugDetectionResponse(
-            ocr_text=ocr_text,
-            drug_candidates=medicine_total_dtos
+        return GetAllInfoResponse(
+            drug_details=drug_details
         )
         
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"통합 약품 정보 수집 중 오류 발생: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"약품 상세 정보 수집 중 오류 발생: {str(e)}")
 
+async def search_senior_danger_medicine_detail(client: httpx.AsyncClient, detail_dto: DrugInfoDetail):
+    """노인 위험 약물 검색 - Detail용"""
+    try:
+        search_data = {
+            "name": detail_dto.품목명,
+            "capacity": detail_dto.용량 if detail_dto.용량 else None
+        }
+        
+        response = await client.post(
+            "http://localhost:9090/api/v1/senior-danger/medicine-search",
+            json=search_data,
+            timeout=10.0
+        )
+        
+        if response.status_code == 200:
+            result = response.json()
+            if result.get("found"):
+                detail_dto.노인_위험_약물_결과 = result.get("data")
+                
+    except Exception as e:
+        # 검색 실패 시에도 계속 진행
+        print(f"노인 위험 약물 검색 실패: {e}")
+
+async def search_senior_danger_ingredients_detail(client: httpx.AsyncClient, detail_dto: DrugInfoDetail):
+    """노인 위험 성분 검색 - Detail용"""
+    try:
+        ingredient_results = []
+        
+        # 상세내용에서 성분명 추출 (/ 기준으로 분할)
+        if detail_dto.상세내용:
+            ingredients = [ingredient.strip() for ingredient in detail_dto.상세내용.split('/')]
+            
+            for ingredient in ingredients:
+                if ingredient:  # 빈 문자열이 아닌 경우만
+                    search_data = {"name": ingredient}
+                    
+                    response = await client.post(
+                        "http://localhost:9090/api/v1/senior-danger-ingredient/ingredient-search",
+                        json=search_data,
+                        timeout=10.0
+                    )
+                    
+                    if response.status_code == 200:
+                        result = response.json()
+                        if result.get("found"):
+                            ingredient_results.append(result.get("data"))
+        
+        if ingredient_results:
+            detail_dto.노인_위험_성분_결과 = ingredient_results
+            
+    except Exception as e:
+        # 검색 실패 시에도 계속 진행
+        print(f"노인 위험 성분 검색 실패: {e}")
+
+async def search_medicine_detail_detail(client: httpx.AsyncClient, detail_dto: DrugInfoDetail):
+    """의약품 상세 정보 검색 - Detail용"""
+    try:
+        search_data = {
+            "name": detail_dto.품목명,
+            "capacity": detail_dto.용량 if detail_dto.용량 else None
+        }
+        
+        response = await client.post(
+            "http://localhost:9090/api/v1/medicine-detail/search",
+            json=search_data,
+            timeout=10.0
+        )
+        
+        if response.status_code == 200:
+            result = response.json()
+            if result.get("found"):
+                detail_dto.의약품_상세_정보 = result.get("data")
+                
+    except Exception as e:
+        # 검색 실패 시에도 계속 진행
+        print(f"의약품 상세 정보 검색 실패: {e}")
+
+# 기존 함수들은 하위 호환성을 위해 유지
 async def search_senior_danger_medicine(client: httpx.AsyncClient, medicine_dto: MedicineTotalDTO):
-    """노인 위험 약물 검색"""
+    """노인 위험 약물 검색 - 하위 호환성용"""
     try:
         search_data = {
             "name": medicine_dto.품목명,
@@ -395,20 +518,18 @@ async def search_senior_danger_medicine(client: httpx.AsyncClient, medicine_dto:
                 medicine_dto.노인_위험_약물_결과 = result.get("data")
                 
     except Exception as e:
-        # 검색 실패 시에도 계속 진행
         print(f"노인 위험 약물 검색 실패: {e}")
 
 async def search_senior_danger_ingredients(client: httpx.AsyncClient, medicine_dto: MedicineTotalDTO):
-    """노인 위험 성분 검색"""
+    """노인 위험 성분 검색 - 하위 호환성용"""
     try:
         ingredient_results = []
         
-        # 상세내용에서 성분명 추출 (/ 기준으로 분할)
         if medicine_dto.상세내용:
             ingredients = [ingredient.strip() for ingredient in medicine_dto.상세내용.split('/')]
             
             for ingredient in ingredients:
-                if ingredient:  # 빈 문자열이 아닌 경우만
+                if ingredient:
                     search_data = {"name": ingredient}
                     
                     response = await client.post(
@@ -426,11 +547,90 @@ async def search_senior_danger_ingredients(client: httpx.AsyncClient, medicine_d
             medicine_dto.노인_위험_성분_결과 = ingredient_results
             
     except Exception as e:
-        # 검색 실패 시에도 계속 진행
         print(f"노인 위험 성분 검색 실패: {e}")
 
+# 새로운 검색 함수들 (drug_summary 전용)
+async def search_medicine_detail_by_name_capacity(client: httpx.AsyncClient, name: str, capacity: str):
+    """약물명과 용량으로 의약품 상세 정보 검색"""
+    try:
+        search_data = {
+            "name": name,
+            "capacity": capacity if capacity else None
+        }
+        
+        response = await client.post(
+            "http://localhost:9090/api/v1/medicine-detail/search",
+            json=search_data,
+            timeout=10.0
+        )
+        
+        if response.status_code == 200:
+            result = response.json()
+            if result.get("found"):
+                return result.get("data")
+        return None
+                
+    except Exception as e:
+        print(f"의약품 상세 정보 검색 실패: {e}")
+        return None
+
+async def search_senior_danger_medicine_by_name_capacity(client: httpx.AsyncClient, name: str, capacity: str):
+    """약물명과 용량으로 노인 위험 약물 검색"""
+    try:
+        search_data = {
+            "name": name,
+            "capacity": capacity if capacity else None
+        }
+        
+        response = await client.post(
+            "http://localhost:9090/api/v1/senior-danger/medicine-search",
+            json=search_data,
+            timeout=10.0
+        )
+        
+        if response.status_code == 200:
+            result = response.json()
+            if result.get("found"):
+                return result.get("data")
+        return None
+                
+    except Exception as e:
+        print(f"노인 위험 약물 검색 실패: {e}")
+        return None
+
+async def search_senior_danger_ingredients_by_component(client: httpx.AsyncClient, component_text: str):
+    """성분 텍스트로 노인 위험 성분 검색"""
+    try:
+        ingredient_results = []
+        
+        if component_text:
+            # 성분명을 / 기준으로 분할
+            ingredients = [ingredient.strip() for ingredient in component_text.split('/')]
+            
+            for ingredient in ingredients:
+                if ingredient:
+                    search_data = {"name": ingredient}
+                    
+                    response = await client.post(
+                        "http://localhost:9090/api/v1/senior-danger-ingredient/ingredient-search",
+                        json=search_data,
+                        timeout=10.0
+                    )
+                    
+                    if response.status_code == 200:
+                        result = response.json()
+                        if result.get("found"):
+                            ingredient_results.append(result.get("data"))
+        
+        return ingredient_results if ingredient_results else None
+            
+    except Exception as e:
+        print(f"노인 위험 성분 검색 실패: {e}")
+        return None
+
+# 기존 함수들 (하위 호환성용)
 async def search_medicine_detail(client: httpx.AsyncClient, medicine_dto: MedicineTotalDTO):
-    """의약품 상세 정보 검색"""
+    """의약품 상세 정보 검색 - 하위 호환성용"""
     try:
         search_data = {
             "name": medicine_dto.품목명,
@@ -449,5 +649,4 @@ async def search_medicine_detail(client: httpx.AsyncClient, medicine_dto: Medici
                 medicine_dto.의약품_상세_정보 = result.get("data")
                 
     except Exception as e:
-        # 검색 실패 시에도 계속 진행
         print(f"의약품 상세 정보 검색 실패: {e}")
