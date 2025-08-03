@@ -75,6 +75,10 @@ public class MeetingMatches {
     @Column(name = "code")
     private String code;
 
+    @Schema(description = "Minio 저장 주소")
+    @Column(name ="minioUrl")
+    private String minioUrl;
+
     @PrePersist
     protected void onCreate() {
         if (matchedAt == null) {
