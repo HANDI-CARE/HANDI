@@ -18,6 +18,7 @@ from app.router.gemma_router import router as gemma_router
 from app.router.senior_danger_router import router as senior_danger_router
 from app.router.senior_danger_ingredient_router import router as senior_danger_ingredient_router
 from app.router.medicine_detail_router import router as medicine_detail_router
+from app.router.rabbitmq_router import router as rabbitmq_router
 
 # 로깅 설정
 logging.basicConfig(
@@ -94,4 +95,5 @@ app.include_router(gemma_router, prefix="/api/v1/llm", tags=["🤖 Gemma LLM"])
 app.include_router(senior_danger_router, tags=["⚠️ Senior Danger Medicine"])
 app.include_router(senior_danger_ingredient_router, tags=["🧪 Senior Danger Ingredient"])
 app.include_router(medicine_detail_router, prefix="/api/v1/medicine-detail", tags=["💊 Medicine Detail Info"])
+app.include_router(rabbitmq_router, prefix="/api/v1/rabbitmq", tags=["🐰 RabbitMQ"])
 

@@ -47,3 +47,56 @@ class ServiceInfo(BaseModel):
     model: str
     endpoints: List[str]
     documentation: Dict[str, str]
+
+class DrugInfoAnalysisRequest(BaseModel):
+    """약물 정보 분석 요청 모델"""
+    drug_candidates: List[Dict[str, Any]] = Field(
+        ..., 
+        description="get-all-info-from-image API에서 반환된 drug_candidates 데이터",
+        example=[
+            {
+                "품목명": "타가틴정",
+                "상세내용": "시메티딘",
+                "용량": "",
+                "업소명": "위더스제약(주)",
+                "성상": "이약은연녹색의원형정제이다.",
+                "의약품제형": "원형",
+                "큰제품이미지": "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+                "분류명": "소화성궤양용제",
+                "제형코드명": "나정",
+                "크기두께": "4.7",
+                "노인_위험_약물_결과": None,
+                "노인_위험_성분_결과": None,
+                "의약품_상세_정보": {
+                    "id": "12345",
+                    "score": 0.95,
+                    "품목명": "타가틴정",
+                    "용량": "200mg",
+                    "제품명": "타가틴정",
+                    "용법및용량": "1일 2-4회, 1회 1정씩 복용",
+                    "함량": "200mg",
+                    "성분": "시메티딘",
+                    "복약정보": "식후 복용, 위장장애 시 주의",
+                    "효능및효과": "위궤양, 십이지장궤양 치료"
+                }
+            }
+        ]
+    )
+    max_tokens: Optional[int] = Field(8192, description="최대 생성 토큰 수")
+    temperature: Optional[float] = Field(0.3, description="생성 온도 (0.0-1.0)")
+
+class DrugInfoAnalysisResponse(BaseModel):
+    """약물 정보 분석 응답 모델"""
+    analysis_result: str = Field(..., description="LLM이 생성한 약물 정보 분석 결과 (JSON 형태)")
+    model_used: str = Field(..., description="사용된 모델명")
+    tokens_used: int = Field(..., description="사용된 토큰 수")
+    processing_time: float = Field(..., description="처리 시간 (초)")
+
+class DrugInfoAnalysisFromImageResponse(BaseModel):
+    """이미지에서 약물 정보 분석 응답 모델"""
+    drug_candidates: List[Dict[str, Any]] = Field(..., description="탐지된 약물 후보들 (Spring 호환 형태)")
+    analysis_result: str = Field(..., description="LLM이 생성한 약물 정보 분석 결과 (JSON 형태)")
+    model_used: str = Field(..., description="사용된 모델명")
+    tokens_used: int = Field(..., description="사용된 토큰 수")
+    processing_time: float = Field(..., description="처리 시간 (초)")
+
