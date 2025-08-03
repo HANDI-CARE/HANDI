@@ -72,6 +72,9 @@ dependencies {
 
 	// Apache Tika for file type detection ( 파일 확장자 검증 )
 	implementation 'org.apache.tika:tika-core:2.9.1'
+
+	// RabbitMQ
+	implementation 'org.springframework.boot:spring-boot-starter-amqp'
 }
 
 
