@@ -111,6 +111,15 @@ minio:
   bucket: handi-documents
   allowed-extensions: png, jpg, pdf, webp
 
+livekit:
+  api:
+    key: ${LIVEKIT_API_KEY:devkey}
+    secret: ${LIVEKIT_API_SECRET:secret}
+  url: ${LIVEKIT_URL:ws://localhost:7880}
+  recordings:
+    path: ${LIVEKIT_RECORDINGS_PATH:recordings/}
+
+
 server:
   port: 8080
 
