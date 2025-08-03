@@ -22,3 +22,9 @@ requests==2.32.3
 
 # Data processing
 numpy==2.3.0
+
+# Encryption
+cryptography==43.0.0
+
+# Object storage
+minio==7.2.5
