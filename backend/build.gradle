@@ -76,8 +76,6 @@ dependencies {
 
 
 
-	// LiveKit Server SDK
-	implementation 'io.livekit:livekit-server:0.10.0'
 
 	// LiveKit Server SDK 추가
 	implementation 'io.livekit:livekit-server:0.8.2'
