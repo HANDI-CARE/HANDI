@@ -31,4 +31,7 @@ export default [
   route("guardian/patients", "presentation/pages/guardian/Patients.tsx"),
   route("guardian/hospital-schedules", "presentation/pages/guardian/HospitalSchedules.tsx"),
   route("guardian/consultation-schedules", "presentation/pages/guardian/ConsultationSchedules.tsx"),
+
+  // 화상 페이지
+  route("video-call", "presentation/pages/video-call/VideoCall.tsx"),
 ] satisfies RouteConfig;

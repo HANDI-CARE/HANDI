@@ -46,6 +46,11 @@ export const Sidebar: React.FC = () => {
       key: '/nurse/video-call',
       icon: <VideoCameraOutlined />,
       label: <Link to="/nurse/video-call">화상 상담</Link>
+    },
+    {
+      key: '/video-call',
+      icon: <VideoCameraOutlined />,
+      label: <Link to="/video-call">화상 통화 페이지</Link>
     }
   ]
 
