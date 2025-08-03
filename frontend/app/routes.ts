@@ -33,5 +33,5 @@ export default [
   route("guardian/consultation-schedules", "presentation/pages/guardian/ConsultationSchedules.tsx"),
 
   // 화상 페이지
-  route("video-call", "presentation/pages/video-call/VideoCall.tsx"),
+  route("video-call/:roomName", "presentation/pages/video-call/VideoCall.tsx",{id:"video-call-room"}),
 ] satisfies RouteConfig;
