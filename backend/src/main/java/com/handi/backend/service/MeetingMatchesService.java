@@ -2,6 +2,7 @@ package com.handi.backend.service;
 
 import com.handi.backend.dto.meeting.MeetingCreateRequestDto;
 import com.handi.backend.dto.meeting.MeetingUpdateRequestDto;
+import com.handi.backend.dto.meeting.UpdateClassificationRequestDto;
 import com.handi.backend.entity.MeetingMatches;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.Users;
@@ -85,5 +86,15 @@ public class MeetingMatchesService {
         meetingMatchesRepository.save(meetingMatches);
 
         return meetingMatches;
+    }
+
+    public void updateClassificationById(Integer id, UpdateClassificationRequestDto updateClassificationRequestDto) {
+        MeetingMatches meetingMatches = meetingMatchesRepository.findById(id).orElseThrow(
+                ()->new NotFoundException("해당 상담이 존재하지 않습니다."));
+
+        meetingMatches.setClassification(updateClassificationRequestDto.getClassification());
+        meetingMatches.setUpdatedAt(LocalDateTime.now());
+        meetingMatchesRepository.save(meetingMatches);
+
     }
 }

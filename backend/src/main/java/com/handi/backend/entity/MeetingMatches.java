@@ -87,6 +87,14 @@ public class MeetingMatches {
     @Column(name = "hosipital_name")
     private String hosipitalName;
 
+    @Schema(description = "화상 채팅방 입장 가능 시간")
+    @Column(name = "started_at")
+    private LocalDateTime startedAt;
+
+    @Schema(description = "병원 이름")
+    @Column(name = "ended_at")
+    private LocalDateTime endedAt;
+
 
     @PrePersist
     protected void onCreate() {

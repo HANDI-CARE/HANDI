@@ -3,6 +3,7 @@ package com.handi.backend.controller;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.meeting.MeetingCreateRequestDto;
 import com.handi.backend.dto.meeting.MeetingUpdateRequestDto;
+import com.handi.backend.dto.meeting.UpdateClassificationRequestDto;
 import com.handi.backend.entity.MeetingMatches;
 import com.handi.backend.entity.Users;
 import com.handi.backend.entity.Seniors;
@@ -301,6 +302,18 @@ public class MeetingMatchesController {
     }
 
 
+    @PostMapping("/classification/{id}")
+    @Operation(summary = "진료 분류 수정 API", description = "진료 분류 수정 API")
+    public ResponseEntity<CommonResponseDto<MeetingMatches>> updateClassificationById(
+            @PathVariable Integer id,
+            @RequestBody UpdateClassificationRequestDto  updateClassificationRequestDto){
+
+        log.info("진료 분류 수정 요청 id={}", id);
+
+        meetingMatchesService.updateClassificationById(id, updateClassificationRequestDto);
+
+        return ResponseEntity.ok().body(CommonResponseDto.success("진료 분류 수정 성공", null));
+    }
 
 
 
