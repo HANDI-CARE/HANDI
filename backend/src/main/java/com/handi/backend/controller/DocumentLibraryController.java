@@ -25,7 +25,7 @@ import java.util.List;
 @RequestMapping("/api/v1/documents")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Document Library API", description = "문서 관련 API")
+@Tag(name = "Document Library", description = "문서 관련 API")
 public class DocumentLibraryController {
 
     private final DocumentLibraryService documentLibraryService;
