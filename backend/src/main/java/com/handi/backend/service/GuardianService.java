@@ -26,16 +26,12 @@ public class GuardianService {
     /**
      * 보호자 등록 신청
      *
+     * @param email 보호자 이메일
      * @param requestDto 보호자 등록 요청 DTO
      * @return 생성된 보호자 정보
      */
-    public UserResponseDto applyAsGuardian(UserRequestDto requestDto) {
-        log.info("보호자 등록 신청 서비스 시작: 이메일={}", requestDto.getEmail());
-
-        // 이메일 중복 검증
-        if (usersRepository.existsByEmail(requestDto.getEmail())) {
-            throw new IllegalArgumentException("이미 존재하는 이메일입니다: " + requestDto.getEmail());
-        }
+    public UserResponseDto applyAsGuardian(String email, UserRequestDto requestDto) {
+        log.info("보호자 등록 신청 서비스 시작: email={}", email);
 
         // 휴대폰 번호 중복 검증
         if (requestDto.getPhoneNumber() != null && usersRepository.existsByPhoneNumber(requestDto.getPhoneNumber())) {
@@ -54,7 +50,7 @@ public class GuardianService {
         // 데이터베이스에 저장
         Users savedUser = usersRepository.save(user);
 
-        log.info("보호자 등록 신청 완료: ID={}, 이메일={}", savedUser.getId(), savedUser.getEmail());
+        log.info("보호자 등록 신청 완료: ID={}, email={}", savedUser.getId(), savedUser.getEmail());
 
         return userMapper.toResponseDto(savedUser);
     }
@@ -96,11 +92,6 @@ public class GuardianService {
         // 보호자 권한 확인
         if (!Role.GUARDIAN.equals(user.getRole())) {
             throw new IllegalArgumentException("보호자 권한이 없습니다");
-        }
-
-        // 이메일 중복 검증 (다른 사용자와 중복되는 경우만)
-        if (!user.getEmail().equals(requestDto.getEmail()) && usersRepository.existsByEmail(requestDto.getEmail())) {
-            throw new IllegalArgumentException("이미 존재하는 이메일입니다: " + requestDto.getEmail());
         }
 
         // 휴대폰 번호 중복 검증

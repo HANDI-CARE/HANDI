@@ -2,20 +2,26 @@ package com.handi.backend.dto.user;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.handi.backend.enums.Role;
-import com.handi.backend.enums.SocialProvider;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "유저 요청 DTO")
+@Schema(description = "유저 응답 DTO")
 @Data
+@Builder
 @AllArgsConstructor
+@NoArgsConstructor
 public class UserResponseDto {
     @Schema(description = "유저 ID")
     private Integer id;
-    
+
+    @Schema(description = "유저 OAuth ID")
+    private Integer oauthUserId;
+
     @Schema(description = "소속기관 ID")
     private Integer organizationId;
 
@@ -25,11 +31,11 @@ public class UserResponseDto {
     @Schema(description = "역할")
     private Role role;
 
+    @Schema(description = "이름")
+    private String name;
+
     @Schema(description = "이메일")
     private String email;
-
-    @Schema(description = "이름")
-    private String username;
 
     @Schema(description = "휴대폰 번호")
     private String phoneNumber;
@@ -51,4 +57,7 @@ public class UserResponseDto {
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @Schema(description = "수정일자")
     private LocalDateTime updatedAt;
+
+    @Schema(description = "추가 정보 기입이 필요한 경우")
+    private Boolean needsAdditionalInfo;
 }
