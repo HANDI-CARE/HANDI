@@ -1,11 +1,8 @@
 package com.handi.backend.util;
 
-import com.handi.backend.entity.Users;
-import com.handi.backend.repository.UsersRepository;
 import com.handi.backend.service.AuthService;
 import io.jsonwebtoken.Jwts;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -17,10 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.Date;
-import java.util.concurrent.TimeUnit;
 
 
 // 인증 성공 후 프론트엔드로 리다이렉트
@@ -38,7 +32,7 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
                                         Authentication authentication) throws ServletException, IOException {
         // 프론트엔드 URL
         String frontendUrl = "http://localhost:3000";
-        frontendUrl = "http://localhost:8080/swagger-ui/indext.html";
+        frontendUrl = "http://localhost:8080/swagger-ui/index.html";
         String targetUrl = UriComponentsBuilder
                 .fromUriString(frontendUrl)
                 .build().toUriString();
@@ -63,7 +57,7 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         try {
             OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
 
-            Integer oAuthUserId = (Integer) oAuth2User.getAttributes().get("oAuthUserId");
+            Integer oauthUserId = (Integer) oAuth2User.getAttributes().get("oauthUserId");
             Integer userId = (Integer) oAuth2User.getAttributes().get("userId");
             String email = (String) oAuth2User.getAttributes().get("email");
             String name = (String) oAuth2User.getAttributes().get("name");
@@ -77,38 +71,30 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
             // accessToken
             String accessToken = Jwts.builder()
-                                     .subject(email)                   // subject : JWT 토큰이 누구것인지 확인
-                                     .claim("type", "access")
-                                     .claim("oAuthUserId", oAuthUserId)
-                                     .claim("userId", userId)
-                                     .claim("name", name)
-                                     .claim("phoneNumber", phoneNumber)
-                                     .claim("profileImageUrl", profileImageUrl)
-                                     .claim("needsAdditionalInfo", needsAdditionalInfo)
-                                     .issuedAt(now)
-                                     .expiration(expiration)
-                                     .signWith(jwtTokenProvider.getSecretKey())
-                                     .compact();
-            String refreshToken = jwtTokenProvider.generateRefreshToken(oAuthUserId);
+                    .subject(email)                   // subject : JWT 토큰이 누구것인지 확인
+                    .claim("type", "access")
+                    .claim("oauthUserId", oauthUserId)
+                    .claim("userId", userId)
+                    .claim("name", name)
+                    .claim("phoneNumber", phoneNumber)
+                    .claim("profileImageUrl", profileImageUrl)
+                    .claim("needsAdditionalInfo", needsAdditionalInfo)
+                    .issuedAt(now)
+                    .expiration(expiration)
+                    .signWith(jwtTokenProvider.getSecretKey())
+                    .compact();
+            String refreshToken = jwtTokenProvider.generateRefreshToken(oauthUserId);
 
             // redis에 저장
-            authService.storeRefreshToken(refreshToken, oAuthUserId);
+            authService.storeRefreshToken(refreshToken, oauthUserId);
 
             // 쿠키 설정
             cookieUtil.createAccessTokenCookie(response, accessToken);
             cookieUtil.createRefreshTokenCookie(response, refreshToken);
 
-            log.info("토큰 생성 및 Redis + 쿠키에 저장 완료 : oAuthUserId={}", oAuthUserId);
+            log.info("토큰 생성 및 Redis + 쿠키에 저장 완료 : oauthUserId={}", oauthUserId);
         } catch (Exception e) {
             log.error("쿠키 설정 중 오류 발생: {}", e.getMessage());
         }
-    }
-
-    private Cookie setCookie(String key, String value) {
-        Cookie cookie = new Cookie(key, value);
-        cookie.setPath("/");
-        cookie.setMaxAge(300); // 5분
-        cookie.setHttpOnly(false); // JavaScript에서 읽을 수 있도록
-        return cookie;
     }
 }
