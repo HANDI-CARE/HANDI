@@ -27,7 +27,7 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("api/v1/significant")
+@RequestMapping("/api/v1/significant")
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Significant API", description = "환자 특이사항 (관찰일지) API")
@@ -36,7 +36,7 @@ public class SeniorSignificantController {
     private final SeniorSignificantService seniorSignificantService;
 
     // 생성
-    @PostMapping("{seniorId}")
+    @PostMapping("/{seniorId}")
     @Operation(summary = "특이사항 생성", description = "당일 특이 사항 생성")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "생성 완료")})
     public ResponseEntity<CommonResponseDto<SeniorSignificant>> createSeniorSignificant(
@@ -51,7 +51,7 @@ public class SeniorSignificantController {
     }
 
     // 수정
-    @PatchMapping("{id}")
+    @PatchMapping("/{id}")
     @Operation(summary = "특이사항 수정", description = "환자 특이 사항 수정")
     public ResponseEntity<CommonResponseDto<SeniorSignificant>> updateSeniorSignificant(
             @RequestBody SeniorSignificantDto seniorSignificantDto,

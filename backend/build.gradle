@@ -74,9 +74,6 @@ dependencies {
 	implementation 'org.apache.tika:tika-core:2.9.1'
 
 
-
-
-
 	// LiveKit Server SDK 추가
 	implementation 'io.livekit:livekit-server:0.8.2'
 
@@ -86,6 +83,9 @@ dependencies {
 	// Retrofit (LiveKit Egress에서 사용)
 	implementation 'com.squareup.retrofit2:retrofit:2.9.0'
 	implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+
+	// RabbitMQ
+	implementation 'org.springframework.boot:spring-boot-starter-amqp'
 
 }
 
