@@ -1,6 +1,6 @@
 package com.handi.backend.entity;
 
-import com.handi.backend.enums.MedicationSchedule;
+import com.handi.backend.enums.MedicationTime;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -37,5 +37,5 @@ public class Medications {
     // 시간 구분 ( 7가지 )
     @Enumerated(EnumType.STRING)
     @Column(name = "medication_schedule", nullable = false)
-    private MedicationSchedule medicationSchedule;
+    private MedicationTime medicationSchedule;
 }
