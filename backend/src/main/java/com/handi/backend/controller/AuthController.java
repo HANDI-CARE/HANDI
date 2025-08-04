@@ -1,7 +1,5 @@
 package com.handi.backend.controller;
 
-import com.handi.backend.dto.auth.OrganizationVerificationCodeResponseDto;
-import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -12,7 +10,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.HashMap;
@@ -62,10 +59,10 @@ public class AuthController {
 
         try {
             // Request에서 userId 가져오기 (JWT 필터에서 설정된 값)
-            Integer userId = (Integer) request.getAttribute("userId");
+            Integer oauthUserId = (Integer) request.getAttribute("oauthUserId");
 
-            if (userId != null) {
-                authService.logout(userId, request, response);
+            if (oauthUserId != null) {
+                authService.logout(oauthUserId, request, response);
                 result.put("success", true);
                 result.put("message", "성공적으로 로그아웃되었습니다.");
             } else {
@@ -85,17 +82,6 @@ public class AuthController {
         }
     }
 
-    @PostMapping("/request-verification-code")
-    @Operation(summary = "기관 인증 코드 요청", description = "사용자의 소속기관과 휴대폰 번호를 입력하면 인증 번호가 SMS로 전송됩니다.")
-    public ResponseEntity<CommonResponseDto<OrganizationVerificationCodeResponseDto>> requestOrganizationVerificationCode(
-            @RequestParam(required = true) int organizationId,
-            @RequestParam(required = true) String phoneNumber) {
-        log.info("기관 인증 코드 요청: organizationId={}, phoneNumber={}", organizationId, phoneNumber);
-
-        OrganizationVerificationCodeResponseDto res = authService.requestOrganizationVerificationCode(organizationId, phoneNumber);
-
-        return ResponseEntity.ok().body(CommonResponseDto.success(res));
-    }
 
 
 }
