@@ -87,10 +87,6 @@ dependencies {
 	// RabbitMQ
 	implementation 'org.springframework.boot:spring-boot-starter-amqp'
 
-	// PostgreSQL 배열 타입 하기 위해서 추가
-	implementation 'com.vladmihalcea:hibernate-types-60:2.21.1'
-
-
 }
 
 

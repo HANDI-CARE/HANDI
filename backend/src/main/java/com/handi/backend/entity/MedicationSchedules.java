@@ -1,12 +1,13 @@
 package com.handi.backend.entity;
 
-import com.vladmihalcea.hibernate.type.array.StringArrayType;
+import com.handi.backend.util.StringArrayConverter;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.Type;
+
+import jakarta.persistence.Convert;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -52,8 +53,8 @@ public class MedicationSchedules {
     private String medicationInfo;
 
     // 해당 약을 먹어야하는 시간
-    @Type(value = StringArrayType.class)
-    @Column(name = "medication_times", columnDefinition = "text[]")
+    @Convert(converter = StringArrayConverter.class)
+    @Column(name = "medication_times")
     private String[] medicationTime;
 
     // 생성일자 default

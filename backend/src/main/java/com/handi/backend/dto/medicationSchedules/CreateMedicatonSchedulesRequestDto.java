@@ -12,8 +12,6 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CreateMedicatonSchedulesRequestDto {
-    private Integer seniorId;
-
     private String medicationName;
 
     private LocalDate startDate;
