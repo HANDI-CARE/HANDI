@@ -1,22 +1,6 @@
 version: '3.8'
 
 services:
-  setup:
-    image: busybox:1.37.0
-    platform: linux/amd64
-    container_name: setup
-    restart: "no"
-    volumes:
-      - minio_data:/minio
-      - ./scripts/setup.sh:/scripts/setup.sh
-    environment:
-      - USE_HTTPS=${USE_HTTPS:-false}
-      - LAN_MODE=${LAN_MODE:-false}
-      - LAN_PRIVATE_IP=${LAN_PRIVATE_IP:-}
-    user: root
-    command: /bin/sh /scripts/setup.sh
-
-
   redis:
     image: redis:7-alpine
     container_name: redis-matcher
@@ -97,7 +81,6 @@ services:
       - 3478:3478/udp
       - 7881:7881/tcp
       - 7900-7999:7900-7999/udp
-    entrypoint: /bin/sh /scripts/entrypoint.sh
     command: --config /etc/livekit.yaml
     volumes:
       - ./livekit.yaml:/etc/livekit.yaml
