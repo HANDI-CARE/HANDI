@@ -18,6 +18,16 @@ EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "upskyy/bge-m3-korean")
 GOOGLE_VISION_API_KEY = os.getenv("GOOGLE_VISION_API_KEY")
 DRUG_DETECTION_THRESHOLD = float(os.getenv("DRUG_DETECTION_THRESHOLD", 0.7))
 
+# 노인 위험 약물 관련 설정
+SENIOR_DANGER_THRESHOLD = float(os.getenv("SENIOR_DANGER_THRESHOLD", 0.9))
+
+# GMS API 설정
+GMS_KEY = os.getenv("GMS_KEY")
+GMS_API_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions"
+
+# 암호화 설정
+ENCRYPTION_KEY = os.getenv("ENCRYPTION_KEY")
+
 # Gemma 모델 설정
 GEMMA_REPO_ID = "MaziyarPanahi/gemma-3-1b-it-GGUF"
 GEMMA_MODEL_FILENAME = "gemma-3-1b-it.Q4_K_M.gguf"
