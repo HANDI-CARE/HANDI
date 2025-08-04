@@ -2,10 +2,17 @@ package com.handi.backend.service;
 
 import com.handi.backend.dto.user.UserRequestDto;
 import com.handi.backend.dto.user.UserResponseDto;
+import com.handi.backend.entity.OauthUsers;
 import com.handi.backend.entity.Users;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.mapper.UserMapper;
+import com.handi.backend.repository.OauthUsersRepository;
 import com.handi.backend.repository.UsersRepository;
+import com.handi.backend.dto.organization.OrganizationResponseDto;
+import com.handi.backend.entity.Organizations;
+import com.handi.backend.repository.OrganizationsRepository;
+import com.handi.backend.mapper.OrganizationMapper;
+import com.handi.backend.enums.Role;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -20,87 +27,114 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UsersRepository usersRepository;
+    private final OauthUsersRepository oauthUsersRepository;
     private final UserMapper userMapper;
+    private final OrganizationsRepository organizationsRepository;
+    private final OrganizationMapper organizationMapper;
+
+    /**
+     * 사용자 조회 (Oauth User ID로)
+     * JWT 필터 처리시, OAuth 계정 유무 확인시 사용
+     *
+     * @param oauthUserId 사용자 이메일
+     * @return 조회된 사용자
+     */
+    public Object getByOauthUserId(Integer oauthUserId) {
+        log.info("사용자 조회 서비스 시작: oauthUserId={}", oauthUserId);
+        Users user = usersRepository.findByOauthUserId(oauthUserId).orElse(null);
+        if (user != null) {
+            log.info("사용자 조회 완료: ID={}, oauthUserId={}", user.getId(), oauthUserId);
+            return user;
+        }
+
+        OauthUsers oauthUser = oauthUsersRepository.findById(oauthUserId).orElse(null);
+        log.info("사용자 조회 완료 (임시 사용자): oauthUserId={}", oauthUserId);
+        return oauthUser;
+    }
+
+    /**
+     * userMe 조회시 사용
+     *
+     * @param email 이메일
+     * @return UserResponseDto
+     */
+    public UserResponseDto getUserMeByEmail(String email) {
+        log.info("사용자 조회 서비스 시작: email={}", email);
+        Users existingUser = usersRepository.findByEmail(email).orElse(null);
+        UserResponseDto user;
+        if (existingUser != null) {
+            user = userMapper.toResponseDto(existingUser);
+            log.info("사용자 조회 완료: email={}", email);
+            return user;
+        }
+
+        OauthUsers existingOauthUser = oauthUsersRepository.findByEmail(email).orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
+
+        log.info("사용자 조회 완료 (임시 사용자): email={}", email);
+        return UserResponseDto.builder()
+                .oauthUserId(existingOauthUser.getId())
+                .name(existingOauthUser.getName())
+                .email(existingOauthUser.getEmail())
+                .phoneNumber(existingOauthUser.getPhoneNumber())
+                .profileImageUrl(existingOauthUser.getProfileImageUrl())
+                .createdAt(existingOauthUser.getCreatedAt())
+                .needsAdditionalInfo(true)
+                .build();
+    }
 
     /**
      * 사용자 생성
      *
+     * @param email      사용자 이메일
      * @param requestDto 사용자 생성 요청 DTO
      * @return 생성된 사용자
      */
-    public UserResponseDto createOne(UserRequestDto requestDto) {
-        log.info("사용자 생성 서비스 시작: 이메일={}", requestDto.getEmail());
-
-        // 이메일 중복 검증
-        validateUniqueEmail(requestDto.getEmail());
+    public UserResponseDto createUserMe(Integer oauthUserId, String email, UserRequestDto requestDto) {
+        log.info("사용자 생성 서비스 시작: email={}", email);
 
         // 휴대폰 번호 중복 검증
         if (requestDto.getPhoneNumber() != null) {
             validateUniquePhoneNumber(requestDto.getPhoneNumber());
         }
 
+        OauthUsers oauthUser =
+                oauthUsersRepository.findById(oauthUserId).orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + oauthUserId)); // 직접 조회를 하지 않아도 프록시만 생성해서 JPA가 자동으로 관계를 설정해줌
+
+
         // DTO -> Entity 변환
         Users user = userMapper.toEntity(requestDto);
+
+        user.setOauthUser(oauthUser);
+        user.setName(user.getName() != null ? user.getName() : oauthUser.getName());
+        user.setEmail(oauthUser.getEmail());
+        user.setPhoneNumber(user.getPhoneNumber() != null ? user.getPhoneNumber() : oauthUser.getPhoneNumber());
+        user.setProfileImageUrl(user.getProfileImageUrl() != null ? user.getProfileImageUrl() : oauthUser.getProfileImageUrl());
 
         // 데이터베이스에 저장
         Users savedUser = usersRepository.save(user);
 
-        log.info("사용자 생성 완료: ID={}, 이메일={}", savedUser.getId(), savedUser.getEmail());
-
+        log.info("사용자 생성 완료: ID={}, email={}", savedUser.getId(), savedUser.getEmail());
         return userMapper.toResponseDto(savedUser);
-    }
-
-    /**
-     * 사용자 조회 (ID로)
-     *
-     * @param id 사용자 ID
-     * @return 조회된 사용자
-     */
-    public UserResponseDto getOne(Integer id) {
-        log.info("사용자 조회 서비스 시작: ID={}", id);
-        Users user = usersRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
-        log.info("사용자 조회 완료: ID={}, 이메일={}", id, user.getEmail());
-        return userMapper.toResponseDto(user);
-    }
-
-    /**
-     * 사용자 조회 (이메일로)
-     *
-     * @param email 사용자 이메일
-     * @return 조회된 사용자
-     */
-    public UserResponseDto getByEmail(String email) {
-        log.info("사용자 조회 (이메일) 서비스 시작: email={}", email);
-        Users user = usersRepository.findByEmail(email)
-                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
-        log.info("사용자 조회 완료: ID={}, 이메일={}", user.getId(), email);
-        return userMapper.toResponseDto(user);
     }
 
     /**
      * 사용자 수정
      *
-     * @param id         사용자 ID
+     * @param email      사용자 이메일
      * @param requestDto 사용자 수정 요청 DTO
      * @return 수정된 사용자
      */
-    public UserResponseDto updateOne(Integer id, UserRequestDto requestDto) {
-        log.info("사용자 수정 서비스 시작: ID={}, 이메일={}", id, requestDto.getEmail());
+    public UserResponseDto updateUserMe(String email, UserRequestDto requestDto) {
+        log.info("사용자 수정 서비스 시작: email={}", email);
 
         // 사용자 조회
-        Users user = usersRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
-
-        // 이메일 중복 검증 (다른 사용자와 중복되는 경우만)
-        if (!user.getEmail().equals(requestDto.getEmail())) {
-            validateUniqueEmail(requestDto.getEmail());
-        }
+        Users user = usersRepository.findByEmail(email).orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
 
         // 휴대폰 번호 중복 검증
         if (requestDto.getPhoneNumber() != null && !user.getPhoneNumber().equals(requestDto.getPhoneNumber())) {
             validateUniquePhoneNumber(requestDto.getPhoneNumber());
         }
+
 
         // 엔티티 업데이트
         userMapper.updateEntity(user, requestDto);
@@ -114,38 +148,37 @@ public class UserService {
     }
 
     /**
-     * 사용자 수정 (이메일로)
+     * 소속 기관 정보 조회 (직원, 보호자 공용)
      *
-     * @param email      사용자 이메일
-     * @param requestDto 사용자 수정 요청 DTO
-     * @return 수정된 사용자
+     * @param email 사용자 이메일
+     * @return 기관 정보
      */
-    public UserResponseDto updateByEmail(String email, UserRequestDto requestDto) {
-        log.info("사용자 수정 (이메일) 서비스 시작: email={}", email);
+    public OrganizationResponseDto getOrganizationInfo(String email) {
+        log.info("소속 기관 정보 조회 서비스 시작: email={}", email);
 
-        // 사용자 조회
         Users user = usersRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
 
-        // 이메일 중복 검증 (다른 사용자와 중복되는 경우만)
-        if (!user.getEmail().equals(requestDto.getEmail())) {
-            validateUniqueEmail(requestDto.getEmail());
+        // 직원 또는 보호자 권한 확인
+        if (!Role.EMPLOYEE.equals(user.getRole()) && !Role.GUARDIAN.equals(user.getRole())) {
+            throw new IllegalArgumentException("직원 또는 보호자 권한이 필요합니다");
         }
 
-        // 휴대폰 번호 중복 검증
-        if (requestDto.getPhoneNumber() != null && !user.getPhoneNumber().equals(requestDto.getPhoneNumber())) {
-            validateUniquePhoneNumber(requestDto.getPhoneNumber());
+        // 소속 기관 ID 확인
+        Integer organizationId = user.getOrganizationId();
+        if (organizationId == null) {
+            throw new IllegalArgumentException("소속 기관이 설정되지 않았습니다");
         }
 
-        // 엔티티 업데이트
-        userMapper.updateEntity(user, requestDto);
+        // 기관 정보 직접 조회 (순환 참조 회피)
+        Organizations organization = organizationsRepository.findById(organizationId)
+                .orElseThrow(() -> new NotFoundException("기관을 찾을 수 없습니다: " + organizationId));
+        OrganizationResponseDto organizationInfo = organizationMapper.toResponseDto(organization);
 
-        // 데이터베이스에 수정
-        Users savedUser = usersRepository.save(user);
+        log.info("소속 기관 정보 조회 완료: email={}, organizationId={}, organizationName={}",
+                email, organizationId, organizationInfo.getName());
 
-        log.info("사용자 수정 완료: ID={}, 이메일={}", savedUser.getId(), savedUser.getEmail());
-
-        return userMapper.toResponseDto(savedUser);
+        return organizationInfo;
     }
 
     /**
@@ -157,8 +190,7 @@ public class UserService {
         log.info("사용자 삭제 서비스 시작: id={}", id);
 
         // 삭제 전 존재 여부 확인
-        Users user = usersRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
+        Users user = usersRepository.findById(id).orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
 
         // 논리 삭제 (실제로는 isDeleted 플래그를 true로 설정)
         user.setIsDeleted(true);
@@ -192,8 +224,7 @@ public class UserService {
     public UserResponseDto approveUser(Integer id) {
         log.info("사용자 승인 서비스 시작: ID={}", id);
 
-        Users user = usersRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
+        Users user = usersRepository.findById(id).orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
 
         user.setIsApproved(true);
         Users savedUser = usersRepository.save(user);
@@ -212,8 +243,7 @@ public class UserService {
     public UserResponseDto rejectUser(Integer id) {
         log.info("사용자 승인 거부 서비스 시작: ID={}", id);
 
-        Users user = usersRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
+        Users user = usersRepository.findById(id).orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
 
         user.setIsApproved(false);
         Users savedUser = usersRepository.save(user);
@@ -221,24 +251,6 @@ public class UserService {
         log.info("사용자 승인 거부 완료: ID={}, 이메일={}", savedUser.getId(), savedUser.getEmail());
 
         return userMapper.toResponseDto(savedUser);
-    }
-
-    // Entity 조회 메서드 (다른 서비스에서 사용)
-    public Users findById(Integer userId) {
-        log.info("사용자 Entity 조회 서비스 시작: userId={}", userId);
-        return usersRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + userId));
-    }
-
-    /**
-     * 이메일 중복 검증
-     *
-     * @param email 이메일
-     */
-    private void validateUniqueEmail(String email) {
-        if (usersRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("이미 존재하는 이메일입니다: " + email);
-        }
     }
 
     /**
