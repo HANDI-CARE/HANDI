@@ -19,6 +19,7 @@ import java.util.List;
 @Slf4j
 public class MedicationSchedulesService {
 
+    private final MedicationsService medicationsService;
     private final MedicationSchedulesRepository medicationSchedulesRepository;
     private final SeniorsRepository seniorsRepository;
 
@@ -35,6 +36,8 @@ public class MedicationSchedulesService {
         return result;
     }
 
+    // 스케줄 생성
+    // 이때 투약 내역을 미리 만들어둔다
     public MedicationSchedules createBySeniorId(Integer seniorId, CreateMedicatonSchedulesRequestDto requestDto) {
         Seniors seniors =  seniorsRepository.findById(seniorId).orElseThrow(
                 () -> new NotFoundException("해당 환자를 찾을 수 없습니다."));
@@ -46,8 +49,12 @@ public class MedicationSchedulesService {
         medicationSchedules.setMedicationEnddate(requestDto.getEndDate());
         medicationSchedules.setCreatedAt(LocalDateTime.now());
 
-        medicationSchedulesRepository.save(medicationSchedules);
-        return medicationSchedules;
+        MedicationSchedules result = medicationSchedulesRepository.save(medicationSchedules);
+
+        // 각 스케줄 마다 투약일정 미리 만들기
+        medicationsService.createBySchedulesId(result.getId(), requestDto);
+
+        return result;
     }
 
     public MedicationSchedules updateBySeniorId(Integer id, UpdateMedicatonSchedulesRequestDto requestDto) {

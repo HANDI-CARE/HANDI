@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -38,4 +39,8 @@ public class Medications {
     @Enumerated(EnumType.STRING)
     @Column(name = "medication_schedule", nullable = false)
     private MedicationTime medicationSchedule;
+
+    // 약 복용 날짜
+    @Column(name = "medication_date")
+    private LocalDate medicationDate;
 }
