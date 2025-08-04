@@ -69,10 +69,10 @@ public class PageableUtils {
         Sort.Direction direction = sortDirection == SortDirection.DESC ? 
                 Sort.Direction.DESC : Sort.Direction.ASC;
         
-        Sort additionalSort = Sort.by(direction, additionalSortBy);
-        Sort combinedSort = pageable.getSort().and(additionalSort);
+        // 기존 정렬을 무시하고 새로운 정렬만 적용
+        Sort newSort = Sort.by(direction, additionalSortBy);
         
-        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), combinedSort);
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), newSort);
     }
 
 }
