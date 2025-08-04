@@ -1,12 +1,10 @@
 package com.handi.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.handi.backend.enums.Role;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.security.core.GrantedAuthority;
@@ -17,9 +15,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
-/**
- * spring security 규칙을 위한 UserDetails 구현체이기도 함 (중요)
- */
+// spring security 규칙을 위한 UserDetails 구현체이기도 함 (중요)
 @Schema(description = "사용자")
 @Entity
 @Table(name = "users")
@@ -37,11 +33,11 @@ public class Users implements UserDetails {
     // OAuth User FK
     @Schema(description = "OAuth 사용자 ID")
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "o_auth_user_id",
+    @JoinColumn(name = "oauth_user_id",
             referencedColumnName = "id",
-            foreignKey = @ForeignKey(name = "fk_users_oauth", foreignKeyDefinition = "FOREIGN KEY (o_auth_user_id) REFERENCES o_auth_users(id) ON DELETE SET NULL")
+            foreignKey = @ForeignKey(name = "fk_users_oauth", foreignKeyDefinition = "FOREIGN KEY (oauth_user_id) REFERENCES oauth_users(id) ON DELETE SET NULL")
     ) // name은 따로 따라야 하는 규칙은 없음
-    private OAuthUsers oAuthUser;
+    private OauthUsers oauthUser;
 
     // 소속기관
     @Schema(description = "소속기관")
@@ -50,7 +46,7 @@ public class Users implements UserDetails {
     // 소속 기관 인가 여부
     @Schema(description = "소속기관 인가 여부")
     @Column(name = "is_approved", nullable = false)
-    private Boolean isApproved;
+    private Boolean isApproved = false;
 
     // Role ( EMPLOYEE, ADMIN, GUARDIAN )
     @Schema(description = "역할")

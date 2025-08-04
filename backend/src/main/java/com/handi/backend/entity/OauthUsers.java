@@ -1,5 +1,6 @@
 package com.handi.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.handi.backend.enums.SocialProvider;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
@@ -11,15 +12,13 @@ import java.time.LocalDateTime;
 
 @Schema(description = "OAuth 계정")
 @Entity
-@Table(name = "o_auth_users")
+@Table(name = "oauth_users")
 @Getter
 @Setter
-@ToString
 @NoArgsConstructor
 @AllArgsConstructor
-//@Builder // 테스트 및 초기 객체 생성이 더 유연
 @EntityListeners(AuditingEntityListener.class) // 이게 있어야 CreatedDate가 작동함
-public class OAuthUsers {
+public class OauthUsers {
     @Schema(description = "PK")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -60,7 +59,8 @@ public class OAuthUsers {
 
     // 부모 엔티티의 작업을 자식 엔티티에 자동 전파
     // persist, merge, remove, refresh, detach
-    @OneToOne(mappedBy = "oAuthUser", cascade = CascadeType.ALL)
+    @OneToOne(mappedBy = "oauthUser", cascade = CascadeType.ALL)
+    @JsonManagedReference
     private Users user;
 
     @PrePersist
