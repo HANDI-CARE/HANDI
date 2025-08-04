@@ -21,7 +21,7 @@ public class MeetingMatches {
     @Schema(description = "매칭 ID (PK)")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
     @Schema(description = "간호사 사용자")
     @ManyToOne(fetch = FetchType.LAZY)
@@ -54,6 +54,48 @@ public class MeetingMatches {
     @Column(name = "algorithm_info")
     private String algorithmInfo;
 
+
+    @Schema(description = "상담 제목")
+    @Column(name = "title")
+    private String title;
+
+    @Schema(description = "상담 분류", allowableValues = {"withEmployee", "withDoctor"})
+    @Column(name = "meeting_type")
+    private String meetingType;
+
+    @Schema(description = "상담 내용")
+    @Column(name = "content")
+    private String content;
+
+    @Schema(description = "수정 시각")
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Schema(description = "화상회의 코드")
+    @Column(name = "code")
+    private String code;
+
+    @Schema(description = "Minio 저장 주소")
+    @Column(name ="minioUrl")
+    private String minioUrl;
+
+    @Schema(description = "진료 분류")
+    @Column(name = "classification")
+    private String classification;
+
+    @Schema(description = "병원 이름")
+    @Column(name = "hosipital_name")
+    private String hosipitalName;
+
+    @Schema(description = "화상 채팅방 입장 가능 시간")
+    @Column(name = "started_at")
+    private LocalDateTime startedAt;
+
+    @Schema(description = "병원 이름")
+    @Column(name = "ended_at")
+    private LocalDateTime endedAt;
+
+
     @PrePersist
     protected void onCreate() {
         if (matchedAt == null) {
@@ -62,5 +104,10 @@ public class MeetingMatches {
         if (status == null) {
             status = "SCHEDULED";
         }
+        if(meetingType == null){
+            meetingType = "withEmployee";
+        }
     }
+
+
 }

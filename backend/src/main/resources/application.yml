@@ -40,6 +40,18 @@ spring:
           max-idle: 8
           min-idle: 0
 
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: user
+    password: pass
+    exchange:
+      name: handi.exchange
+    queue:
+      name: handi.queue
+    routing:
+      key: handi.key
+
   security:
     oauth2:
       client:
@@ -116,6 +128,14 @@ twilio:
   account-sid: ${TWILIO_ACCOUNT_SID}
   auth-token: ${TWILIO_AUTH_TOKEN}
   from-number: ${TWILIO_FROM_NUMBER}
+
+livekit:
+  api:
+    key: ${LIVEKIT_API_KEY:devkey}
+    secret: ${LIVEKIT_API_SECRET:secret}
+  url: ${LIVEKIT_URL:ws://localhost:7880}
+  recordings:
+    path: ${LIVEKIT_RECORDINGS_PATH:recordings/}
 
 server:
   port: 8080
