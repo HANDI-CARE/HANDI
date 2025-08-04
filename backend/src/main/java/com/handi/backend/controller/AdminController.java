@@ -53,7 +53,7 @@ public class AdminController {
     @Operation(summary = "전체 사용자 목록 조회 (관리자)", description = "관리자가 전체 사용자 목록을 조회합니다. 삭제된 사용자도 포함됩니다.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "403", description = "권한 없음")})
     public ResponseEntity<PageResponseDto<UserResponseDto>> getAllUsers(
-            @PageableDefault(sort = {"name"}) Pageable pageable,
+            Pageable pageable,
             @Parameter(description = "검색 키워드 (사용자명 또는 이메일에 포함된 문자열 검색)", example = "김철수")
             @RequestParam(required = false)
             String keyword,
@@ -142,7 +142,7 @@ public class AdminController {
     @Operation(summary = "승인 대기 사용자 목록 (관리자)", description = "관리자가 승인 대기 중인 사용자 목록을 조회합니다.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "403", description = "권한 없음")})
     public ResponseEntity<PageResponseDto<UserResponseDto>> getPendingApprovalUsers(
-            @PageableDefault(sort = {"createdAt"}) Pageable pageable,
+            Pageable pageable,
             @Parameter(description = "검색 키워드 (사용자명 또는 이메일에 포함된 문자열 검색)", example = "김철수")
             @RequestParam(required = false)
             String keyword,
@@ -168,7 +168,7 @@ public class AdminController {
             @PathVariable
             @Min(value = 1, message = "기관 ID는 1 이상이어야 합니다")
             Integer organizationId,
-            @PageableDefault(sort = {"name"}) Pageable pageable,
+            Pageable pageable,
             @Parameter(description = "검색 키워드 (사용자명에 포함된 문자열 검색)", example = "김철수")
             @RequestParam(required = false)
             String keyword,

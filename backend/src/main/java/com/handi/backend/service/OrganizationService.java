@@ -31,7 +31,8 @@ public class OrganizationService {
     private final OrganizationMapper organizationMapper;
 
     /**
-     * 기관 생성
+     * 기관 생성 (Admin 전용)
+     * Controller에서 @PreAuthorize("hasRole('ADMIN')") 로 접근 제한
      *
      * @param requestDto 기관 생성 요청 DTO
      * @return 생성된 기관
@@ -65,7 +66,8 @@ public class OrganizationService {
     }
 
     /**
-     * 기관 조회
+     * 기관 조회 (공개)
+     * 인증없이 접근 가능
      *
      * @param id 기관 ID
      * @return 조회된 기관
@@ -79,7 +81,8 @@ public class OrganizationService {
     }
 
     /**
-     * 기관 수정
+     * 기관 수정 (Admin 전용)
+     * Controller에서 @PreAuthorize("hasRole('ADMIN')") 로 접근 제한
      *
      * @param id         기관 ID
      * @param requestDto 기관 수정 요청 DTO
@@ -120,7 +123,8 @@ public class OrganizationService {
     }
 
     /**
-     * 기관 삭제
+     * 기관 삭제 (Admin 전용)
+     * Controller에서 @PreAuthorize("hasRole('ADMIN')") 로 접근 제한
      *
      * @param id 기관 ID
      */

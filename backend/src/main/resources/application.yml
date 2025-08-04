@@ -125,3 +125,5 @@ springdoc:
     path: /swagger-ui.html
   api-docs:
     path: /api-docs
+ # Pageable의 sort 파라미터 숨기기
+  show-spring-cloud-functions: true

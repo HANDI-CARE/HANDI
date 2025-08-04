@@ -29,12 +29,12 @@ public class AdminService {
      * @return 생성된 사용자
      */
     public UserResponseDto createUser(UserRequestDto requestDto) {
-        log.info("관리자 사용자 생성 서비스 시작: 이메일={}", requestDto.getEmail());
-
-        // 이메일 중복 검증
-        if (usersRepository.existsByEmail(requestDto.getEmail())) {
-            throw new IllegalArgumentException("이미 존재하는 이메일입니다: " + requestDto.getEmail());
-        }
+//        log.info("관리자 사용자 생성 서비스 시작: 이메일={}", requestDto.getEmail());
+//
+//        // 이메일 중복 검증
+//        if (usersRepository.existsByEmail(requestDto.getEmail())) {
+//            throw new IllegalArgumentException("이미 존재하는 이메일입니다: " + requestDto.getEmail());
+//        }
 
         // 휴대폰 번호 중복 검증
         if (requestDto.getPhoneNumber() != null && usersRepository.existsByPhoneNumber(requestDto.getPhoneNumber())) {
@@ -45,9 +45,9 @@ public class AdminService {
         Users user = userMapper.toEntity(requestDto);
 
         // 관리자가 생성하는 경우 기본적으로 승인 상태로 설정 (필요에 따라 조정)
-        if (requestDto.getIsApproved() == null) {
-            user.setIsApproved(true);
-        }
+//        if (requestDto.getIsApproved() == null) {
+//            user.setIsApproved(true);
+//        }
 
         // 데이터베이스에 저장
         Users savedUser = usersRepository.save(user);
@@ -111,16 +111,16 @@ public class AdminService {
      * @return 수정된 사용자
      */
     public UserResponseDto updateUser(Integer id, UserRequestDto requestDto) {
-        log.info("관리자 사용자 수정 서비스 시작: ID={}, 이메일={}", id, requestDto.getEmail());
+//        log.info("관리자 사용자 수정 서비스 시작: ID={}, 이메일={}", id, requestDto.getEmail());
 
         // 사용자 조회
         Users user = usersRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
 
-        // 이메일 중복 검증 (다른 사용자와 중복되는 경우만)
-        if (!user.getEmail().equals(requestDto.getEmail()) && usersRepository.existsByEmail(requestDto.getEmail())) {
-            throw new IllegalArgumentException("이미 존재하는 이메일입니다: " + requestDto.getEmail());
-        }
+//        // 이메일 중복 검증 (다른 사용자와 중복되는 경우만)
+//        if (!user.getEmail().equals(requestDto.getEmail()) && usersRepository.existsByEmail(requestDto.getEmail())) {
+//            throw new IllegalArgumentException("이미 존재하는 이메일입니다: " + requestDto.getEmail());
+//        }
 
         // 휴대폰 번호 중복 검증
         if (requestDto.getPhoneNumber() != null && !user.getPhoneNumber().equals(requestDto.getPhoneNumber()) && usersRepository.existsByPhoneNumber(requestDto.getPhoneNumber())) {
