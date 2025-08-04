@@ -31,7 +31,7 @@ public class AuthService {
     private final OrganizationsRepository organizationsRepository;
     private final RedisTemplate<String, Object> redisTemplate;
     private final CookieUtil cookieUtil;
-    private final SmsService sMSService;
+    private final SmsService smsService;
 
     private static final String REFRESH_TOKEN_PREFIX = "refresh_token:";
     private static final long REFRESH_TOKEN_EXPIRE_TIME = 7; // 7일
@@ -117,30 +117,31 @@ public class AuthService {
         String accessToken = jwtTokenProvider.generateAccessToken(
                 user.getEmail(),
                 user.getName(),
-                user.getId()
+                user.getId(),
+                user.getOAuthUser().getId()
         );
 
-        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getId());
+        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getOAuthUser().getId());
 
-        storeRefreshToken(refreshToken, user.getId());
+        storeRefreshToken(refreshToken, user.getOAuthUser().getId());
 
         cookieUtil.createAccessTokenCookie(response, accessToken);
         cookieUtil.createRefreshTokenCookie(response, refreshToken);
 
-        log.info("토큰 생성 및 Redis + 쿠키에 저장 완료 : userId={}", user.getId());
+        log.info("토큰 생성 및 Redis + 쿠키에 저장 완료 : oAuthUserId={}", user.getOAuthUser().getId());
     }
 
 
-    private void storeRefreshToken(String refreshToken, Integer userId) {
+    public void storeRefreshToken(String refreshToken, Integer oAuthUserId) {
         String refreshId = jwtTokenProvider.getRefreshIdFromToken(refreshToken);
-        String tokenKey = REFRESH_TOKEN_PREFIX + userId + ":" + refreshId;
+        String tokenKey = REFRESH_TOKEN_PREFIX + oAuthUserId + ":" + refreshId;
         redisTemplate.opsForValue().set(
                 tokenKey,
                 "valid",
                 REFRESH_TOKEN_EXPIRE_TIME,
                 TimeUnit.DAYS
         );
-        log.debug("Redis에 Refresh Token 저장: userId={}", userId);
+        log.debug("Redis에 Refresh Token 저장: oAuthUserId={}", oAuthUserId);
     }
 
     // Access, Refresh 쿠키 삭제
@@ -190,7 +191,7 @@ public class AuthService {
         try {
             String message = String.format("[한디] 기관 가입 코드: %s\n5분 내에 입력해주세요.", code);
 
-            sMSService.sendSms(phoneNumber, message);
+            smsService.sendSms(phoneNumber, message);
 
             log.info("기관 코드 발행 완료: organizationId={}, code={}", organizationId, code);
 

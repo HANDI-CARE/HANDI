@@ -3,7 +3,9 @@ package com.handi.backend.util;
 import com.handi.backend.entity.Users;
 import com.handi.backend.repository.UsersRepository;
 import com.handi.backend.service.AuthService;
+import io.jsonwebtoken.Jwts;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -17,22 +19,29 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Date;
+import java.util.concurrent.TimeUnit;
 
 
-// 인증 성공 후 사용자를 Redirect 하도록
+// 인증 성공 후 프론트엔드로 리다이렉트
 @Component
 @Slf4j
 @RequiredArgsConstructor
 public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
 
-    private final AuthService authservice;
-    private final UsersRepository usersRepository;
-
+    private final AuthService authService;
+    private final JwtTokenProvider jwtTokenProvider;
+    private final CookieUtil cookieUtil;
 
     public void onAuthenticationSuccess(HttpServletRequest request,
                                         HttpServletResponse response,
                                         Authentication authentication) throws ServletException, IOException {
-        String targetUrl = determineTargetUrl(request, response, authentication);
+        // 프론트엔드 URL
+        String frontendUrl = "http://localhost:3000";
+        frontendUrl = "http://localhost:8080/swagger-ui/indext.html";
+        String targetUrl = UriComponentsBuilder
+                .fromUriString(frontendUrl)
+                .build().toUriString();
 
         // 응답 이미 커밋 = 리다이렉트 불가
         if (response.isCommitted()) {
@@ -40,70 +49,66 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         }
 
         clearAuthenticationAttributes(request);
-        getRedirectStrategy().sendRedirect(request, response, targetUrl);
 
+        // 쿠키 설정 (리다이렉트 전에)
+        setCookies(response, authentication);
+
+        getRedirectStrategy().sendRedirect(request, response, targetUrl);
     }
 
-
-    protected String determineTargetUrl(HttpServletRequest request,
-                                        HttpServletResponse response,
-                                        Authentication authentication) {
-
-        // redirect_uri 파라미터로 동적 리다이렉트 URL 처리
-        String redirectUri = request.getParameter("redirect_uri");
-        log.info("redirec_uri={}", redirectUri);
-        if (redirectUri == null || redirectUri.trim().isEmpty()) {
-            // 기본값: 개발용 Swagger UI
-            redirectUri = "http://localhost:8080/api-doc";
-        }
-        
-        log.info("OAuth2 리다이렉트 대상 URL: {}", redirectUri);
-
+    /**
+     * 쿠키 설정하기
+     */
+    private void setCookies(HttpServletResponse response, Authentication authentication) {
         try {
             OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
 
+            Integer oAuthUserId = (Integer) oAuth2User.getAttributes().get("oAuthUserId");
             Integer userId = (Integer) oAuth2User.getAttributes().get("userId");
-            String userEmail = (String) oAuth2User.getAttributes().get("userEmail");
-            String userName = (String) oAuth2User.getAttributes().get("userName");
+            String email = (String) oAuth2User.getAttributes().get("email");
+            String name = (String) oAuth2User.getAttributes().get("name");
+            String phoneNumber = (String) oAuth2User.getAttributes().get("phoneNumber");
+            String profileImageUrl = (String) oAuth2User.getAttributes().get("profileImageUrl");
+            Boolean needsAdditionalInfo = (Boolean) oAuth2User.getAttributes().get("needsAdditionalInfo");
 
-            Users user = null;
-            
-            // userId가 있는 경우에만 Users 테이블에서 조회
-            if (userId != null) {
-                user = usersRepository.findById(userId).orElse(null);
-            }
+            // 만료기한
+            Date now = new Date();
+            Date expiration = new Date(now.getTime() + jwtTokenProvider.getAccessTokenExpiration());
 
-            // 완전한 사용자가 아닌 경우 (신규 사용자 또는 OAuthUsers만 있는 경우)
-            if (user == null) {
-                log.info("OAuth2 로그인 성공 - 신규 사용자 또는 미완성 계정: {}", userEmail);
-                // 동적 리다이렉트: 신규 사용자는 회원가입 완료 페이지로
-                return UriComponentsBuilder.fromUriString(redirectUri)
-                        .queryParam("incomplete_registration", "true")
-                        .queryParam("email", URLEncoder.encode(userEmail != null ? userEmail : "", StandardCharsets.UTF_8))
-                        .queryParam("name", URLEncoder.encode(userName != null ? userName : "", StandardCharsets.UTF_8))
-                        .build().toUriString();
-            }
+            // accessToken
+            String accessToken = Jwts.builder()
+                                     .subject(email)                   // subject : JWT 토큰이 누구것인지 확인
+                                     .claim("type", "access")
+                                     .claim("oAuthUserId", oAuthUserId)
+                                     .claim("userId", userId)
+                                     .claim("name", name)
+                                     .claim("phoneNumber", phoneNumber)
+                                     .claim("profileImageUrl", profileImageUrl)
+                                     .claim("needsAdditionalInfo", needsAdditionalInfo)
+                                     .issuedAt(now)
+                                     .expiration(expiration)
+                                     .signWith(jwtTokenProvider.getSecretKey())
+                                     .compact();
+            String refreshToken = jwtTokenProvider.generateRefreshToken(oAuthUserId);
 
-            // JWT 토큰 생성 및 쿠키에 저장 ( 로그인 )
-            authservice.createTokensForUser(user, response);
+            // redis에 저장
+            authService.storeRefreshToken(refreshToken, oAuthUserId);
 
-            // 동적 리다이렉트: 로그인 성공 시 지정된 URL로
-            String targetUrl = UriComponentsBuilder.fromUriString(redirectUri)
-                    .queryParam("success", "true")
-                    .queryParam("userId", userId)
-                    .queryParam("name", URLEncoder.encode(userName != null ? userName : "", StandardCharsets.UTF_8))
-                    .build().toUriString();
+            // 쿠키 설정
+            cookieUtil.createAccessTokenCookie(response, accessToken);
+            cookieUtil.createRefreshTokenCookie(response, refreshToken);
 
-            log.info("OAuth2 로그인 성공 - userId: {}, email: {}, 리다이렉트: {}", userId, userEmail, redirectUri);
-            return targetUrl;
-
+            log.info("토큰 생성 및 Redis + 쿠키에 저장 완료 : oAuthUserId={}", oAuthUserId);
         } catch (Exception e) {
-            log.error("OAuth2 로그인 성공 처리 중 오류 발생: {}", e.getMessage());
-            // 동적 리다이렉트: 에러 시에도 지정된 URL로
-            return UriComponentsBuilder.fromUriString(redirectUri)
-                    .queryParam("error", "authentication_processing_failed")
-                    .queryParam("message", URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8))
-                    .build().toUriString();
+            log.error("쿠키 설정 중 오류 발생: {}", e.getMessage());
         }
+    }
+
+    private Cookie setCookie(String key, String value) {
+        Cookie cookie = new Cookie(key, value);
+        cookie.setPath("/");
+        cookie.setMaxAge(300); // 5분
+        cookie.setHttpOnly(false); // JavaScript에서 읽을 수 있도록
+        return cookie;
     }
 }

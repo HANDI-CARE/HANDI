@@ -7,9 +7,6 @@ import com.handi.backend.dto.oauth.response.OAuth2Response;
 import com.handi.backend.entity.OAuthUsers;
 import com.handi.backend.entity.Users;
 
-import java.util.Optional;
-
-import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.OAuthUsersRepository;
 import com.handi.backend.repository.UsersRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +28,12 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     private final OAuthUsersRepository oAuthUsersRepository;
     private final UsersRepository usersRepository;
 
+    /**
+     * provider로 부터 전달받은 유저로부터 Entity에 매치하는 유저 처리하기
+     *
+     * @param userRequest OAuth2UserRequest
+     * @return OAuth2User
+     */
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
         // 1. OAuth2 정보 가져오기
         OAuth2User oAuth2User = super.loadUser(userRequest);
@@ -39,7 +42,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String registrationId = userRequest.getClientRegistration().getRegistrationId();
 
         // 3. 플랫폼별 파싱
-        OAuth2Response oAuth2Response = getOAuth2Response(registrationId, oAuth2User.getAttributes());
+        OAuth2Response oAuth2Response = getProviderResponse(registrationId, oAuth2User.getAttributes());
 
         if (oAuth2Response == null) {
             log.error("지원하지 않는 OAuth2 플랫폼: {}", registrationId);
@@ -52,27 +55,121 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             throw new OAuth2AuthenticationException("이메일 정보가 필요합니다.");
         }
 
-        // 5. 사용자 처리 (Users 또는 OAuthUsers)
+        // 5. 사용자 처리 : OAuthUsers 생성 or OAuthUsers 조회  or Users 조회
         Object userOrOAuthUser = processUserLogin(oAuth2Response);
 
         // 6. OAuth2User 객체 생성
-        if (userOrOAuthUser instanceof Users) {
+        if (userOrOAuthUser instanceof OAuthUsers) {
+            // 임시 사용자 - OAuthUsers 기반
+            return createOAuth2UserFromOAuthUsers((OAuthUsers) userOrOAuthUser, oAuth2User.getAttributes());
+        } else {
             // 완전한 사용자 - Users 기반
             return createOAuth2UserFromUsers((Users) userOrOAuthUser, oAuth2User.getAttributes());
-        } else {
-            // 임시 사용자 - OAuthUsers 기반  
-            return createOAuth2UserFromOAuthUsers((OAuthUsers) userOrOAuthUser, oAuth2User.getAttributes());
         }
     }
 
-    // Users 기반 OAuth2User 객체 생성 (Spring Security에서 사용)
+    // Provider별 응답 형식 변환
+    private OAuth2Response getProviderResponse(String registrationId, Map<String, Object> attributes) {
+        switch (registrationId.toLowerCase()) {
+            case "google":
+                return new GoogleResponse(attributes);
+
+            case "naver":
+                Map<String, Object> response = (Map<String, Object>) attributes.get("response");
+                return new NaverResponse(response);
+
+            case "kakao":
+                return new KakaoResponse(attributes);
+
+            default:
+                return null;
+        }
+    }
+
+    // Users 기반 로그인 처리 - email로 먼저 조회
+    private Object processUserLogin(OAuth2Response oAuth2Response) {
+        String email = oAuth2Response.getEmail();
+
+        // 1. OAuthUser 테이블에서 email로 먼저 조회
+        OAuthUsers existingOAuthUser = oAuthUsersRepository.findByEmail(email).orElse(null);
+
+        // 2. 신규 유저 회원가입 처리
+        if (existingOAuthUser == null) {
+            log.info("회원가입 요청: email={}", email);
+            OAuthUsers oAuthUser = new OAuthUsers();
+            oAuthUser.setSocialProvider(oAuth2Response.getSocialProvider());
+            oAuthUser.setProviderUserId(oAuth2Response.getId());
+            oAuthUser.setEmail(oAuth2Response.getEmail());
+            oAuthUser.setName(oAuth2Response.getName());
+            oAuthUser.setPhoneNumber(oAuth2Response.getPhoneNumber());
+            oAuthUser.setProfileImageUrl(oAuth2Response.getProfileImageUrl());
+            oAuthUsersRepository.save(oAuthUser);
+            return oAuthUser;
+        }
+
+        // 3. Users 테이블에서 OAuthUsers fk로 조회
+        Users existingUser = usersRepository.findByOAuthUser(existingOAuthUser).orElse(null);
+
+
+        // 4. 로그인: 임시 사용자의 경우
+        if (existingUser == null) {
+            log.info("임시 사용자의 로그인 요청: email={}, existingOAuthUser={}", email, existingOAuthUser);
+            return existingOAuthUser;
+        }
+
+        // 5. 완전한 사용자 - 바로 로그인
+        log.info("완전한 사용자의 로그인 요청: email={}, existingUser={}", email, existingUser);
+        return existingUser;
+    }
+
+    // 임시 사용자용 : OAuthUsers 기반 `OAuth2User` 객체 생성
+    private OAuth2User createOAuth2UserFromOAuthUsers(OAuthUsers oAuthUser, Map<String, Object> originalAttributes) {
+        Map<String, Object> attributes = new HashMap<>(originalAttributes);
+
+        // request attribute로 쓸 수 있게 함
+        attributes.put("userId", null);
+        attributes.put("oAuthUserId", oAuthUser.getId());
+        attributes.put("userEmail", oAuthUser.getEmail());
+        attributes.put("userName", oAuthUser.getName());
+        attributes.put("phoneNumber", oAuthUser.getPhoneNumber());
+        attributes.put("profileImageUrl", oAuthUser.getProfileImageUrl());
+        attributes.put("needsAdditionalInfo", true); // 항상 추가 정보 필요
+
+        return new OAuth2User() {
+            @Override
+            public Map<String, Object> getAttributes() {
+                return attributes;
+            }
+
+            @Override
+            public Collection<? extends GrantedAuthority> getAuthorities() {
+                return List.of(new SimpleGrantedAuthority("ROLE_PENDING_USER")); // 추가 정보 입력 대기
+            }
+
+            @Override
+            public String getName() {
+                return oAuthUser.getName();
+            }
+        };
+    }
+
+    // 완전한 사용자용 : Users 기반 `OAuth2User` 객체 생성
     private OAuth2User createOAuth2UserFromUsers(Users user, Map<String, Object> originalAttributes) {
         Map<String, Object> attributes = new HashMap<>(originalAttributes);
 
         // request attribute로 쓸 수 있게 함
         attributes.put("userId", user.getId());
-        attributes.put("userEmail", user.getEmail());
-        attributes.put("userName", user.getName());
+        attributes.put("oAuthUserId", user.getOAuthUser().getId());
+        attributes.put("email", user.getEmail());
+        attributes.put("name", user.getName());
+        attributes.put("phoneNumber", user.getPhoneNumber());
+        attributes.put("profileImageUrl", user.getProfileImageUrl());
+
+//        attributes.put("isApproved", user.getIsApproved());
+//        attributes.put("organizationId", user.getOrganizationId());
+//        attributes.put("role", user.getRole());
+//        attributes.put("fcmToken", user.getFcmToken());
+
         attributes.put("needsAdditionalInfo", user.getRole() == null); // 추가 정보 입력 필요 여부
 
         return new OAuth2User() {
@@ -96,83 +193,6 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                 return user.getName();
             }
         };
-    }
-
-    // OAuthUsers 기반 OAuth2User 객체 생성 (임시 사용자용)
-    private OAuth2User createOAuth2UserFromOAuthUsers(OAuthUsers oAuthUser, Map<String, Object> originalAttributes) {
-        Map<String, Object> attributes = new HashMap<>(originalAttributes);
-
-        // request attribute로 쓸 수 있게 함
-        attributes.put("oauthUserId", oAuthUser.getId());
-        attributes.put("userEmail", oAuthUser.getEmail());
-        attributes.put("userName", oAuthUser.getName());
-        attributes.put("needsAdditionalInfo", true); // 항상 추가 정보 필요
-
-        return new OAuth2User() {
-            @Override
-            public Map<String, Object> getAttributes() {
-                return attributes;
-            }
-
-            @Override
-            public Collection<? extends GrantedAuthority> getAuthorities() {
-                return List.of(new SimpleGrantedAuthority("ROLE_PENDING_USER")); // 추가 정보 입력 대기
-            }
-
-            @Override
-            public String getName() {
-                return oAuthUser.getName();
-            }
-        };
-    }
-
-    // Users 기반 로그인 처리 - email로 먼저 조회
-    private Object processUserLogin(OAuth2Response oAuth2Response) {
-        String email = oAuth2Response.getEmail();
-
-        // 1. Users 테이블에서 email로 먼저 조회
-        Users existingUser = usersRepository.findByEmail(email).orElse(null);
-
-        if (existingUser != null) {
-            log.info("기존 Users 로그인: email={}", email);
-            return existingUser; // 완전한 사용자 - 바로 로그인
-        }
-
-        // 2. 신규 유저 - OAuthUsers만 생성 (임시 사용자)
-        log.info("신규 사용자 - OAuthUsers 생성: email={}", email);
-        return createNewOAuthUser(oAuth2Response); // 임시 사용자
-    }
-
-    // Provider별 응답 형식 변환
-    private OAuth2Response getOAuth2Response(String registrationId, Map<String, Object> attributes) {
-        switch (registrationId.toLowerCase()) {
-            case "google":
-                return new GoogleResponse(attributes);
-
-            case "naver":
-                Map<String, Object> response = (Map<String, Object>) attributes.get("response");
-                return new NaverResponse(response);
-
-            case "kakao":
-                return new KakaoResponse(attributes);
-
-            default:
-                return null;
-        }
-    }
-
-
-    // 새로운 OAuth 계정 생성
-    private OAuthUsers createNewOAuthUser(OAuth2Response oAuth2Response) {
-        OAuthUsers oAuthUser = new OAuthUsers();
-        oAuthUser.setSocialProvider(oAuth2Response.getSocialProvider());
-        oAuthUser.setProviderUserId(oAuth2Response.getId());
-        oAuthUser.setEmail(oAuth2Response.getEmail());
-        oAuthUser.setName(oAuth2Response.getName());
-        oAuthUser.setPhoneNumber(oAuth2Response.getPhoneNumber());
-        oAuthUser.setProfileImageUrl(oAuth2Response.getProfileImageUrl());
-        oAuthUsersRepository.save(oAuthUser);
-        return oAuthUser;
     }
 
 }

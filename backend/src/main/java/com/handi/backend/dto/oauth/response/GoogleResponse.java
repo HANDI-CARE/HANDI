@@ -27,7 +27,9 @@ public class GoogleResponse implements OAuth2Response {
 
     @Override
     public String getName() {
-        return attribute.get("name").toString();
+        // 한국 서비스여서 성+이름 으로 함
+        // attribute.get("name").toString() // 이건 닉네임처럼 뭘 붙일 수 있음..
+        return attribute.get("family_name").toString().concat(attribute.get("given_name").toString());
     }
 
     @Override

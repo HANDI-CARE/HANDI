@@ -3,10 +3,9 @@ package com.handi.backend.entity;
 import com.handi.backend.enums.SocialProvider;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
@@ -15,15 +14,17 @@ import java.time.LocalDateTime;
 @Table(name = "o_auth_users")
 @Getter
 @Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
+//@Builder // 테스트 및 초기 객체 생성이 더 유연
+@EntityListeners(AuditingEntityListener.class) // 이게 있어야 CreatedDate가 작동함
 public class OAuthUsers {
     @Schema(description = "PK")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    // 소셜 프로바이더 ( google, kakao, naver )
     @Schema(description = "소셜 로그인 프로바이더")
     @Column(name = "social_provider", nullable = false)
     @Enumerated(EnumType.STRING)
@@ -34,6 +35,7 @@ public class OAuthUsers {
     private String providerUserId;
 
     @Schema(description = "email")
+    @Column(nullable = false, unique = true)
     private String email;
 
     @Schema(description = "이름")
@@ -44,20 +46,31 @@ public class OAuthUsers {
     private String phoneNumber;
 
     @Schema(description = "프로필 이미지 URL")
-    @Column(name = "profile_image_url")
+    @Column(name = "profile_image_url", length = 2000)
     private String profileImageUrl;
 
     @Schema(description = "생성일자")
-    @Column(name = "created_at")
+    @CreatedDate
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @Schema(description = "삭제 여부")
-    @Column(name = "is_deleted")
-    private Boolean isDeleted;
+    @Column(name = "is_deleted", nullable = false)
+    private Boolean isDeleted = false;
+
+    // 부모 엔티티의 작업을 자식 엔티티에 자동 전파
+    // persist, merge, remove, refresh, detach
+    @OneToOne(mappedBy = "oAuthUser", cascade = CascadeType.ALL)
+    private Users user;
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
-        isDeleted = false;
+        if (createdAt == null) createdAt = LocalDateTime.now();
+        if (isDeleted == null) isDeleted = false;
+        // profileImageUrl의 길이가 1000자 이상이 되는 경우 이 필드를 제외하고 저장
+        // 255 이상 저장하려할 때 따로 설정해주지 않으면 -> SqlExceptionHelper
+        if (this.profileImageUrl != null && this.profileImageUrl.length() > 2000) {
+            this.profileImageUrl = null;
+        }
     }
 }

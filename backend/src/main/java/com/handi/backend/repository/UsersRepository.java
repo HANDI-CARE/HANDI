@@ -1,5 +1,6 @@
 package com.handi.backend.repository;
 
+import com.handi.backend.entity.OAuthUsers;
 import com.handi.backend.entity.Users;
 import com.handi.backend.enums.Role;
 import org.springframework.data.domain.Page;
@@ -10,6 +11,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface UsersRepository extends JpaRepository<Users, Integer> {
+
+    // OAuthUsers FK로 찾기
+    Optional<Users> findByOAuthUser(OAuthUsers oAuthUser);
+
     /**
      * 이메일로 사용자 조회
      */

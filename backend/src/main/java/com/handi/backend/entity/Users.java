@@ -1,13 +1,14 @@
 package com.handi.backend.entity;
 
 import com.handi.backend.enums.Role;
-import com.handi.backend.enums.SocialProvider;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -26,6 +27,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@EntityListeners(AuditingEntityListener.class)
 public class Users implements UserDetails {
     @Schema(description = "PK")
     @Id
@@ -35,7 +37,10 @@ public class Users implements UserDetails {
     // OAuth User FK
     @Schema(description = "OAuth 사용자 ID")
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "o_auth_user_id", referencedColumnName = "id")
+    @JoinColumn(name = "o_auth_user_id",
+            referencedColumnName = "id",
+            foreignKey = @ForeignKey(name = "fk_users_oauth", foreignKeyDefinition = "FOREIGN KEY (o_auth_user_id) REFERENCES o_auth_users(id) ON DELETE SET NULL")
+    ) // name은 따로 따라야 하는 규칙은 없음
     private OAuthUsers oAuthUser;
 
     // 소속기관
@@ -55,7 +60,7 @@ public class Users implements UserDetails {
 
     // email
     @Schema(description = "email")
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String email;
 
     // 이름
@@ -70,6 +75,7 @@ public class Users implements UserDetails {
 
     // 프로필 이미지 URL
     @Schema(description = "프로필 이미지 URL")
+    @Lob // PostgreSQL의 TEXT 속성(길이 제한 없음)을 따라감
     @Column(name = "profile_image_url")
     private String profileImageUrl;
 
@@ -89,6 +95,7 @@ public class Users implements UserDetails {
 
     // 수정일자
     @Schema(description = "수정일자")
+    @LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
