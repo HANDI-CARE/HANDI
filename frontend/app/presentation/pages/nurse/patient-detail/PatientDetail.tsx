@@ -1,4 +1,14 @@
-import { Card, Col, Input, Row, Space, Spin, Typography, message } from "antd";
+import {
+  Card,
+  Col,
+  Input,
+  Modal,
+  Row,
+  Space,
+  Spin,
+  Typography,
+  message,
+} from "antd";
 import { useState } from "react";
 import { useParams } from "react-router";
 import type { ConsultationRecord } from "~/features/patient/domain/ConsultationRecord";
@@ -17,6 +27,7 @@ import ObservationRecordCard from "./components/ObservationRecordCard";
 import VitalSignCard, {
   type VitalSignRecord,
 } from "./components/VitalSignCard";
+import ObservationRecordHistory from "./components/ObservationRecordHistory";
 
 const { Title, Text, Link: TypographyLink } = Typography;
 const { TextArea } = Input;
@@ -133,6 +144,13 @@ export default function PatientDetail() {
       imageUrls: [],
     }));
 
+  // 관찰 일지 더보기 모달
+  const [isObservationRecordModalOpen, setIsObservationRecordModalOpen] =
+    useState(false);
+  const showObservationRecordModal = () => {
+    setIsObservationRecordModalOpen(true);
+  };
+
   // 로딩 상태
   if (patientLoading || recordsLoading) {
     return (
@@ -238,7 +256,11 @@ export default function PatientDetail() {
           <Col xs={24} lg={12}>
             <Card
               title="관찰 일지"
-              extra={<TypographyLink>더보기</TypographyLink>}
+              extra={
+                <TypographyLink onClick={showObservationRecordModal}>
+                  더보기
+                </TypographyLink>
+              }
               className="h-full"
             >
               <Space
@@ -319,6 +341,17 @@ export default function PatientDetail() {
           </div>
         </Card>
       </div>
+      {/* 관찰 일지 더보기 모달 */}
+      <Modal
+        title="관찰 일지"
+        open={isObservationRecordModalOpen}
+        onCancel={() => setIsObservationRecordModalOpen(false)}
+        onOk={() => setIsObservationRecordModalOpen(false)}
+        destroyOnHidden={true}
+        footer={null}
+      >
+        <ObservationRecordHistory />
+      </Modal>
     </AppLayout>
   );
 }
