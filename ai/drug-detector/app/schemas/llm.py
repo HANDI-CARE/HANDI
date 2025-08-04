@@ -48,37 +48,24 @@ class ServiceInfo(BaseModel):
     endpoints: List[str]
     documentation: Dict[str, str]
 
+class DrugSummaryItem(BaseModel):
+    """약품 요약 항목 모델"""
+    name: str = Field(..., description="약품명")
+    capacity: str = Field(..., description="용량")
+
 class DrugInfoAnalysisRequest(BaseModel):
     """약물 정보 분석 요청 모델"""
-    drug_candidates: List[Dict[str, Any]] = Field(
+    drug_summary: List[DrugSummaryItem] = Field(
         ..., 
-        description="get-all-info-from-image API에서 반환된 drug_candidates 데이터",
+        description="분석할 약품 목록",
         example=[
             {
-                "품목명": "타가틴정",
-                "상세내용": "시메티딘",
-                "용량": "",
-                "업소명": "위더스제약(주)",
-                "성상": "이약은연녹색의원형정제이다.",
-                "의약품제형": "원형",
-                "큰제품이미지": "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
-                "분류명": "소화성궤양용제",
-                "제형코드명": "나정",
-                "크기두께": "4.7",
-                "노인_위험_약물_결과": None,
-                "노인_위험_성분_결과": None,
-                "의약품_상세_정보": {
-                    "id": "12345",
-                    "score": 0.95,
-                    "품목명": "타가틴정",
-                    "용량": "200mg",
-                    "제품명": "타가틴정",
-                    "용법및용량": "1일 2-4회, 1회 1정씩 복용",
-                    "함량": "200mg",
-                    "성분": "시메티딘",
-                    "복약정보": "식후 복용, 위장장애 시 주의",
-                    "효능및효과": "위궤양, 십이지장궤양 치료"
-                }
+                "name": "타가틴정",
+                "capacity": "100mg"
+            },
+            {
+                "name": "팜시버정",
+                "capacity": "250mg"
             }
         ]
     )
@@ -99,4 +86,25 @@ class DrugInfoAnalysisFromImageResponse(BaseModel):
     model_used: str = Field(..., description="사용된 모델명")
     tokens_used: int = Field(..., description="사용된 토큰 수")
     processing_time: float = Field(..., description="처리 시간 (초)")
+
+class IndividualDrugResult(BaseModel):
+    """개별 약물 처리 결과"""
+    drug_name: str = Field(..., description="약물명")
+    success: bool = Field(..., description="처리 성공 여부")
+    tokens_used: int = Field(..., description="사용된 토큰 수")
+    processing_time: float = Field(..., description="개별 처리 시간 (초)")
+    thread_id: Optional[str] = Field(None, description="처리한 쓰레드 ID")
+    analysis_result: Optional[str] = Field(None, description="개별 LLM 분석 결과 (JSON)")
+    error: Optional[str] = Field(None, description="오류 메시지 (실패 시)")
+
+class DrugInfoAnalysisMultiResponse(BaseModel):
+    """멀티 쓰레드 약물 정보 분석 응답 모델"""
+    analysis_result: str = Field(..., description="통합된 약물 정보 분석 결과 (JSON 형태)")
+    model_used: str = Field(..., description="사용된 모델명")
+    total_tokens_used: int = Field(..., description="전체 사용된 토큰 수")
+    processing_time: float = Field(..., description="전체 처리 시간 (초)")
+    thread_count: int = Field(..., description="사용된 쓰레드 수")
+    success_count: int = Field(..., description="성공한 약물 수")
+    failed_count: int = Field(..., description="실패한 약물 수")
+    individual_results: List[IndividualDrugResult] = Field(..., description="각 약물별 상세 처리 결과")
 
