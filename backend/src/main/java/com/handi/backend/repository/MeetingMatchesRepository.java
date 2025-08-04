@@ -10,9 +10,21 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface MeetingMatchesRepository extends JpaRepository<MeetingMatches, Integer> {
+
+    /**
+     * ID로 미팅 조회 (연관 엔티티들을 즉시 로딩)
+     */
+    @Query("SELECT m FROM MeetingMatches m " +
+            "LEFT JOIN FETCH m.employee " +
+            "LEFT JOIN FETCH m.guardian " +
+            "LEFT JOIN FETCH m.senior " +
+            "WHERE m.id = :id")
+    Optional<MeetingMatches> findByIdWithDetails(@Param("id") Integer id);
+
 
     /**
      * 특정 간호사의 매칭 결과 조회

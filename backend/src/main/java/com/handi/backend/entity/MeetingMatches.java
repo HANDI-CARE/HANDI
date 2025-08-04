@@ -79,6 +79,15 @@ public class MeetingMatches {
     @Column(name ="minioUrl")
     private String minioUrl;
 
+    @Schema(description = "진료 분류")
+    @Column(name = "classification")
+    private String classification;
+
+    @Schema(description = "병원 이름")
+    @Column(name = "hosipital_name")
+    private String hosipitalName;
+
+
     @PrePersist
     protected void onCreate() {
         if (matchedAt == null) {

@@ -6,6 +6,7 @@ import com.handi.backend.dto.meeting.MeetingUpdateRequestDto;
 import com.handi.backend.entity.MeetingMatches;
 import com.handi.backend.entity.Users;
 import com.handi.backend.entity.Seniors;
+import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.MeetingMatchesRepository;
 import com.handi.backend.repository.UsersRepository;
 import com.handi.backend.repository.SeniorsRepository;
@@ -250,7 +251,9 @@ public class MeetingMatchesController {
             @PathVariable Integer id){
         log.info("상담 상세정보 조회 : id={}", id);
 
-        MeetingMatches meetingMatches = meetingMatchesService.findById(id);
+        MeetingMatches meetingMatches = meetingMatchesRepository.findByIdWithDetails(id).orElseThrow(
+                () -> new NotFoundException("해당 상담을 찾을 수 없습니다.")
+        );
 
         return ResponseEntity.ok().body(CommonResponseDto.success("해당 상세정보가 조회되었습니다.", meetingMatches));
     }
