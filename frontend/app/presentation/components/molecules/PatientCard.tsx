@@ -1,17 +1,13 @@
 import { UserOutlined, PhoneOutlined, HomeOutlined } from '@ant-design/icons'
-import { Card } from '../../../components/atoms'
-import type { Patient } from '../../../../features/patient/domain/Patient'
+import { Card } from '../atoms'
+import type { Patient } from '../../../features/patient/domain/Patient'
 
 interface PatientCardProps {
   patient: Patient
   onClick?: () => void
 }
 
-export const PatientCard: React.FC<PatientCardProps> = ({ patient, onClick }) => {
-  const getGenderText = (gender: string) => {
-    return gender === 'male' ? '남성' : '여성'
-  }
-
+export default function PatientCard({ patient, onClick }: PatientCardProps) {
   return (
     <Card
       hoverable
@@ -21,7 +17,7 @@ export const PatientCard: React.FC<PatientCardProps> = ({ patient, onClick }) =>
         <div className="flex items-center gap-2">
           <UserOutlined />
           <span className="font-semibold">{patient.name}</span>
-          <span className="text-sm text-gray-500">({patient.age}세, {getGenderText(patient.gender)})</span>
+          <span className="text-sm text-gray-500">({patient.age}세, {patient.gender === 'male' ? '남성' : '여성'})</span>
         </div>
       }
     >
@@ -40,6 +36,4 @@ export const PatientCard: React.FC<PatientCardProps> = ({ patient, onClick }) =>
       </div>
     </Card>
   )
-}
-
-export default PatientCard 
+} 

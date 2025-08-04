@@ -1,4 +1,4 @@
-import { Card } from 'antd'
+import { Card, Spin } from 'antd'
 import type { Dayjs } from 'dayjs'
 import DetailItem from '../molecules/DetailItem'
 
@@ -14,6 +14,7 @@ interface GenericDetailListProps {
   title: string
   emptyMessage: string
   emptyIcon: string
+  isLoading?: boolean
   renderAdditionalInfo?: (item: any) => React.ReactNode
   primaryButtonText?: string
   secondaryButtonText?: string
@@ -25,6 +26,7 @@ export default function GenericDetailList({
   title,
   emptyMessage,
   emptyIcon,
+  isLoading = false,
   renderAdditionalInfo,
   primaryButtonText = "상세보기",
   secondaryButtonText = "수정"
@@ -35,7 +37,12 @@ export default function GenericDetailList({
       className="h-full shadow-lg"
       styles={{ body: { padding: '16px' } }}
     >
-      {items.length > 0 ? (
+      {isLoading ? (
+        <div className="text-center py-8">
+          <Spin size="large" />
+          <p className="mt-4 text-gray-500">데이터를 불러오는 중...</p>
+        </div>
+      ) : items.length > 0 ? (
         <div className="space-y-4">
           {items.map((item) => (
             <DetailItem

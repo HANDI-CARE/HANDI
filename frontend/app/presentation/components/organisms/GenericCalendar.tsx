@@ -1,9 +1,12 @@
-import { Calendar, Select } from '../atoms'
+import { Card } from '../atoms/Card'
+import { Calendar as AntCalendar } from 'antd'
+import CalendarItem from '../molecules/CalendarItem'
 import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
-import CalendarItem from '../molecules/CalendarItem'
+import { ArrowLeftOutlined, ArrowRightOutlined } from '@ant-design/icons'
 
 interface GenericCalendarProps {
+  title?: string
   items: Array<{
     id: string
     patientName: string
@@ -16,7 +19,8 @@ interface GenericCalendarProps {
   className?: string
 }
 
-export default function GenericCalendar({ 
+export default function GenericCalendar({
+  title,
   items, 
   selectedDate, 
   onDateSelect, 
@@ -30,111 +34,118 @@ export default function GenericCalendar({
   const monthOptions = Array.from({ length: 12 }, (_, i) => i + 1)
 
   return (
-    <Calendar
-      value={selectedDate}
-      onSelect={onDateSelect}
-      className={className}
-      headerRender={({ value, onChange }) => {
-        const start = 0
-        const current = value.month()
-        const months = [...Array(12)].map((_, index) => {
-          const month = (index + start) % 12
-          return {
-            label: `${month + 1}월`,
-            value: month,
-          }
-        })
-
-        return (
-          <div className="p-4 bg-gray-50">
-            {/* Main header with arrows and year/month text */}
-            <div className="flex items-center justify-between mb-2">
-              <button
-                className="p-1 hover:bg-gray-200 rounded"
-                onClick={() => {
-                  const newValue = value.clone().subtract(1, 'month')
-                  onChange?.(newValue)
-                  onDateSelect(newValue)
-                }}
-              >
-                &lt;
-              </button>
-              
-              <span className="text-lg font-semibold">
-                {value.format('YYYY년 MM월')}
-              </span>
-              
-              <button
-                className="p-1 hover:bg-gray-200 rounded"
-                onClick={() => {
-                  const newValue = value.clone().add(1, 'month')
-                  onChange?.(newValue)
-                  onDateSelect(newValue)
-                }}
-              >
-                &gt;
-              </button>
-            </div>
-            
-            {/* Dropdown selects on separate line */}
-            <div className="flex justify-end">
-              <div className="flex items-center gap-2">
-                <Select
-                  value={value.year()}
-                  onChange={(year) => {
-                    const newValue = value.year(year)
+    <Card
+      className={`h-full shadow-lg ${className}`}
+      styles={{ body: { padding: '16px' } }}
+    >
+      <AntCalendar
+        value={selectedDate}
+        onSelect={onDateSelect}
+        headerRender={({ value, onChange }: { value: Dayjs; onChange?: (date: Dayjs) => void }) => {
+          const start = 0
+          const current = value.month()
+          const months = [...Array(12)].map((_, index) => {
+            const month = (index + start) % 12
+            return {
+              label: `${month + 1}월`,
+              value: month,
+            }
+          })
+          
+          return (
+            <div className="p-4">
+              {/* 화살표로 년도 월 선택 */}
+              <div className="flex items-center justify-between mb-2">
+                <button
+                  className="p-1 hover:bg-gray-200 rounded"
+                  onClick={() => {
+                    const newValue = value.clone().subtract(1, 'month')
                     onChange?.(newValue)
                     onDateSelect(newValue)
                   }}
-                  options={yearOptions.map(year => ({ label: year.toString(), value: year }))}
-                  className="w-20"
-                />
-                <Select
-                  value={value.month() + 1}
-                  onChange={(month) => {
-                    const newValue = value.month(month - 1)
+                >
+                  <ArrowLeftOutlined />
+                </button>
+                
+                <span className="text-lg font-semibold">
+                  {value.format('YYYY년 MM월')}
+                </span>
+                
+                <button
+                  className="p-1 hover:bg-gray-200 rounded"
+                  onClick={() => {
+                    const newValue = value.clone().add(1, 'month')
                     onChange?.(newValue)
                     onDateSelect(newValue)
                   }}
-                  options={monthOptions.map(month => ({ 
-                    label: `${month}월`, 
-                    value: month 
-                  }))}
-                  className="w-16"
-                />
+                >
+                  <ArrowRightOutlined />
+                </button>
+              </div>
+              
+              {/* 년도 월 선택 드롭다운 */}
+              <div className="flex justify-end">
+                <div className="flex items-center gap-2">
+                  <select
+                    value={value.year()}
+                    onChange={(e) => {
+                      const newValue = value.year(Number(e.target.value))
+                      onChange?.(newValue)
+                      onDateSelect(newValue)
+                    }}
+                    className="w-20 px-2 py-1 border border-gray-300 rounded text-sm"
+                  >
+                    {yearOptions.map(year => (
+                      <option key={year} value={year}>{year}년</option>
+                    ))}
+                  </select>
+                  <select
+                    value={value.month() + 1}
+                    onChange={(e) => {
+                      const newValue = value.month(Number(e.target.value) - 1)
+                      onChange?.(newValue)
+                      onDateSelect(newValue)
+                    }}
+                    className="w-16 px-2 py-1 border border-gray-300 rounded text-sm"
+                  >
+                    {monthOptions.map(month => (
+                      <option key={month} value={month}>{month}월</option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
-          </div>
-        )
-      }}
-      dateCellRender={(date) => {
-        const dateStr = date.format('YYYY-MM-DD')
-        const dayItems = items?.filter(item =>
-          dayjs(item.dateTime).format('YYYY-MM-DD') === dateStr
-        ) || []
-
-        const isSelected = selectedDate.format('YYYY-MM-DD') === dateStr
-
-        if (dayItems.length > 0) {
-          return (
-            <div className="space-y-1">
-              {dayItems.slice(0, 3).map((item, index) => (
-                <CalendarItem
-                  key={index}
-                  item={item}
-                  isSelected={isSelected}
-                />
-              ))}
-              {dayItems.length > 3 && (
-                <div className="text-xs text-center text-gray-500">
-                  +{dayItems.length - 3}명 더
-                </div>
-              )}
-            </div>
           )
-        }
-        return null
-      }}
-    />
+        }}
+        // headerRender 끝
+
+        // cellRender 시작
+          cellRender={(current, info) => {
+           if (info.type !== 'date') return null
+           
+           const dateStr = current.format('YYYY-MM-DD')
+           const dayItems = items?.filter(item =>
+             dayjs(item.dateTime).format('YYYY-MM-DD') === dateStr
+           ) || []
+
+           const isSelected = selectedDate.format('YYYY-MM-DD') === dateStr
+
+           if (dayItems.length > 0) {
+             return (
+               <div className="space-y-1">
+                 {dayItems.map((item, index) => (
+                   <CalendarItem
+                     key={index}
+                     item={item}
+                     isSelected={isSelected}
+                   />
+                 ))}
+               </div>
+             )
+           }
+           return null
+         }}
+      />
+    </Card>
   )
 } 

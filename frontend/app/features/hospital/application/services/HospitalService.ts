@@ -1,4 +1,4 @@
-import type { Hospital, HospitalType } from '../../domain/Hospital'
+import type { Hospital } from '../../domain/Hospital'
 import type { CreateHospitalRequest, UpdateHospitalRequest } from '../../domain/Hospital'
 import { hospitalApi } from '../../infrastructure/api/hospitalApi'
 
@@ -20,21 +20,7 @@ export class HospitalService {
   private constructor() {}
 
   /**
-   * 병원 일정 목록 조회 (HospitalType 형태로 반환)
-   */
-  async getHospitalsForDashboard(nurseId: string): Promise<HospitalType[]> {
-    try {
-      const response = await hospitalApi.getHospitals(nurseId)
-      return response.map(dto => this.mapDtoToHospitalType(dto))
-    } catch (error) {
-      // API가 없는 경우 목업 데이터 반환
-      console.warn('Hospitals API not available, using mock data')
-      return this.getMockHospitals().map(hospital => this.mapEntityToHospitalType(hospital))
-    }
-  }
-
-  /**
-   * 병원 일정 목록 조회 (기존 Hospital 형태로 반환)
+   * 병원 일정 목록 조회
    */
   async getHospitals(nurseId: string): Promise<Hospital[]> {
     try {
@@ -43,7 +29,22 @@ export class HospitalService {
     } catch (error) {
       // API가 없는 경우 목업 데이터 반환
       console.warn('Hospitals API not available, using mock data')
+      // 현재는 모든 mock 데이터 반환 (실제로는 nurseId로 필터링)
       return this.getMockHospitals()
+    }
+  }
+
+  /**
+   * 보호자용 병원 일정 목록 조회
+   */
+  async getHospitalsForGuardian(guardianId: string): Promise<Hospital[]> {
+    try {
+      const response = await hospitalApi.getHospitalsForGuardian(guardianId)
+      return response.map(dto => this.mapDtoToEntity(dto))
+    } catch (error) {
+      // API가 없는 경우 목업 데이터 반환
+      console.warn('Hospitals for guardian API not available, using mock data')
+      return this.getMockGuardianHospitals()
     }
   }
 
@@ -91,142 +92,114 @@ export class HospitalService {
     }
   }
 
-  /**
-   * DTO를 HospitalType으로 변환
-   */
-  private mapDtoToHospitalType(dto: any): HospitalType {
-    return {
-      id: dto.id,
-      patientName: dto.patientName,
-      hospital: dto.hospital,
-      department: dto.department,
-      doctor: dto.doctor,
-      dateTime: dto.dateTime,
-      status: dto.status,
-      note: dto.note
-    }
-  }
 
-  /**
-   * Entity를 HospitalType으로 변환
-   */
-  private mapEntityToHospitalType(entity: Hospital): HospitalType {
-    return {
-      id: entity.id,
-      patientName: entity.patientName,
-      hospital: entity.hospital,
-      department: entity.department,
-      doctor: entity.doctor,
-      dateTime: entity.dateTime,
-      status: entity.status,
-      note: entity.note
-    }
-  }
 
   /**
    * Mock 데이터 생성
    */
   private getMockHospitals(): Hospital[] {
+    const today = new Date()
+    // 한국 시간으로 오늘 날짜 생성
+    const year = today.getFullYear()
+    const month = String(today.getMonth() + 1).padStart(2, '0')
+    const day = String(today.getDate()).padStart(2, '0')
+    const todayStr = `${year}-${month}-${day}`
+    
     return [
       {
         id: '1',
-        patientName: '김할머니',
+        patientName: '김환자',
         hospital: '서울대병원',
         department: '내분비내과',
         doctor: '김의사',
-        dateTime: '2024-01-15T10:00:00Z',
+        dateTime: `${todayStr}T09:30:00+09:00`,
         status: '주의',
         note: '혈당 수치가 불안정하여 주의가 필요합니다.'
       },
       {
         id: '2',
-        patientName: '박할아버지',
+        patientName: '이할머니',
         hospital: '연세대병원',
-        department: '심장내과',
+        department: '정형외과',
         doctor: '박의사',
-        dateTime: '2024-01-15T14:00:00Z',
+        dateTime: `${todayStr}T11:00:00+09:00`,
         status: '양호',
-        note: '혈압이 안정적으로 유지되고 있습니다.'
+        note: '관절 상태가 안정적으로 유지되고 있습니다.'
       },
       {
         id: '3',
-        patientName: '이할머니',
+        patientName: '박할아버지',
         hospital: '삼성서울병원',
-        department: '정형외과',
+        department: '심장내과',
         doctor: '이의사',
-        dateTime: '2024-01-16T11:00:00Z',
+        dateTime: `${todayStr}T14:00:00+09:00`,
         status: '위험',
-        note: '관절 통증이 심하여 즉시 의료진 상담이 필요합니다.'
+        note: '혈압이 높아 즉시 의료진 상담이 필요합니다.'
       },
       {
         id: '4',
-        patientName: '최할아버지',
+        patientName: '최환자',
         hospital: '고려대병원',
-        department: '신경과',
+        department: '호흡기내과',
         doctor: '최의사',
-        dateTime: '2024-01-17T09:00:00Z',
+        dateTime: `${todayStr}T16:30:00+09:00`,
         status: '주의',
-        note: '기억력 저하가 관찰되어 모니터링이 필요합니다.'
+        note: '호흡이 다소 불안정하여 모니터링이 필요합니다.'
       },
       {
         id: '5',
-        patientName: '정할머니',
+        patientName: '정환자',
         hospital: '성균관대병원',
-        department: '호흡기내과',
+        department: '소화기내과',
         doctor: '정의사',
-        dateTime: '2024-01-18T15:00:00Z',
+        dateTime: `${todayStr}T17:30:00+09:00`,
         status: '양호',
-        note: '호흡이 정상적으로 유지되고 있습니다.'
-      },
+        note: '소화 기능이 정상적으로 유지되고 있습니다.'
+      }
+    ]
+  }
+
+  /**
+   * Mock 보호자용 병원 일정 데이터 생성
+   */
+  private getMockGuardianHospitals(): Hospital[] {
+    const today = new Date()
+    // 한국 시간으로 오늘 날짜 생성
+    const year = today.getFullYear()
+    const month = String(today.getMonth() + 1).padStart(2, '0')
+    const day = String(today.getDate()).padStart(2, '0')
+    const todayStr = `${year}-${month}-${day}`
+    
+    return [
       {
-        id: '6',
-        patientName: '한할아버지',
-        hospital: '경희대병원',
-        department: '신경외과',
-        doctor: '한의사',
-        dateTime: '2024-01-19T13:00:00Z',
-        status: '위험',
-        note: '두통이 심각하여 즉시 검사가 필요합니다.'
-      },
-      {
-        id: '7',
-        patientName: '윤할머니',
-        hospital: '중앙대병원',
+        id: '1',
+        patientName: '김환자',
+        hospital: '서울대병원',
         department: '내분비내과',
-        doctor: '윤의사',
-        dateTime: '2024-01-20T10:30:00Z',
-        status: '양호',
-        note: '혈당이 안정적으로 관리되고 있습니다.'
-      },
-      {
-        id: '8',
-        patientName: '임할아버지',
-        hospital: '한양대병원',
-        department: '순환기내과',
-        doctor: '임의사',
-        dateTime: '2024-01-21T14:30:00Z',
+        doctor: '김의사',
+        dateTime: `${todayStr}T09:30:00+09:00`,
         status: '주의',
-        note: '혈압이 다소 높아 약물 조정이 필요할 수 있습니다.'
+        note: '혈당 수치가 불안정하여 주의가 필요합니다.'
       },
       {
-        id: '9',
-        patientName: '강할머니',
-        hospital: '부산대병원',
-        department: '내분비내과',
-        doctor: '강의사',
-        dateTime: '2024-01-22T09:00:00Z',
-        status: '위험',
-        note: '혈당이 매우 높아 즉시 조치가 필요합니다.'
-      },
-      {
-        id: '10',
-        patientName: '조할아버지',
-        hospital: '전남대병원',
-        department: '심장내과',
-        doctor: '조의사',
-        dateTime: '2024-01-23T11:00:00Z',
+        id: '2',
+        patientName: '이할머니',
+        hospital: '연세대병원',
+        department: '정형외과',
+        doctor: '박의사',
+        dateTime: `${todayStr}T11:00:00+09:00`,
         status: '양호',
-        note: '심장 기능이 안정적으로 유지되고 있습니다.'
+        note: '관절 상태가 안정적으로 유지되고 있습니다.'
+      },
+      {
+        id: '3',
+        patientName: '박할아버지',
+        hospital: '삼성서울병원',
+        department: '심장내과',
+        doctor: '이의사',
+        dateTime: `${todayStr}T14:00:00+09:00`,
+        status: '위험',
+        note: '혈압이 높아 즉시 의료진 상담이 필요합니다.'
       }
     ]
   }

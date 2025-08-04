@@ -1,0 +1,151 @@
+import { Row, Col, Radio, Card, Descriptions, Tag } from 'antd'
+import { AppLayout } from '../../components/templates/AppLayout'
+import { useAuthStore } from '../../stores/authStore'
+import { usePatientsForGuardian } from '../../../features/patient/application/hooks/usePatients'
+import { useHospitalsForGuardian } from '../../../features/hospital/application/hooks/useHospitals'
+import { useConsultationsForGuardian } from '../../../features/consultation/application/hooks/useConsultations'
+import PatientListCard from '../../components/organisms/PatientListCard'
+import SubHeader from '../../components/templates/components/SubHeader'
+import HospitalScheduleCard from '../../components/organisms/HospitalScheduleCard'
+import ConsultationScheduleCard from '../../components/organisms/ConsultationScheduleCard'
+import { useState } from 'react'
+import type { PatientData } from '../../../features/patient/domain/Patient'
+
+export default function GuardianDashboard() {
+  const { user } = useAuthStore()
+  const [selectedPatientId, setSelectedPatientId] = useState<string>('all')
+  
+  // 훅을 사용하여 모든 데이터 가져오기
+  const { data: patientsData, isLoading: patientsLoading } = usePatientsForGuardian(user?.id || 'mock-guardian-id')
+  const { data: hospitalSchedulesData, isLoading: hospitalSchedulesLoading } = useHospitalsForGuardian(user?.id || 'mock-guardian-id')
+  const { data: consultationSchedulesData, isLoading: consultationSchedulesLoading } = useConsultationsForGuardian(user?.id || 'mock-guardian-id')
+  
+  const patients = patientsData || []
+  const hospitalSchedules = hospitalSchedulesData || []
+  const consultationSchedules = consultationSchedulesData || []
+
+  // 선택된 환자 정보
+  const selectedPatient = selectedPatientId === 'all' ? null : patients.find(p => p.id === selectedPatientId)
+
+  // 선택된 환자에 대한 일정 필터링
+  const filteredHospitalSchedules = selectedPatientId === 'all' 
+    ? hospitalSchedules 
+    : hospitalSchedules.filter(schedule => schedule.patientName === selectedPatient?.name)
+
+  const filteredConsultationSchedules = selectedPatientId === 'all'
+    ? consultationSchedules
+    : consultationSchedules.filter(schedule => schedule.patientName === selectedPatient?.name)
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case '위험': return 'red'
+      case '주의': return 'orange'
+      case '양호': return 'green'
+      default: return 'blue'
+    }
+  }
+
+  return (
+    <AppLayout>
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        {/* 헤더 */}
+        <div className="mb-8">
+          <SubHeader 
+            userName={user?.name || '고보호자'}
+            date={new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })}
+            title="보호자 대시보드"
+          />
+        </div>
+
+        {/* 환자 선택 라디오 버튼 */}
+        <div className="mb-6">
+          <div className="flex items-center gap-4">
+            <Radio.Group 
+              value={selectedPatientId} 
+              onChange={(e) => setSelectedPatientId(e.target.value)}
+              className="flex gap-4"
+            >
+              <Radio.Button value="all">전체</Radio.Button>
+              {patients.map((patient) => (
+                <Radio.Button key={patient.id} value={patient.id}>
+                  {patient.name}
+                </Radio.Button>
+              ))}
+            </Radio.Group>
+          </div>
+        </div>
+
+        {/* 선택된 환자 요약 정보 */}
+        {selectedPatient && (
+          <div className="mb-6">
+            <Card 
+              title={
+                <div className="flex items-center justify-between">
+                  <span>환자 요약 정보</span>
+                  <a 
+                    href={`/patients/${selectedPatient.id}`}
+                    className="text-blue-600 hover:text-blue-800 hover:underline text-sm"
+                  >
+                    환자 상세 보기 →
+                  </a>
+                </div>
+              } 
+              className="shadow-md"
+            >
+              <Descriptions column={2} bordered>
+                <Descriptions.Item label="이름">{selectedPatient.name}</Descriptions.Item>
+                <Descriptions.Item label="나이">{selectedPatient.age}세</Descriptions.Item>
+                <Descriptions.Item label="진단">{selectedPatient.diagnosis}</Descriptions.Item>
+                <Descriptions.Item label="최근 진료일">{selectedPatient.lastVisit}</Descriptions.Item>
+                <Descriptions.Item label="상태">
+                  <Tag color={getStatusColor(selectedPatient.status)}>
+                    {selectedPatient.status}
+                  </Tag>
+                </Descriptions.Item>
+                <Descriptions.Item label="참고사항" span={2}>
+                  {selectedPatient.note}
+                </Descriptions.Item>
+              </Descriptions>
+            </Card>
+          </div>
+        )}
+
+        <Row gutter={[32, 32]}>
+          {/* 등록된 환자 목록 - 전체 선택시에만 표시 */}
+          {selectedPatientId === 'all' && (
+            <Col xs={24}>
+              <PatientListCard 
+                patients={patients} 
+                isLoading={patientsLoading}
+                title="등록된 환자"
+                linkTo="/guardian/patients"
+                useGuardianItem={false}
+                showModal={false}
+              />
+            </Col>
+          )}
+          
+          {/* 병원 일정 */}
+          <Col xs={24} lg={selectedPatientId === 'all' ? 12 : 24}>
+            <HospitalScheduleCard 
+              schedules={filteredHospitalSchedules} 
+              isLoading={hospitalSchedulesLoading}
+              linkTo="/guardian/hospital-schedules"
+              useGuardianItem={false}
+            />
+          </Col>
+
+          {/* 상담 일정 */}
+          <Col xs={24} lg={selectedPatientId === 'all' ? 12 : 24}>
+            <ConsultationScheduleCard 
+              schedules={filteredConsultationSchedules} 
+              isLoading={consultationSchedulesLoading}
+              linkTo="/guardian/consultation-schedules"
+              useGuardianItem={false}
+            />
+          </Col>
+        </Row>
+      </div>
+    </AppLayout>
+  )
+} 

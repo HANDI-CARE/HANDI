@@ -1,5 +1,6 @@
 import { BuildOutlined } from '@ant-design/icons'
 import { Card } from '../atoms'
+import dayjs from 'dayjs'
 
 interface HospitalScheduleItemProps {
   patientName: string
@@ -24,7 +25,7 @@ export default function HospitalScheduleItem({ patientName, hospital, department
           </div>
         </div>
         <div className="text-right text-sm">
-          <div className="font-semibold">{dateTime}</div>
+          <div className="font-semibold">{dayjs(dateTime).format('YYYY-MM-DD HH:mm')}</div>
         </div>
       </div>
     </Card>

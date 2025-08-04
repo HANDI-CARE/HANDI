@@ -7,6 +7,7 @@ import dayjs from 'dayjs'
 import { AppLayout } from '../../components/templates/AppLayout'
 import { Card } from '../../components/atoms'
 import type { ConsultationSchedule } from '../../../features/patient/domain/Patient'
+import BackToDashboardButton from './components/BackToDashboardButton'
 
 // 목업 스케줄 데이터
 const mockSchedules: ConsultationSchedule[] = [
@@ -174,6 +175,7 @@ export default function Consultation() {
               상담 가능한 시간을 설정하고 예약을 관리하세요
             </p>
           </div>
+          <BackToDashboardButton />
         </div>
 
         <Row gutter={[16, 16]}>

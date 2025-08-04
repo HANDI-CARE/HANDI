@@ -3,7 +3,7 @@ export interface UserResponseDto {
   id: string
   name: string
   email: string
-  role: 'nurse' | 'admin'
+  role: 'nurse' | 'guardian' | 'admin'
   created_at: string // ISO 날짜 문자열
   updated_at: string
   profile_image_url?: string
@@ -15,7 +15,7 @@ export interface UserResponseDto {
 export interface LoginRequestDto {
   email: string
   password: string
-  role: 'nurse' | 'admin'
+  role: 'nurse' | 'guardian' | 'admin'
 }
 
 // 로그인 응답 DTO
@@ -31,7 +31,7 @@ export interface CreateUserRequestDto {
   name: string
   email: string
   password: string
-  role: 'nurse' | 'admin'
+  role: 'nurse' | 'guardian' | 'admin'
   phone_number?: string
   department?: string
 }

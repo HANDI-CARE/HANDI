@@ -14,6 +14,7 @@ export interface User {
 
 export enum UserRole {
   NURSE = 'nurse',
+  GUARDIAN = 'guardian',
   ADMIN = 'admin'
 }
 

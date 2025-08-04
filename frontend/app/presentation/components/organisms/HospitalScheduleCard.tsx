@@ -1,8 +1,24 @@
 import { Card } from '../atoms/Card'
+import { Spin } from 'antd'
 import HospitalScheduleItem from '../molecules/HospitalScheduleItem'
-import type { HospitalScheduleData } from '../../../features/patient/domain/Patient'
+import GuardianHospitalScheduleItem from '../molecules/GuardianHospitalScheduleItem'
+import type { Hospital } from '../../../features/hospital/domain/Hospital'
 
-export default function HospitalScheduleCard({ schedules }: { schedules: HospitalScheduleData[] }) {
+interface HospitalScheduleCardProps {
+  schedules: Hospital[]
+  isLoading?: boolean
+  linkTo?: string
+  useGuardianItem?: boolean
+}
+
+export default function HospitalScheduleCard({ 
+  schedules, 
+  isLoading = false, 
+  linkTo = '/nurse/hospital-schedules',
+  useGuardianItem = false 
+}: HospitalScheduleCardProps) {
+  const ScheduleItem = useGuardianItem ? GuardianHospitalScheduleItem : HospitalScheduleItem
+
   return (
     <Card
       title={<span className="text-xl font-semibold">병원 일정</span>}
@@ -11,7 +27,7 @@ export default function HospitalScheduleCard({ schedules }: { schedules: Hospita
           href="#"
           onClick={(e) => {
             e.preventDefault();
-            window.location.href = '/nurse/hospital-schedules';
+            window.location.href = linkTo;
           }}
           className="text-blue-600 hover:text-blue-800 text-sm hover:underline"
         >
@@ -21,11 +37,18 @@ export default function HospitalScheduleCard({ schedules }: { schedules: Hospita
       className="h-full shadow-lg"
       styles={{ body: { padding: '24px' } }}
     >
-      <div className="flex flex-col gap-4 max-h-[392px] overflow-y-auto">
-        {schedules.map((schedule) => (
-          <HospitalScheduleItem key={schedule.id} {...schedule} />
-        ))}
-      </div>
+      {isLoading ? (
+        <div className="text-center py-8">
+          <Spin size="large" />
+          <p className="mt-4 text-gray-500">데이터를 불러오는 중...</p>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4 max-h-[392px] overflow-y-auto">
+          {schedules.map((schedule) => (
+            <ScheduleItem key={schedule.id} {...schedule} />
+          ))}
+        </div>
+      )}
     </Card>
   );
 }

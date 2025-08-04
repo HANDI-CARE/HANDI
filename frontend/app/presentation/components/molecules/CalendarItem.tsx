@@ -1,4 +1,4 @@
-import { Badge } from '../atoms'
+import { Badge as AntBadge } from 'antd'
 
 interface CalendarItemProps {
   item: {
@@ -26,7 +26,7 @@ export default function CalendarItem({ item, isSelected = false }: CalendarItemP
   }
 
   return (
-    <Badge
+    <AntBadge
       status={getStatusBadge(item.status || '양호')}
       text={
         <span className="text-xs">

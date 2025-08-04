@@ -41,7 +41,7 @@ export const useConsultationScheduleData = (nurseId?: string) => {
 }
 
 /**
- * 환자 목록 조회 훅
+ * 전체 환자 목록 조회 훅
  */
 export const usePatients = (filters?: {
   nurseId?: string
@@ -53,6 +53,32 @@ export const usePatients = (filters?: {
     queryKey: ['patients', filters],
     queryFn: () => patientService.getPatients(filters),
     enabled: true,
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  })
+}
+
+/**
+ * 대시보드용 환자 데이터 조회 훅 (usePatients 기반)
+ */
+export const usePatientsForDashboard = (nurseId?: string) => {
+  return useQuery({
+    queryKey: ['patientsForDashboard', nurseId],
+    queryFn: () => patientService.getPatientsForDashboard(nurseId),
+    enabled: true,
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  })
+}
+
+/**
+ * 보호자용 환자 데이터 조회 훅
+ */
+export const usePatientsForGuardian = (guardianId?: string) => {
+  return useQuery({
+    queryKey: ['patientsForGuardian', guardianId],
+    queryFn: () => patientService.getPatientsForGuardian(guardianId || 'mock-guardian-id'),
+    enabled: true, // guardianId가 없어도 mock 데이터를 위해 실행
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분
   })

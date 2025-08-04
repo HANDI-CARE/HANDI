@@ -1,90 +1,103 @@
-import {
-  ExclamationCircleOutlined,
-  WarningOutlined,
-  CheckCircleOutlined,
-} from "@ant-design/icons";
-import { Card } from "../atoms";
+import React from 'react'
+import { Card, Tag, Button } from 'antd'
+import { UserOutlined, InfoCircleOutlined } from '@ant-design/icons'
+import type { PatientData } from '../../../features/patient/domain/Patient'
 
 interface PatientOverviewItemProps {
-  name: string;
-  age: number;
-  diagnosis: string;
-  lastVisit: string;
-  status: "위험" | "주의" | "양호";
-  onStatusClick?: () => void;
-  patientId: string;
+  patientId: string
+  name: string
+  age: number
+  diagnosis: string
+  lastVisit: string
+  status: '위험' | '주의' | '양호'
+  onStatusClick: () => void
 }
 
-const statusIcon = {
-  위험: (
-    <ExclamationCircleOutlined style={{ color: "#ef4444", fontSize: "20px" }} />
-  ),
-  주의: <WarningOutlined style={{ color: "#eab308", fontSize: "20px" }} />,
-  양호: <CheckCircleOutlined style={{ color: "#22c55e", fontSize: "20px" }} />,
-};
-
-const statusLabel = {
-  위험: "위험",
-  주의: "주의",
-  양호: "양호",
-};
-
 export default function PatientOverviewItem({
+  patientId,
   name,
   age,
   diagnosis,
   lastVisit,
   status,
-  onStatusClick,
-  patientId,
+  onStatusClick
 }: PatientOverviewItemProps) {
-  const handleCardClick = () => {
-    window.location.href = `/nurse/patients/${patientId}/`;
-  };
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case '위험': return 'red'
+      case '주의': return 'orange'
+      case '양호': return 'green'
+      default: return 'blue'
+    }
+  }
 
-  const handleStatusClick = (e: React.MouseEvent) => {
-    e.stopPropagation(); // 카드 클릭 이벤트 전파 방지
-    onStatusClick?.();
-  };
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case '위험': return '🔴'
+      case '주의': return '🟡'
+      case '양호': return '🟢'
+      default: return '🔵'
+    }
+  }
+
+  const handleCardClick = () => {
+    window.location.href = `/patients/${patientId}/`;
+  }
 
   return (
-    <Card
-      className="mb-2 h-[120px] cursor-pointer transition-colors"
-      styles={{ body: { backgroundColor: "#f9fafb", height: "100%" } }}
-      hoverable
+    <Card 
+      className="hover:shadow-lg transition-all duration-200 cursor-pointer relative border border-gray-200"
       onClick={handleCardClick}
+      bodyStyle={{ padding: '16px', height: '120px' }}
     >
-      <div className="flex items-center justify-between w-full flex-1 h-full">
-        <div>
-          <div className="font-semibold">{name}</div>
-          <div className="text-gray-600 text-sm">
-            {age}세 · {diagnosis}
+      {/* 상세보기 링크 - 더 우측 상단으로 */}
+      <a
+        href={`/patients/${patientId}/`}
+        className="absolute top-2 right-2 text-blue-600 hover:text-blue-800 text-sm font-medium hover:underline transition-colors z-10 bg-white px-2 py-1 rounded"
+        onClick={(e) => {
+          e.stopPropagation();
+        }}
+      >
+        상세보기
+      </a>
+
+      {/* 환자 정보와 상태를 포함하는 영역 - 세로 중앙 정렬 */}
+      <div className="h-full flex items-center">
+        <div className="flex items-center justify-between w-full">
+          {/* 환자 정보 - 왼쪽 */}
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+              <UserOutlined className="text-blue-600 text-lg" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-semibold text-gray-900 text-base mb-1">{name}</h3>
+              <p className="text-sm text-gray-600 mb-1">{age}세 • {diagnosis}</p>
+              <p className="text-xs text-gray-500">최근 진료: {lastVisit}</p>
+            </div>
           </div>
-          <div className="text-gray-500 text-sm">최근 진료: {lastVisit}</div>
-        </div>
-        <div className="flex flex-col items-end justify-between h-full">
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              window.location.href = `/nurse/patients/${patientId}/`;
-            }}
-            className="text-blue-500 text-xs hover:text-blue-700 hover:underline mb-1"
-          >
-            환자 상세보기
-          </a>
-          <div
-            className="flex flex-col items-center cursor-pointer group"
-            onClick={handleStatusClick}
-          >
-            {statusIcon[status]}
-            <span className="text-xs text-gray-400 group-hover:underline mt-1">
-              {statusLabel[status]}
-            </span>
+          
+          {/* 상태 정보 - 우측 가운데 */}
+          <div className="flex items-center flex-shrink-0">
+            <Button
+              type="text"
+              size="small"
+              icon={<InfoCircleOutlined className="text-gray-500" />}
+              className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 rounded-lg transition-colors"
+              onClick={(e) => {
+                e.stopPropagation();
+                onStatusClick();
+              }}
+            >
+              <Tag 
+                color={getStatusColor(status)}
+                className="font-medium text-sm px-3 py-1"
+              >
+                {getStatusIcon(status)} {status}
+              </Tag>
+            </Button>
           </div>
         </div>
       </div>
     </Card>
-  );
+  )
 }

@@ -11,6 +11,14 @@ export const consultationApi = {
   },
 
   /**
+   * 보호자용 상담 일정 목록 조회
+   */
+  async getConsultationsForGuardian(guardianId: string): Promise<ConsultationDto[]> {
+    const response = await httpClient.get<ConsultationDto[]>('/consultations/guardian', { params: { guardian_id: guardianId } })
+    return response.data
+  },
+
+  /**
    * 상담 일정 상세 조회
    */
   async getConsultation(consultationId: string): Promise<ConsultationDto> {

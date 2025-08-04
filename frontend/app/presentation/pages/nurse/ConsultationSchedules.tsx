@@ -8,12 +8,13 @@ import { useConsultations } from '../../../features/consultation/application/hoo
 import GenericCalendar from '../../components/organisms/GenericCalendar'
 import GenericDetailList from '../../components/organisms/GenericDetailList'
 import GenericStatistics from '../../components/organisms/GenericStatistics'
-import type { ConsultationType } from '../../../features/consultation/domain/Consultation'
+import type { Consultation } from '../../../features/consultation/domain/Consultation'
+import BackToDashboardButton from './components/BackToDashboardButton'
 
 export default function ConsultationSchedules() {
   const { user } = useAuthStore()
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs('2024-01-23'))
-  const { data: consultations, isLoading } = useConsultations(user?.id)
+  const { data: consultations, isLoading } = useConsultations(user?.id || 'mock-nurse-id')
 
   const selectedDateConsultations = consultations?.filter(c =>
     dayjs(c.dateTime).format('YYYY-MM-DD') === selectedDate.format('YYYY-MM-DD')
@@ -32,7 +33,7 @@ export default function ConsultationSchedules() {
   }
 
   // 상담 추가 정보 렌더링 함수
-  const renderConsultationInfo = (consultation: ConsultationType) => (
+  const renderConsultationInfo = (consultation: Consultation) => (
     <>
       <p className="text-gray-700 text-sm mb-1">{consultation.topic}</p>
       <p className="text-gray-500 text-xs">보호자: {consultation.guardian}</p>
@@ -73,13 +74,7 @@ export default function ConsultationSchedules() {
               <h1 className="text-2xl font-bold text-gray-900 mb-1">상담 일정 전체보기</h1>
               <p className="text-base text-gray-600">박간호사님의 담당 환자 상담 일정</p>
             </div>
-            <Button
-              type="link"
-              onClick={handleBackToDashboard}
-              className="text-blue-600 hover:text-blue-800 text-base"
-            >
-              → 대시보드로 돌아가기
-            </Button>
+            <BackToDashboardButton />
           </div>
         </div>
 
@@ -107,6 +102,7 @@ export default function ConsultationSchedules() {
               title="상담 일정"
               emptyMessage="해당 날짜에 상담 일정이 없습니다."
               emptyIcon="📅"
+              isLoading={isLoading}
               renderAdditionalInfo={renderConsultationInfo}
               primaryButtonText="상세보기"
               secondaryButtonText="수정"

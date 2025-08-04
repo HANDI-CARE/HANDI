@@ -2,11 +2,9 @@ import { Row, Col } from 'antd'
 import { AppLayout } from '../../components/templates/AppLayout'
 import { useAuthStore } from '../../stores/authStore'
 import { useTodayTasksForDashboard } from '../../../features/task/application/hooks/useTasks'
-import { 
-  usePatientDataForDashboard, 
-  useHospitalScheduleDataForDashboard, 
-  useConsultationScheduleData 
-} from '../../../features/patient/application/hooks/usePatients'
+import { usePatientsForDashboard } from '../../../features/patient/application/hooks/usePatients'
+import { useHospitals } from '../../../features/hospital/application/hooks/useHospitals'
+import { useConsultations } from '../../../features/consultation/application/hooks/useConsultations'
 import TodayWorkListCard from '../../components/organisms/TodayWorkList'
 import SubHeader from '../../components/templates/components/SubHeader'
 import PatientListCard from '../../components/organisms/PatientListCard'
@@ -17,10 +15,10 @@ export default function NurseDashboard() {
   const { user } = useAuthStore()
   
   // 훅을 사용하여 모든 데이터 가져오기
-  const { data: tasksData, isLoading: tasksLoading } = useTodayTasksForDashboard(user?.id)
-  const { data: patientsData, isLoading: patientsLoading } = usePatientDataForDashboard(user?.id)
-  const { data: hospitalSchedulesData, isLoading: hospitalSchedulesLoading } = useHospitalScheduleDataForDashboard(user?.id)
-  const { data: consultationSchedulesData, isLoading: consultationSchedulesLoading } = useConsultationScheduleData(user?.id)
+  const { data: tasksData, isLoading: tasksLoading } = useTodayTasksForDashboard(user?.id || 'mock-nurse-id')
+  const { data: patientsData, isLoading: patientsLoading } = usePatientsForDashboard(user?.id || 'mock-nurse-id')
+  const { data: hospitalSchedulesData, isLoading: hospitalSchedulesLoading } = useHospitals(user?.id || 'mock-nurse-id')
+  const { data: consultationSchedulesData, isLoading: consultationSchedulesLoading } = useConsultations(user?.id || 'mock-nurse-id')
   
   const tasks = tasksData || []
   const patients = patientsData || []
@@ -39,24 +37,32 @@ export default function NurseDashboard() {
         </div>
 
         <Row gutter={[32, 32]}>
-          {/* 오늘 할 일 */}
-          <Col xs={24} lg={12}>
-            <TodayWorkListCard tasks={tasks} />
+          {/* 오늘 할 일 - 전체 너비 */}
+          <Col xs={24}>
+            <div className="min-h-[600px]">
+              <TodayWorkListCard 
+                tasks={tasks} 
+                hospitalSchedules={hospitalSchedules}
+                consultationSchedules={consultationSchedules}
+                patients={patients}
+                isLoading={tasksLoading || hospitalSchedulesLoading || consultationSchedulesLoading || patientsLoading} 
+              />
+            </div>
           </Col>
           
-          {/* 내 환자 목록 */}
-          <Col xs={24} lg={12}>
-            <PatientListCard patients={patients} />
+          {/* 내 환자 목록 - 아래쪽 전체 너비 */}
+          <Col xs={24}>
+            <PatientListCard patients={patients} isLoading={patientsLoading} />
           </Col>
 
           {/* 병원 일정 */}
           <Col xs={24} lg={12}>
-            <HospitalScheduleCard schedules={hospitalSchedules} />
+            <HospitalScheduleCard schedules={hospitalSchedules} isLoading={hospitalSchedulesLoading} />
           </Col>
 
           {/* 상담 일정 */}
           <Col xs={24} lg={12}>
-            <ConsultationScheduleCard schedules={consultationSchedules} />
+            <ConsultationScheduleCard schedules={consultationSchedules} isLoading={consultationSchedulesLoading} />
           </Col>
         </Row>
       </div>

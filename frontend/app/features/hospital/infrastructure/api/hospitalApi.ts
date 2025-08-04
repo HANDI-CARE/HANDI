@@ -11,6 +11,14 @@ export const hospitalApi = {
   },
 
   /**
+   * 보호자용 병원 일정 목록 조회
+   */
+  getHospitalsForGuardian: async (guardianId: string): Promise<HospitalDto[]> => {
+    const response = await httpClient.get(`/hospitals/guardian?guardianId=${guardianId}`)
+    return response.data
+  },
+
+  /**
    * 병원 일정 상세 조회
    */
   getHospital: async (hospitalId: string): Promise<HospitalDto> => {
