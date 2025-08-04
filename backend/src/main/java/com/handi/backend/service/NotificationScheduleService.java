@@ -155,7 +155,7 @@ public class NotificationScheduleService {
 
             } catch (Exception e) {
                 System.err.println(String.format("FCM 상담 알림 전송 실패 (%s): %s - %s",
-                        userType, user.getName(), e.getMessage()));
+                        userType, user.getUsername(), e.getMessage()));
             }
         }
     }
@@ -216,13 +216,13 @@ public class NotificationScheduleService {
 
             try {
                 sendFcmNotification(employee.getFcmToken(), title, message, senior);
-                System.out.println("투약 알림 전송 성공: " + employee.getName() + " -> " + message);
+                System.out.println("투약 알림 전송 성공: " + employee.getUsername() + " -> " + message);
 
                 // 중복 방지를 위해 기록
                 sentNotifications.add(notificationKey);
 
             } catch (Exception e) {
-                System.err.println("FCM 알림 전송 실패: " + employee.getName() + " - " + e.getMessage());
+                System.err.println("FCM 알림 전송 실패: " + employee.getUsername() + " - " + e.getMessage());
             }
         }
     }

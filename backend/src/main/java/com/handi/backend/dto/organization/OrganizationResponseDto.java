@@ -7,12 +7,13 @@ import lombok.*;
 import java.time.LocalTime;
 
 @Schema(description = "소속기관 응답 DTO")
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
 public class OrganizationResponseDto {
+    @Schema(description = "소속기관 ID")
+    private Integer id;
+
     @Schema(description = "소속기관명")
     private String name;
 

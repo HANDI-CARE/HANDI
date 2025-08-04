@@ -1,19 +1,26 @@
 package com.handi.backend.util;
 
 
+import com.handi.backend.entity.Users;
 import com.handi.backend.service.AuthService;
+import com.handi.backend.service.RedisService;
+import com.handi.backend.service.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 @Component
 @Slf4j
@@ -23,18 +30,36 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtTokenProvider jwtTokenProvider;
     private final CookieUtil cookieUtil;
     private final AuthService authService;
+    private final UserService userService;
+    private final RedisService redisService;
 
-    // 인증이 필요하지 않은 경로들
+    // Public 주소 : 인증 / 인가가 필요하지 않은 주소
     private static final List<String> EXCLUDED_PATHS = Arrays.asList(
             "/swagger-ui",
             "/api-docs",
             "/login",
             "/oauth2",
             "/auth/refresh",
-            "/error",
-            "/api/v1",
-            "/api"
+            "/error"
     );
+
+    private boolean isExcludedPath(String requestURI) {
+        return EXCLUDED_PATHS.stream()
+                .anyMatch(requestURI::startsWith);
+    }
+
+    // 임시 사용자가 접근 가능한 경로들
+    private static final List<String> TEMP_USER_ALLOWED_PATHS = Arrays.asList(
+            "/api/v1/auth/",
+            "/api/v1/users/me",
+            "/api/v1/users/code",
+            "/api/v1/organizations"
+    );
+
+    private boolean isAllowedPathForTempUser(String requestURI) {
+        return TEMP_USER_ALLOWED_PATHS.stream()
+                .anyMatch(requestURI::startsWith);
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -52,37 +77,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         try {
-            // 1. Access Token 확인
             String accessToken = cookieUtil.getCookieValue(request, "accessToken").orElse(null);
+            String refreshToken = cookieUtil.getCookieValue(request, "refreshToken").orElse(null);
 
+            // 1. Access Token 확인
             if (accessToken != null && jwtTokenProvider.validateToken(accessToken)) {
-                // Access Token이 유효한 경우 - 인증 성공
-                log.debug("Access Token 유효 - 인증 성공");
-                
-                // request 에 accessToken 저장
-                setAuthenticationContext(request, accessToken);
-                filterChain.doFilter(request, response);
+                if (setAuthenticationContext(request, response, accessToken, refreshToken)) {
+                    filterChain.doFilter(request, response);
+                }
                 return;
             }
 
             // 2. Access Token이 없거나 만료된 경우 - Refresh Token 확인
-
-            String refreshToken = cookieUtil.getCookieValue(request, "refreshToken").orElse(null);
-
             if (refreshToken != null && jwtTokenProvider.validateRefreshToken(refreshToken)) {
-                // Refresh Token으로 새로운 Access Token 발급 시도
-                log.debug("Access Token 만료, Refresh Token으로 재발급 시도");
-                boolean refreshSuccess = authService.refreshAccessToken(request, response);
-
-                if (refreshSuccess) {
-                    // 새로운 Access Token으로 인증 설정
+                if (authService.refreshAccessToken(request, response)) {
                     String newAccessToken = cookieUtil.getCookieValue(request, "accessToken").orElse(null);
-                    if (newAccessToken != null) {
-                        setAuthenticationContext(request, newAccessToken);
-                        filterChain.doFilter(request, response);
-                        return;
+                    if (newAccessToken != null && setAuthenticationContext(request, response, newAccessToken, refreshToken)) {
+                        if (!response.isCommitted()) {
+                            filterChain.doFilter(request, response);
+                        }
                     }
                 }
+                return;
             }
 
             // 3. 모든 토큰이 유효하지 않은 경우 - 인증 실패
@@ -95,32 +111,57 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
     }
 
-    private boolean isExcludedPath(String requestURI) {
-        return EXCLUDED_PATHS.stream()
-                .anyMatch(requestURI::startsWith);
-    }
 
-    private void setAuthenticationContext(HttpServletRequest request, String accessToken) {
-        try {
-            Integer userId = jwtTokenProvider.getUserIdFromToken(accessToken);
-            String email = jwtTokenProvider.getEmailFromToken(accessToken);
-            String name = jwtTokenProvider.getNameFromToken(accessToken);
+    // 사용자 조회 및 인증 컨텍스트 설정 (성공시 true, 실패시 false 반환하며 응답 처리함)
+    private boolean setAuthenticationContext(HttpServletRequest request, HttpServletResponse response,
+                                             String accessToken, String refreshToken) throws IOException {
+        Integer oauthUserId = jwtTokenProvider.getOauthUserIdFromToken(accessToken);
+        String name = jwtTokenProvider.getNameFromToken(accessToken);
+        String email = jwtTokenProvider.getEmailFromToken(accessToken);
 
-            // Request에 사용자 정보 설정 (Controller에서 사용 가능)
-            request.setAttribute("userId", userId);
-            request.setAttribute("userEmail", email);
-            request.setAttribute("userName", name);
+        // 임시 사용자를 위한
+        request.setAttribute("oauthUserId", oauthUserId); // 지우지 말 것
+        request.setAttribute("email", email); // 지우지 말 것
+        request.setAttribute("userEmail", email);
+        request.setAttribute("userName", name);
 
-            log.debug("인증 컨텍스트 설정 완료 - userId: {}, email: {}", userId, email);
+        Object user = userService.getByOauthUserId(oauthUserId);
 
-        } catch (Exception e) {
-            log.error("인증 컨텍스트 설정 실패: {}", e.getMessage());
+        if (user == null) {
+            cookieUtil.deleteAllAuthCookies(response);
+            redisService.deleteRefreshTokenFromRedis(oauthUserId, refreshToken);
+            handleAuthenticationFailure(response);
+            return false;
+        }
+
+        if (user instanceof Users) {
+            SecurityContextHolder.getContext().setAuthentication(
+                    new UsernamePasswordAuthenticationToken(user, null, ((Users) user).getAuthorities()));
+            return true;
+        } else {
+            // 임시사용자
+            if (isExcludedPath(request.getRequestURI()) || isAllowedPathForTempUser(request.getRequestURI())) {
+                SecurityContextHolder.getContext().setAuthentication(
+                        new UsernamePasswordAuthenticationToken(user, null,
+                                List.of(new SimpleGrantedAuthority("ROLE_TEMP_USER"))));
+                return true;
+            } else {
+                handleTempUserRestricted(response);
+                return false;
+            }
         }
     }
 
     private void handleAuthenticationFailure(HttpServletResponse response) throws IOException {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType("application/json;charset=UTF-8");
-        response.getWriter().write("{\"error\":\"UNAUTHORIZED\",\"message\":\"로그인이 필요합니다.\"}");
+        response.getWriter().write("{\"error\":\"UNAUTHORIZED\",\"success\": false,\"message\":\"로그인이 필요합니다.\"}");
     }
+
+    private void handleTempUserRestricted(HttpServletResponse response) throws IOException {
+        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"error\":\"TEMP_USER_RESTRICTED\", \"success\": false, \"message\":\"추가 정보 입력이 필요합니다.\", \"result\":{\"needsAdditionalInfo\": true}}");
+    }
+
 }

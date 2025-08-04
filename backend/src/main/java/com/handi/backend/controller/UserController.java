@@ -1,0 +1,118 @@
+package com.handi.backend.controller;
+
+import com.handi.backend.dto.user.*;
+import com.handi.backend.dto.common.CommonResponseDto;
+import com.handi.backend.dto.organization.OrganizationResponseDto;
+import com.handi.backend.entity.Users;
+import com.handi.backend.service.UserService;
+import com.handi.backend.service.VerificationService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/users")
+@RequiredArgsConstructor
+@Slf4j
+@Validated
+@Tag(name = "Users", description = "공통 사용자 기능")
+public class UserController {
+
+    private final UserService userService;
+    private final VerificationService verificationService;
+
+    @GetMapping("/me")
+    @Operation(summary = "내 정보 조회", description = "현재 로그인한 사용자의 정보를 조회합니다.")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공")})
+    public ResponseEntity<CommonResponseDto<UserResponseDto>> getUserMe(
+            @RequestAttribute("oauthUserId") Integer oauthUserId,
+            @RequestAttribute("email") String email) {
+        log.info("내 정보 조회 요청: email={}", email);
+        return ResponseEntity.ok().body(CommonResponseDto.success(userService.getUserMeByEmail(email)));
+    }
+
+    @PostMapping("/me")
+    @Operation(summary = "내 정보 초기 설정", description = "현재 로그인한 사용자의 정보를 초기 설정합니다.")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "생성 성공")})
+    public ResponseEntity<CommonResponseDto<UserResponseDto>> createUserMe(
+            @RequestAttribute("oauthUserId") Integer oauthUserId,
+            @RequestAttribute("email") String email,
+            @Valid
+            @RequestBody
+            UserRequestDto requestDto) {
+        log.info("내 정보 초기 설정 요청: email={}, requestDto={}", email, requestDto);
+        UserResponseDto res = userService.createUserMe(oauthUserId, email, requestDto);
+        return ResponseEntity.ok().body(CommonResponseDto.success("정보가 성공적으로 생성되었습니다", res));
+    }
+
+    @PutMapping("/me")
+    @Operation(summary = "내 정보 수정", description = "현재 로그인한 사용자의 정보를 수정합니다.")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "수정 성공")})
+    @PreAuthorize("hasRole('ADMIN') or hasRole('EMPLOYEE') or hasRole('GUARDIAN')")
+    public ResponseEntity<CommonResponseDto<UserResponseDto>> updateUserMe(
+            @AuthenticationPrincipal Users user,
+            @Valid
+            @RequestBody
+            UserRequestDto requestDto) {
+        log.info("내 정보 수정 요청: email={}, requestDto={}", user.getEmail(), requestDto);
+        UserResponseDto res = userService.updateUserMe(user.getEmail(), requestDto);
+        return ResponseEntity.ok().body(CommonResponseDto.success("정보가 성공적으로 수정되었습니다", res));
+    }
+
+    @PostMapping("/code/request")
+    @Operation(summary = "인증 코드 요청", description = "사용자의 소속기관과 휴대폰 번호를 입력하면 인증 번호가 SMS로 전송됩니다.")
+    public ResponseEntity<CommonResponseDto<CodeRequestResponseDto>> requestOrgCode(
+            @RequestAttribute("oauthUserId") Integer oauthUserId,
+            @RequestAttribute("email") String email,
+            @Valid
+            @RequestBody
+            CodeRequestRequestDto codeRequestRequestDto
+    ) {
+        log.info("인증 코드 요청: organizationId={}, phoneNumber={}", codeRequestRequestDto.getOrganizationId(), codeRequestRequestDto.getPhoneNumber());
+
+        CodeRequestResponseDto res = verificationService.requestVerificationCode(
+                codeRequestRequestDto.getOrganizationId(),
+                codeRequestRequestDto.getPhoneNumber());
+
+        return ResponseEntity.ok().body(CommonResponseDto.success("인증 코드가 성공적으로 전송되었습니다.", res));
+    }
+
+    @PostMapping("/code/verify")
+    @Operation(summary = "인증 코드 확인 요청", description = "사용자의 소속기관과 휴대폰 번호를 입력하면 인증 번호가 SMS로 전송됩니다.")
+    public ResponseEntity<CommonResponseDto<CodeVerifyResponseDto>> verifyOrgCode(
+            @RequestAttribute("oauthUserId") Integer oauthUserId,
+            @RequestAttribute("email") String email,
+            @Valid
+            @RequestBody
+            CodeVerifyRequestDto codeVerifyRequestDto) {
+        log.info("인증 코드 확인 요청: code={}", codeVerifyRequestDto.getCode());
+
+        CodeVerifyResponseDto res = verificationService.verifyCode(
+                codeVerifyRequestDto.getOrganizationId(),
+                codeVerifyRequestDto.getPhoneNumber(),
+                codeVerifyRequestDto.getCode());
+
+        return ResponseEntity.ok().body(CommonResponseDto.success(res));
+    }
+
+    @GetMapping("/organization/info")
+    @Operation(summary = "소속 기관 정보 조회", description = "현재 소속된 기관의 정보를 조회합니다. (직원, 보호자 공용)")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "403", description = "권한 없음")})
+    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('GUARDIAN')")
+    public ResponseEntity<CommonResponseDto<OrganizationResponseDto>> getOrganizationInfo(@AuthenticationPrincipal UserDetails userDetails) {
+        log.info("소속 기관 정보 조회: user={}", userDetails.getUsername());
+        OrganizationResponseDto organizationInfo = userService.getOrganizationInfo(userDetails.getUsername());
+        return ResponseEntity.ok(CommonResponseDto.success("소속 기관 정보가 성공적으로 조회되었습니다", organizationInfo));
+    }
+
+}

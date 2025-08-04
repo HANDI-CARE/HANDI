@@ -2,6 +2,7 @@ package com.handi.backend.exception;
 
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,7 @@ import org.springframework.validation.FieldError;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.ConstraintViolation;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * 예외 핸들러
@@ -36,11 +38,11 @@ public class GlobalExceptionHandler {
 
         if (isPageRequest(request)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                                 .body(PageResponseDto.error(errorMessage));
+                    .body(PageResponseDto.error(errorMessage));
         }
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                             .body(CommonResponseDto.error(errorMessage));
+                .body(CommonResponseDto.error(errorMessage));
     }
 
     /**
@@ -68,11 +70,11 @@ public class GlobalExceptionHandler {
 
         if (isPageRequest(request)) {
             return ResponseEntity.badRequest()
-                                 .body(PageResponseDto.error(errorMessage));
+                    .body(PageResponseDto.error(errorMessage));
         }
 
         return ResponseEntity.badRequest()
-                             .body(CommonResponseDto.error(errorMessage));
+                .body(CommonResponseDto.error(errorMessage));
     }
 
 
@@ -102,11 +104,11 @@ public class GlobalExceptionHandler {
 
         if (isPageRequest(request)) {
             return ResponseEntity.badRequest()
-                                 .body(PageResponseDto.error(errorMessage));
+                    .body(PageResponseDto.error(errorMessage));
         }
 
         return ResponseEntity.badRequest()
-                             .body(CommonResponseDto.error(errorMessage));
+                .body(CommonResponseDto.error(errorMessage));
     }
 
 
@@ -133,11 +135,25 @@ public class GlobalExceptionHandler {
 
         if (isPageRequest(request)) {
             return ResponseEntity.badRequest()
-                                 .body(PageResponseDto.error(errorMessage));
+                    .body(PageResponseDto.error(errorMessage));
         }
 
         return ResponseEntity.badRequest()
-                             .body(CommonResponseDto.error(errorMessage));
+                .body(CommonResponseDto.error(errorMessage));
+    }
+
+    /**
+     * No Resource Found 핸들러
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<?> handleNoResourceFound(NoResourceFoundException ex, HttpServletRequest request) {
+        if (request.getRequestURI().startsWith("/.well-known/")) {
+            return ResponseEntity.notFound().build(); // or just return nothing
+        }
+
+        // 나머지 로깅은 유지
+        log.error("[NoResourceFoundException] {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Resource not found");
     }
 
     /**
@@ -154,11 +170,11 @@ public class GlobalExceptionHandler {
 
         if (isPageRequest(request)) {
             return ResponseEntity.badRequest()
-                                 .body(PageResponseDto.error(errorMessage));
+                    .body(PageResponseDto.error(errorMessage));
         }
 
         return ResponseEntity.badRequest()
-                             .body(CommonResponseDto.error(errorMessage));
+                .body(CommonResponseDto.error(errorMessage));
     }
 
 
@@ -176,11 +192,11 @@ public class GlobalExceptionHandler {
 
         if (isPageRequest(request)) {
             return ResponseEntity.internalServerError()
-                                 .body(PageResponseDto.error(errorMessage));
+                    .body(PageResponseDto.error(errorMessage));
         }
 
         return ResponseEntity.internalServerError()
-                             .body(CommonResponseDto.error(errorMessage));
+                .body(CommonResponseDto.error(errorMessage));
     }
 
     /**

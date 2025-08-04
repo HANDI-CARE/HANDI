@@ -10,6 +10,7 @@ public class OrganizationMapper {
 
     public OrganizationResponseDto toResponseDto(Organizations organization) {
         return new OrganizationResponseDto(
+                organization.getId(),
                 organization.getName(),
                 organization.getBreakfastTime(),
                 organization.getLunchTime(),

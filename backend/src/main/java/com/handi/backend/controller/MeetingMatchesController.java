@@ -67,7 +67,7 @@ public class MeetingMatchesController {
             
             response.put("status", "success");
             response.put("employeeId", employeeId);
-            response.put("employeeName", employee.getName());
+            response.put("employeeName", employee.getUsername());
             response.put("totalMatches", matches.size());
             response.put("matches", matches);
             
@@ -100,7 +100,7 @@ public class MeetingMatchesController {
             
             response.put("status", "success");
             response.put("guardianId", guardianId);
-            response.put("guardianName", guardian.getName());
+            response.put("guardianName", guardian.getUsername());
             response.put("totalMatches", matches.size());
             response.put("matches", matches);
             

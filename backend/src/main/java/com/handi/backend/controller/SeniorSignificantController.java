@@ -30,7 +30,7 @@ import java.util.List;
 @RequestMapping("/api/v1/significant")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Significant API", description = "환자 특이사항 (관찰일지) API")
+@Tag(name = "Significant", description = "환자 특이사항 (관찰일지) API")
 public class SeniorSignificantController {
 
     private final SeniorSignificantService seniorSignificantService;
