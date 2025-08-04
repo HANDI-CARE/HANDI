@@ -254,6 +254,10 @@ public class MeetingMatchingService {
                 meetingMatch.setStatus("SCHEDULED");
                 meetingMatch.setAlgorithmInfo("백트래킹 알고리즘을 통한 최적 매칭");
 
+                // 시작 + 끝 시간 추가
+                meetingMatch.setStartedAt(meetingMatch.getMeetingTime().minusMinutes(20));
+                meetingMatch.setEndedAt(meetingMatch.getMeetingTime().plusMinutes(40));
+
                 // 데이터베이스에 저장
                 meetingMatchesRepository.save(meetingMatch);
                 

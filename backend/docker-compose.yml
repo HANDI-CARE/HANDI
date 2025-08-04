@@ -68,6 +68,45 @@ services:
       timeout: 20s
       retries: 3
 
+
+  openvidu:
+    image: docker.io/openvidu/openvidu-server:3.3.0
+    platform: linux/amd64
+    container_name: openvidu
+    restart: unless-stopped
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    environment:
+      - LAN_PRIVATE_IP=${LAN_PRIVATE_IP:-}
+    ports:
+      - 3478:3478/udp
+      - 7881:7881/tcp
+      - 7900-7999:7900-7999/udp
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml
+      - ./scripts/entrypoint_openvidu.sh:/scripts/entrypoint.sh
+    depends_on:
+      - redis
+      - minio
+
+  egress:
+    image: docker.io/livekit/egress:v1.9.1
+    platform: linux/amd64
+    container_name: egress
+    restart: unless-stopped
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    environment:
+      - EGRESS_CONFIG_FILE=/etc/egress.yaml
+    volumes:
+      - ./egress.yaml:/etc/egress.yaml
+      - egress-data:/home/egress/tmp
+    depends_on:
+      - openvidu
+      - minio
+
+
   rabbitmq:
     image: rabbitmq:3-management
     ports:
@@ -79,8 +118,11 @@ services:
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
 
+
 volumes:
   redis_data:
   postgres_data:
   minio_data:
+  egress-data:
   rabbitmq_data:
+
