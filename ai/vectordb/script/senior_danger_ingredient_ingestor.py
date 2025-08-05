@@ -10,7 +10,7 @@ CHROMADB_HOST = "localhost"
 CHROMADB_PORT = 8000
 CHROMADB_COLLECTION_NAME = "senior_danger_ingredient"  # 새로운 컬렉션 이름
 EMBEDDING_MODEL_NAME = "upskyy/bge-m3-korean"  # 한국어에 최적화된 임베딩 모델
-CSV_FILE_PATH = "senior_danger_ingredient.csv"
+CSV_FILE_PATH = "../data/senior_danger_ingredient.csv"
 BATCH_SIZE = 50  # 108개 데이터에 적합한 배치 크기
 
 # 한국어 임베딩 함수 클래스

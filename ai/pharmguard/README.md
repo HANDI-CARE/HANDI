@@ -1,6 +1,6 @@
-# Drug Detector AI
+# PharmGuard AI
 
-약물 이미지 및 정보 검색을 위한 AI 시스템
+약품 및 문서 관리를 위한 통합 AI 시스템 (Pharmacy + Guard)
 
 노인 위험 약물 검색, 문서 마스킹 및 AI 기반 약물 분석 서비스
 
@@ -16,10 +16,10 @@
 
 ```bash
 # 1. Python 가상환경 생성 (선택사항)
-python -m venv drug-detector-env
-source drug-detector-env/bin/activate  # Linux/Mac
+python -m venv pharm-guard-env
+source pharm-guard-env/bin/activate  # Linux/Mac
 # 또는
-drug-detector-env\Scripts\activate  # Windows
+pharm-guard-env\Scripts\activate  # Windows
 
 # 2. 기본 패키지 설치 (CPU 버전)
 pip install -r requirements.txt
@@ -108,11 +108,11 @@ python -c "import chromadb; client = chromadb.HttpClient(host='localhost', port=
 
 ```bash
 # Windows
-cd vector_db
+cd vector-db
 setup_chromadb.bat
 
 # Linux/Mac
-cd vector_db
+cd vector-db
 chmod +x setup_chromadb.sh
 ./setup_chromadb.sh
 ```
@@ -124,7 +124,7 @@ chmod +x setup_chromadb.sh
 
 ```bash
 # 의약품 통합 정보 데이터 삽입 (약 25,000개 데이터)
-python vector_db/medicine_total_info_ingestor.py
+python vector-db/medicine_total_info_ingestor.py
 ```
 
 #### 의약품 상세 정보 데이터
@@ -132,7 +132,7 @@ python vector_db/medicine_total_info_ingestor.py
 
 ```bash
 # 의약품 상세 정보 데이터 삽입
-python vector_db/medicine_detail_info_ingestor.py
+python vector-db/medicine_detail_info_ingestor.py
 ```
 
 #### 노인 위험 약물 데이터
@@ -140,7 +140,7 @@ python vector_db/medicine_detail_info_ingestor.py
 
 ```bash
 # 노인 위험 약물 데이터 삽입 (593건)
-python vector_db/senior_danger_medicine_ingestor.py
+python vector-db/senior_danger_medicine_ingestor.py
 ```
 
 #### 노인 위험 성분 데이터
@@ -148,7 +148,7 @@ python vector_db/senior_danger_medicine_ingestor.py
 
 ```bash
 # 노인 위험 성분 데이터 삽입 (105건)
-python vector_db/senior_danger_ingredient_ingestor.py
+python vector-db/senior_danger_ingredient_ingestor.py
 ```
 
 **데이터 삽입 과정:**
@@ -328,7 +328,7 @@ python app/research/demo_app.py
 ## 11. 프로젝트 구조
 
 ```
-drug-detector/
+pharm-guard/
 ├── app/                           # 메인 애플리케이션
 │   ├── main.py                   # FastAPI 메인 서버 (통합 서버)
 │   ├── core/                     # 핵심 설정 및 모델

@@ -102,10 +102,6 @@ debug_*.py
 simple_test.py
 test_connection.py
 
-# 연구 및 개발 파일들
-app/research/
-*.ipynb
-
 # 업로드된 파일들
 uploads/
 static/uploads/
@@ -147,3 +143,5 @@ dmypy.json
 
 # 프라이버시 마스킹 테스트 파일
 ../privacy-masking/test_ko.py
+
+pharm-guard-env
