@@ -1,26 +1,21 @@
 import {
-  Button,
+  FileTextOutlined
+} from "@ant-design/icons";
+import {
   Modal,
   Pagination,
-  Space,
-  Typography,
-  Card,
-  Divider,
+  Typography
 } from "antd";
-import { useEffect, useState } from "react";
-import {
-  ArrowLeftOutlined,
-  CalendarOutlined,
-  FileTextOutlined,
-} from "@ant-design/icons";
-import ObservationRecordCard from "./ObservationRecordCard";
-import ObservationRecordDetail from "./ObservationRecordDetail";
+import { useState } from "react";
 import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
+import ObservationRecordCard from "../ObservationRecordCard";
+import ObservationRecordDetail from "./ObservationRecordDetail";
 
 const { Title, Text } = Typography;
 
 interface ObservationRecordHistoryProps {
   records?: ObservationRecord[];
+  onCancel?: () => void;
 }
 
 // 임시 데이터 (실제로는 props로 받거나 API에서 가져올 예정)
@@ -127,6 +122,7 @@ const mockRecords: ObservationRecord[] = [
 
 export default function ObservationRecordHistory({
   records = mockRecords,
+  onCancel,
 }: ObservationRecordHistoryProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(5);
@@ -193,13 +189,9 @@ export default function ObservationRecordHistory({
         }
         open={isDetailModalOpen}
         onCancel={handleCloseDetail}
-        footer={[
-          <Button key="back" onClick={handleCloseDetail}>
-            닫기
-          </Button>,
-        ]}
+        footer={null}
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         {selectedRecord && (
           <ObservationRecordDetail
@@ -208,6 +200,7 @@ export default function ObservationRecordHistory({
               // TODO: 저장 로직 구현
               console.log("저장된 기록:", updatedRecord);
             }}
+            onCancel={handleCloseDetail}
           />
         )}
       </Modal>

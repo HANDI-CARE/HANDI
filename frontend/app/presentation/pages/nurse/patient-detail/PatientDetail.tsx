@@ -1,6 +1,7 @@
 import {
   Card,
   Col,
+  ConfigProvider,
   Input,
   Modal,
   Row,
@@ -27,7 +28,7 @@ import ObservationRecordCard from "./components/ObservationRecordCard";
 import VitalSignCard, {
   type VitalSignRecord,
 } from "./components/VitalSignCard";
-import ObservationRecordHistory from "./components/ObservationRecordHistory";
+import ObservationRecordHistory from "./components/modal/ObservationRecordHistory";
 
 const { Title, Text, Link: TypographyLink } = Typography;
 const { TextArea } = Input;
@@ -342,16 +343,18 @@ export default function PatientDetail() {
         </Card>
       </div>
       {/* 관찰 일지 더보기 모달 */}
-      <Modal
-        title="관찰 일지"
-        open={isObservationRecordModalOpen}
-        onCancel={() => setIsObservationRecordModalOpen(false)}
-        onOk={() => setIsObservationRecordModalOpen(false)}
-        destroyOnHidden={true}
-        footer={null}
-      >
-        <ObservationRecordHistory />
-      </Modal>
+      <ConfigProvider theme={{ token: { motion: false } }}>
+        <Modal
+          title="관찰 일지"
+          open={isObservationRecordModalOpen}
+          onCancel={() => setIsObservationRecordModalOpen(false)}
+          onOk={() => setIsObservationRecordModalOpen(false)}
+          // destroyOnHidden={true}
+          footer={null}
+        >
+          <ObservationRecordHistory />
+        </Modal>
+      </ConfigProvider>
     </AppLayout>
   );
 }
