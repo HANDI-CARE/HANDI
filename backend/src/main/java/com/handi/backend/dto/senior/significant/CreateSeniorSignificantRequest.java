@@ -11,5 +11,5 @@ import lombok.Setter;
 @AllArgsConstructor
 public class CreateSeniorSignificantRequest {
     private String content;
-    private Integer level;
+    private String level;
 }
