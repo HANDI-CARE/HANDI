@@ -80,9 +80,8 @@ public class SeniorSignificantController {
     @Operation(summary = "특이사항 조회", description = "특정 환자의 모든 특이사항 조회")
     public ResponseEntity<PageResponseDto<SeniorSignificant>> getSeniorSignificant(
             @PathVariable Integer seniorId,
-            @PageableDefault(sort = {"name"}) Pageable pageable,
+            Pageable pageable,
             @Parameter(description = "정렬 기준 필드 (name: 기관명, createdAt: 생성일시)", example = "name")
-            @RequestParam(defaultValue = "name")
             String sortBy,
             @Parameter(description = "정렬 방향", example = "asc")
             @RequestParam(defaultValue = "asc")

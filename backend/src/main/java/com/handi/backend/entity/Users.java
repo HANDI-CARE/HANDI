@@ -71,8 +71,7 @@ public class Users implements UserDetails {
 
     // 프로필 이미지 URL
     @Schema(description = "프로필 이미지 URL")
-    @Lob // PostgreSQL의 TEXT 속성(길이 제한 없음)을 따라감
-    @Column(name = "profile_image_url")
+    @Column(name = "profile_image_url", length = 2000)
     private String profileImageUrl;
 
     // 주소
