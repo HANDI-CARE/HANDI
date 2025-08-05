@@ -10,7 +10,7 @@ CHROMADB_HOST = "localhost"
 CHROMADB_PORT = 8000
 CHROMADB_COLLECTION_NAME = "medicine_detail_info"
 EMBEDDING_MODEL_NAME = "upskyy/bge-m3-korean" # 한국어에 최적화된 임베딩 모델
-CSV_FILE_PATH = "medicine_detail_info.csv"  # 사용자 요청에 따라 파일명 변경
+CSV_FILE_PATH = "../data/medicine_detail_info.csv"  # 사용자 요청에 따라 파일명 변경
 BATCH_SIZE = 50
 
 # 사용자 정의 임베딩 함수 정의

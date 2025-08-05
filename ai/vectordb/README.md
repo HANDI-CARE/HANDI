@@ -6,17 +6,23 @@
 
 - `setup_chromadb.sh` - Linux/Mac용 자동 설정 스크립트
 - `setup_chromadb.bat` - Windows용 자동 설정 스크립트
-- `medicine_total_info_ingestor.py` - 의약품 정보 데이터 로더
-- `medicine_detail_info_ingestor.py` - 의약품 상세 정보 데이터 로더
-- `senior_danger_medicine_ingestor.py` - 노인 위험 약물 데이터 로더
-- `senior_danger_ingredient_ingestor.py` - 노인 위험 성분 데이터 로더
+- `data/` - CSV 데이터 파일들
+  - `medicine_total_info.csv` - 의약품 정보 데이터
+  - `medicine_detail_info.csv` - 의약품 상세 정보 데이터
+  - `senior_danger_medicine.csv` - 노인 위험 약물 데이터
+  - `senior_danger_ingredient.csv` - 노인 위험 성분 데이터
+- `script/` - Python 데이터 로더 스크립트들
+  - `medicine_total_info_ingestor.py` - 의약품 정보 데이터 로더
+  - `medicine_detail_info_ingestor.py` - 의약품 상세 정보 데이터 로더
+  - `senior_danger_medicine_ingestor.py` - 노인 위험 약물 데이터 로더
+  - `senior_danger_ingredient_ingestor.py` - 노인 위험 성분 데이터 로더
 
 ## 사용 방법
 
 ### Windows
 ```bash
-# vector_db 디렉토리로 이동
-cd vector_db
+# vectordb 디렉토리로 이동
+cd vectordb
 
 # 배치 파일 실행
 setup_chromadb.bat
@@ -24,8 +30,8 @@ setup_chromadb.bat
 
 ### Linux/Mac
 ```bash
-# vector_db 디렉토리로 이동
-cd vector_db
+# vectordb 디렉토리로 이동
+cd vectordb
 
 # 실행 권한 부여
 chmod +x setup_chromadb.sh
@@ -42,23 +48,26 @@ chmod +x setup_chromadb.sh
 4. **서버 준비 대기**: ChromaDB 서버가 완전히 시작될 때까지 대기
 5. **파일 확인**: 필요한 CSV 파일과 Python 스크립트 파일 존재 여부 확인
 6. **데이터 로드**: 
-   - `medicine_total_info.csv` → `medicine_total_info` 컬렉션
-   - `medicine_detail_info.csv` → `medicine_detail_info` 컬렉션
-   - `senior_danger_medicine.csv` → `senior_danger_medicine` 컬렉션
-   - `senior_danger_ingredient.csv` → `senior_danger_ingredient` 컬렉션
+   - `data/medicine_total_info.csv` → `medicine_total_info` 컬렉션
+   - `data/medicine_detail_info.csv` → `medicine_detail_info` 컬렉션
+   - `data/senior_danger_medicine.csv` → `senior_danger_medicine` 컬렉션
+   - `data/senior_danger_ingredient.csv` → `senior_danger_ingredient` 컬렉션
 
 ## 필요한 파일들
 
-스크립트 실행 전에 다음 파일들이 `vector_db` 디렉토리에 있어야 합니다:
+스크립트 실행 전에 다음 파일들이 `vectordb` 디렉토리에 있어야 합니다:
 
-- `medicine_total_info.csv` - 의약품 정보 데이터
-- `medicine_detail_info.csv` - 의약품 상세 정보 데이터
-- `senior_danger_medicine.csv` - 노인 위험 약물 데이터
-- `senior_danger_ingredient.csv` - 노인 위험 성분 데이터
-- `medicine_total_info_ingestor.py`
-- `medicine_detail_info_ingestor.py`
-- `senior_danger_medicine_ingestor.py`
-- `senior_danger_ingredient_ingestor.py`
+### CSV 데이터 파일들 (`data/` 디렉토리)
+- `data/medicine_total_info.csv` - 의약품 정보 데이터
+- `data/medicine_detail_info.csv` - 의약품 상세 정보 데이터
+- `data/senior_danger_medicine.csv` - 노인 위험 약물 데이터
+- `data/senior_danger_ingredient.csv` - 노인 위험 성분 데이터
+
+### Python 스크립트들 (`script/` 디렉토리)
+- `script/medicine_total_info_ingestor.py`
+- `script/medicine_detail_info_ingestor.py`
+- `script/senior_danger_medicine_ingestor.py`
+- `script/senior_danger_ingredient_ingestor.py`
 
 파일이 없으면 해당 데이터 로드 과정을 건너뜁니다.
 

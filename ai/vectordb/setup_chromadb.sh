@@ -72,69 +72,69 @@ fi
 echo "5. Checking data files and scripts..."
 
 # Check CSV files
-if [ ! -f "medicine_total_info.csv" ]; then
-    echo "   Warning: medicine_total_info.csv file not found."
+if [ ! -f "data/medicine_total_info.csv" ]; then
+    echo "   Warning: data/medicine_total_info.csv file not found."
     echo "   Skipping medicine information data."
     SKIP_MEDICINE=true
 else
-    echo "   ✓ medicine_total_info.csv file found"
+    echo "   ✓ data/medicine_total_info.csv file found"
     SKIP_MEDICINE=false
 fi
 
-if [ ! -f "medicine_detail_info.csv" ]; then
-    echo "   Warning: medicine_detail_info.csv file not found."
+if [ ! -f "data/medicine_detail_info.csv" ]; then
+    echo "   Warning: data/medicine_detail_info.csv file not found."
     echo "   Skipping medicine detail information data."
     SKIP_MEDICINE_DETAIL=true
 else
-    echo "   ✓ medicine_detail_info.csv file found"
+    echo "   ✓ data/medicine_detail_info.csv file found"
     SKIP_MEDICINE_DETAIL=false
 fi
 
-if [ ! -f "senior_danger_medicine.csv" ]; then
-    echo "   Warning: senior_danger_medicine.csv file not found."
+if [ ! -f "data/senior_danger_medicine.csv" ]; then
+    echo "   Warning: data/senior_danger_medicine.csv file not found."
     echo "   Skipping senior danger medicine data."
     SKIP_SENIOR_MEDICINE=true
 else
-    echo "   ✓ senior_danger_medicine.csv file found"
+    echo "   ✓ data/senior_danger_medicine.csv file found"
     SKIP_SENIOR_MEDICINE=false
 fi
 
-if [ ! -f "senior_danger_ingredient.csv" ]; then
-    echo "   Warning: senior_danger_ingredient.csv file not found."
+if [ ! -f "data/senior_danger_ingredient.csv" ]; then
+    echo "   Warning: data/senior_danger_ingredient.csv file not found."
     echo "   Skipping senior danger ingredient data."
     SKIP_SENIOR_INGREDIENT=true
 else
-    echo "   ✓ senior_danger_ingredient.csv file found"
+    echo "   ✓ data/senior_danger_ingredient.csv file found"
     SKIP_SENIOR_INGREDIENT=false
 fi
 
 # Check Python script files
-if [ ! -f "medicine_total_info_ingestor.py" ]; then
-    echo "   Error: medicine_total_info_ingestor.py file not found."
+if [ ! -f "script/medicine_total_info_ingestor.py" ]; then
+    echo "   Error: script/medicine_total_info_ingestor.py file not found."
     exit 1
 fi
 
-if [ ! -f "medicine_detail_info_ingestor.py" ]; then
-    echo "   Error: medicine_detail_info_ingestor.py file not found."
+if [ ! -f "script/medicine_detail_info_ingestor.py" ]; then
+    echo "   Error: script/medicine_detail_info_ingestor.py file not found."
     exit 1
 fi
 
-if [ ! -f "senior_danger_medicine_ingestor.py" ]; then
-    echo "   Error: senior_danger_medicine_ingestor.py file not found."
+if [ ! -f "script/senior_danger_medicine_ingestor.py" ]; then
+    echo "   Error: script/senior_danger_medicine_ingestor.py file not found."
     exit 1
 fi
 
-if [ ! -f "senior_danger_ingredient_ingestor.py" ]; then
-    echo "   Error: senior_danger_ingredient_ingestor.py file not found."
+if [ ! -f "script/senior_danger_ingredient_ingestor.py" ]; then
+    echo "   Error: script/senior_danger_ingredient_ingestor.py file not found."
     exit 1
 fi
 
 # 6. Load medicine information data
 if [ "$SKIP_MEDICINE" = false ]; then
     echo "6. Starting medicine information data collection..."
-    echo "   Running python medicine_total_info_ingestor.py..."
+    echo "   Running python script/medicine_total_info_ingestor.py..."
     
-    if python medicine_total_info_ingestor.py; then
+    if python script/medicine_total_info_ingestor.py; then
         echo "   ✓ Medicine information data collection completed"
     else
         echo "   Error: Medicine information data collection failed"
@@ -148,9 +148,9 @@ fi
 # 7. Load medicine detail information data
 if [ "$SKIP_MEDICINE_DETAIL" = false ]; then
     echo "7. Starting medicine detail information data collection..."
-    echo "   Running python medicine_detail_info_ingestor.py..."
+    echo "   Running python script/medicine_detail_info_ingestor.py..."
     
-    if python medicine_detail_info_ingestor.py; then
+    if python script/medicine_detail_info_ingestor.py; then
         echo "   ✓ Medicine detail information data collection completed"
     else
         echo "   Error: Medicine detail information data collection failed"
@@ -164,9 +164,9 @@ fi
 # 8. Load senior danger medicine data
 if [ "$SKIP_SENIOR_MEDICINE" = false ]; then
     echo "8. Starting senior danger medicine data collection..."
-    echo "   Running python senior_danger_medicine_ingestor.py..."
+    echo "   Running python script/senior_danger_medicine_ingestor.py..."
     
-    if python senior_danger_medicine_ingestor.py; then
+    if python script/senior_danger_medicine_ingestor.py; then
         echo "   ✓ Senior danger medicine data collection completed"
     else
         echo "   Error: Senior danger medicine data collection failed"
@@ -180,9 +180,9 @@ fi
 # 9. Load senior danger ingredient data
 if [ "$SKIP_SENIOR_INGREDIENT" = false ]; then
     echo "9. Starting senior danger ingredient data collection..."
-    echo "   Running python senior_danger_ingredient_ingestor.py..."
+    echo "   Running python script/senior_danger_ingredient_ingestor.py..."
     
-    if python senior_danger_ingredient_ingestor.py; then
+    if python script/senior_danger_ingredient_ingestor.py; then
         echo "   ✓ Senior danger ingredient data collection completed"
     else
         echo "   Error: Senior danger ingredient data collection failed"
