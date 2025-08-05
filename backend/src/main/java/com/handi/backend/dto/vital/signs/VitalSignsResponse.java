@@ -12,16 +12,23 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class VitalSignsResponse {
     private Integer id;
+
     private Integer seniorId;
+
+    private String seniorName;
+
     private Integer systolic;
+
     private Integer diastolic;
+
     private Integer bloodGlucose;
+
     private BigDecimal temperature;
+
     private BigDecimal height;
+
     private BigDecimal weight;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate measuredDate;
-
+    private String updateAt;
 
 }

@@ -1,5 +1,6 @@
 package com.handi.backend.service;
 
+import com.handi.backend.dto.vital.signs.VitalSignsResponse;
 import com.handi.backend.dto.vital.signs.VitalSignsUpdateRequest;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.VitalSigns;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 @Service
 @RequiredArgsConstructor
@@ -22,24 +24,40 @@ public class VitalSignsService {
     private final SeniorsRepository seniorsRepository;
 
 
-    public VitalSigns getVitalSignsBySeniorId(Integer seniorId) {
+    public VitalSignsResponse getVitalSignsBySeniorId(Integer seniorId) {
 
         // 1. 시니어 존재 확인
-        Seniors senior = seniorsRepository.findById(seniorId).orElseThrow(()-> new NotFoundException("환자를 찾을 수 없습니다."));
+        Seniors senior = seniorsRepository.findById(seniorId).orElseThrow(
+                ()-> new NotFoundException("환자를 찾을 수 없습니다."));
 
         LocalDate today = LocalDate.now();
 
         // 2. 오늘 날짜의 활력징후 데이터 조회
         VitalSigns existingVitalSigns = vitalSignsRepository.findBySeniorIdAndMeasuredDate(seniorId, today);
 
-
         if (existingVitalSigns == null) {
             VitalSigns newVitalSigns = createEmptyVitalSigns(senior);
+            newVitalSigns.setMeasuredDate(today);
             existingVitalSigns = vitalSignsRepository.save(newVitalSigns);
             log.info("새로운 활력징후 데이터 생성: seniorId={}, date={}", seniorId, today);
         }
 
-        return existingVitalSigns;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        VitalSignsResponse result = new VitalSignsResponse();
+        result.setId(existingVitalSigns.getId());
+        result.setSeniorId(senior.getId());
+        result.setSeniorName(senior.getName());
+        result.setSystolic(existingVitalSigns.getSystolic());
+        result.setDiastolic(existingVitalSigns.getDiastolic());
+        result.setBloodGlucose(existingVitalSigns.getBloodGlucose());
+        result.setTemperature(existingVitalSigns.getTemperature());
+        result.setHeight(existingVitalSigns.getHeight());
+        result.setWeight(existingVitalSigns.getWeight());
+        result.setUpdateAt(LocalDateTime.now().format(formatter));
+
+
+        return result;
 
     }
 
@@ -48,7 +66,6 @@ public class VitalSignsService {
     private VitalSigns createEmptyVitalSigns(Seniors senior) {
         VitalSigns vitalSigns = new VitalSigns();
         vitalSigns.setSenior(senior);
-        vitalSigns.setCreatedAt(LocalDateTime.now());
 
         // 모든 측정값은 null로 설정 (기본값)
         vitalSigns.setSystolic(null);
@@ -63,7 +80,7 @@ public class VitalSignsService {
     }
 
 
-    public VitalSigns getVitalSignsByDate(Integer seniorId, LocalDate parsedDate){
+    public VitalSignsResponse getVitalSignsByDate(Integer seniorId, LocalDate parsedDate){
 
         // 1. 시니어 존재 확인
         Seniors senior = seniorsRepository.findById(seniorId)
@@ -80,12 +97,29 @@ public class VitalSignsService {
             throw new NotFoundException("해당 날짜 데이터가 없습니다.");
         }
 
-        return existingVitalSigns;
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        VitalSignsResponse result = new VitalSignsResponse();
+        result.setId(existingVitalSigns.getId());
+        result.setSeniorId(senior.getId());
+        result.setSeniorName(senior.getName());
+        result.setSystolic(existingVitalSigns.getSystolic());
+        result.setDiastolic(existingVitalSigns.getDiastolic());
+        result.setBloodGlucose(existingVitalSigns.getBloodGlucose());
+        result.setTemperature(existingVitalSigns.getTemperature());
+        result.setHeight(existingVitalSigns.getHeight());
+        result.setWeight(existingVitalSigns.getWeight());
+        result.setUpdateAt(LocalDateTime.now().format(formatter));
 
 
+        return result;
     }
 
-    public VitalSigns updateVitalSigns(Integer seniorId, VitalSignsUpdateRequest vitalSignsUpdateRequest) {
+    public VitalSignsResponse updateVitalSigns(Integer seniorId, VitalSignsUpdateRequest vitalSignsUpdateRequest) {
+
+        Seniors senior = seniorsRepository.findById(seniorId)
+                .orElseThrow(() -> new NotFoundException("환자를 찾을 수 없습니다"));
 
         VitalSigns vitalSigns = vitalSignsRepository.findBySeniorIdAndMeasuredDate(seniorId, LocalDate.now());
 
@@ -99,8 +133,23 @@ public class VitalSignsService {
 
         VitalSigns existingVitalSigns = vitalSignsRepository.save(vitalSigns);
 
-        log.info("활력 징후 수정 완료 : seniorId={}" ,  seniorId);
 
-        return existingVitalSigns;
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        VitalSignsResponse result = new VitalSignsResponse();
+        result.setId(existingVitalSigns.getId());
+        result.setSeniorId(senior.getId());
+        result.setSeniorName(senior.getName());
+        result.setSystolic(existingVitalSigns.getSystolic());
+        result.setDiastolic(existingVitalSigns.getDiastolic());
+        result.setBloodGlucose(existingVitalSigns.getBloodGlucose());
+        result.setTemperature(existingVitalSigns.getTemperature());
+        result.setHeight(existingVitalSigns.getHeight());
+        result.setWeight(existingVitalSigns.getWeight());
+        result.setUpdateAt(LocalDateTime.now().format(formatter));
+
+
+        return result;
     }
 }
