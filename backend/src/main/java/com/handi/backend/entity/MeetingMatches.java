@@ -91,7 +91,7 @@ public class MeetingMatches {
     @Column(name = "started_at")
     private LocalDateTime startedAt;
 
-    @Schema(description = "병원 이름")
+    @Schema(description = "화상 채팅방 입장 종료 시간")
     @Column(name = "ended_at")
     private LocalDateTime endedAt;
 

@@ -96,7 +96,45 @@ public class MinioUtil {
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
 
         // 경로 생성: senior_1/20250801_143025_검사결과.pdf
-        return String.format("senior_%d/%s_%s", seniorId, timestamp, originalFileName);
+        return String.format("senior_%d/documents/%s_%s", seniorId, timestamp, originalFileName);
+    }
+
+
+    public String uploadMedicationFile(Integer seniorId, Integer medicationId, MultipartFile file) throws Exception {
+        try{
+            String fileName = file.getOriginalFilename();
+            if (!isValidFileExtension(fileName)) {
+                throw new IllegalArgumentException("허용되지 않은 파일 확장자입니다. 허용 확장자: " + allowedExtensions);
+            }
+
+            String filePath = generateMedicationFilePath(seniorId, medicationId, fileName);
+
+            log.info("MiniO로 파일 업로드 시작, filePath={}", filePath);
+
+            minioClient.putObject(
+                    PutObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(filePath)
+                            .stream(file.getInputStream(), file.getSize(), -1)
+                            .contentType(file.getContentType())
+                            .build()
+            );
+
+            log.info("MiniO 파일 업로드 완료 : filePath={}", filePath);
+            return filePath;
+        } catch (Exception e){
+            log.error("파일 업로드 실패, fileName={}", file.getOriginalFilename(), e);
+            throw new RuntimeException("파일 업로드에 실패했습니다. " + e.getMessage());
+        }
+    }
+
+    // 저장할 고유한 파일 경로
+    private String generateMedicationFilePath(Integer seniorId, Integer medicationId, String originalFileName) {
+        // 현재 시간을 문자열로 변환 (파일명 중복 방지)
+        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
+
+        // 경로 생성: senior_1/20250801_143025_검사결과.pdf
+        return String.format("senior_%d/medication_%d/%s_%s", seniorId, medicationId, timestamp, originalFileName);
     }
 
     
