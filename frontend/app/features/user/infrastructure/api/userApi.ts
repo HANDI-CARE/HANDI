@@ -57,7 +57,7 @@ export const userApi = {
    * GET /users
    */
   async getUsers(params?: {
-    role?: 'nurse' | 'admin'
+    role?: 'nurse' | 'guardian' | 'admin'
     page?: number
     limit?: number
     search?: string

@@ -1,3 +1,17 @@
+// 복약 스케줄 DTO
+export interface MedicationScheduleDto {
+  id: string
+  patient_id: string
+  medication_name: string
+  dosage: string
+  frequency: string
+  time: '아침 전' | '아침 후' | '점심 전' | '점심 후' | '저녁 전' | '저녁 후' | '취침 전'
+  is_required: boolean
+  is_completed: boolean
+  completed_at?: string
+  notes?: string
+}
+
 // API 응답용 Patient DTO
 export interface PatientResponseDto {
   id: string
@@ -12,6 +26,36 @@ export interface PatientResponseDto {
   emergency_contact?: string
   medical_history?: string[]
   allergies?: string[]
+}
+
+// 대시보드용 환자 데이터 DTO
+export interface PatientDataDto {
+  id: string
+  name: string
+  age: number
+  diagnosis: string
+  last_visit: string
+  status: '위험' | '주의' | '양호'
+  note: string
+  medication_schedule?: MedicationScheduleDto[]
+}
+
+// 대시보드용 병원 일정 DTO
+export interface HospitalScheduleDataDto {
+  id: string
+  patient_name: string
+  hospital: string
+  department: string
+  date_time: string
+}
+
+// 대시보드용 상담 일정 DTO
+export interface ConsultationScheduleDataDto {
+  id: string
+  patient_name: string
+  topic: string
+  guardian: string
+  date_time: string
 }
 
 // 환자 생성 요청 DTO

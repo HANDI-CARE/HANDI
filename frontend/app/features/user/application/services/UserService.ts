@@ -58,12 +58,12 @@ export class UserService {
       
       const mockUserDto: any = { // Assuming UserResponseDto is not directly imported here, so using 'any' for now
         id: `${role}-user-1`,
-        name: role === UserRole.NURSE ? '김간호사' : '박관리자',
+        name: role === UserRole.NURSE ? '김간호사' : role === UserRole.GUARDIAN ? '고보호자' : '박관리자',
         email,
         role,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
-        department: role === UserRole.NURSE ? '간호부' : '관리부'
+        department: role === UserRole.NURSE ? '간호부' : role === UserRole.GUARDIAN ? '보호자' : '관리부'
       }
 
       const mockToken = 'mock-access-token'
@@ -135,6 +135,24 @@ export class UserService {
           created_at: new Date('2024-01-05').toISOString(),
           updated_at: new Date('2024-01-18').toISOString(),
           department: '간호부'
+        },
+        {
+          id: 'guardian-1',
+          name: '고보호자',
+          email: 'guardian1@example.com',
+          role: 'guardian',
+          created_at: new Date('2024-01-01').toISOString(),
+          updated_at: new Date('2024-01-20').toISOString(),
+          department: '보호자'
+        },
+        {
+          id: 'guardian-2',
+          name: '박보호자',
+          email: 'guardian2@example.com',
+          role: 'guardian',
+          created_at: new Date('2024-01-05').toISOString(),
+          updated_at: new Date('2024-01-18').toISOString(),
+          department: '보호자'
         },
         {
           id: 'admin-1',

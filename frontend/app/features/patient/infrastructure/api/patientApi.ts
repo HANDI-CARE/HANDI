@@ -7,13 +7,60 @@ import type {
   CreateHealthRecordRequestDto,
   ConsultationScheduleResponseDto,
   CreateConsultationScheduleRequestDto,
-  PaginatedResponseDto
+  PaginatedResponseDto,
+  PatientDataDto,
+  HospitalScheduleDataDto,
+  ConsultationScheduleDataDto
 } from '../dto/PatientDto'
 
 /**
  * 환자 관련 API 호출 함수들 (통합)
  */
 export const patientApi = {
+  /**
+   * 대시보드용 환자 데이터 조회 API
+   * GET /patients/dashboard
+   */
+  async getPatientDataForDashboard(nurseId: string): Promise<PatientDataDto[]> {
+    const response = await httpClient.get<PatientDataDto[]>(`/patients/dashboard`, {
+      params: { nurse_id: nurseId }
+    })
+    return response.data
+  },
+
+  /**
+   * 대시보드용 병원 일정 데이터 조회 API
+   * GET /hospital-schedules/dashboard
+   */
+  async getHospitalScheduleDataForDashboard(nurseId: string): Promise<HospitalScheduleDataDto[]> {
+    const response = await httpClient.get<HospitalScheduleDataDto[]>(`/hospital-schedules/dashboard`, {
+      params: { nurse_id: nurseId }
+    })
+    return response.data
+  },
+
+  /**
+   * 대시보드용 상담 일정 데이터 조회 API
+   * GET /consultation-schedules/dashboard
+   */
+  async getConsultationScheduleData(nurseId: string): Promise<ConsultationScheduleDataDto[]> {
+    const response = await httpClient.get<ConsultationScheduleDataDto[]>(`/consultation-schedules/dashboard`, {
+      params: { nurse_id: nurseId }
+    })
+    return response.data
+  },
+
+  /**
+   * 보호자용 환자 데이터 조회 API
+   * GET /patients/guardian
+   */
+  async getPatientsForGuardian(guardianId: string): Promise<PatientDataDto[]> {
+    const response = await httpClient.get<PatientDataDto[]>(`/patients/guardian`, {
+      params: { guardian_id: guardianId }
+    })
+    return response.data
+  },
+
   /**
    * 환자 목록 조회 API
    * GET /patients
