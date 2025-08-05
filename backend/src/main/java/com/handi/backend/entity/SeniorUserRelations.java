@@ -1,52 +1,66 @@
 package com.handi.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.handi.backend.enums.Role;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
+@Schema(description = "시니어-사용자 관계")
 @Entity
 @Table(name = "senior_user_relations")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@EntityListeners(AuditingEntityListener.class)
 public class SeniorUserRelations {
-    // 복합키
+    @Schema(description = "복합키 (userId + seniorId)")
     @EmbeddedId
     private SeniorUserRelationsId id;
 
-    // 생성일자
-    @Column(name = "created_at", nullable = false)
+    @Schema(description = "관계 역할 (EMPLOYEE: 직원, GUARDIAN: 보호자)")
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
+
+    @Schema(description = "생성일자")
+    @CreatedDate
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    // 수정시각
+    @Schema(description = "수정일자")
+    @LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-
+    @Schema(description = "사용자")
+    @JsonBackReference("user-senior-relations")
     @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("userId")
     @JoinColumn(name = "user_id")
     private Users user;
 
+    @Schema(description = "시니어")
+    @JsonBackReference("senior-user-relations")
     @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("seniorId")
     @JoinColumn(name = "senior_id")
     private Seniors senior;
 
-    // 생성일자 default
-    @PrePersist
-    protected void onCreate() {
-        createdAt = LocalDateTime.now();
-    }
-
-    // 수정일자 default
-    @PreUpdate
-    protected void onUpdate() {
-        updatedAt = LocalDateTime.now();
+    // 편의 생성자
+    public SeniorUserRelations(Users user, Seniors senior, Role role) {
+        this.id = new SeniorUserRelationsId(user.getId(), senior.getId());
+        this.user = user;
+        this.senior = senior;
+        this.role = role;
     }
 }
