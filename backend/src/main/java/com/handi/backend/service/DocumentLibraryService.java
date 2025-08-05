@@ -1,6 +1,8 @@
 package com.handi.backend.service;
 
+import com.handi.backend.dto.document.library.DocumentResponseDto;
 import com.handi.backend.dto.document.library.DocumentUploadRequestDto;
+import com.handi.backend.dto.senior.significant.Senior;
 import com.handi.backend.entity.DocumentLibrary;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.exception.NotFoundException;
@@ -12,7 +14,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
@@ -23,12 +27,35 @@ public class DocumentLibraryService {
     private final DocumentLibraryRepository documentLibraryRepository;
     private final MinioUtil minioUtil;
 
-    public Page<DocumentLibrary> getDocumentList(Integer seniorId, String keyword, Pageable pageable) {
+    public Page<DocumentResponseDto> getDocumentList(Integer seniorId, String keyword, Pageable pageable) {
         Seniors senior = seniorsRepository.findById(seniorId)
                 .orElseThrow(()->new NotFoundException("해당 환자가 없습니다."));
 
-        return documentLibraryRepository.findBySeniorAndIsDeletedFalseAndDocumentNameContaining(senior, keyword, pageable);
+        Page<DocumentLibrary> page;
 
+        if (keyword == null || keyword.isEmpty()) {
+            page = documentLibraryRepository.findBySeniorAndIsDeletedFalse(senior, pageable);
+        } else {
+            page = documentLibraryRepository.findBySeniorAndIsDeletedFalseAndDocumentNameContaining(senior, keyword, pageable);
+        }
+
+        return page.map(document -> {
+            Senior seniorDto = new Senior(
+                    senior.getId(),
+                    senior.getName(),
+                    senior.getGender(),
+                    senior.getNote(),
+                    LocalDate.now().getYear() - senior.getBirthDate().getYear() + 1
+            );
+
+            return new DocumentResponseDto(
+                    document.getId(),
+                    seniorDto,
+                    document.getDocumentName(),
+                    document.getOriginalPhotoPaths(),
+                    document.getUploadedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+            );
+        });
     }
 
     public void deleteDocumentById(Integer id) {
@@ -45,7 +72,7 @@ public class DocumentLibraryService {
 
 
     // 파일 업로드
-    public DocumentLibrary uploadFileBySeniorId(Integer seniorId, DocumentUploadRequestDto documentUploadRequestDto) throws Exception{
+    public DocumentResponseDto uploadFileBySeniorId(Integer seniorId, DocumentUploadRequestDto documentUploadRequestDto) throws Exception{
         Seniors senior = seniorsRepository.findById(seniorId).orElseThrow(
                 ()-> new NotFoundException("환자가 없습니다."));
 
@@ -62,7 +89,21 @@ public class DocumentLibraryService {
 
         documentLibraryRepository.save(documentLibrary);
 
-        return documentLibrary;
+        Senior seniorDto = new Senior();
+        seniorDto.setId(seniorId);
+        seniorDto.setName(senior.getName());
+        seniorDto.setGender(senior.getGender());
+        seniorDto.setNote(senior.getNote());
+        seniorDto.setAge(LocalDate.now().getYear() - senior.getBirthDate().getYear() + 1);
+
+        DocumentResponseDto result = new DocumentResponseDto();
+        result.setDocumentId(documentLibrary.getId());
+        result.setSenior(seniorDto);
+        result.setDocumentName(documentLibrary.getDocumentName());
+        result.setUploadedAt(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+        result.setOriginalPhotoPaths(documentLibrary.getOriginalPhotoPaths());
+
+        return result;
     }
 
     public List<DocumentLibrary> getList(Integer seniorId) {
