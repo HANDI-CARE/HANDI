@@ -16,10 +16,10 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class MedicationsDto {
 
-    private MedicationSchedules medicationSchedules;
-    private String medicationPhotoPath;
-    private LocalDateTime medicatedAt;
-    private MedicationTime medicationSchedule;
-    private LocalDate medicationDate;
+   private Integer id;
+   private String medicationPhotoPath;
+   private String medicatedAt;
+   private MedicationTime medicationTime;
+   private String medicationDate;
 
 }
