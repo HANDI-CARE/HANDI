@@ -3,7 +3,7 @@ package com.handi.backend.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.handi.backend.entity.*;
 import com.handi.backend.enums.ConsultationStatus;
-import com.handi.backend.enums.MedicationSchedule;
+import com.handi.backend.enums.MedicationTime;
 import com.handi.backend.enums.Role;
 import com.handi.backend.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -67,7 +67,7 @@ public class NotificationScheduleService {
             // 해당 환자의 투약 일정 조회
             List<MedicationSchedules> activeSchedules = medicationSchedulesRepository.findAll().stream()
                     .filter(schedule -> schedule.getSenior().getId().equals(seniorId))  // id가 같고
-                    .filter(schedule -> isDateInRange(today, schedule.getMedicationStartdate(), schedule.getMedicationEnddate()))  // 날짜 안에 속하고
+                    .filter(schedule -> isDateInRange(today, schedule.getMedicationStartdate().toString(), schedule.getMedicationEnddate().toString()))  // 날짜 안에 속하고
                     .toList();
 
 
@@ -169,29 +169,29 @@ public class NotificationScheduleService {
         if (organization == null) return;
 
         // 각 투약 시간대별로 확인
-        checkSpecificMedicationTiming(employee, senior, schedule, MedicationSchedule.BEFORE_BREAKFAST,
+        checkSpecificMedicationTiming(employee, senior, schedule, MedicationTime.BEFORE_BREAKFAST,
                 organization.getBreakfastTime(), "아침 식전", now, today, -30);
 
-        checkSpecificMedicationTiming(employee, senior, schedule, MedicationSchedule.AFTER_BREAKFAST,
+        checkSpecificMedicationTiming(employee, senior, schedule, MedicationTime.AFTER_BREAKFAST,
                 organization.getBreakfastTime(), "아침 식후", now, today, 30);
 
-        checkSpecificMedicationTiming(employee, senior, schedule, MedicationSchedule.BEFORE_LUNCH,
+        checkSpecificMedicationTiming(employee, senior, schedule, MedicationTime.BEFORE_LUNCH,
                 organization.getLunchTime(), "점심 식전", now, today, -30);
 
-        checkSpecificMedicationTiming(employee, senior, schedule, MedicationSchedule.AFTER_LUNCH,
+        checkSpecificMedicationTiming(employee, senior, schedule, MedicationTime.AFTER_LUNCH,
                 organization.getLunchTime(), "점심 식후", now, today, 30);
 
-        checkSpecificMedicationTiming(employee, senior, schedule, MedicationSchedule.BEFORE_DINNER,
+        checkSpecificMedicationTiming(employee, senior, schedule, MedicationTime.BEFORE_DINNER,
                 organization.getDinnerTime(), "저녁 식전", now, today, -30);
 
-        checkSpecificMedicationTiming(employee, senior, schedule, MedicationSchedule.AFTER_DINNER,
+        checkSpecificMedicationTiming(employee, senior, schedule, MedicationTime.AFTER_DINNER,
                 organization.getDinnerTime(), "저녁 식후", now, today, 30);
 
-        checkSpecificMedicationTiming(employee, senior, schedule, MedicationSchedule.BEDTIME,
+        checkSpecificMedicationTiming(employee, senior, schedule, MedicationTime.BEDTIME,
                 organization.getSleepTime(), "취침 전", now, today, -30);
     }
 
-    private void checkSpecificMedicationTiming(Users employee, Seniors senior, MedicationSchedules schedule, MedicationSchedule medicationSchedule,
+    private void checkSpecificMedicationTiming(Users employee, Seniors senior, MedicationSchedules schedule, MedicationTime medicationSchedule,
                                                LocalTime mealTime, String timingDescription, LocalTime now, LocalDate today, int minuteOffset) {
 
         if (mealTime == null) return;

@@ -1,11 +1,16 @@
 package com.handi.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.handi.backend.util.StringArrayConverter;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import jakarta.persistence.Convert;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -14,6 +19,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class MedicationSchedules {
     // PK
     @Id
@@ -23,19 +29,20 @@ public class MedicationSchedules {
     // 환자 PK
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "senior_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Seniors senior;
 
     // 약 이름
-    @Column(name = "medication_name", nullable = false)
+    @Column(name = "medication_name")
     private String medicationName;
 
     // 투약 시작 날짜
     @Column(name = "medication_startdate")
-    private String medicationStartdate;
+    private LocalDate medicationStartdate;
 
     // 투약 종료 날짜
     @Column(name = "medication_enddate")
-    private String medicationEnddate;
+    private LocalDate medicationEnddate;
 
     // 생성 일자
     @Column(name = "created_at")
@@ -47,6 +54,11 @@ public class MedicationSchedules {
     // 약품정보
     @Column(name = "medication_info")
     private String medicationInfo;
+
+    // 해당 약을 먹어야하는 시간
+    @Convert(converter = StringArrayConverter.class)
+    @Column(name = "medication_times")
+    private String[] medicationTime;
 
     // 생성일자 default
     @PrePersist
