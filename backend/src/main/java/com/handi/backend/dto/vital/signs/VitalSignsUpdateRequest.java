@@ -1,4 +1,4 @@
-package com.handi.backend.dto.vitalSigns;
+package com.handi.backend.dto.vital.signs;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;

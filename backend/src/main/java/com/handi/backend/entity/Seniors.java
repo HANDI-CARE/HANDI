@@ -1,10 +1,7 @@
 package com.handi.backend.entity;
 
-<<<<<<< backend/src/main/java/com/handi/backend/entity/Seniors.java
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-=======
 import com.fasterxml.jackson.annotation.JsonManagedReference;
->>>>>>> backend/src/main/java/com/handi/backend/entity/Seniors.java
 import com.handi.backend.enums.Gender;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;

@@ -30,7 +30,6 @@ public class SeniorCreateRequestDto {
     @Schema(description = "성별 (MALE, FEMALE)", example = "FEMALE")
     private Gender gender;
 
-
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Schema(description = "입소일자", example = "2024-01-01")
     private LocalDate admissionDate;

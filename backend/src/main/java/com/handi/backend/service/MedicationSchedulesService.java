@@ -1,7 +1,7 @@
 package com.handi.backend.service;
 
-import com.handi.backend.dto.medicationSchedules.CreateMedicatonSchedulesRequestDto;
-import com.handi.backend.dto.medicationSchedules.UpdateMedicatonSchedulesRequestDto;
+import com.handi.backend.dto.medication.schedules.CreateMedicatonSchedulesRequestDto;
+import com.handi.backend.dto.medication.schedules.UpdateMedicatonSchedulesRequestDto;
 import com.handi.backend.entity.MedicationSchedules;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.exception.NotFoundException;

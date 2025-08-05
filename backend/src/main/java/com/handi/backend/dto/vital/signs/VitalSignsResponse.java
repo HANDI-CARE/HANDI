@@ -1,4 +1,4 @@
-package com.handi.backend.dto.vitalSigns;
+package com.handi.backend.dto.vital.signs;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;

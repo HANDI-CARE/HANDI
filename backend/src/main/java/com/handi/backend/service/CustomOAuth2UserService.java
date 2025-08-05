@@ -1,9 +1,9 @@
 package com.handi.backend.service;
 
-import com.handi.backend.dto.oauth.response.GoogleResponse;
-import com.handi.backend.dto.oauth.response.KakaoResponse;
-import com.handi.backend.dto.oauth.response.NaverResponse;
-import com.handi.backend.dto.oauth.response.OAuth2Response;
+import com.handi.backend.dto.oauth2.GoogleResponse;
+import com.handi.backend.dto.oauth2.KakaoResponse;
+import com.handi.backend.dto.oauth2.NaverResponse;
+import com.handi.backend.dto.oauth2.OAuth2Response;
 import com.handi.backend.entity.OauthUsers;
 import com.handi.backend.entity.Users;
 

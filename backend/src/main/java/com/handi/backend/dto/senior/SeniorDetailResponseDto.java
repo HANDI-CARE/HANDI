@@ -38,7 +38,6 @@ public class SeniorDetailResponseDto {
     @Schema(description = "성별")
     private Gender gender;
 
-
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Schema(description = "입소일자")
     private LocalDate admissionDate;

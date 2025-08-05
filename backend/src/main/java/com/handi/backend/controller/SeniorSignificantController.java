@@ -1,8 +1,8 @@
 package com.handi.backend.controller;
 
-import com.handi.backend.dto.SeniorSignificant.CreateSeniorSignificantRequest;
-import com.handi.backend.dto.SeniorSignificant.SeniorSignificantDto;
-import com.handi.backend.dto.SeniorSignificant.SeniorSignificantRecentDto;
+import com.handi.backend.dto.senior.significant.CreateSeniorSignificantRequest;
+import com.handi.backend.dto.senior.significant.SeniorSignificantDto;
+import com.handi.backend.dto.senior.significant.SeniorSignificantRecentDto;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.entity.SeniorSignificant;

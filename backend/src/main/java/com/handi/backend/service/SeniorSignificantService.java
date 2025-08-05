@@ -1,8 +1,8 @@
 package com.handi.backend.service;
 
-import com.handi.backend.dto.SeniorSignificant.CreateSeniorSignificantRequest;
-import com.handi.backend.dto.SeniorSignificant.SeniorSignificantDto;
-import com.handi.backend.dto.SeniorSignificant.SeniorSignificantRecentDto;
+import com.handi.backend.dto.senior.significant.CreateSeniorSignificantRequest;
+import com.handi.backend.dto.senior.significant.SeniorSignificantDto;
+import com.handi.backend.dto.senior.significant.SeniorSignificantRecentDto;
 import com.handi.backend.entity.SeniorSignificant;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.exception.NotFoundException;

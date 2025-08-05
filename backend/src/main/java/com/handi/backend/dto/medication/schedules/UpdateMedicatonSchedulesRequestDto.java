@@ -1,4 +1,4 @@
-package com.handi.backend.dto.medicationSchedules;
+package com.handi.backend.dto.medication.schedules;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

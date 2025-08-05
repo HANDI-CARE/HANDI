@@ -1,4 +1,4 @@
-package com.handi.backend.dto.oauth.response;
+package com.handi.backend.dto.oauth2;
 
 import com.handi.backend.dto.user.UserDTO;
 import org.springframework.security.core.GrantedAuthority;
@@ -10,7 +10,7 @@ import java.util.Collection;
 import java.util.Map;
 
 @RestController
-public class CustomOAuthUser implements OAuth2User {
+public class CustomOAuth2User implements OAuth2User {
     private UserDTO user;
 
     @Override

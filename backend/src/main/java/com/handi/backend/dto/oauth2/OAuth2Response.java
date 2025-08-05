@@ -1,4 +1,4 @@
-package com.handi.backend.dto.oauth.response;
+package com.handi.backend.dto.oauth2;
 
 import com.handi.backend.enums.SocialProvider;
 

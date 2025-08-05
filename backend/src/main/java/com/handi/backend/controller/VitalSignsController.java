@@ -2,8 +2,7 @@ package com.handi.backend.controller;
 
 
 import com.handi.backend.dto.common.CommonResponseDto;
-import com.handi.backend.dto.vitalSigns.VitalSignsResponse;
-import com.handi.backend.dto.vitalSigns.VitalSignsUpdateRequest;
+import com.handi.backend.dto.vital.signs.VitalSignsUpdateRequest;
 import com.handi.backend.entity.VitalSigns;
 import com.handi.backend.service.VitalSignsService;
 import io.swagger.v3.oas.annotations.Operation;

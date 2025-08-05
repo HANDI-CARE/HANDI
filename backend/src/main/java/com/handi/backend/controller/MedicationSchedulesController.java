@@ -1,8 +1,8 @@
 package com.handi.backend.controller;
 
 import com.handi.backend.dto.common.CommonResponseDto;
-import com.handi.backend.dto.medicationSchedules.CreateMedicatonSchedulesRequestDto;
-import com.handi.backend.dto.medicationSchedules.UpdateMedicatonSchedulesRequestDto;
+import com.handi.backend.dto.medication.schedules.CreateMedicatonSchedulesRequestDto;
+import com.handi.backend.dto.medication.schedules.UpdateMedicatonSchedulesRequestDto;
 import com.handi.backend.entity.MedicationSchedules;
 import com.handi.backend.service.MedicationSchedulesService;
 import io.swagger.v3.oas.annotations.Operation;

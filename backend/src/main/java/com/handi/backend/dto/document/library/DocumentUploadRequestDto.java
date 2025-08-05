@@ -1,4 +1,4 @@
-package com.handi.backend.dto.documentLibrary;
+package com.handi.backend.dto.document.library;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

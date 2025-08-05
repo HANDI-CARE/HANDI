@@ -1,7 +1,7 @@
 package com.handi.backend.service;
 
 import com.handi.backend.dto.medication.MedicationUploadRequestDto;
-import com.handi.backend.dto.medicationSchedules.CreateMedicatonSchedulesRequestDto;
+import com.handi.backend.dto.medication.schedules.CreateMedicatonSchedulesRequestDto;
 import com.handi.backend.entity.MedicationSchedules;
 import com.handi.backend.entity.Medications;
 import com.handi.backend.entity.Seniors;
@@ -14,7 +14,6 @@ import com.handi.backend.util.MinioUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

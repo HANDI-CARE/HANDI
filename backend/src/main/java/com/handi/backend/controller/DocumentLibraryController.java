@@ -2,7 +2,7 @@ package com.handi.backend.controller;
 
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
-import com.handi.backend.dto.documentLibrary.DocumentUploadRequestDto;
+import com.handi.backend.dto.document.library.DocumentUploadRequestDto;
 import com.handi.backend.entity.DocumentLibrary;
 import com.handi.backend.enums.SortDirection;
 import com.handi.backend.service.DocumentLibraryService;

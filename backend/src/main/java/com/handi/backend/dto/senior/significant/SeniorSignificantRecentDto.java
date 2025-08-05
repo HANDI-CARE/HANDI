@@ -1,5 +1,6 @@
-package com.handi.backend.dto.SeniorSignificant;
+package com.handi.backend.dto.senior.significant;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.handi.backend.entity.Seniors;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -23,6 +24,7 @@ public class SeniorSignificantRecentDto {
 
     private String levelText;
 
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime createdAt;
 
     public void setLevel(Integer level) {

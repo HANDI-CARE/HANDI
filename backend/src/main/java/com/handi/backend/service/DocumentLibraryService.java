@@ -1,7 +1,6 @@
 package com.handi.backend.service;
 
-import com.handi.backend.dto.documentLibrary.DocumentResponseDto;
-import com.handi.backend.dto.documentLibrary.DocumentUploadRequestDto;
+import com.handi.backend.dto.document.library.DocumentUploadRequestDto;
 import com.handi.backend.entity.DocumentLibrary;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.exception.NotFoundException;

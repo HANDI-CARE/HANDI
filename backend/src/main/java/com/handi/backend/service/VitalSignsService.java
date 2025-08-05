@@ -1,6 +1,6 @@
 package com.handi.backend.service;
 
-import com.handi.backend.dto.vitalSigns.VitalSignsUpdateRequest;
+import com.handi.backend.dto.vital.signs.VitalSignsUpdateRequest;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.VitalSigns;
 import com.handi.backend.exception.NotFoundException;

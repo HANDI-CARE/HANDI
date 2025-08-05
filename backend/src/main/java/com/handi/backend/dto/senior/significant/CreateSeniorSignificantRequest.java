@@ -1,4 +1,4 @@
-package com.handi.backend.dto.SeniorSignificant;
+package com.handi.backend.dto.senior.significant;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

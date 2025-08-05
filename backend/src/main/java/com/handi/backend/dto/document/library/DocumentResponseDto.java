@@ -1,4 +1,4 @@
-package com.handi.backend.dto.documentLibrary;
+package com.handi.backend.dto.document.library;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.handi.backend.entity.Seniors;
