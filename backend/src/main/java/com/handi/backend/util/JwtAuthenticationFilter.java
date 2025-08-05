@@ -40,12 +40,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/login",
             "/oauth2",
             "/auth/refresh",
-            "/error"
+            "/error",
+            "/mock-oauth"
     );
 
     private boolean isExcludedPath(String requestURI) {
         return EXCLUDED_PATHS.stream()
-                .anyMatch(requestURI::startsWith);
+                             .anyMatch(requestURI::startsWith);
     }
 
     // 임시 사용자가 접근 가능한 경로들
@@ -58,7 +59,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private boolean isAllowedPathForTempUser(String requestURI) {
         return TEMP_USER_ALLOWED_PATHS.stream()
-                .anyMatch(requestURI::startsWith);
+                                      .anyMatch(requestURI::startsWith);
     }
 
     @Override

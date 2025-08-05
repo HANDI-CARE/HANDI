@@ -48,6 +48,9 @@ public class SecurityConfig {
                                 // OAuth2 로그인 관련 경로 허용
                                 .requestMatchers("/login/**", "/oauth2/**").permitAll()
                                 .requestMatchers("/auth/refresh").permitAll()
+                                
+                                // Mock OAuth 테스트 경로 허용
+                                .requestMatchers("/mock-oauth/**").permitAll()
 
                                 // 공통 사용자 기능 - 모든 로그인 사용자 접근 가능
                                 .requestMatchers("/api/v1/users/**").authenticated()

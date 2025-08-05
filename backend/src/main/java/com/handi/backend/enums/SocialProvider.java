@@ -8,7 +8,8 @@ import lombok.Getter;
 public enum SocialProvider {
     GOOGLE("google", "구글"),
     KAKAO("kakao", "카카오"),
-    NAVER("naver", "네이버");
+    NAVER("naver", "네이버"),
+    MOCK("mock", "목업");
 
     private final String code;
     @Getter
