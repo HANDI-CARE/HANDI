@@ -5,6 +5,7 @@ import com.handi.backend.dto.medication.MedicationUploadRequestDto;
 import com.handi.backend.entity.Medications;
 import com.handi.backend.service.MedicationsService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,10 +17,10 @@ import retrofit2.http.Multipart;
 import java.util.List;
 
 @RestController
-@RequestMapping("/medications")
+@RequestMapping("api/v1/medications")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "투약 내역 API", description = "투약 스케줄 1개에 대한 투약 내역")
+@Tag(name = "Medications API", description = "투약 스케줄 1개에 대한 투약 내역")
 public class MedicationsController {
 
     private final MedicationsService medicationsService;
@@ -38,11 +39,11 @@ public class MedicationsController {
 
 
     // 사진 파일 올리면 MiniO 에 저장 및 투약 이미지 URL 저장
-    @PutMapping("/{id}")
+    @PutMapping(consumes = "multipart/form-data", path = "/{id}")
     @Operation(summary = "특정 투약 내역 사진 업로드", description = "해당 시간에 투약 내역 이미지를 업로드 한다")
     public ResponseEntity<CommonResponseDto<Medications>> uploadMedicationImage(
             @PathVariable Integer id,
-            @ModelAttribute MedicationUploadRequestDto medicationUploadRequestDto) throws Exception{
+            @Parameter(description = "업로드할 알약 사진") @ModelAttribute MedicationUploadRequestDto medicationUploadRequestDto) throws Exception{
         log.info("투약 이미지 업로드 요청 : {}", id);
 
         Medications medications = medicationsService.uploadFileById(id, medicationUploadRequestDto);

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/medication/schedules")
+@RequestMapping("api/v1/medication/schedules")
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "투약 스케줄 API", description = "투약 스케줄 API")
