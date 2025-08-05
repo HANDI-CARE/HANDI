@@ -53,13 +53,13 @@ public class VitalSigns {
     @Column(name = "measured_date")
     private LocalDate measuredDate;
 
-    // 생성시각
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
+    // 생성 및 수정 시각
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
 
     // 생성시각 default
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
     }
 }
