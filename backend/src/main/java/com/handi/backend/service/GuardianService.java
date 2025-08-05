@@ -1,11 +1,17 @@
 package com.handi.backend.service;
 
+import com.handi.backend.dto.common.PageResponseDto;
+import com.handi.backend.dto.senior.SeniorResponseDto;
 import com.handi.backend.dto.user.UserRequestDto;
 import com.handi.backend.dto.user.UserResponseDto;
+import com.handi.backend.entity.Seniors;
+import com.handi.backend.entity.SeniorUserRelations;  
 import com.handi.backend.entity.Users;
 import com.handi.backend.enums.Role;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.mapper.UserMapper;
+import com.handi.backend.repository.SeniorUserRelationsRepository;
+import com.handi.backend.repository.SeniorsRepository;
 import com.handi.backend.repository.UsersRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +20,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -21,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class GuardianService {
 
     private final UsersRepository usersRepository;
+    private final SeniorsRepository seniorsRepository;
+    private final SeniorUserRelationsRepository seniorUserRelationsRepository;
     private final UserMapper userMapper;
 
     /**
@@ -281,6 +291,89 @@ public class GuardianService {
 
         // TODO: Notification 엔티티 생성 후 실제 구현
         log.info("알림 읽음 처리 완료 (추후 구현 예정): email={}, notificationId={}", email, notificationId);
+    }
+
+    /**
+     * 보호자 시니어 목록 조회
+     *
+     * @param requestEmail 요청자 이메일
+     * @param guardianId   보호자 ID
+     * @param keyword      검색 키워드
+     * @param pageable     페이지 정보
+     * @return 보호자 시니어 목록
+     */
+    public PageResponseDto<SeniorResponseDto> getGuardianSeniors(String requestEmail, Integer guardianId, String keyword, Pageable pageable) {
+        log.info("보호자 시니어 목록 조회 서비스 시작: requestEmail={}, guardianId={}, keyword={}", requestEmail, guardianId, keyword);
+
+        // 요청자 조회 및 권한 확인
+        Users requestUser = usersRepository.findByEmail(requestEmail)
+                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + requestEmail));
+
+        // 대상 보호자 조회
+        Users guardianUser = usersRepository.findById(guardianId)
+                .orElseThrow(() -> new NotFoundException("보호자를 찾을 수 없습니다: " + guardianId));
+
+        // 보호자 역할 확인
+        if (!Role.GUARDIAN.equals(guardianUser.getRole())) {
+            throw new IllegalArgumentException("대상 사용자가 보호자가 아닙니다");
+        }
+
+        // 접근 권한 확인: 본인이거나 동일 기관의 직원(관리자 포함)이어야 함
+        boolean hasAccess = false;
+        if (requestUser.getId().equals(guardianId)) {
+            // 본인인 경우
+            hasAccess = true;
+        } else if (requestUser.getOrganizationId() != null && 
+                   requestUser.getOrganizationId().equals(guardianUser.getOrganizationId()) &&
+                   (Role.EMPLOYEE.equals(requestUser.getRole()) || Role.ADMIN.equals(requestUser.getRole()))) {
+            // 동일 기관의 직원/관리자인 경우
+            hasAccess = true;
+        }
+
+        if (!hasAccess) {
+            throw new IllegalArgumentException("해당 보호자의 시니어 목록을 조회할 권한이 없습니다");
+        }
+
+        // 보호자와 연결된 활성 시니어 목록 조회 (GUARDIAN 역할로 연결된 시니어만)
+        Page<Seniors> seniorPage = seniorsRepository.findByRelatedUserIdAndIsActiveTrue(guardianId, pageable);
+        
+        // Entity를 DTO로 변환
+        List<SeniorResponseDto> seniors = seniorPage.getContent().stream()
+                .map(this::convertToSeniorResponseDto)
+                .collect(java.util.stream.Collectors.toList());
+
+        log.info("보호자 시니어 목록 조회 완료: guardianId={}, 조회된 시니어 수={}", guardianId, seniors.size());
+
+        return PageResponseDto.from("보호자 시니어 목록이 성공적으로 조회되었습니다", seniorPage, seniors);
+    }
+
+    /**
+     * Senior Entity를 DTO로 변환
+     */
+    private SeniorResponseDto convertToSeniorResponseDto(Seniors senior) {
+        return SeniorResponseDto.builder()
+                .id(senior.getId())
+                .organizationId(senior.getOrganization() != null ? senior.getOrganization().getId() : null)
+                .organizationName(senior.getOrganization() != null ? senior.getOrganization().getName() : null)
+                .name(senior.getName())
+                .birthDate(senior.getBirthDate())
+                .gender(senior.getGender())
+                .admissionDate(senior.getAdmissionDate())
+                .dischargeDate(senior.getDischargeDate())
+                .note(senior.getNote())
+                .isActive(senior.getIsActive())
+                .createdAt(senior.getCreatedAt())
+                .updatedAt(senior.getUpdatedAt())
+                .age(calculateAge(senior.getBirthDate()))
+                .build();
+    }
+
+    /**
+     * 나이 계산
+     */
+    private Integer calculateAge(java.time.LocalDate birthDate) {
+        if (birthDate == null) return null;
+        return java.time.Period.between(birthDate, java.time.LocalDate.now()).getYears();
     }
 
 }
