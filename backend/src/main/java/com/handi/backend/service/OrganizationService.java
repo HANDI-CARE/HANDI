@@ -185,11 +185,11 @@ public class OrganizationService {
      * @return Page<Seniors>
      */
     public Page<Seniors> getSeniorList(Integer id, String keyword, Pageable pageable) {
-        log.info("기관 환자 목록 조회 서비스 시작");
+        log.info("기관 환자 목록 조회 서비스 시작 (활성 환자만)");
         if (keyword == null || keyword.trim().isEmpty()) {
-            return seniorsRepository.findByOrganizationId(id, pageable);
+            return seniorsRepository.findByOrganizationIdAndIsActiveTrue(id, pageable);
         }
-        return seniorsRepository.findByOrganizationIdAndNameContaining(id, keyword, pageable);
+        return seniorsRepository.findByOrganizationIdAndNameContainingAndIsActiveTrue(id, keyword, pageable);
     }
 
     /**
