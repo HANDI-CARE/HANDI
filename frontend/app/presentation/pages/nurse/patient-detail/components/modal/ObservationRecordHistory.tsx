@@ -1,12 +1,7 @@
-import {
-  FileTextOutlined
-} from "@ant-design/icons";
-import {
-  Modal,
-  Pagination,
-  Typography
-} from "antd";
-import { useState } from "react";
+import { FileTextOutlined } from "@ant-design/icons";
+import { Empty, Modal, Pagination, Spin, Typography } from "antd";
+import { useEffect, useMemo, useState } from "react";
+import { usePatientObservationRecords } from "~/features/patient/application/hooks/usePatients";
 import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
 import ObservationRecordCard from "../ObservationRecordCard";
 import ObservationRecordDetail from "./ObservationRecordDetail";
@@ -14,114 +9,12 @@ import ObservationRecordDetail from "./ObservationRecordDetail";
 const { Title, Text } = Typography;
 
 interface ObservationRecordHistoryProps {
-  records?: ObservationRecord[];
+  patientId: number;
   onCancel?: () => void;
 }
 
-// 임시 데이터 (실제로는 props로 받거나 API에서 가져올 예정)
-const mockRecords: ObservationRecord[] = [
-  {
-    id: "1",
-    content:
-      "환자 상태 양호. 혈압 120/80, 맥박 72회/분. 식사량 정상, 수면 패턴 안정적.",
-    timestamp: "2024-01-15 14:30:00",
-    type: "normal",
-  },
-  {
-    id: "2",
-    content: "체온 37.8도로 약간 상승. 감기 증상 의심. 의사 상담 필요.",
-    timestamp: "2024-01-14 16:45:00",
-    type: "warning",
-  },
-  {
-    id: "3",
-    content: "혈압 160/95로 급격히 상승. 두통 호소. 즉시 의료진 호출.",
-    timestamp: "2024-01-13 09:15:00",
-    type: "danger",
-  },
-  {
-    id: "4",
-    content: "복용 약물 부작용 없음. 혈당 수치 정상 범위 유지.",
-    timestamp: "2024-01-12 11:20:00",
-    type: "normal",
-  },
-  {
-    id: "5",
-    content: "야간 수면 중 호흡 곤란 증상. 산소포화도 92%로 저하.",
-    timestamp: "2024-01-11 23:30:00",
-    type: "warning",
-  },
-  {
-    id: "6",
-    content: "복통 심화. 복부 압통 양성. 외과 상담 요청.",
-    timestamp: "2024-01-10 15:45:00",
-    type: "danger",
-  },
-  {
-    id: "7",
-    content: "정기 검사 결과 양호. 모든 지표 정상 범위.",
-    timestamp: "2024-01-09 10:00:00",
-    type: "normal",
-  },
-  {
-    id: "8",
-    content: "식욕 부진 지속. 영양사 상담 후 식단 조정.",
-    timestamp: "2024-01-08 13:20:00",
-    type: "warning",
-  },
-  {
-    id: "9",
-    content:
-      "환자 상태 양호. 혈압 120/80, 맥박 72회/분. 식사량 정상, 수면 패턴 안정적.",
-    timestamp: "2024-01-15 14:30:00",
-    type: "normal",
-  },
-  {
-    id: "10",
-    content: "체온 37.8도로 약간 상승. 감기 증상 의심. 의사 상담 필요.",
-    timestamp: "2024-01-14 16:45:00",
-    type: "warning",
-  },
-  {
-    id: "11",
-    content: "혈압 160/95로 급격히 상승. 두통 호소. 즉시 의료진 호출.",
-    timestamp: "2024-01-13 09:15:00",
-    type: "danger",
-  },
-  {
-    id: "12",
-    content: "복용 약물 부작용 없음. 혈당 수치 정상 범위 유지.",
-    timestamp: "2024-01-12 11:20:00",
-    type: "normal",
-  },
-  {
-    id: "13",
-    content: "야간 수면 중 호흡 곤란 증상. 산소포화도 92%로 저하.",
-    timestamp: "2024-01-11 23:30:00",
-    type: "warning",
-  },
-  {
-    id: "14",
-    content: "복통 심화. 복부 압통 양성. 외과 상담 요청.",
-    timestamp: "2024-01-10 15:45:00",
-    type: "danger",
-  },
-  {
-    id: "15",
-    content: "정기 검사 결과 양호. 모든 지표 정상 범위.",
-    timestamp: "2024-01-09 10:00:00",
-    type: "normal",
-  },
-  {
-    id: "16",
-    content: "식욕 부진 지속. 영양사 상담 후 식단 조정.",
-    timestamp: "2024-01-08 13:20:00",
-    type: "warning",
-  },
-];
-
 export default function ObservationRecordHistory({
-  records = mockRecords,
+  patientId,
   onCancel,
 }: ObservationRecordHistoryProps) {
   const [currentPage, setCurrentPage] = useState(1);
@@ -129,13 +22,32 @@ export default function ObservationRecordHistory({
   const [selectedRecord, setSelectedRecord] =
     useState<ObservationRecord | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  // 기존 페이지에서 다른 페이지로 이동하여 로딩중일 때,
+  // 로딩 스피너 밑에 깔아둘 기존 페이지의 항목들을 임시 저장
+  const [cachedRecords, setCachedRecords] = useState<ObservationRecord[]>([]);
+
+  const filters = useMemo(
+    () => ({
+      page: currentPage,
+      size: pageSize,
+    }),
+    [currentPage, pageSize]
+  );
+
+  const { data: records, isLoading } = usePatientObservationRecords(
+    patientId,
+    filters
+  );
 
   // 페이지네이션 계산
+  // TODO: 공통 페이지 응답 구현 후 제거
   const startIndex = (currentPage - 1) * pageSize;
   const endIndex = startIndex + pageSize;
-  const currentRecords = records.slice(startIndex, endIndex);
+  const currentRecords = records?.slice(startIndex, endIndex) ?? [];
 
   const handlePageChange = (page: number, size?: number) => {
+    setCachedRecords([...currentRecords]);
+    console.log([...cachedRecords]);
     setCurrentPage(page);
     if (size) {
       setPageSize(size);
@@ -152,58 +64,67 @@ export default function ObservationRecordHistory({
     setSelectedRecord(null);
   };
 
+  // 최초 모달 실행 시 데이터
+  useEffect(() => {
+    handlePageChange(1);
+  }, []);
+
+  const recordsToDisplay = isLoading ? cachedRecords : currentRecords;
+
   return (
-    <div className="w-full">
-      {/* 관찰 일지 목록 */}
-      <div className="space-y-4">
-        {/* 관찰 일지 카드 목록 */}
-        <div className="flex flex-col gap-4">
-          {currentRecords.map((record) => (
-            <ObservationRecordCard
-              key={record.id}
-              record={record}
-              onClick={() => handleRecordClick(record)}
-              ellipsis={true}
+    <Spin spinning={isLoading}>
+      <div className="w-full">
+        {/* 관찰 일지 목록 */}
+        <div className="space-y-4">
+          {/* 관찰 일지 카드 목록 */}
+          {!recordsToDisplay?.length ? (
+            <Empty />
+          ) : (
+            <div className="flex flex-col gap-4">
+              {recordsToDisplay.map((record) => (
+                <ObservationRecordCard
+                  key={record.id}
+                  record={record}
+                  onClick={() => handleRecordClick(record)}
+                  ellipsis={true}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* 페이지네이션 */}
+          <div className="flex justify-center mt-6">
+            <Pagination
+              current={currentPage}
+              total={records?.length || 0}
+              pageSize={pageSize}
+              onChange={handlePageChange}
             />
-          ))}
-        </div>
-
-        {/* 페이지네이션 */}
-        <div className="flex justify-center mt-6">
-          <Pagination
-            current={currentPage}
-            total={records.length}
-            pageSize={pageSize}
-            onChange={handlePageChange}
-          />
-        </div>
-      </div>
-
-      {/* 상세 보기 모달 */}
-      <Modal
-        title={
-          <div className="flex items-center space-x-2">
-            <FileTextOutlined className="text-blue-500" />
-            <span>관찰 일지 상세</span>
           </div>
-        }
-        open={isDetailModalOpen}
-        onCancel={handleCloseDetail}
-        footer={null}
-        width={600}
-        destroyOnHidden
-      >
-        {selectedRecord && (
-          <ObservationRecordDetail
-            record={selectedRecord}
-            onSave={(updatedRecord) => {
-              // TODO: 저장 로직 구현
-              console.log("저장된 기록:", updatedRecord);
-            }}
-            onCancel={handleCloseDetail}
-          />
-        )}
-      </Modal>
-    </div>
+        </div>
+        {/* 상세 보기 모달 */}
+        <Modal
+          title={
+            <div className="flex items-center space-x-2">
+              <FileTextOutlined className="text-blue-500" />
+              <span>관찰 일지 상세</span>
+            </div>
+          }
+          open={isDetailModalOpen}
+          onCancel={handleCloseDetail}
+          footer={null}
+          width={600}
+          destroyOnHidden
+        >
+          {selectedRecord && (
+            <ObservationRecordDetail
+              patientId={patientId}
+              record={selectedRecord}
+              onClose={handleCloseDetail}
+            />
+          )}
+        </Modal>
+      </div>
+    </Spin>
   );
 }

@@ -1,8 +1,8 @@
-
+export type ObservationRecordType = "normal" | "warning" | "danger";
 
 export interface ObservationRecord {
-  id: string;
+  id: number;
   content: string;
-  timestamp: string;
-  type: "normal" | "warning" | "danger";
+  date: Date;
+  type: ObservationRecordType;
 }

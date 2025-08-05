@@ -5,17 +5,24 @@ import {
   FileTextOutlined,
   WarningOutlined,
 } from "@ant-design/icons";
-import { Button, Input, Radio, Typography } from "antd";
+import { Button, Input, Radio, Spin, Typography } from "antd";
 import { useRef, useState } from "react";
-import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
+import {
+  useAddPatientObservationRecord,
+  useUpdatePatientObservationRecord,
+} from "~/features/patient/application/hooks/usePatients";
+import type {
+  ObservationRecord,
+  ObservationRecordType,
+} from "~/features/patient/domain/ObservationRecord";
 
 const { Text } = Typography;
 const { TextArea } = Input;
 
-type RecordType = "normal" | "warning" | "danger";
+type Mode = "new" | "viewEdit";
 
 type RecordPreset = {
-  [key in RecordType]: {
+  [key in ObservationRecordType]: {
     text: string;
     color: string;
     icon: React.ReactNode;
@@ -41,30 +48,41 @@ const recordPreset: RecordPreset = {
 };
 
 interface ObservationRecordDetailProps {
-  record: ObservationRecord;
-  onSave?: (updatedRecord: ObservationRecord) => void;
-  onCancel?: () => void;
+  patientId: number;
+  /**
+   * `mode`가 `new`일 때는 필수 값이 아니다.
+   */
+  record?: ObservationRecord;
+  mode?: Mode;
+  onClose?: () => void;
 }
 
 export default function ObservationRecordDetail({
+  patientId,
   record: initialRecord,
-  onSave,
-  onCancel,
+  mode: initialMode = "viewEdit",
+  onClose,
 }: ObservationRecordDetailProps) {
-  const [isEditing, setIsEditing] = useState(false);
+  const [mode, setMode] = useState(initialMode);
+  const [isEditing, setIsEditing] = useState(mode === "new");
   const originalRecordRef = useRef<ObservationRecord>(undefined);
-  const [record, setRecord] = useState(initialRecord);
+  const [record, setRecord] = useState<ObservationRecord>(
+    initialRecord ?? {
+      id: -1,
+      content: "",
+      date: new Date(),
+      type: "normal",
+    }
+  );
 
-  const formatDate = (timestamp: string) => {
-    const date = new Date(timestamp);
-    return date.toLocaleDateString("ko-KR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
+  if (mode !== "new" && !initialRecord) {
+    throw new Error("initialRecord is required when mode is not new");
+  }
+
+  const { mutateAsync: addRecord, isPending: isAdding } =
+    useAddPatientObservationRecord();
+  const { mutateAsync: updateRecord, isPending: isUpdating } =
+    useUpdatePatientObservationRecord();
 
   const handleEdit = () => {
     setIsEditing(true);
@@ -72,6 +90,12 @@ export default function ObservationRecordDetail({
   };
 
   const handleCancel = () => {
+    // 관찰 일지 추가 모드일 경우 취소 버튼을 누르면 모달을 닫음
+    if (mode === "new") {
+      onClose?.();
+      return;
+    }
+
     setIsEditing(false);
     if (!originalRecordRef.current) {
       throw new Error("originalRecordRef.current is undefined");
@@ -80,13 +104,26 @@ export default function ObservationRecordDetail({
     originalRecordRef.current = undefined;
   };
 
-  const handleSave = () => {
-    // TODO: save 구현
-    if (onSave) {
-      onSave(record);
+  const handleSave = async () => {
+    if (mode === "new") {
+      await addRecord({
+        patientId,
+        data: record,
+      });
+    } else {
+      await updateRecord({
+        patientId,
+        recordId: record.id,
+        data: record,
+      });
     }
 
+    originalRecordRef.current = record;
+
     setIsEditing(false);
+    // 관찰 일지 추가 모드였어도 저장이 끝난 후에는
+    // 수정 모드인 것처럼 보기와 수정 모드 사이를 오갈 수 있어야 함
+    setMode("viewEdit");
   };
 
   const handleTypeSelect = (selectedType: "normal" | "warning" | "danger") => {
@@ -99,94 +136,98 @@ export default function ObservationRecordDetail({
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* 마지막 저장 날짜 정보 */}
-      <div className="flex items-center space-x-2 bg-gray-50 p-4 rounded-lg">
-        <CalendarOutlined className="text-gray-500" />
-        <Text className="flex flex-1" strong>{`마지막 저장: ${formatDate(
-          record.timestamp
-        )}`}</Text>
-        <div
-          className={`px-2.5 py-0.5 rounded-md`}
-          style={{
-            backgroundColor: recordPreset[record.type].color,
-          }}
-        >
-          <Text>
-            <span className="text-white">{recordPreset[record.type].text}</span>
+    <Spin spinning={isAdding || isUpdating}>
+      <div className="flex flex-col gap-4">
+        {/* 마지막 저장 날짜 정보 */}
+        {!isEditing && !!record && (
+          <div className="flex items-center space-x-2 bg-gray-50 p-4 rounded-lg">
+            <CalendarOutlined className="text-gray-500" />
+            <Text
+              className="flex flex-1"
+              strong
+            >{`마지막 저장: ${record.date.toLocaleString()}`}</Text>
+            <div
+              className={`px-2.5 py-0.5 rounded-md`}
+              style={{
+                backgroundColor: recordPreset[record.type].color,
+              }}
+            >
+              <Text>
+                <span className="text-white">
+                  {recordPreset[record.type].text}
+                </span>
+              </Text>
+            </div>
+          </div>
+        )}
+        {/* 특이 사항 입력 */}
+        <div className="flex flex-col gap-2">
+          <Text strong className="text-base">
+            특이 사항
           </Text>
+          {!isEditing && !!record ? (
+            <Text>{record.content}</Text>
+          ) : (
+            <TextArea
+              value={record?.content}
+              onChange={(e) =>
+                setRecord((prev) => ({
+                  ...prev,
+                  content: e.target.value,
+                }))
+              }
+              placeholder="보호자나 간호사가 알아야 할 특이 사항을 입력해주세요."
+              rows={6}
+              disabled={!isEditing}
+              className="resize-none"
+            />
+          )}
+        </div>
+        {/* 기록 유형 선택 */}
+        {isEditing && (
+          <div className="flex flex-row gap-2">
+            <Radio.Group
+              value={record.type}
+              onChange={(e) => handleTypeSelect(e.target.value)}
+              disabled={!isEditing}
+              className="flex flex-row gap-2"
+            >
+              {(["normal", "warning", "danger"] as const).map((type) => (
+                <Radio.Button key={type} value={type}>
+                  <div className="flex flex-row gap-2 items-center">
+                    <span
+                      style={{
+                        color: recordPreset[type].color,
+                      }}
+                    >
+                      {recordPreset[type].icon}
+                    </span>
+                    <Text>{recordPreset[type].text}</Text>
+                  </div>
+                </Radio.Button>
+              ))}
+            </Radio.Group>
+          </div>
+        )}
+        {/* Footer 버튼 */}
+        <div className="flex justify-end space-x-2 pt-4">
+          {isEditing ? (
+            <>
+              <Button onClick={handleCancel}>취소</Button>
+              <Button type="primary" onClick={handleSave}>
+                저장
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button onClick={onClose}>닫기</Button>
+              <Button type="primary" onClick={handleEdit}>
+                수정
+              </Button>
+            </>
+          )}
         </div>
       </div>
-      {/* 특이 사항 입력 */}
-      <div className="flex flex-col gap-2">
-        <Text strong className="text-base">
-          특이 사항
-        </Text>
-
-        {!isEditing ? (
-          <Text>{record.content}</Text>
-        ) : (
-          <TextArea
-            value={record.content}
-            onChange={(e) =>
-              setRecord({
-                ...record,
-                content: e.target.value,
-              })
-            }
-            placeholder="보호자나 간호사가 알아야 할 특이 사항을 입력해주세요."
-            rows={6}
-            disabled={!isEditing}
-            className="resize-none"
-          />
-        )}
-      </div>
-
-      {/* 기록 유형 선택 */}
-      {isEditing && (
-        <div className="flex flex-row gap-2">
-          <Radio.Group
-            value={record.type}
-            onChange={(e) => handleTypeSelect(e.target.value)}
-            disabled={!isEditing}
-            className="flex flex-row gap-2"
-          >
-            {(["normal", "warning", "danger"] as const).map((type) => (
-              <Radio.Button key={type} value={type}>
-                <div className="flex flex-row gap-2 items-center">
-                  <span
-                    style={{
-                      color: recordPreset[type].color,
-                    }}
-                  >
-                    {recordPreset[type].icon}
-                  </span>
-                  <Text>{recordPreset[type].text}</Text>
-                </div>
-              </Radio.Button>
-            ))}
-          </Radio.Group>
-        </div>
-      )}
-
-      {/* Footer 버튼 */}
-      <div className="flex justify-end space-x-2 pt-4">
-        {isEditing ? (
-          <>
-            <Button onClick={handleCancel}>취소</Button>
-            <Button type="primary" onClick={handleSave}>
-              저장
-            </Button>
-          </>
-        ) : (
-          <>
-            <Button onClick={onCancel}>닫기</Button>
-            <Button type="primary" onClick={handleEdit}>
-              수정
-            </Button>
-          </>
-        )}
-      </div>
-    </div>
+    </Spin>
   );
 }

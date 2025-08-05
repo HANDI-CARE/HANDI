@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { PatientService } from '../services/PatientService'
 import type { CreatePatientRequestDto, UpdatePatientRequestDto, CreateHealthRecordRequestDto } from '../../infrastructure/dto/PatientDto'
+import type { ObservationRecord } from '../../domain/ObservationRecord'
 
 const patientService = PatientService.getInstance()
 
@@ -206,6 +207,67 @@ export const useAddHealthRecord = () => {
       queryClient.invalidateQueries({ 
         queryKey: ['healthRecords', newRecord.patientId] 
       })
+    },
+  })
+}
+
+/**
+ * 환자 관찰 일지 조회 훅
+ */
+export const usePatientObservationRecords = (patientId: number, filters?: {
+  page?: number
+  size?: number
+  startDate?: Date
+  endDate?: Date
+}) => {
+  return useQuery({
+    queryKey: ['observationRecords', patientId, filters],
+    queryFn: () => patientService.getPatientObservationRecords(patientId, filters),
+    enabled: !!patientId,
+  })
+}
+
+/**
+ * 환자 관찰 일지 추가 뮤테이션 훅
+ */
+export const useAddPatientObservationRecord = () => {
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: ({patientId, data}: {patientId: number, data: ObservationRecord}) => 
+      patientService.addPatientObservationRecord(patientId, data),
+    onSuccess: (newRecord) => {
+      queryClient.invalidateQueries({ queryKey: ['observationRecords'], exact:false })
+    },
+  })
+}
+
+/**
+ * 환자 관찰 일지 수정 뮤테이션 훅
+ */
+export const useUpdatePatientObservationRecord = () => {
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: ({patientId, recordId, data}: {patientId: number, recordId: number, data: ObservationRecord}) => 
+      patientService.updatePatientObservationRecord(patientId, recordId, data),
+    onSuccess: (updatedRecord) => {
+      queryClient.invalidateQueries({ queryKey: ['observationRecords'], exact:false })
+    },
+  })
+}
+
+/**
+ * 환자 관찰 일지 삭제 뮤테이션 훅
+ */
+export const useDeletePatientObservationRecord = () => {
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: ({patientId, recordId}: {patientId: number, recordId: number}) => 
+      patientService.deletePatientObservationRecord(patientId, recordId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['observationRecords'], exact:false })
     },
   })
 }

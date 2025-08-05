@@ -7,6 +7,7 @@ import type {
   PatientDataDto
 } from '../../infrastructure/dto/PatientDto'
 import { patientApi } from '../../infrastructure/api/patientApi'
+import type { ObservationRecord } from '../../domain/ObservationRecord'
 
 export class PatientService {
   private readonly basePath = '/patients'
@@ -1133,6 +1134,90 @@ export class PatientService {
       return PatientMapper.healthRecordToEntity(response)
     } catch (error) {
       throw new Error('Failed to add health record')
+    }
+  }
+
+  /**
+   * 환자 관찰 일지 조회
+   */
+  async getPatientObservationRecords(
+    patientId: number,
+    filters?: {
+      page?: number;
+      size?: number;
+      startDate?: Date;
+      endDate?: Date;
+    }
+  ): Promise<ObservationRecord[]> {
+    const params = {
+      page: filters?.page || 1,
+      size: filters?.size || 10,
+      fromDate: filters?.startDate?.toISOString(),
+      toDate: filters?.endDate?.toISOString(),
+    };
+
+    try {
+      const response = await patientApi.getPatientObservationRecords(
+        patientId,
+        params
+      );
+      return response.map((dto) =>
+        PatientMapper.observationRecordToEntity(dto)
+      );
+    } catch (error) {
+      throw new Error("Failed to get patient observation records");
+    }
+  }
+
+  /**
+   * 환자 관찰 일지 추가
+   */
+  async addPatientObservationRecord(
+    patientId: number,
+    data: ObservationRecord
+  ): Promise<ObservationRecord> {
+    try {
+      const response = await patientApi.addPatientObservationRecord(
+        patientId,
+        data
+      );
+      return PatientMapper.observationRecordToEntity(response);
+    } catch (error) {
+      throw new Error("Failed to add patient observation record");
+    }
+  }
+
+  /**
+   * 환자 관찰 일지 수정
+   */
+  async updatePatientObservationRecord(
+    patientId: number,
+    recordId: number,
+    data: ObservationRecord
+  ): Promise<ObservationRecord> {
+    try {
+      const response = await patientApi.updatePatientObservationRecord(
+        patientId,
+        recordId,
+        data
+      );
+      return PatientMapper.observationRecordToEntity(response);
+    } catch (error) {
+      throw new Error("Failed to update patient observation record");
+    }
+  }
+
+  /**
+   * 환자 관찰 일지 삭제
+   */
+  async deletePatientObservationRecord(
+    patientId: number,
+    recordId: number
+  ): Promise<void> {
+    try {
+      await patientApi.deletePatientObservationRecord(patientId, recordId);
+    } catch (error) {
+      throw new Error("Failed to delete patient observation record");
     }
   }
 

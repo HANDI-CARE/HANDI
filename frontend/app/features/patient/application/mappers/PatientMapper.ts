@@ -92,6 +92,22 @@ export class PatientMapper {
   }
 
   /**
+   * ObservationRecordResponseDto를 ObservationRecord로 변환
+   */
+  // TODO: kykint: 실제 로직으로 교체
+  static observationRecordToEntity(dto: ObservationRecord): ObservationRecord {
+    return { ...dto };
+  }
+
+  /**
+   * ObservationRecord를 ObservationRecordResponseDto로 변환
+   */
+  // TODO: kykint: 실제 로직으로 교체
+  static observationRecordToDto(entity: ObservationRecord): ObservationRecord {
+    return { ...entity };
+  }
+
+  /**
    * ConsultationScheduleResponseDto를 ConsultationSchedule로 변환
    */
   static scheduleToEntity(dto: ConsultationScheduleResponseDto): ConsultationSchedule {

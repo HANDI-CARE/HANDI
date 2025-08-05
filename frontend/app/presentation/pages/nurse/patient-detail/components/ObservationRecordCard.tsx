@@ -113,7 +113,7 @@ const ObservationRecordCard: React.FC<ObservationRecordCardProps> = ({
         {getIcon()}
         <div className="flex flex-1 flex-col min-w-0">
           <Text ellipsis={ellipsis}>{record.content}</Text>
-          <Text type="secondary">{record.timestamp}</Text>
+          <Text type="secondary">{record.date.toLocaleString()}</Text>
         </div>
       </div>
     </Card>

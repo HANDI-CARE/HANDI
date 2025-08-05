@@ -2,9 +2,11 @@ import {
   Card,
   Col,
   ConfigProvider,
+  Empty,
   Input,
   Modal,
   Row,
+  Skeleton,
   Space,
   Spin,
   Typography,
@@ -15,10 +17,10 @@ import { useParams } from "react-router";
 import type { ConsultationRecord } from "~/features/patient/domain/ConsultationRecord";
 import type { DocumentItem } from "~/features/patient/domain/DocumentItem";
 import type { MedicationItem } from "~/features/patient/domain/MedicationItem";
-import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
 import {
   usePatient,
   usePatientHealthRecords,
+  usePatientObservationRecords,
 } from "../../../../features/patient/application/hooks/usePatients";
 import { AppLayout } from "../../../components/templates/AppLayout";
 import ConsultationRecordCard from "./components/ConsultationRecordCard";
@@ -34,22 +36,27 @@ const { Title, Text, Link: TypographyLink } = Typography;
 const { TextArea } = Input;
 
 export default function PatientDetail() {
-  const { id } = useParams();
+  const { patientId: patientIdStr } = useParams();
   const [memoText, setMemoText] = useState(
     "이빨이 약하시니 식사에 조심해야 함"
   );
+
+  if (patientIdStr === undefined) {
+    throw new Error("patientId is undefined");
+  }
+  const patientId = parseInt(patientIdStr);
 
   // 훅을 사용하여 환자 정보와 건강 기록 가져오기
   const {
     data: patient,
     isLoading: patientLoading,
     error: patientError,
-  } = usePatient(id || "");
+  } = usePatient(patientId.toString());
   const {
     data: healthRecords = [],
     isLoading: recordsLoading,
     error: recordsError,
-  } = usePatientHealthRecords(id || "", 10);
+  } = usePatientHealthRecords(patientId.toString(), 10);
 
   // 최신 순으로 정렬
   const sortedHealthRecords = [...healthRecords].reverse();
@@ -61,30 +68,6 @@ export default function PatientDetail() {
     bloodSugar: record.bloodSugar,
     temperature: record.temperature,
   })) satisfies VitalSignRecord[];
-
-  // 샘플 데이터
-  const observationRecords: ObservationRecord[] = [
-    {
-      id: "1",
-      type: "normal",
-      content: "최근 입맛이 없어보이심. 알아둘 필요가 있는 내용.",
-      timestamp: "2025-07-06 12:00:00",
-    },
-    {
-      id: "2",
-      type: "warning",
-      content:
-        "기운이 없으시고 말 수가 줄어드셨음. 어느 정도 경각심을 가져야 하는 내용. 어쩌구...",
-      timestamp: "2025-07-06 12:00:00",
-    },
-    {
-      id: "3",
-      type: "danger",
-      content:
-        "손에 힘이 계속 풀리고 수저를 계속 떨어뜨리심(뇌경색 증상). 위험한 내용.",
-      timestamp: "2025-07-06 12:00:00",
-    },
-  ];
 
   const consultationRecords: ConsultationRecord[] = [
     {
@@ -145,24 +128,16 @@ export default function PatientDetail() {
       imageUrls: [],
     }));
 
+  // 환자 관찰 일지 관련
+  const { data: observationRecords, isLoading: observationRecordsLoading } =
+    usePatientObservationRecords(patientId);
+
   // 관찰 일지 더보기 모달
   const [isObservationRecordModalOpen, setIsObservationRecordModalOpen] =
     useState(false);
   const showObservationRecordModal = () => {
     setIsObservationRecordModalOpen(true);
   };
-
-  // 로딩 상태
-  if (patientLoading || recordsLoading) {
-    return (
-      <AppLayout>
-        <div className="text-center py-8">
-          <Spin size="large" />
-          <p className="mt-4 text-gray-500">환자 정보를 불러오는 중...</p>
-        </div>
-      </AppLayout>
-    );
-  }
 
   // 에러 상태
   if (patientError || recordsError) {
@@ -180,28 +155,24 @@ export default function PatientDetail() {
     );
   }
 
-  // 환자 정보가 없는 경우
-  if (!patient) {
-    return (
-      <AppLayout>
-        <div className="p-6">
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-            <p className="text-yellow-800 font-medium">
-              환자를 찾을 수 없습니다
-            </p>
-            <p className="text-yellow-600 text-sm">
-              요청하신 환자 정보를 찾을 수 없습니다.
-            </p>
-          </div>
-        </div>
-      </AppLayout>
-    );
-  }
-
   return (
     <AppLayout>
       <div className="flex flex-col p-6 gap-4">
-        <Title level={3}>{patient.name} 어르신</Title>
+        {patient ? (
+          <Title level={3}>{patient.name} 어르신</Title>
+        ) : (
+          <ConfigProvider
+            theme={{
+              components: {
+                Skeleton: {
+                  titleHeight: 24,
+                },
+              },
+            }}
+          >
+            <Skeleton active paragraph={false} title={{ width: "192px" }} />
+          </ConfigProvider>
+        )}
 
         {/* 건강 지표 섹션 */}
         <Row gutter={[16, 16]}>
@@ -255,42 +226,54 @@ export default function PatientDetail() {
         {/* 관찰 일지와 최근 진료 섹션 */}
         <Row gutter={[16, 16]}>
           <Col xs={24} lg={12}>
-            <Card
-              title="관찰 일지"
-              extra={
-                <TypographyLink onClick={showObservationRecordModal}>
-                  더보기
-                </TypographyLink>
-              }
-              className="h-full"
-            >
-              <Space
-                direction="vertical"
-                style={{ width: "100%" }}
-                size="middle"
+            <Spin spinning={observationRecordsLoading}>
+              <Card
+                title="관찰 일지"
+                extra={
+                  <TypographyLink onClick={showObservationRecordModal}>
+                    더보기
+                  </TypographyLink>
+                }
+                className="h-full"
+                styles={{
+                  body: {
+                    maxHeight: "min(25vh, 24rem)",
+                    overflowY: "scroll",
+                  },
+                }}
               >
-                {observationRecords.map((record) => (
-                  <ObservationRecordCard
-                    key={record.id}
-                    record={record}
-                    onClick={() => message.info("관찰 일지 상세보기")}
-                    ellipsis
-                  />
-                ))}
-              </Space>
-            </Card>
+                <Space direction="vertical" className="w-full" size="middle">
+                  {/* 관찰 일지가 비어있을 경우 비어있음을 표시 */}
+                  {!observationRecords?.length ? (
+                    <Empty description="작성된 관찰 일지가 없어요." />
+                  ) : (
+                    // 관찰 일지가 존재할 경우 표시
+                    observationRecords?.map((record) => (
+                      <ObservationRecordCard
+                        key={record.id}
+                        record={record}
+                        onClick={() => message.info("관찰 일지 상세보기")}
+                        ellipsis
+                      />
+                    ))
+                  )}
+                </Space>
+              </Card>
+            </Spin>
           </Col>
           <Col xs={24} lg={12}>
             <Card
               title="최근 진료"
               extra={<TypographyLink>더보기</TypographyLink>}
               className="h-full"
+              styles={{
+                body: {
+                  maxHeight: "min(25vh, 24rem)",
+                  overflowY: "scroll",
+                },
+              }}
             >
-              <Space
-                direction="vertical"
-                style={{ width: "100%" }}
-                size="middle"
-              >
+              <Space direction="vertical" className="w-full" size="middle">
                 {consultationRecords.map((record, index) => (
                   <ConsultationRecordCard
                     key={index}
@@ -352,7 +335,7 @@ export default function PatientDetail() {
           // destroyOnHidden={true}
           footer={null}
         >
-          <ObservationRecordHistory />
+          <ObservationRecordHistory patientId={patientId} />
         </Modal>
       </ConfigProvider>
     </AppLayout>
