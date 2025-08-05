@@ -23,7 +23,7 @@ import java.time.format.DateTimeFormatter;
 @RequestMapping("/api/v1/vital")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "VitalSigns API", description = "환자별 활력징후 API")
+@Tag(name = "VitalSigns", description = "환자별 활력징후 API")
 public class VitalSignsController {
 
     private final VitalSignsService vitalSignsService;

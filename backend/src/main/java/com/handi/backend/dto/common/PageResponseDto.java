@@ -68,4 +68,24 @@ public class PageResponseDto<T> {
                 new PageInfo(0, 0, 0, 0, true, true, false, false, true)
         );
     }
+
+    // Page와 변환된 List를 함께 사용하는 정적 메서드 추가
+    public static <T, R> PageResponseDto<R> from(Page<T> page, List<R> convertedContent) {
+        return new PageResponseDto<>(
+                true,
+                "목록 조회가 성공적으로 처리되었습니다.",
+                convertedContent,
+                PageInfo.from(page)
+        );
+    }
+
+    // 커스텀 메시지와 함께 Page와 변환된 List 사용
+    public static <T, R> PageResponseDto<R> from(String message, Page<T> page, List<R> convertedContent) {
+        return new PageResponseDto<>(
+                true,
+                message,
+                convertedContent,
+                PageInfo.from(page)
+        );
+    }
 }

@@ -19,13 +19,13 @@ import java.util.Map;
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Auth Controller" , description = "jwt 인증 API")
+@Tag(name = "Auth Controller", description = "jwt 인증 API")
 public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/refresh")
-    @Operation(summary = "Access Token 갱신" , description = "Refresh Token을 사용하여 새로운 Access Token 발급")
-    public ResponseEntity<Map<String, Object>> refreshToken(HttpServletRequest request, HttpServletResponse response){
+    @Operation(summary = "Access Token 갱신", description = "Refresh Token을 사용하여 새로운 Access Token 발급")
+    public ResponseEntity<Map<String, Object>> refreshToken(HttpServletRequest request, HttpServletResponse response) {
         Map<String, Object> result = new HashMap<>();
 
         try {
@@ -59,10 +59,10 @@ public class AuthController {
 
         try {
             // Request에서 userId 가져오기 (JWT 필터에서 설정된 값)
-            Integer userId = (Integer) request.getAttribute("userId");
+            Integer oauthUserId = (Integer) request.getAttribute("oauthUserId");
 
-            if (userId != null) {
-                authService.logout(userId, request, response);
+            if (oauthUserId != null) {
+                authService.logout(oauthUserId, request, response);
                 result.put("success", true);
                 result.put("message", "성공적으로 로그아웃되었습니다.");
             } else {

@@ -5,16 +5,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.*;
-import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalTime;
 
 @Schema(description = "소속기관 요청 DTO")
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@ToString
+@Data
 public class OrganizationRequestDto {
     @NotBlank(message = "기관명은 필수입니다.")
     @Size(min = 3, max = 25, message = "기관명은 3~25자여야 합니다.")

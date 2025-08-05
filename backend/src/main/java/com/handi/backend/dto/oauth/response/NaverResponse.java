@@ -1,5 +1,6 @@
 package com.handi.backend.dto.oauth.response;
 
+import com.handi.backend.enums.SocialProvider;
 import lombok.RequiredArgsConstructor;
 
 import java.util.Map;
@@ -9,8 +10,8 @@ public class NaverResponse implements OAuth2Response{
     private final Map<String, Object> attributes;
 
     @Override
-    public String getSocialProvider() {
-        return "naver";
+    public SocialProvider getSocialProvider() {
+        return SocialProvider.NAVER;
     }
 
     @Override
@@ -26,5 +27,15 @@ public class NaverResponse implements OAuth2Response{
     @Override
     public String getName() {
         return attributes.get("name").toString();
+    }
+
+    @Override
+    public String getPhoneNumber() {
+        return attributes.get("mobile").toString();
+    }
+
+    @Override
+    public String getProfileImageUrl() {
+        return attributes.get("profile_image").toString();
     }
 }

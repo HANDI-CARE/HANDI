@@ -3,7 +3,7 @@ package com.handi.backend.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.redis.core.RedisTemplate;
+import com.handi.backend.service.RedisService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +19,7 @@ import java.util.Map;
 @Tag(name = "Redis Health", description = "Redis connection health check API")
 public class RedisHealthController {
 
-    private final RedisTemplate<String, Object> redisTemplate;
+    private final RedisService redisService;
 
     @GetMapping("/health")
     @Operation(summary = "Redis Health Check", description = "Check Redis connection status")
@@ -27,21 +27,14 @@ public class RedisHealthController {
         Map<String, Object> response = new HashMap<>();
 
         try {
-            String testKey = "health-check";
-            String testValue = "test-" + System.currentTimeMillis();
-
-            redisTemplate.opsForValue().set(testKey, testValue);
-            String retrievedValue = (String) redisTemplate.opsForValue().get(testKey);
-            redisTemplate.delete(testKey);
-
-            if (testValue.equals(retrievedValue)) {
+            if (redisService.performHealthCheck()) {
                 response.put("status", "UP");
                 response.put("message", "Redis connection is healthy");
                 response.put("timestamp", System.currentTimeMillis());
                 return ResponseEntity.ok(response);
             } else {
                 response.put("status", "DOWN");
-                response.put("message", "Redis data integrity issue");
+                response.put("message", "Redis connection failed");
                 response.put("timestamp", System.currentTimeMillis());
                 return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(response);
             }
@@ -58,15 +51,14 @@ public class RedisHealthController {
     public ResponseEntity<Map<String, Object>> pingRedis() {
         Map<String, Object> response = new HashMap<>();
 
-        try {
-            String pong = redisTemplate.getConnectionFactory().getConnection().ping();
+        if (redisService.isRedisHealthy()) {
             response.put("status", "UP");
-            response.put("ping", pong);
+            response.put("ping", "PONG");
             response.put("timestamp", System.currentTimeMillis());
             return ResponseEntity.ok(response);
-        } catch (Exception e) {
+        } else {
             response.put("status", "DOWN");
-            response.put("error", e.getMessage());
+            response.put("error", "Redis ping failed");
             response.put("timestamp", System.currentTimeMillis());
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(response);
         }
