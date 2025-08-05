@@ -68,7 +68,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 serverUrl={LIVEKIT_URL}
                 audio={true}
                 video={true}
-                data-lk-theme="default"
               >
                 {children}
                 <Draggable nodeRef={miniVideoCallRef}>
