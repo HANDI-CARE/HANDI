@@ -2,8 +2,8 @@ package com.handi.backend.controller;
 
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
+import com.handi.backend.dto.document.library.DocumentResponseDto;
 import com.handi.backend.dto.document.library.DocumentUploadRequestDto;
-import com.handi.backend.entity.DocumentLibrary;
 import com.handi.backend.enums.SortDirection;
 import com.handi.backend.service.DocumentLibraryService;
 import com.handi.backend.util.PageableUtils;
@@ -32,34 +32,23 @@ public class DocumentLibraryController {
 
     @GetMapping("/{seniorId}")
     @Operation(summary = "환자별 문서 목록 조회", description = "특정 환자의 삭제되지 않은 모든 문서 조회")
-    public ResponseEntity<PageResponseDto<DocumentLibrary>> getDocumentsById(
+    public ResponseEntity<PageResponseDto<DocumentResponseDto>> getDocumentsById(
             @PathVariable Integer seniorId,
             @PageableDefault(sort = {"documentName"}) Pageable pageable,
-            @Parameter(description = "검색 키워드 (문서 제목에 포함된 문자열 검색)", example = "처방전")
-            @RequestParam(required = false)
-            String keyword,
-            @Parameter(description = "정렬 기준 필드 (documentName: 이름, uploadedAt: 생성일시)", example = "documentName")
-            @RequestParam(defaultValue = "documentName")
-            String sortBy,
-            @Parameter(description = "정렬 방향", example = "ASC")
-            @RequestParam(defaultValue = "ASC")
-            SortDirection sortDirection
+            @Parameter(description = "검색 키워드 (문서 제목에 포함된 문자열 검색)", example = "처방전") @RequestParam(required = false) String keyword,
+            @Parameter(description = "정렬 기준 필드 (documentName: 이름, uploadedAt: 생성일시)", example = "documentName") @RequestParam(defaultValue = "documentName") String sortBy,
+            @Parameter(description = "정렬 방향", example = "ASC") @RequestParam(defaultValue = "ASC") SortDirection sortDirection
     ) {
         log.info("전체 문서 목록 조회 요청 : seniorId = {}, pageable={}, keyword={}, sortBy={}, sortDirection={} ", seniorId, pageable, keyword, sortBy, sortDirection);
 
 
-        Page<DocumentLibrary> documentLibraryPage = documentLibraryService.getDocumentList(seniorId, keyword, PageableUtils.addSort(pageable,sortBy,sortDirection));
+        Page<DocumentResponseDto> documentLibraryPage = documentLibraryService.getDocumentList(seniorId, keyword, PageableUtils.addSort(pageable,sortBy,sortDirection));
 
         log.info("총 문서 수 {}", documentLibraryPage.getTotalElements());
 
         return ResponseEntity.ok().body(PageResponseDto.success(documentLibraryPage));
     }
 
-    @GetMapping("/test/{seniorId}")
-    public ResponseEntity<List<DocumentLibrary>> getTestDocumentsById(@PathVariable Integer seniorId) {
-        List<DocumentLibrary> documentLibraryList = documentLibraryService.getList(seniorId);
-        return ResponseEntity.ok().body(documentLibraryList);
-    }
 
     @DeleteMapping("/{id}")
     @Operation(summary = "특정 문서 삭제", description = "특정 문서 삭제 기능")
@@ -72,7 +61,7 @@ public class DocumentLibraryController {
 
     @PostMapping(consumes = "multipart/form-data", path = "/{seniorId}")
     @Operation(summary = "문서 업로드", description = "환자 문서 업로드 API")
-    public ResponseEntity<CommonResponseDto<DocumentLibrary>> uploadDocumentBySeniorId (
+    public ResponseEntity<CommonResponseDto<DocumentResponseDto>> uploadDocumentBySeniorId (
             @Parameter(description = "환자 ID", example = "1", required = true) @PathVariable Integer seniorId,
             @Parameter(description = "업로드할 파일", required = true) @ModelAttribute DocumentUploadRequestDto documentUploadRequestDto ) throws Exception {
 
@@ -82,7 +71,7 @@ public class DocumentLibraryController {
             return ResponseEntity.badRequest().body(CommonResponseDto.error("파일이 없습니다"));
         }
 
-        DocumentLibrary  document = documentLibraryService.uploadFileBySeniorId(seniorId, documentUploadRequestDto);
+        DocumentResponseDto document = documentLibraryService.uploadFileBySeniorId(seniorId, documentUploadRequestDto);
 
         return ResponseEntity.ok().body(CommonResponseDto.success("파일이 업로드 되었습니다.", document));
 
