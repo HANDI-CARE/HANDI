@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/v1/medication/schedules")
+@RequestMapping("api/v1/medicationSchedules")
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Medication Schedules API", description = "투약 스케줄 API")
@@ -36,7 +36,7 @@ public class MedicationSchedulesController {
         return ResponseEntity.ok().body(CommonResponseDto.success("투약 스케줄 조회 성공", medicationSchedule));
     }
 
-    @PutMapping("senior/{seniorId}")
+    @PostMapping("senior/{seniorId}")
     @Operation(summary = "특정 환자 투약 스케줄 생성", description = "특정 환자 투약 스케줄 생성 API")
     public ResponseEntity<CommonResponseDto<MedicationSchedulesResponseDto>> createMedicationSchedule(
             @PathVariable Integer seniorId,
@@ -49,7 +49,7 @@ public class MedicationSchedulesController {
         return ResponseEntity.ok().body(CommonResponseDto.success("투약 스케줄 생성 완료", medicationSchedule));
     }
 
-    @PostMapping("/{id}")
+    @PutMapping("/{id}")
     @Operation(summary = "특정 투약 스케줄 수정", description = "수정은 제목, 주의사항, 약품정보 만 가능하도록 구현")
     public ResponseEntity<CommonResponseDto<MedicationSchedulesResponseDto>> updateMedicationSchedule(
             @PathVariable Integer id,
