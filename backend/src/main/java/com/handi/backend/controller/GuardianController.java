@@ -86,7 +86,7 @@ public class GuardianController {
         return ResponseEntity.ok().body(PageResponseDto.success("가족 구성원이 성공적으로 조회되었습니다", familyMembers));
     }
 
-    @GetMapping("/{guardianId}/seniors")
+    @GetMapping("/seniors")
     @Operation(summary = "보호자 시니어 목록 조회", description = "보호자가 담당하고 있는 시니어 목록을 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공"),
