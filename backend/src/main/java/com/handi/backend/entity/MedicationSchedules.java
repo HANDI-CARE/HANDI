@@ -19,7 +19,6 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class MedicationSchedules {
     // PK
     @Id
@@ -29,7 +28,7 @@ public class MedicationSchedules {
     // 환자 PK
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "senior_id", nullable = false)
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "medicationSchedules"})
     private Seniors senior;
 
     // 약 이름
