@@ -72,20 +72,15 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
     // Provider별 응답 형식 변환
     private OAuth2Response getProviderResponse(String registrationId, Map<String, Object> attributes) {
-        switch (registrationId.toLowerCase()) {
-            case "google":
-                return new GoogleResponse(attributes);
-
-            case "naver":
+        return switch (registrationId.toLowerCase()) {
+            case "google" -> new GoogleResponse(attributes);
+            case "naver" -> {
                 Map<String, Object> response = (Map<String, Object>) attributes.get("response");
-                return new NaverResponse(response);
-
-            case "kakao":
-                return new KakaoResponse(attributes);
-
-            default:
-                return null;
-        }
+                yield new NaverResponse(response);
+            }
+            case "kakao" -> new KakaoResponse(attributes);
+            default -> null;
+        };
     }
 
     // Users 기반 로그인 처리 - email로 먼저 조회
