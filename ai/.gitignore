@@ -87,6 +87,3 @@ nul
 # Temporary files
 *.tmp
 *.temp
-
-/llm
-/banchan-toy
