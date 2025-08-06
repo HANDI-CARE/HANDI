@@ -66,7 +66,7 @@ public class Seniors {
 
     // 환자 메모
     @Schema(description = "기타 메모")
-//    @Lob
+    @Column(length= 10000)
     private String note;
 
     // 활성 상태 (퇴소 여부)
