@@ -91,8 +91,7 @@ public class SeniorSignificantController {
     @GetMapping("/recent")
     @Operation(summary = "최근 7일 위험 특이사항 조회", description = "현재 간호사 담당 환자의 특이사항 중 최근 7일의 특이사항 중 가장 위험한 1개의 특이사항을 조회한다.")
     public ResponseEntity<CommonResponseDto<List<significantRecentResponseDto>>> getRecentSeniorSignificant(HttpServletRequest request) {
-//        Integer userId = (Integer) request.getAttribute("userId");
-        Integer userId = 1;
+        Integer userId = (Integer) request.getAttribute("userId");
 
         if (userId == null) {
             log.warn("인증되지 않은 사용자");
