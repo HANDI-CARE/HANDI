@@ -13,6 +13,4 @@ public class TokenRequestDto {
     private String roomName;
 
     private String participantName;
-
-    private Integer meetingId;
 }
