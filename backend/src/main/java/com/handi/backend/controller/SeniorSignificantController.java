@@ -90,7 +90,7 @@ public class SeniorSignificantController {
 
     @GetMapping("/recent")
     @Operation(summary = "최근 7일 위험 특이사항 조회", description = "현재 간호사 담당 환자의 특이사항 중 최근 7일의 특이사항 중 가장 위험한 1개의 특이사항을 조회한다.")
-    public ResponseEntity<CommonResponseDto<List<SignificantResponseDto>>> getRecentSeniorSignificant(HttpServletRequest request) {
+    public ResponseEntity<CommonResponseDto<List<significantRecentResponseDto>>> getRecentSeniorSignificant(HttpServletRequest request) {
 //        Integer userId = (Integer) request.getAttribute("userId");
         Integer userId = 1;
 
@@ -101,7 +101,7 @@ public class SeniorSignificantController {
 
         log.info("자신 담당 환자의 최근 7일 중 위험 특이사항 1개씩 조회 : userId={}", userId);
 
-        List<SignificantResponseDto> recentSeniorSignificant = seniorSignificantService.getRecentSignificant(userId);
+        List<significantRecentResponseDto> recentSeniorSignificant = seniorSignificantService.getRecentSignificant(userId);
 
         return ResponseEntity.ok().body(CommonResponseDto.success("최근 환자별 특이사항 조회 완료", recentSeniorSignificant));
     }
