@@ -82,4 +82,8 @@ public interface MeetingMatchesRepository extends JpaRepository<MeetingMatches, 
      */
     @Query("SELECT COUNT(m) FROM MeetingMatches m WHERE m.employee = :employee AND m.status = :status")
     Long countByEmployeeAndStatus(@Param("employee") Users employee, @Param("status") String status);
+
+
+    MeetingMatches findTopBySeniorAndMeetingTypeOrderByMeetingTimeDesc(Seniors senior, String meetingType);
+
 }

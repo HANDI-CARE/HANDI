@@ -2,12 +2,10 @@ package com.handi.backend.service;
 
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.senior.significant.*;
-import com.handi.backend.entity.ObservationLogs;
-import com.handi.backend.entity.SeniorUserRelations;
-import com.handi.backend.entity.Seniors;
-import com.handi.backend.entity.Users;
+import com.handi.backend.entity.*;
 import com.handi.backend.enums.Role;
 import com.handi.backend.exception.NotFoundException;
+import com.handi.backend.repository.MeetingMatchesRepository;
 import com.handi.backend.repository.SeniorSignificantRepository;
 import com.handi.backend.repository.SeniorUserRelationsRepository;
 import com.handi.backend.repository.SeniorsRepository;
@@ -30,6 +28,7 @@ public class SeniorSignificantService {
     private final SeniorSignificantRepository seniorSignificantRepository;
     private final SeniorsRepository seniorsRepository;
     private final SeniorUserRelationsRepository seniorUserRelationsRepository;
+    private final MeetingMatchesRepository meetingMatchesRepository;
 
     public SignificantResponseDto createSeniorSignificant(Integer seniorId, CreateSeniorSignificantRequest createSeniorSignificantRequest) {
         // 환자 정보를 찾을 수 없는 경우
@@ -44,7 +43,8 @@ public class SeniorSignificantService {
             case "HIGH" -> 1;
             case "MEDIUM" -> 2;
             case "LOW" -> 3;
-            default -> throw new IllegalArgumentException("유효하지 않은 level 값입니다: " + createSeniorSignificantRequest.getLevel());
+            default ->
+                    throw new IllegalArgumentException("유효하지 않은 level 값입니다: " + createSeniorSignificantRequest.getLevel());
         };
         observationLogs.setLevel(levelCode);
         observationLogs.setIsDeleted(false);
@@ -93,7 +93,7 @@ public class SeniorSignificantService {
                 new NotFoundException("해당 특이 사항을 찾을 수 없습니다."));
 
         // 삭제되었는지 확인
-        if(observationLogs.getIsDeleted()) {
+        if (observationLogs.getIsDeleted()) {
             throw new NotFoundException("삭제된 특이사항 입니다.");
         }
 
@@ -106,7 +106,7 @@ public class SeniorSignificantService {
         };
         observationLogs.setLevel(levelCode);
 
-        if(significantUpdateDto.getContent() != null)  observationLogs.setContent(significantUpdateDto.getContent());
+        if (significantUpdateDto.getContent() != null) observationLogs.setContent(significantUpdateDto.getContent());
 
         ObservationLogs now = seniorSignificantRepository.save(observationLogs);
 
@@ -114,7 +114,7 @@ public class SeniorSignificantService {
         SignificantUpdateResponseDto result = new SignificantUpdateResponseDto();
         result.setSignificantId(now.getId());
 
-        String level = switch (now.getLevel()){
+        String level = switch (now.getLevel()) {
             case 1 -> "HIGH";
             case 2 -> "MEDIUM";
             case 3 -> "LOW";
@@ -139,7 +139,7 @@ public class SeniorSignificantService {
     public PageResponseDto<SignificantResponseDto> getList(Integer seniorId, Pageable pageable) {
         Page<ObservationLogs> page = seniorSignificantRepository.findBySeniorIdAndIsDeletedFalse(seniorId, pageable);
 
-        Seniors seniors = seniorsRepository.findById(seniorId).orElseThrow(() ->new NotFoundException("해당 환자가 존재하지 않습니다."));
+        Seniors seniors = seniorsRepository.findById(seniorId).orElseThrow(() -> new NotFoundException("해당 환자가 존재하지 않습니다."));
 
         Senior nowSenior = new Senior();
         nowSenior.setId(seniorId);
@@ -147,7 +147,6 @@ public class SeniorSignificantService {
         nowSenior.setGender(seniors.getGender());
         nowSenior.setNote(seniors.getNote());
         nowSenior.setAge(LocalDate.now().getYear() - seniors.getBirthDate().getYear() + 1);
-
 
 
         List<SignificantResponseDto> convertList = page.getContent().stream().map(significant -> {
@@ -199,10 +198,12 @@ public class SeniorSignificantService {
                 .orElse(null);
     }
 
-    public List<SignificantResponseDto> getRecentSignificant(Integer userId) {
+
+    // 7일 조회
+    public List<significantRecentResponseDto> getRecentSignificant(Integer userId) {
         List<Integer> seniorIds = seniorUserRelationsRepository.findSeniorIdsByUserId(userId);
 
-        if(seniorIds.isEmpty()){
+        if (seniorIds.isEmpty()) {
             log.info("사용자와 연결된 환자가 없습니다. : userId={}", userId);
             return new ArrayList<>();
         }
@@ -221,7 +222,7 @@ public class SeniorSignificantService {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-        List<SignificantResponseDto> result = new ArrayList<>();
+        List<significantRecentResponseDto> result = new ArrayList<>();
 
         for (ObservationLogs ss : observationLogs) {
             Seniors senior = ss.getSenior();
@@ -234,14 +235,18 @@ public class SeniorSignificantService {
             nowSenior.setNote(senior.getNote());
             nowSenior.setAge(LocalDate.now().getYear() - senior.getBirthDate().getYear() + 1);
 
+            MeetingMatches recentMatch = meetingMatchesRepository.findTopBySeniorAndMeetingTypeOrderByMeetingTimeDesc(senior, "withDoctor");
 
-            SignificantResponseDto dto = new SignificantResponseDto();
+            significantRecentResponseDto dto = new significantRecentResponseDto();
             dto.setSignificantId(ss.getId());
             dto.setSenior(nowSenior);
             dto.setContent(ss.getContent());
             dto.setLevel(convertLevelToString(ss.getLevel()));
-            dto.setCreatedAt(ss.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+            dto.setCreatedAt(ss.getCreatedAt().format(formatter));
 
+            // 최근 의사 진료 시간
+            if (recentMatch != null) dto.setLastHospitalVisit(recentMatch.getMeetingTime().format(formatter));
+            else dto.setLastHospitalVisit(null);
 
             Users nurse = findRelatedUser(ss.getSenior(), Role.EMPLOYEE);
             Nurse nowNurse = new Nurse();

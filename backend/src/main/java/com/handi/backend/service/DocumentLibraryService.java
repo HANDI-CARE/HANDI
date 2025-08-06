@@ -1,5 +1,6 @@
 package com.handi.backend.service;
 
+import com.handi.backend.dto.ai.document.request.DocumentMaskRequest;
 import com.handi.backend.dto.document.library.DocumentResponseDto;
 import com.handi.backend.dto.document.library.DocumentUploadRequestDto;
 import com.handi.backend.dto.senior.significant.Senior;
@@ -26,6 +27,7 @@ public class DocumentLibraryService {
     private final SeniorsRepository seniorsRepository;
     private final DocumentLibraryRepository documentLibraryRepository;
     private final MinioUtil minioUtil;
+    private final FastApiService fastApiService;
 
     public Page<DocumentResponseDto> getDocumentList(Integer seniorId, String keyword, Pageable pageable) {
         Seniors senior = seniorsRepository.findById(seniorId)
@@ -79,15 +81,26 @@ public class DocumentLibraryService {
 
         DocumentLibrary documentLibrary = new DocumentLibrary();
 
-        String url = minioUtil.generateFileUrl(minioUtil.uploadFile(seniorId, documentUploadRequestDto.getFile()));
-
         documentLibrary.setSenior(senior);
         documentLibrary.setDocumentName(documentUploadRequestDto.getFileName());
-        documentLibrary.setOriginalPhotoPaths(url);
+        documentLibrary.setOriginalPhotoPaths(null);
         documentLibrary.setUploadedAt(LocalDateTime.now());
         documentLibrary.setIsDeleted(false);
 
-        documentLibraryRepository.save(documentLibrary);
+        DocumentLibrary doc = documentLibraryRepository.save(documentLibrary);
+
+
+        DocumentMaskRequest documentMaskRequest = new DocumentMaskRequest();
+        documentMaskRequest.setFile(documentUploadRequestDto.getFile());
+        documentMaskRequest.setWord_boxes(documentMaskRequest.getWord_boxes());
+
+        // 마스킹 된 파일 형태로 던져주기
+//        MultipartFile maskingFile = fastApiService.documentMask(documentMaskRequest);
+
+//        String url = minioUtil.generateFileUrl(minioUtil.uploadFile(seniorId, doc.getId(), maskingFile));
+//        doc.setOriginalPhotoPaths(url);
+//        documentLibraryRepository.save(doc);
+
 
         Senior seniorDto = new Senior();
         seniorDto.setId(seniorId);
