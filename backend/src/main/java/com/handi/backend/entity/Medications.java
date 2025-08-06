@@ -2,6 +2,7 @@ package com.handi.backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.handi.backend.enums.MedicationTime;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -43,6 +44,7 @@ public class Medications {
     private MedicationTime medicationSchedule;
 
     // 약 복용 날짜
+    @Schema(description = "약 복용 일자")
     @Column(name = "medication_date")
     private LocalDate medicationDate;
 }

@@ -84,12 +84,12 @@ public class Users implements UserDetails {
     private String fcmToken;
 
     // 생성일자
-    @Schema(description = "생성일자")
+    @Schema(description = "생성 시각")
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
     // 수정일자
-    @Schema(description = "수정일자")
+    @Schema(description = "수정 시각")
     @LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;

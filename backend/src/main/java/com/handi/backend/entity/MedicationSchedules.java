@@ -2,6 +2,7 @@ package com.handi.backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.handi.backend.util.StringArrayConverter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -36,10 +37,12 @@ public class MedicationSchedules {
     private String medicationName;
 
     // 투약 시작 날짜
+    @Schema(description = "투약 시작 일자")
     @Column(name = "medication_startdate")
     private LocalDate medicationStartdate;
 
     // 투약 종료 날짜
+    @Schema(description = "투약 종료 일자")
     @Column(name = "medication_enddate")
     private LocalDate medicationEnddate;
 

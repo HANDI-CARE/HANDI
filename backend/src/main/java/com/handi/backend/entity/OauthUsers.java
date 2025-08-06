@@ -49,7 +49,7 @@ public class OauthUsers {
     @Column(name = "profile_image_url", length = 2000)
     private String profileImageUrl;
 
-    @Schema(description = "생성일자")
+    @Schema(description = "생성 시각")
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     @CreationTimestamp

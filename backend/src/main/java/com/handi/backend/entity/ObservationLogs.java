@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
@@ -50,10 +51,17 @@ public class ObservationLogs {
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
+    // 수정 시각
+    @Schema(description = "수정 시각")
+    @LastModifiedDate
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    // 삭제 여부
     @Column(name = "is_deleted")
     @Schema(description = "삭제 여부", nullable = false)
     private Boolean isDeleted;
-    // 삭제 여부
+
 
     // 생성 시간 default
     // 처음 저장(INSERT)되기 직전에 호출되는 콜백 메서드
