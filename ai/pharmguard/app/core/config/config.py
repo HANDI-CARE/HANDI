@@ -21,27 +21,12 @@ DRUG_DETECTION_THRESHOLD = float(os.getenv("DRUG_DETECTION_THRESHOLD", 0.7))
 # 노인 위험 약물 관련 설정
 SENIOR_DANGER_THRESHOLD = float(os.getenv("SENIOR_DANGER_THRESHOLD", 0.9))
 
-# GMS API 설정
-GMS_KEY = os.getenv("GMS_KEY")
-GMS_API_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions"
 
 # 암호화 설정
 ENCRYPTION_KEY = os.getenv("ENCRYPTION_KEY")
 
-# Gemma 모델 설정
-GEMMA_REPO_ID = "MaziyarPanahi/gemma-3-1b-it-GGUF"
-GEMMA_MODEL_FILENAME = "gemma-3-1b-it.Q4_K_M.gguf"
-GEMMA_LOCAL_MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "model", "gemma-3-1b")
 
-# LLM 설정
-MAX_GPU_LAYERS = int(os.getenv("MAX_GPU_LAYERS", "-1"))
-CONTEXT_SIZE = int(os.getenv("CONTEXT_SIZE", "4096"))
-N_BATCH = int(os.getenv("N_BATCH", "512"))
-N_THREADS = int(os.getenv("N_THREADS", "8"))
 
-# LLM API 기본값
-MAX_TOKENS_DEFAULT = 512
-TEMPERATURE_DEFAULT = 0.7
 
 # 프로젝트 메타데이터
 PROJECT_NAME = "RAG 기반 이미지 약품 정보 요약 서비스"

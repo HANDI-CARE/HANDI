@@ -19,15 +19,12 @@ warnings.filterwarnings("ignore", category=UserWarning, module="transformers")
 from app.core.config.config import PROJECT_NAME, VERSION, DESCRIPTION
 from app.core.config.middleware.timing import RequestTimingMiddleware
 from app.services.chromadb_service import init_chromadb
-from app.services.llm_service import init_llm_models, cleanup_llm_models
 from app.services.senior_danger_service import get_korean_embedding_function
 from app.router.medicine_total_router import router as medicine_total_router
-from app.router.gemma_router import router as gemma_router
-from app.router.gms_router import router as gms_router
+from app.router.drug_detect_router import router as drug_detect_router
 from app.router.senior_danger_router import router as senior_danger_router
 from app.router.senior_danger_ingredient_router import router as senior_danger_ingredient_router
 from app.router.medicine_detail_router import router as medicine_detail_router
-from app.router.rabbitmq_router import router as rabbitmq_router
 from app.router.document_router import router as document_router
 
 # 로깅 설정
@@ -61,8 +58,6 @@ async def lifespan(app: FastAPI):
         # ChromaDB 연결
         init_chromadb()
         
-        # LLM 모델들 초기화
-        init_llm_models()
         
         # 한국어 임베딩 모델 미리 로드
         logger.info("한국어 임베딩 모델 로드 중...")
@@ -79,7 +74,7 @@ async def lifespan(app: FastAPI):
     yield
     
     # 정리 작업
-    cleanup_llm_models()
+    pass
     logger.info("🛑 통합 서비스 종료 - 리소스 정리 완료")
 
 # FastAPI 앱 생성
@@ -103,12 +98,11 @@ app.add_middleware(
 )
 
 # API 라우터 등록
+app.include_router(document_router, prefix="/api/v1/document", tags=["📄 Document OCR & NER"])
+app.include_router(drug_detect_router, prefix="/api/v1/drug", tags=["🔍 Drug Detection"])
 app.include_router(medicine_total_router, prefix="/api/v1/drug", tags=["💊 Medicine Total"])
-app.include_router(gemma_router, prefix="/api/v1/llm", tags=["🤖 Gemma LLM"])
-app.include_router(gms_router, prefix="/api/v1/llm", tags=["🌐 GMS LLM"])
 app.include_router(senior_danger_router, tags=["⚠️ Senior Danger Medicine"])
 app.include_router(senior_danger_ingredient_router, tags=["🧪 Senior Danger Ingredient"])
 app.include_router(medicine_detail_router, prefix="/api/v1/medicine-detail", tags=["💊 Medicine Detail Info"])
-app.include_router(rabbitmq_router, prefix="/api/v1/rabbitmq", tags=["🐰 RabbitMQ"])
-app.include_router(document_router, prefix="/api/v1/document", tags=["📄 Document OCR & NER"])
+
 

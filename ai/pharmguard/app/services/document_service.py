@@ -2,21 +2,14 @@
 문서 OCR 및 NER 처리 서비스
 """
 import os
-import json
-import uuid
-import time
-import base64
 import io
+import base64
 from typing import List, Tuple, Optional, Dict, Any
 from tempfile import NamedTemporaryFile
-from cryptography.fernet import Fernet
 from PIL import Image, ImageDraw
-from minio import Minio
-from minio.error import S3Error
 
 from app.services.ocr_service import perform_ocr_with_google_vision
 from app.schemas.document import WordBox, BoundingBox, DetectedEntity
-from app.core.config.config import ENCRYPTION_KEY
 
 # GLiNER 모델 관련
 try:
@@ -29,24 +22,6 @@ except ImportError:
     GLINER_AVAILABLE = False
     print("❌ GLiNER 라이브러리가 설치되지 않았습니다. 설치하려면: pip install gliner")
 
-# 암호화 설정
-if not ENCRYPTION_KEY:
-    ENCRYPTION_KEY = Fernet.generate_key()
-    import logging
-    logger = logging.getLogger(__name__)
-    logger.warning("ENCRYPTION_KEY가 설정되지 않아 임시 키를 생성했습니다. 운영환경에서는 반드시 환경변수로 설정하세요.")
-else:
-    ENCRYPTION_KEY = ENCRYPTION_KEY.encode() if isinstance(ENCRYPTION_KEY, str) else ENCRYPTION_KEY
-
-cipher_suite = Fernet(ENCRYPTION_KEY)
-
-# MinIO 클라이언트 설정
-minio_client = Minio(
-    "localhost:9000",
-    access_key="handi", 
-    secret_key="handi123",
-    secure=False
-)
 
 # GLiNER-ko 엔티티 라벨 한국어 매핑
 GLINER_LABEL_MAPPING = {
@@ -97,124 +72,7 @@ class DocumentProcessingService:
         except Exception as e:
             raise Exception(f"GLiNER-ko 모델 로드 실패: {e}")
     
-    # 암호화/복호화 메서드들
-    def encrypt_file_url(self, file_url: str, expiry_hours: int = 24) -> str:
-        """파일 URL을 암호화하고 만료시간을 추가하여 안전한 토큰 생성"""
-        try:
-            expiry_timestamp = int(time.time()) + (expiry_hours * 3600)
-            payload = {
-                "url": file_url,
-                "expires": expiry_timestamp
-            }
-            payload_json = json.dumps(payload)
-            encrypted_data = cipher_suite.encrypt(payload_json.encode())
-            encrypted_token = base64.urlsafe_b64encode(encrypted_data).decode()
-            return encrypted_token
-        except Exception as e:
-            raise Exception(f"URL 암호화 실패: {str(e)}")
     
-    def decrypt_file_url(self, encrypted_token: str) -> str:
-        """암호화된 토큰을 복호화하여 원본 파일 URL 반환"""
-        try:
-            encrypted_data = base64.urlsafe_b64decode(encrypted_token.encode())
-            decrypted_data = cipher_suite.decrypt(encrypted_data)
-            payload = json.loads(decrypted_data.decode())
-            
-            current_timestamp = int(time.time())
-            if current_timestamp > payload["expires"]:
-                raise Exception("토큰이 만료되었습니다")
-            
-            return payload["url"]
-        except Exception as e:
-            raise Exception(f"URL 복호화 실패: {str(e)}")
-    
-    # MinIO 관련 메서드들
-    def upload_image_to_tmp_bucket(self, image_data: bytes, filename: str = None) -> str:
-        """이미지를 tmp-document 버킷에 업로드하고 암호화된 URL 반환"""
-        try:
-            if filename is None:
-                filename = f"{uuid.uuid4()}.jpg"
-            
-            image_stream = io.BytesIO(image_data)
-            image_size = len(image_data)
-            
-            minio_client.put_object(
-                "tmp-document",
-                filename, 
-                image_stream,
-                image_size,
-                content_type="image/jpeg"
-            )
-            
-            original_url = f"http://localhost:9000/tmp-document/{filename}"
-            encrypted_url = self.encrypt_file_url(original_url, 24)
-            return encrypted_url
-        except S3Error as e:
-            raise Exception(f"MinIO 임시 업로드 실패: {str(e)}")
-    
-    def upload_image_to_masked_bucket(self, image_data: bytes, filename: str = None) -> str:
-        """이미지를 masked-document 버킷에 업로드하고 URL 반환"""
-        try:
-            if filename is None:
-                filename = f"masked_{uuid.uuid4()}.jpg"
-            
-            image_stream = io.BytesIO(image_data)
-            image_size = len(image_data)
-            
-            minio_client.put_object(
-                "masked-document",
-                filename,
-                image_stream, 
-                image_size,
-                content_type="image/jpeg"
-            )
-            
-            file_url = f"http://localhost:9000/masked-document/{filename}"
-            return file_url
-        except S3Error as e:
-            raise Exception(f"MinIO 마스킹 업로드 실패: {str(e)}")
-    
-    def download_image_from_minio(self, file_url_or_token: str) -> bytes:
-        """MinIO URL 또는 암호화된 토큰에서 이미지 다운로드"""
-        try:
-            if file_url_or_token.startswith("http"):
-                file_url = file_url_or_token
-            else:
-                file_url = self.decrypt_file_url(file_url_or_token)
-            
-            if "/tmp-document/" in file_url:
-                bucket_name = "tmp-document"
-                object_name = file_url.split("/tmp-document/")[-1]
-            elif "/masked-document/" in file_url:
-                bucket_name = "masked-document"
-                object_name = file_url.split("/masked-document/")[-1]
-            else:
-                bucket_name = "fastapi"
-                object_name = file_url.split("/fastapi/")[-1]
-            
-            response = minio_client.get_object(bucket_name, object_name)
-            image_data = response.read()
-            response.close()
-            response.release_conn()
-            
-            return image_data
-        except S3Error as e:
-            raise Exception(f"MinIO 다운로드 실패: {str(e)}")
-    
-    def delete_image_from_tmp_bucket(self, file_url_or_token: str):
-        """tmp-document 버킷에서 이미지 삭제"""
-        try:
-            if file_url_or_token.startswith("http"):
-                file_url = file_url_or_token
-            else:
-                file_url = self.decrypt_file_url(file_url_or_token)
-            
-            object_name = file_url.split("/tmp-document/")[-1]
-            minio_client.remove_object("tmp-document", object_name)
-        except Exception as e:
-            import logging
-            logger = logging.getLogger(__name__)
-            logger.debug(f"MinIO 임시 파일 삭제 실패: {str(e)}")
     
     # OCR 및 NER 처리 메서드들
     def extract_text_with_bboxes_from_image(self, image_path: str) -> Tuple[str, List[Dict]]:
@@ -357,7 +215,7 @@ class DocumentProcessingService:
         
         return None
     
-    def process_document_detection_all(self, file_data: bytes) -> Tuple[str, List[WordBox]]:
+    def process_document_detection_all(self, file_data: bytes) -> List[WordBox]:
         """전체 word_boxes를 반환하되, entity에 속하는 데이터는 entity 속성 추가"""
         with NamedTemporaryFile(delete=False, suffix=".jpg") as tmp:
             tmp.write(file_data)
@@ -401,15 +259,13 @@ class DocumentProcessingService:
                 
                 enriched_word_boxes.append(word_box_obj)
             
-            encrypted_file_token = self.upload_image_to_tmp_bucket(file_data)
-            
-            return encrypted_file_token, enriched_word_boxes
+            return enriched_word_boxes
         
         finally:
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
     
-    def process_document_detection_entities(self, file_data: bytes) -> Tuple[str, List[WordBox]]:
+    def process_document_detection_entities(self, file_data: bytes) -> List[WordBox]:
         """entity에 속하는 word_boxes 데이터만 반환"""
         with NamedTemporaryFile(delete=False, suffix=".jpg") as tmp:
             tmp.write(file_data)
@@ -446,18 +302,15 @@ class DocumentProcessingService:
                     )
                     entity_word_boxes.append(word_box_obj)
             
-            encrypted_file_token = self.upload_image_to_tmp_bucket(file_data)
-            
-            return encrypted_file_token, entity_word_boxes
+            return entity_word_boxes
         
         finally:
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
     
-    def process_document_masking(self, file_url: str, word_boxes: List[WordBox]) -> str:
-        """이미지 마스킹 처리"""
-        image_data = self.download_image_from_minio(file_url)
-        image = Image.open(io.BytesIO(image_data))
+    def process_document_masking(self, file_data: bytes, word_boxes: List[WordBox]) -> bytes:
+        """이미지 마스킹 처리 (파일 데이터 직접 처리)"""
+        image = Image.open(io.BytesIO(file_data))
         
         if image.mode != 'RGB':
             image = image.convert('RGB')
@@ -498,13 +351,7 @@ class DocumentProcessingService:
         image.save(img_buffer, format='JPEG', quality=95)
         img_buffer.seek(0)
         
-        masked_image_data = img_buffer.getvalue()
-        masked_filename = f"masked_{uuid.uuid4()}.jpg"
-        masked_file_url = self.upload_image_to_masked_bucket(masked_image_data, masked_filename)
-        
-        self.delete_image_from_tmp_bucket(file_url)
-        
-        return masked_file_url
+        return img_buffer.getvalue()
 
 # 싱글톤 인스턴스
 document_service = DocumentProcessingService()
