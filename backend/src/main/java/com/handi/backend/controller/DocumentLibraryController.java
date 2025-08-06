@@ -75,7 +75,7 @@ public class DocumentLibraryController {
         return ResponseEntity.ok().body(CommonResponseDto.success("문서 삭제 성공", null));
     }
 
-    @PostMapping(consumes = "multipart/form-data", path = "/{seniorId}")
+    @PostMapping(consumes = "multipart/form-data", path = "seniors/{seniorId}")
     @Operation(summary = "문서 업로드", description = "환자 문서 업로드 API")
     public ResponseEntity<CommonResponseDto<DocumentResponseDto>> uploadDocumentBySeniorId (
             @Parameter(description = "환자 ID", example = "1", required = true) @PathVariable Integer seniorId,
