@@ -99,6 +99,9 @@ public class MinioUtil {
         return String.format("senior_%d/documents_%d/%s_%s", seniorId, documentId, timestamp, originalFileName);
     }
 
+
+    // ---------------------------------------------------------------------------------------------------------
+
     // 처방전 파일 업로드
     public String uploadMedicationFile(Integer seniorId, Integer medicationId, MultipartFile file) throws Exception {
         try{
@@ -133,7 +136,7 @@ public class MinioUtil {
         // 현재 시간을 문자열로 변환 (파일명 중복 방지)
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
 
-        // 경로 생성: senior_1/20250801_143025_검사결과.pdf
+        // 경로 생성: senior_1/medication_1/20250801_143025_검사결과.pdf
         return String.format("senior_%d/medication_%d/%s_%s", seniorId, medicationId, timestamp, originalFileName);
     }
 

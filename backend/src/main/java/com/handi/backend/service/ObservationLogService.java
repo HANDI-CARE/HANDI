@@ -137,6 +137,47 @@ public class ObservationLogService {
         observationLogsRepository.save(observationLogs);
     }
 
+    public ObservationLogResponseDto getOne(Integer id) {
+        ObservationLogs observation = observationLogsRepository.findById(id).orElseThrow(() ->
+                new NotFoundException("해당 특이사항을 찾을 수 없습니다."));
+
+        Seniors seniors = seniorsRepository.findById(observation.getSenior().getId()).orElseThrow(
+                () ->new NotFoundException("해당 환자가 존재하지 않습니다."));
+
+        Senior nowSenior = new Senior();
+        nowSenior.setId(seniors.getId());
+        nowSenior.setName(seniors.getName());
+        nowSenior.setGender(seniors.getGender());
+        nowSenior.setNote(seniors.getNote());
+        nowSenior.setAge(LocalDate.now().getYear() - seniors.getBirthDate().getYear() + 1);
+
+        ObservationLogResponseDto dto = new ObservationLogResponseDto();
+        dto.setId(observation.getId());
+        dto.setSenior(nowSenior);
+        dto.setContent(observation.getContent());
+        dto.setLevel(convertLevelToString(observation.getLevel()));
+        dto.setCreatedAt(observation.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+
+
+        Users nurse = findRelatedUser(observation.getSenior(), Role.EMPLOYEE);
+        Nurse nowNurse = new Nurse();
+        nowNurse.setId(nurse.getId());
+        nowNurse.setName(nurse.getName());
+        nowNurse.setEmail(nurse.getEmail());
+        nowNurse.setPhoneNumber(nurse.getPhoneNumber());
+        dto.setNurse(nowNurse);
+
+        Users guardian = findRelatedUser(observation.getSenior(), Role.GUARDIAN);
+        Guardian nowGuardian = new Guardian();
+        nowGuardian.setId(guardian.getId());
+        nowGuardian.setName(guardian.getName());
+        nowGuardian.setEmail(guardian.getEmail());
+        nowGuardian.setPhoneNumber(guardian.getPhoneNumber());
+        dto.setGuardian(nowGuardian);
+
+        return dto;
+    }
+
 
     public PageResponseDto<ObservationLogResponseDto> getList(Integer seniorId, Pageable pageable) {
         Page<ObservationLogs> page = observationLogsRepository.findBySeniorIdAndIsDeletedFalse(seniorId, pageable);
@@ -271,5 +312,58 @@ public class ObservationLogService {
         }
 
         return result;
+    }
+
+    // startDate - endDate 조회
+    public PageResponseDto<ObservationLogResponseDto> getListByDate(Integer seniorId, String startDate, String endDate, Pageable pageable) {
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+
+        LocalDate start = LocalDate.parse(startDate, formatter);
+        LocalDate end = LocalDate.parse(endDate, formatter);
+
+        LocalDateTime startDateTime = start.atStartOfDay();
+        LocalDateTime endDateTime = end.atTime(23, 59, 59);
+
+        Page<ObservationLogs> page = observationLogsRepository.findBySeniorIdAndCreatedAtBetweenAndIsDeletedFalse(seniorId, startDateTime, endDateTime, pageable);
+
+        Seniors seniors = seniorsRepository.findById(seniorId).orElseThrow(
+                () -> new NotFoundException("해당 환자가 존재하지 않습니다."));
+
+        Senior nowSenior = new Senior();
+        nowSenior.setId(seniorId);
+        nowSenior.setName(seniors.getName());
+        nowSenior.setGender(seniors.getGender());
+        nowSenior.setNote(seniors.getNote());
+        nowSenior.setAge(LocalDate.now().getYear() - seniors.getBirthDate().getYear() + 1);
+
+        List<ObservationLogResponseDto> result = page.getContent().stream().map(observation -> {
+            ObservationLogResponseDto dto = new ObservationLogResponseDto();
+            dto.setId(observation.getId());
+            dto.setSenior(nowSenior);
+            dto.setContent(observation.getContent());
+            dto.setLevel(convertLevelToString(observation.getLevel()));
+            dto.setCreatedAt(observation.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+
+            Users nurse = findRelatedUser(observation.getSenior(), Role.EMPLOYEE);
+            Nurse nowNurse = new Nurse();
+            nowNurse.setId(nurse.getId());
+            nowNurse.setName(nurse.getName());
+            nowNurse.setEmail(nurse.getEmail());
+            nowNurse.setPhoneNumber(nurse.getPhoneNumber());
+            dto.setNurse(nowNurse);
+
+            Users guardian = findRelatedUser(observation.getSenior(), Role.GUARDIAN);
+            Guardian nowGuardian = new Guardian();
+            nowGuardian.setId(guardian.getId());
+            nowGuardian.setName(guardian.getName());
+            nowGuardian.setEmail(guardian.getEmail());
+            nowGuardian.setPhoneNumber(guardian.getPhoneNumber());
+            dto.setGuardian(nowGuardian);
+
+            return dto;
+        }).toList();
+
+        return PageResponseDto.from("특이사항 목록 조회 완료", page, result);
     }
 }

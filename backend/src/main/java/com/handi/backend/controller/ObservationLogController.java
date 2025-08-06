@@ -24,33 +24,63 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("/api/v1/observation-logs")
+@RequestMapping("/api/v1/observation-log")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Observation Log", description = "특이 사항")
+@Tag(name = "ObservationLog", description = "환자 특이사항 (관찰일지) API")
 public class ObservationLogController {
 
     private final ObservationLogService observationLogService;
 
-    // 생성
-    @PostMapping("/{seniorId}")
-    @Operation(summary = "특이 사항 생성", description = "당일 특이 사항 생성")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "생성 완료")})
-    public ResponseEntity<CommonResponseDto<ObservationLogResponseDto>> createObservationLog(
+    // 전체 특이사항 조회
+    @GetMapping("/seniors/{seniorId}")
+    @Operation(summary = "시니어의 특이사항 전체조회", description = "특정 환자의 모든 특이사항 조회")
+    public ResponseEntity<PageResponseDto<ObservationLogResponseDto>> getSeniorObservationLog(
             @PathVariable Integer seniorId,
-            @RequestBody ObservationLogCreateRequestDto observationLogCreateRequestDto) {
+            @PageableDefault(size = 10, page = 1) Pageable pageable,
+            @Parameter(description = "정렬 기준 필드 (createdAt: 생성일시)", example = "createdAt") @RequestParam(defaultValue = "createdAt") String sortBy,
+            @Parameter(description = "정렬 방향", example = "asc") @RequestParam(defaultValue = "asc") SortDirection sortDirection) {
 
-        log.info("특이 사항 생성 요청 {}", observationLogCreateRequestDto);
+        log.info("환자 특이사항 전체 목록 조회 요청: pageable={}, sortBy={}, sortDirection={}", pageable, sortBy, sortDirection);
 
-        ObservationLogResponseDto savedObservationLog = observationLogService.createOne(seniorId, observationLogCreateRequestDto);
+        PageResponseDto<ObservationLogResponseDto> response = observationLogService.getList(seniorId, PageableUtils.addSort(pageable, sortBy, sortDirection));
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("특이 사항이 생성되었습니다.", savedObservationLog));
+        return ResponseEntity.ok().body(response);
     }
 
+    // 생성
+    @PostMapping("/seniors/{seniorId}")
+    @Operation(summary = "시니어의 특이사항 생성", description = "시니어의 당일 특이 사항 생성")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "생성 완료")})
+    public ResponseEntity<CommonResponseDto<ObservationLogResponseDto>> createSeniorObservationLog(
+            @PathVariable Integer seniorId,
+            @RequestBody ObservationLogCreateRequestDto createSeniorObservationLogRequest) {
+
+        log.info("특이사항 생성 요청 {}", createSeniorObservationLogRequest);
+
+        ObservationLogResponseDto savedSeniorObservationLog = observationLogService.createOne(seniorId, createSeniorObservationLogRequest);
+
+        return ResponseEntity.ok().body(CommonResponseDto.success("특이사항이 생성되었습니다.", savedSeniorObservationLog));
+    }
+
+    // 조회
+    @GetMapping("/{id}")
+    @Operation(summary = "특이사항 조회", description = "특이 사항 조회")
+    public ResponseEntity<CommonResponseDto<ObservationLogResponseDto>> getSeniorObservationLog(
+            @PathVariable Integer id) {
+
+        log.info("특이사항 수정 요청. id={}", id);
+
+        ObservationLogResponseDto result = observationLogService.getOne(id);
+
+        return ResponseEntity.ok().body(CommonResponseDto.success("특이사항이 수정되었습니다.", result));
+    }
+
+
     // 수정
-    @PatchMapping("/{id}")
-    @Operation(summary = "특이 사항 수정", description = "특이 사항 수정")
-    public ResponseEntity<CommonResponseDto<ObservationLogUpdateResponseDto>> updateObservationLog(
+    @PutMapping("/{id}")
+    @Operation(summary = "특이사항 수정", description = "특이 사항 수정")
+    public ResponseEntity<CommonResponseDto<ObservationLogUpdateResponseDto>> updateSeniorObservationLog(
             @RequestBody ObservationLogUpdateRequestDto observationLogUpdateRequestDto,
             @PathVariable Integer id) {
 
@@ -66,6 +96,7 @@ public class ObservationLogController {
     @Operation(summary = "특이 사항 삭제", description = "특이 사항 삭제")
     public ResponseEntity<CommonResponseDto<ObservationLogs>> deleteObservationLog(
             @PathVariable Integer id) {
+
         log.info("특이 사항 삭제 요청. id={}", id);
 
         observationLogService.deleteOne(id);
@@ -73,20 +104,6 @@ public class ObservationLogController {
         return ResponseEntity.ok().body(CommonResponseDto.success("특이 사항이 삭제되었습니다.", null));
     }
 
-    @GetMapping("/{seniorId}")
-    @Operation(summary = "특이 사항 조회", description = "특정 환자의 모든 특이 사항 조회")
-    public ResponseEntity<PageResponseDto<ObservationLogResponseDto>> getObservationLog(
-            @PathVariable Integer seniorId,
-            @PageableDefault(size = 10, page = 1) Pageable pageable,
-            @Parameter(description = "정렬 기준 필드 (createdAt: 생성일시)", example = "createdAt") @RequestParam(defaultValue = "createdAt") String sortBy,
-            @Parameter(description = "정렬 방향", example = "asc") @RequestParam(defaultValue = "asc") SortDirection sortDirection) {
-
-        log.info("기관 환자 목록 조회 요청: pageable={}, sortBy={}, sortDirection={}", pageable, sortBy, sortDirection);
-
-        PageResponseDto<ObservationLogResponseDto> response = observationLogService.getList(seniorId, PageableUtils.addSort(pageable, sortBy, sortDirection));
-
-        return ResponseEntity.ok().body(response);
-    }
 
     @GetMapping("/recent")
     @Operation(summary = "최근 7일 위험 특이사항 조회", description = "현재 간호사 담당 환자의 특이사항 중 최근 7일의 특이사항 중 가장 위험한 1개의 특이사항을 조회한다.")
@@ -103,5 +120,24 @@ public class ObservationLogController {
         List<RecentObservationLogResponseDto> recentObservationLog = observationLogService.getRecentList(userId);
 
         return ResponseEntity.ok().body(CommonResponseDto.success("최근 환자별 특이 사항 조회 완료", recentObservationLog));
+    }
+
+
+    @GetMapping("/seniors/{seniorId}/range")
+    @Operation(summary = "특정 날짜 특이사항 조회", description = "date = yyyyMMdd 형식으로 기재")
+    public ResponseEntity<PageResponseDto<ObservationLogResponseDto>> getObservationLogByDate(
+            @PathVariable Integer seniorId,
+            @RequestParam String startDate,
+            @RequestParam String endDate,
+            @PageableDefault(size = 10, page = 1) Pageable pageable,
+            @Parameter(description = "정렬 기준 필드 (createdAt: 생성일시)", example = "createdAt") @RequestParam(defaultValue = "createdAt") String sortBy,
+            @Parameter(description = "정렬 방향", example = "asc") @RequestParam(defaultValue = "asc") SortDirection sortDirection) {
+
+        log.info("환자 특이사항 특정날짜 목록 조회 요청: pageable={}, sortBy={}, sortDirection={}", pageable, sortBy, sortDirection);
+
+        PageResponseDto<ObservationLogResponseDto> response = observationLogService.getListByDate(seniorId, startDate, endDate, PageableUtils.addSort(pageable, sortBy, sortDirection));
+
+        return ResponseEntity.ok().body(response);
+
     }
 }
