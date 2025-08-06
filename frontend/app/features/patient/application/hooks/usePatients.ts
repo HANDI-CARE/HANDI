@@ -1,9 +1,18 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { PatientService } from '../services/PatientService'
-import type { CreatePatientRequestDto, UpdatePatientRequestDto, CreateHealthRecordRequestDto } from '../../infrastructure/dto/PatientDto'
-import type { ObservationRecord } from '../../domain/ObservationRecord'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import type { ObservationRecord } from "../../domain/ObservationRecord";
+import type {
+  CreateHealthRecordRequestDto,
+  CreatePatientRequestDto,
+  UpdatePatientRequestDto,
+} from "../../infrastructure/dto/PatientDto";
+import { PatientService } from "../services/PatientService";
 
-const patientService = PatientService.getInstance()
+const patientService = PatientService.getInstance();
 
 /**
  * 대시보드용 환자 리스트 조회 훅 (쿠키 기반 사용자 식별)
@@ -74,19 +83,19 @@ export const useMedicationSchedule = (id: number) => {
  * 전체 환자 목록 조회 훅
  */
 export const usePatients = (filters?: {
-  nurseId?: string
-  page?: number
-  limit?: number
-  search?: string
+  nurseId?: string;
+  page?: number;
+  limit?: number;
+  search?: string;
 }) => {
   return useQuery({
-    queryKey: ['patients', filters],
+    queryKey: ["patients", filters],
     queryFn: () => patientService.getPatients(filters),
     enabled: true,
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분
-  })
-}
+  });
+};
 
 
 
@@ -108,177 +117,212 @@ export const usePatientsForGuardian = (guardianId?: string) => {
  */
 export const usePatient = (patientId: string) => {
   return useQuery({
-    queryKey: ['patient', patientId],
+    queryKey: ["patient", patientId],
     queryFn: () => patientService.getPatient(patientId),
     enabled: !!patientId,
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
-  })
-}
+  });
+};
 
 /**
  * 환자 생성 뮤테이션 훅
  */
 export const useCreatePatient = () => {
-  const queryClient = useQueryClient()
-  
+  const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: (patientData: CreatePatientRequestDto) => 
+    mutationFn: (patientData: CreatePatientRequestDto) =>
       patientService.createPatient(patientData),
     onSuccess: () => {
       // 환자 목록 쿼리 무효화하여 리패치 유도
-      queryClient.invalidateQueries({ queryKey: ['patients'] })
+      queryClient.invalidateQueries({ queryKey: ["patients"] });
     },
-  })
-}
+  });
+};
 
 /**
  * 환자 정보 업데이트 뮤테이션 훅
  */
 export const useUpdatePatient = () => {
-  const queryClient = useQueryClient()
-  
+  const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: ({ patientId, patientData }: {
-      patientId: string
-      patientData: UpdatePatientRequestDto
+    mutationFn: ({
+      patientId,
+      patientData,
+    }: {
+      patientId: string;
+      patientData: UpdatePatientRequestDto;
     }) => patientService.updatePatient(patientId, patientData),
     onSuccess: (updatedPatient) => {
       // 특정 환자 쿼리 업데이트
-      queryClient.setQueryData(['patient', updatedPatient.id], updatedPatient)
+      queryClient.setQueryData(["patient", updatedPatient.id], updatedPatient);
       // 환자 목록 쿼리 무효화
-      queryClient.invalidateQueries({ queryKey: ['patients'] })
+      queryClient.invalidateQueries({ queryKey: ["patients"] });
     },
-  })
-}
+  });
+};
 
 /**
  * 환자 삭제 뮤테이션 훅
  */
 export const useDeletePatient = () => {
-  const queryClient = useQueryClient()
-  
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: (patientId: string) => patientService.deletePatient(patientId),
     onSuccess: (_, patientId) => {
       // 캐시에서 삭제된 환자 제거
-      queryClient.removeQueries({ queryKey: ['patient', patientId] })
+      queryClient.removeQueries({ queryKey: ["patient", patientId] });
       // 환자 목록 쿼리 무효화
-      queryClient.invalidateQueries({ queryKey: ['patients'] })
+      queryClient.invalidateQueries({ queryKey: ["patients"] });
     },
-  })
-}
+  });
+};
 
 /**
  * 환자 검색 훅
  */
 export const useSearchPatients = (query: string, nurseId?: string) => {
   return useQuery({
-    queryKey: ['patients', 'search', query, nurseId],
+    queryKey: ["patients", "search", query, nurseId],
     queryFn: () => patientService.searchPatients(query, nurseId),
     enabled: query.length > 0,
     staleTime: 2 * 60 * 1000, // 2분
-  })
-}
+  });
+};
 
 /**
  * 환자 건강 기록 조회 훅
  */
 export const usePatientHealthRecords = (patientId: string, limit?: number) => {
   return useQuery({
-    queryKey: ['healthRecords', patientId, limit],
+    queryKey: ["healthRecords", patientId, limit],
     queryFn: () => patientService.getPatientHealthRecords(patientId, limit),
     enabled: !!patientId,
     staleTime: 3 * 60 * 1000, // 3분
-  })
-}
+  });
+};
 
 /**
  * 건강 기록 추가 뮤테이션 훅
  */
 export const useAddHealthRecord = () => {
-  const queryClient = useQueryClient()
-  
+  const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: (recordData: CreateHealthRecordRequestDto) => 
+    mutationFn: (recordData: CreateHealthRecordRequestDto) =>
       patientService.addHealthRecord(recordData),
     onSuccess: (newRecord) => {
       // 해당 환자의 건강 기록 쿼리 무효화
-      queryClient.invalidateQueries({ 
-        queryKey: ['healthRecords', newRecord.patientId] 
-      })
+      queryClient.invalidateQueries({
+        queryKey: ["healthRecords", newRecord.patientId],
+      });
     },
-  })
-}
+  });
+};
 
 /**
  * 환자 관찰 일지 조회 훅
  */
-export const usePatientObservationRecords = (patientId: number, filters?: {
-  page?: number
-  size?: number
-  startDate?: Date
-  endDate?: Date
+export const usePatientObservationRecord = (recordId: number) => {
+  return useQuery({
+    queryKey: ["observationRecords", recordId],
+    queryFn: () => patientService.getPatientObservationRecord(recordId),
+    enabled: !!recordId,
+    placeholderData: keepPreviousData,
+  });
+};
+
+/**
+ * 환자 관찰 일지 목록 조회 훅
+ */
+export const usePatientObservationRecords = (filters: {
+  page: number;
+  size: number;
+  startDate: Date;
+  endDate: Date;
 }) => {
   return useQuery({
-    queryKey: ['observationRecords', patientId, filters],
-    queryFn: () => patientService.getPatientObservationRecords(patientId, filters),
-    enabled: !!patientId,
-  })
-}
+    queryKey: ["observationRecords", filters],
+    queryFn: () => patientService.getPatientObservationRecords(filters),
+    enabled: !!filters,
+    placeholderData: keepPreviousData,
+  });
+};
 
 /**
  * 환자 관찰 일지 추가 뮤테이션 훅
  */
 export const useAddPatientObservationRecord = () => {
-  const queryClient = useQueryClient()
-  
+  const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: ({patientId, data}: {patientId: number, data: ObservationRecord}) => 
-      patientService.addPatientObservationRecord(patientId, data),
+    mutationFn: ({
+      patientId,
+      data,
+    }: {
+      patientId: number;
+      data: ObservationRecord;
+    }) => patientService.addPatientObservationRecord(patientId, data),
     onSuccess: (newRecord) => {
-      queryClient.invalidateQueries({ queryKey: ['observationRecords'], exact:false })
+      queryClient.invalidateQueries({
+        queryKey: ["observationRecords"],
+        exact: false,
+      });
     },
-  })
-}
+  });
+};
 
 /**
  * 환자 관찰 일지 수정 뮤테이션 훅
  */
 export const useUpdatePatientObservationRecord = () => {
-  const queryClient = useQueryClient()
-  
+  const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: ({patientId, recordId, data}: {patientId: number, recordId: number, data: ObservationRecord}) => 
-      patientService.updatePatientObservationRecord(patientId, recordId, data),
+    mutationFn: ({
+      recordId,
+      data,
+    }: {
+      recordId: number;
+      data: ObservationRecord;
+    }) => patientService.updatePatientObservationRecord(recordId, data),
     onSuccess: (updatedRecord) => {
-      queryClient.invalidateQueries({ queryKey: ['observationRecords'], exact:false })
+      queryClient.invalidateQueries({
+        queryKey: ["observationRecords"],
+        exact: false,
+      });
     },
-  })
-}
+  });
+};
 
 /**
  * 환자 관찰 일지 삭제 뮤테이션 훅
  */
 export const useDeletePatientObservationRecord = () => {
-  const queryClient = useQueryClient()
-  
+  const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: ({patientId, recordId}: {patientId: number, recordId: number}) => 
-      patientService.deletePatientObservationRecord(patientId, recordId),
+    mutationFn: ({ recordId }: { recordId: number }) =>
+      patientService.deletePatientObservationRecord(recordId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['observationRecords'], exact:false })
+      queryClient.invalidateQueries({
+        queryKey: ["observationRecords"],
+        exact: false,
+      });
     },
-  })
-}
+  });
+};
 
 /**
  * 환자 통계 조회 훅
  */
 export const usePatientStats = (nurseId?: string) => {
   return useQuery({
-    queryKey: ['patientStats', nurseId],
+    queryKey: ["patientStats", nurseId],
     queryFn: () => patientService.getPatientStats(nurseId),
     staleTime: 10 * 60 * 1000, // 10분
-  })
-} 
+  });
+};

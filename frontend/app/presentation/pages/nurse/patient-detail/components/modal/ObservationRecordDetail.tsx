@@ -13,7 +13,7 @@ import {
 } from "~/features/patient/application/hooks/usePatients";
 import type {
   ObservationRecord,
-  ObservationRecordType,
+  ObservationRecordLevel,
 } from "~/features/patient/domain/ObservationRecord";
 
 const { Text } = Typography;
@@ -22,7 +22,7 @@ const { TextArea } = Input;
 type Mode = "new" | "viewEdit";
 
 type RecordPreset = {
-  [key in ObservationRecordType]: {
+  [key in ObservationRecordLevel]: {
     text: string;
     color: string;
     icon: React.ReactNode;
@@ -30,17 +30,17 @@ type RecordPreset = {
 };
 
 const recordPreset: RecordPreset = {
-  normal: {
+  LOW: {
     text: "보통",
     color: blue[5],
     icon: <FileTextOutlined />,
   },
-  warning: {
+  MEDIUM: {
     text: "경고",
     color: orange[5],
     icon: <WarningOutlined />,
   },
-  danger: {
+  HIGH: {
     text: "위험",
     color: red[5],
     icon: <ExclamationCircleOutlined />,
@@ -66,12 +66,32 @@ export default function ObservationRecordDetail({
   const [mode, setMode] = useState(initialMode);
   const [isEditing, setIsEditing] = useState(mode === "new");
   const originalRecordRef = useRef<ObservationRecord>(undefined);
+  // 추가 모드일 경우 더미 데이터 설정.
   const [record, setRecord] = useState<ObservationRecord>(
     initialRecord ?? {
-      id: -1,
+      significantId: -1,
+      senior: {
+        id: -1,
+        name: "",
+        gender: "",
+        note: "",
+        age: -1,
+      },
       content: "",
-      date: new Date(),
-      type: "normal",
+      level: "LOW",
+      createdAt: new Date(),
+      nurse: {
+        id: -1,
+        name: "",
+        email: "",
+        phoneNumber: "",
+      },
+      guardian: {
+        id: -1,
+        name: "",
+        email: "",
+        phoneNumber: "",
+      },
     }
   );
 
@@ -112,8 +132,7 @@ export default function ObservationRecordDetail({
       });
     } else {
       await updateRecord({
-        patientId,
-        recordId: record.id,
+        recordId: record.significantId,
         data: record,
       });
     }
@@ -126,11 +145,11 @@ export default function ObservationRecordDetail({
     setMode("viewEdit");
   };
 
-  const handleTypeSelect = (selectedType: "normal" | "warning" | "danger") => {
+  const handleTypeSelect = (selectedType: ObservationRecordLevel) => {
     if (isEditing) {
       setRecord({
         ...record,
-        type: selectedType,
+        level: selectedType,
       });
     }
   };
@@ -145,16 +164,17 @@ export default function ObservationRecordDetail({
             <Text
               className="flex flex-1"
               strong
-            >{`마지막 저장: ${record.date.toLocaleString()}`}</Text>
+            >{`마지막 저장: ${record.createdAt.toLocaleString()}`}</Text>
             <div
               className={`px-2.5 py-0.5 rounded-md`}
               style={{
-                backgroundColor: recordPreset[record.type].color,
+                backgroundColor:
+                  recordPreset[record.level as ObservationRecordLevel].color,
               }}
             >
               <Text>
                 <span className="text-white">
-                  {recordPreset[record.type].text}
+                  {recordPreset[record.level as ObservationRecordLevel].text}
                 </span>
               </Text>
             </div>
@@ -187,22 +207,25 @@ export default function ObservationRecordDetail({
         {isEditing && (
           <div className="flex flex-row gap-2">
             <Radio.Group
-              value={record.type}
+              value={record.level}
               onChange={(e) => handleTypeSelect(e.target.value)}
               disabled={!isEditing}
               className="flex flex-row gap-2"
             >
-              {(["normal", "warning", "danger"] as const).map((type) => (
+              {(["LOW", "MEDIUM", "HIGH"] as const).map((type) => (
                 <Radio.Button key={type} value={type}>
                   <div className="flex flex-row gap-2 items-center">
                     <span
                       style={{
-                        color: recordPreset[type].color,
+                        color:
+                          recordPreset[type as ObservationRecordLevel].color,
                       }}
                     >
-                      {recordPreset[type].icon}
+                      {recordPreset[type as ObservationRecordLevel].icon}
                     </span>
-                    <Text>{recordPreset[type].text}</Text>
+                    <Text>
+                      {recordPreset[type as ObservationRecordLevel].text}
+                    </Text>
                   </div>
                 </Radio.Button>
               ))}

@@ -1,4 +1,4 @@
-// 복약 스케줄 DTO (API 응답)
+import type { ObservationRecordLevel } from "../../domain/ObservationRecord";
 export interface MedicationScheduleDto {
   id: number
   seniorId: number
@@ -103,6 +103,122 @@ export interface CreateHealthRecordRequestDto {
   blood_sugar: number
   temperature: number
   notes?: string
+}
+
+/**
+ * 관찰 일지 조회 응답 DTO
+ *
+ * 관찰 일지 목록 조회 응답 DTO에도 사용됨
+ */
+export interface GetObservationRecordResponseDto {
+  significantId: number;
+  senior: {
+    id: number;
+    name: string;
+    gender: string;
+    note: string;
+    age: number;
+  };
+  content: string;
+  level: string;
+  createdAt: string;
+  nurse: {
+    id: number;
+    name: string;
+    email: string;
+    phoneNumber: string;
+  };
+  guardian: {
+    id: number;
+    name: string;
+    email: string;
+    phoneNumber: string;
+  };
+}
+
+/**
+ * 관찰 일지 생성 요청 DTO
+ */
+export interface AddObservationRecordRequestDto {
+  content: string;
+  level: ObservationRecordLevel;
+}
+
+/**
+ *  관찰 일지 생성 응답 DTO
+ */
+export interface AddObservationRecordResponseDto {
+  significantId: number
+  senior: {
+    id: number
+    name: string
+    gender: string
+    note: string
+    age: number
+  }
+  content: string
+  level: string
+  createdAt: string
+  nurse: {
+    id: number
+    name: string
+    email: string
+    phoneNumber: string
+  }
+  guardian: {
+    id: number
+    name: string
+    email: string
+    phoneNumber: string
+  }
+}
+
+/**
+ * 관찰 일지 수정 요청 DTO
+ */
+export interface UpdateObservationRecordRequestDto {
+  content?: string;
+  level?: ObservationRecordLevel;
+}
+
+/**
+ * 관찰 일지 수정 응답 DTO
+ */
+export interface UpdateObservationRecordResponseDto {
+  significantId: number;
+  content: string;
+  level: string;
+}
+
+/**
+ * 관찰 일지 삭제 응답 DTO
+ */
+export interface DeleteObservationRecordResponseDto {
+  id: number;
+  senior: {
+    id: number;
+    organization: {
+      id: number;
+      name: string;
+      breakfastTime: string;
+      lunchTime: string;
+      dinnerTime: string;
+      sleepTime: string;
+    };
+    name: string;
+    birthDate: string;
+    gender: string;
+    admissionDate: string;
+    dischargeDate: string;
+    note: string;
+    isActive: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+  content: string;
+  level: number;
+  createdAt: string;
+  isDeleted: boolean;
 }
 
 // 상담 일정 DTO

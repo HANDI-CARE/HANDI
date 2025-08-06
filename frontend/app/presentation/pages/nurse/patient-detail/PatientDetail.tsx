@@ -17,6 +17,7 @@ import { useParams } from "react-router";
 import type { ConsultationRecord } from "~/features/patient/domain/ConsultationRecord";
 import type { DocumentItem } from "~/features/patient/domain/DocumentItem";
 import type { MedicationItem } from "~/features/patient/domain/MedicationItem";
+import { getThisWeekEnd, getThisWeekStart } from "~/shared/utils/weekUtils";
 import {
   usePatient,
   usePatientHealthRecords,
@@ -130,7 +131,12 @@ export default function PatientDetail() {
 
   // 환자 관찰 일지 관련
   const { data: observationRecords, isLoading: observationRecordsLoading } =
-    usePatientObservationRecords(patientId);
+    usePatientObservationRecords({
+      startDate: getThisWeekStart(),
+      endDate: getThisWeekEnd(),
+      page: 1,
+      size: 99999,
+    });
 
   // 관찰 일지 더보기 모달
   const [isObservationRecordModalOpen, setIsObservationRecordModalOpen] =
@@ -244,13 +250,13 @@ export default function PatientDetail() {
               >
                 <Space direction="vertical" className="w-full" size="middle">
                   {/* 관찰 일지가 비어있을 경우 비어있음을 표시 */}
-                  {!observationRecords?.length ? (
+                  {!observationRecords?.data?.length ? (
                     <Empty description="작성된 관찰 일지가 없어요." />
                   ) : (
                     // 관찰 일지가 존재할 경우 표시
-                    observationRecords?.map((record) => (
+                    observationRecords?.data?.map((record) => (
                       <ObservationRecordCard
-                        key={record.id}
+                        key={record.significantId}
                         record={record}
                         onClick={() => message.info("관찰 일지 상세보기")}
                         ellipsis

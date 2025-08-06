@@ -1,17 +1,26 @@
-import { httpClient } from '../../../../shared/infrastructure/api/httpClient'
-import type { ObservationRecord } from '../../domain/ObservationRecord'
-import type { 
-  PatientResponseDto,
-  CreatePatientRequestDto,
-  UpdatePatientRequestDto,
-  HealthRecordResponseDto,
-  CreateHealthRecordRequestDto,
+import type {
+  OffsetPaginatedRequestParams,
+  OffsetPaginatedResponseDto,
+} from "~/shared/infrastructure/api/dto";
+import { httpClient } from "../../../../shared/infrastructure/api/httpClient";
+import type {
+  AddObservationRecordRequestDto,
+  AddObservationRecordResponseDto,
   ConsultationScheduleResponseDto,
   CreateConsultationScheduleRequestDto,
   PaginatedResponseDto,
   PatientDataDto,
   PatientListDto,
-  MedicationScheduleDto
+  MedicationScheduleDto,
+  PatientResponseDto,
+  CreatePatientRequestDto,
+  UpdatePatientRequestDto,
+  HealthRecordResponseDto,
+  CreateHealthRecordRequestDto,
+  GetObservationRecordResponseDto,
+  UpdateObservationRecordRequestDto,
+  UpdateObservationRecordResponseDto,
+  DeleteObservationRecordResponseDto
 } from '../dto/PatientDto'
 
 interface ApiResponse<T> {
@@ -242,145 +251,70 @@ export const patientApi = {
   /**
    * 환자 관찰 일지 조회 API
    */
-  // TODO: kykint: 엔티티 대신 DTO로 교체, 페이지네이션 요청 및 응답 DTO 적용
-  async getPatientObservationRecords(patientId: number, params?: {
-    page?: number
-    size?: number
-    fromDate?: string
-    toDate?: string
-    sortDirection?: 'ASC' | 'DESC'
-  }): Promise<ObservationRecord[]> {   
-    
-    // 샘플 데이터
-    const mockRecords: ObservationRecord[] = [
-      {
-        id: 1,
-        content:
-          "환자 상태 양호. 혈압 120/80, 맥박 72회/분. 식사량 정상, 수면 패턴 안정적.",
-        date: new Date("2024-01-15 14:30:00"),
-        type: "normal",
-      },
-      {
-        id: 2,
-        content: "체온 37.8도로 약간 상승. 감기 증상 의심. 의사 상담 필요.",
-        date: new Date("2024-01-14 16:45:00"),
-        type: "warning",
-      },
-      {
-        id: 3,
-        content: "혈압 160/95로 급격히 상승. 두통 호소. 즉시 의료진 호출.",
-        date: new Date("2024-01-13 09:15:00"),
-        type: "danger",
-      },
-      {
-        id: 4,
-        content: "복용 약물 부작용 없음. 혈당 수치 정상 범위 유지.",
-        date: new Date("2024-01-12 11:20:00"),
-        type: "normal",
-      },
-      {
-        id: 5,
-        content: "야간 수면 중 호흡 곤란 증상. 산소포화도 92%로 저하.",
-        date: new Date("2024-01-11 23:30:00"),
-        type: "warning",
-      },
-      {
-        id: 6,
-        content: "복통 심화. 복부 압통 양성. 외과 상담 요청.",
-        date: new Date("2024-01-10 15:45:00"),
-        type: "danger",
-      },
-      {
-        id: 7,
-        content: "정기 검사 결과 양호. 모든 지표 정상 범위.",
-        date: new Date("2024-01-09 10:00:00"),
-        type: "normal",
-      },
-      {
-        id: 8,
-        content: "식욕 부진 지속. 영양사 상담 후 식단 조정.",
-        date: new Date("2024-01-08 13:20:00"),
-        type: "warning",
-      },
-      {
-        id: 9,
-        content:
-          "환자 상태 양호. 혈압 120/80, 맥박 72회/분. 식사량 정상, 수면 패턴 안정적.",
-        date: new Date("2024-01-15 14:30:00"),
-        type: "normal",
-      },
-      {
-        id: 10,
-        content: "체온 37.8도로 약간 상승. 감기 증상 의심. 의사 상담 필요.",
-        date: new Date("2024-01-14 16:45:00"),
-        type: "warning",
-      },
-      {
-        id: 11,
-        content: "혈압 160/95로 급격히 상승. 두통 호소. 즉시 의료진 호출.",
-        date: new Date("2024-01-13 09:15:00"),
-        type: "danger",
-      },
-      {
-        id: 12,
-        content: "복용 약물 부작용 없음. 혈당 수치 정상 범위 유지.",
-        date: new Date("2024-01-12 11:20:00"),
-        type: "normal",
-      },
-      {
-        id: 13,
-        content: "야간 수면 중 호흡 곤란 증상. 산소포화도 92%로 저하.",
-        date: new Date("2024-01-11 23:30:00"),
-        type: "warning",
-      },
-      {
-        id: 14,
-        content: "복통 심화. 복부 압통 양성. 외과 상담 요청.",
-        date: new Date("2024-01-10 15:45:00"),
-        type: "danger",
-      },
-      {
-        id: 15,
-        content: "정기 검사 결과 양호. 모든 지표 정상 범위.",
-        date: new Date("2024-01-09 10:00:00"),
-        type: "normal",
-      },
-      {
-        id: 16,
-        content: "식욕 부진 지속. 영양사 상담 후 식단 조정.",
-        date: new Date("2024-01-08 13:20:00"),
-        type: "warning",
-      },
-    ];
-
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return mockRecords;
+  async getPatientObservationRecord(
+    patientId: number
+  ): Promise<GetObservationRecordResponseDto> {
+    const response = await httpClient.get<GetObservationRecordResponseDto>(
+      `/significant/${patientId}`
+    );
+    return response.data;
   },
 
   /**
-   * 환자 관찰 일지 등록 API
+   * 환자 관찰 일지 목록 조회 API
    */
-  // TODO: kykint: 실제 API 호출로 변경
-  async addPatientObservationRecord(patientId: number, data: ObservationRecord): Promise<ObservationRecord> {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return data;
+  async getPatientObservationRecords(
+    params: {
+      startDate?: string;
+      endDate?: string;
+    },
+    paginationParams: OffsetPaginatedRequestParams
+  ): Promise<OffsetPaginatedResponseDto<GetObservationRecordResponseDto[]>> {
+    const response = await httpClient.get<
+      OffsetPaginatedResponseDto<GetObservationRecordResponseDto[]>
+    >(`/significant`, { params: { ...params, ...paginationParams } });
+    return response.data;
+  },
+
+  /**
+   * 환자 관찰 일지 생성 API
+   */
+  async addPatientObservationRecord(
+    patientId: number,
+    data: AddObservationRecordRequestDto
+  ): Promise<AddObservationRecordResponseDto> {
+    const response = await httpClient.post<AddObservationRecordResponseDto>(
+      `/significant/${patientId}`,
+      data
+    );
+    return response.data;
   },
 
   /**
    * 환자 관찰 일지 수정 API
    */
-  // TODO: kykint: 실제 API 호출로 변경
-  async updatePatientObservationRecord(patientId: number, recordId: number, data: ObservationRecord): Promise<ObservationRecord> {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return data;
+  async updatePatientObservationRecord(
+    recordId: number,
+    data: UpdateObservationRecordRequestDto
+  ): Promise<UpdateObservationRecordResponseDto> {
+    const response = await httpClient.patch<UpdateObservationRecordResponseDto>(
+      `/significant/${recordId}`,
+      data
+    );
+    return response.data;
   },
 
   /**
    * 환자 관찰 일지 삭제 API
    */
-  // TODO: kykint: 실제 API 호출로 변경
-  async deletePatientObservationRecord(patientId: number, recordId: number): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve, 500));
+  async deletePatientObservationRecord(
+    recordId: number
+  ): Promise<DeleteObservationRecordResponseDto> {
+    const response =
+      await httpClient.delete<DeleteObservationRecordResponseDto>(
+        `/significant/${recordId}`
+      );
+    return response.data;
   },
 
   // 상담 일정 관련 API

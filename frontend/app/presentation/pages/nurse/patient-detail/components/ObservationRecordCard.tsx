@@ -23,18 +23,18 @@ const ObservationRecordCard: React.FC<ObservationRecordCardProps> = ({
   ellipsis,
 }) => {
   const getCardStyles = () => {
-    switch (record.type) {
-      case "normal":
+    switch (record.level) {
+      case "LOW":
         return {
           backgroundColor: "white",
           border: `1px solid #f0f0f0`, // gray-4
         };
-      case "warning":
+      case "MEDIUM":
         return {
           backgroundColor: orange[0],
           border: `1px solid ${orange[3]}`,
         };
-      case "danger":
+      case "HIGH":
         return {
           backgroundColor: red[0],
           border: `1px solid ${red[3]}`,
@@ -53,12 +53,12 @@ const ObservationRecordCard: React.FC<ObservationRecordCardProps> = ({
   };
 
   const getIconStyles = () => {
-    switch (record.type) {
-      case "normal":
+    switch (record.level) {
+      case "LOW":
         return { color: gray[4] };
-      case "warning":
+      case "MEDIUM":
         return { color: orange[4] };
-      case "danger":
+      case "HIGH":
         return { color: red[4] };
       default:
         return { color: gray[4] };
@@ -66,22 +66,22 @@ const ObservationRecordCard: React.FC<ObservationRecordCardProps> = ({
   };
 
   const getIcon = () => {
-    switch (record.type) {
-      case "normal":
+    switch (record.level) {
+      case "LOW":
         return (
           <FileTextOutlined
             className={getIconClasses()}
             style={getIconStyles()}
           />
         );
-      case "warning":
+      case "MEDIUM":
         return (
           <WarningOutlined
             className={getIconClasses()}
             style={getIconStyles()}
           />
         );
-      case "danger":
+      case "HIGH":
         return (
           <ExclamationCircleOutlined
             className={getIconClasses()}
@@ -113,7 +113,7 @@ const ObservationRecordCard: React.FC<ObservationRecordCardProps> = ({
         {getIcon()}
         <div className="flex flex-1 flex-col min-w-0">
           <Text ellipsis={ellipsis}>{record.content}</Text>
-          <Text type="secondary">{record.date.toLocaleString()}</Text>
+          <Text type="secondary">{record.createdAt.toLocaleString()}</Text>
         </div>
       </div>
     </Card>

@@ -1,13 +1,14 @@
 import { PatientMapper } from '../mappers/PatientMapper'
 import type { Patient, HealthRecord, ConsultationSchedule, PatientData, PatientList, MedicationSchedule } from '../../domain/Patient'
 import type {
+  CreateHealthRecordRequestDto,
   CreatePatientRequestDto,
   UpdatePatientRequestDto,
-  CreateHealthRecordRequestDto,
   PatientDataDto
 } from '../../infrastructure/dto/PatientDto'
 import { patientApi } from '../../infrastructure/api/patientApi'
 import type { ObservationRecord } from '../../domain/ObservationRecord'
+import type { OffsetPaginated } from '~/shared/domain/pagination'
 
 export class PatientService {
   private readonly basePath = '/patients'
@@ -1140,30 +1141,50 @@ export class PatientService {
   /**
    * 환자 관찰 일지 조회
    */
-  async getPatientObservationRecords(
-    patientId: number,
-    filters?: {
-      page?: number;
-      size?: number;
-      startDate?: Date;
-      endDate?: Date;
+  async getPatientObservationRecord(
+    significantId: number
+  ): Promise<ObservationRecord> {
+    try {
+      const response = await patientApi.getPatientObservationRecord(
+        significantId
+      );
+      return PatientMapper.observationRecordDtoToEntity(response);
+    } catch (error) {
+      throw new Error("Failed to get patient observation record");
     }
-  ): Promise<ObservationRecord[]> {
+  }
+
+  /**
+   * 환자 관찰 일지 목록 조회
+   */
+  async getPatientObservationRecords(filters: {
+    page: number;
+    size: number;
+    startDate: Date;
+    endDate: Date;
+  }): Promise<OffsetPaginated<ObservationRecord[]>> {
     const params = {
-      page: filters?.page || 1,
-      size: filters?.size || 10,
-      fromDate: filters?.startDate?.toISOString(),
-      toDate: filters?.endDate?.toISOString(),
+      startDate: filters.startDate.toISOString(),
+      endDate: filters.endDate.toISOString(),
     };
 
     try {
       const response = await patientApi.getPatientObservationRecords(
-        patientId,
-        params
+        {
+          startDate: filters.startDate.toISOString(),
+          endDate: filters.endDate.toISOString(),
+        },
+        {
+          page: filters.page ?? 1,
+          size: filters.size ?? 10,
+        }
       );
-      return response.map((dto) =>
-        PatientMapper.observationRecordToEntity(dto)
-      );
+      return {
+        pageInfo: response.pageInfo,
+        data: response.result?.map((dto) =>
+          PatientMapper.observationRecordDtoToEntity(dto)
+        ) ?? [],
+      };
     } catch (error) {
       throw new Error("Failed to get patient observation records");
     }
@@ -1177,11 +1198,12 @@ export class PatientService {
     data: ObservationRecord
   ): Promise<ObservationRecord> {
     try {
+      const requestDto = PatientMapper.observationRecordToAddRequestDto(data);
       const response = await patientApi.addPatientObservationRecord(
         patientId,
-        data
+        requestDto
       );
-      return PatientMapper.observationRecordToEntity(response);
+      return PatientMapper.observationRecordDtoToEntity(response);
     } catch (error) {
       throw new Error("Failed to add patient observation record");
     }
@@ -1191,17 +1213,21 @@ export class PatientService {
    * 환자 관찰 일지 수정
    */
   async updatePatientObservationRecord(
-    patientId: number,
     recordId: number,
     data: ObservationRecord
   ): Promise<ObservationRecord> {
     try {
+      const requestDto =
+        PatientMapper.observationRecordToUpdateRequestDto(data);
       const response = await patientApi.updatePatientObservationRecord(
-        patientId,
         recordId,
-        data
+        requestDto
       );
-      return PatientMapper.observationRecordToEntity(response);
+      const updatedData = {
+        ...data,
+        content: response.content,
+      } satisfies ObservationRecord;
+      return updatedData;
     } catch (error) {
       throw new Error("Failed to update patient observation record");
     }
@@ -1210,12 +1236,9 @@ export class PatientService {
   /**
    * 환자 관찰 일지 삭제
    */
-  async deletePatientObservationRecord(
-    patientId: number,
-    recordId: number
-  ): Promise<void> {
+  async deletePatientObservationRecord(recordId: number): Promise<void> {
     try {
-      await patientApi.deletePatientObservationRecord(patientId, recordId);
+      await patientApi.deletePatientObservationRecord(recordId);
     } catch (error) {
       throw new Error("Failed to delete patient observation record");
     }
