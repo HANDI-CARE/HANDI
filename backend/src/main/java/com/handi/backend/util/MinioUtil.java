@@ -33,15 +33,15 @@ public class MinioUtil {
     private List<String> allowedExtensions;
 
 
-    // 파일 업로드
-    public String uploadFile(Integer seniorId, MultipartFile file) throws Exception {
+    // 문서 파일 업로드
+    public String uploadFile(Integer seniorId, Integer documentId, MultipartFile file) throws Exception {
         try{
             String fileName = file.getOriginalFilename();
             if (!isValidFileExtension(fileName)) {
                 throw new IllegalArgumentException("허용되지 않은 파일 확장자입니다. 허용 확장자: " + allowedExtensions);
             }
 
-            String filePath = generateFilePath(seniorId, fileName);
+            String filePath = generateFilePath(seniorId, documentId, fileName);
 
             log.info("MiniO로 파일 업로드 시작, filePath={}", filePath);
 
@@ -91,15 +91,15 @@ public class MinioUtil {
 
 
     // 저장할 고유한 파일 경로
-    private String generateFilePath(Integer seniorId, String originalFileName) {
+    private String generateFilePath(Integer seniorId, Integer documentId, String originalFileName) {
         // 현재 시간을 문자열로 변환 (파일명 중복 방지)
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
 
-        // 경로 생성: senior_1/20250801_143025_검사결과.pdf
-        return String.format("senior_%d/documents/%s_%s", seniorId, timestamp, originalFileName);
+        // 경로 생성: senior_1/documents_1/20250801_143025_검사결과.pdf
+        return String.format("senior_%d/documents_%d/%s_%s", seniorId, documentId, timestamp, originalFileName);
     }
 
-
+    // 처방전 파일 업로드
     public String uploadMedicationFile(Integer seniorId, Integer medicationId, MultipartFile file) throws Exception {
         try{
             String fileName = file.getOriginalFilename();
