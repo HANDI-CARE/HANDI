@@ -1,5 +1,7 @@
 package com.handi.backend.service;
 
+import com.handi.backend.dto.vital.signs.VitalSignsDto;
+import com.handi.backend.dto.vital.signs.VitalSignsRangeResponseDto;
 import com.handi.backend.dto.vital.signs.VitalSignsResponse;
 import com.handi.backend.dto.vital.signs.VitalSignsUpdateRequest;
 import com.handi.backend.entity.Seniors;
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -80,39 +83,35 @@ public class VitalSignsService {
     }
 
 
-    public VitalSignsResponse getVitalSignsByDate(Integer seniorId, LocalDate parsedDate){
+    public VitalSignsRangeResponseDto getVitalSignsByDate(Integer seniorId, LocalDate startDate, LocalDate endDate) {
 
         // 1. 시니어 존재 확인
         Seniors senior = seniorsRepository.findById(seniorId)
                 .orElseThrow(() -> new NotFoundException("환자를 찾을 수 없습니다"));
 
-        // 2. 특정 날짜의 활력징후 데이터 조회
-        VitalSigns existingVitalSigns = vitalSignsRepository
-                .findBySeniorIdAndMeasuredDate(seniorId, parsedDate);
-
-        if (existingVitalSigns != null) {
-            // 기존 데이터가 있는 경우
-            log.info("기존 활력징후 데이터 조회: seniorId={}, date={}", seniorId, parsedDate);
-        } else {
+        // 2. startDate-endDate 의 활력징후 데이터 조회
+        List<VitalSigns> list = vitalSignsRepository.findBySeniorAndMeasuredDateBetweenOrderByMeasuredDateDesc(senior, startDate, endDate);
+        if (list.isEmpty()) {
             throw new NotFoundException("해당 날짜 데이터가 없습니다.");
         }
 
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
-        VitalSignsResponse result = new VitalSignsResponse();
-        result.setId(existingVitalSigns.getId());
+        VitalSignsRangeResponseDto result = new VitalSignsRangeResponseDto();
         result.setSeniorId(senior.getId());
         result.setSeniorName(senior.getName());
-        result.setSystolic(existingVitalSigns.getSystolic());
-        result.setDiastolic(existingVitalSigns.getDiastolic());
-        result.setBloodGlucose(existingVitalSigns.getBloodGlucose());
-        result.setTemperature(existingVitalSigns.getTemperature());
-        result.setHeight(existingVitalSigns.getHeight());
-        result.setWeight(existingVitalSigns.getWeight());
-        result.setUpdateAt(LocalDateTime.now().format(formatter));
-
-
+        for (VitalSigns vitalSigns : list) {
+            VitalSignsDto dto = new VitalSignsDto();
+            dto.setId(vitalSigns.getId());
+            dto.setSystolic(vitalSigns.getSystolic());
+            dto.setDiastolic(vitalSigns.getDiastolic());
+            dto.setBloodGlucose(vitalSigns.getBloodGlucose());
+            dto.setTemperature(vitalSigns.getTemperature());
+            dto.setHeight(vitalSigns.getHeight());
+            dto.setWeight(vitalSigns.getWeight());
+            dto.setDate(vitalSigns.getMeasuredDate().format(formatter));
+            result.getSigns().add(dto);
+        }
         return result;
     }
 
