@@ -15,7 +15,7 @@ async def stt_langchain_endpoint(
     file: UploadFile = File(...),
     model: Optional[WhisperModelSize] = Form(WhisperModelSize.small)
 ):
-    """(LangChain Map-Reduce) Transcribes, summarizes, and returns results with timings."""
+    """(Stuff 우선, 실패시 Map-Reduce) Transcribes, summarizes, and returns results with timings."""
     
     start_time = datetime.datetime.now()
     
@@ -31,7 +31,18 @@ async def stt_langchain_endpoint(
             model_used=used_model
         )
     
-    summary_result, preprocessing_duration, llm_duration = await llm_service.summarize_with_langchain(full_text)
+    # 1. 먼저 Stuff 방식 시도
+    try:
+        summary_result, llm_duration = await llm_service.summarize_direct(full_text)
+        preprocessing_duration = 0.0
+        
+        # context_length_exceeded 에러 메시지 체크
+        if "context_length_exceeded" in summary_result or "입력 텍스트가 모델이 한 번에 처리하기에는 너무 깁니다" in summary_result:
+            raise Exception("Context length exceeded, fallback to Map-Reduce")
+            
+    except Exception:
+        # 2. Stuff 실패시 Map-Reduce로 폴백
+        summary_result, preprocessing_duration, llm_duration = await llm_service.summarize_with_langchain(full_text)
     
     total_time = (datetime.datetime.now() - start_time).total_seconds()
     log_api_timing("/api/v1/stt-langchain", total_time, stt=stt_duration, preprocessing=preprocessing_duration, llm=llm_duration)
@@ -52,7 +63,7 @@ async def stt_langchain_gms_endpoint(
     file: UploadFile = File(...),
     model: Optional[str] = Form("whisper-1")
 ):
-    """STT via GMS + LLM (LangChain Map-Reduce) - Transcribes via GMS, summarizes with Map-Reduce, and returns results with timings."""
+    """STT via GMS + LLM (Stuff 우선, 실패시 Map-Reduce) - Transcribes via GMS, summarizes and returns results with timings."""
     
     start_time = datetime.datetime.now()
     
@@ -104,8 +115,18 @@ async def stt_langchain_gms_endpoint(
             model_used=used_model
         )
     
-    # LLM Summarization with LangChain
-    summary_result, preprocessing_duration, llm_duration = await llm_service.summarize_with_langchain(full_text)
+    # 1. 먼저 Stuff 방식 시도
+    try:
+        summary_result, llm_duration = await llm_service.summarize_direct(full_text)
+        preprocessing_duration = 0.0
+        
+        # context_length_exceeded 에러 메시지 체크
+        if "context_length_exceeded" in summary_result or "입력 텍스트가 모델이 한 번에 처리하기에는 너무 깁니다" in summary_result:
+            raise Exception("Context length exceeded, fallback to Map-Reduce")
+            
+    except Exception:
+        # 2. Stuff 실패시 Map-Reduce로 폴백
+        summary_result, preprocessing_duration, llm_duration = await llm_service.summarize_with_langchain(full_text)
     
     total_time = (datetime.datetime.now() - start_time).total_seconds()
     log_api_timing("/api/v1/stt-langchain-gms", total_time, stt=stt_duration, preprocessing=preprocessing_duration, llm=llm_duration)
