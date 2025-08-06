@@ -267,7 +267,7 @@ export default function SocialLogin() {
             </Text>
             <br />
             <Text type="secondary" className="text-sm">
-              © 2024 Handi. 모든 권리 보유.
+              © 2025 Handi. 모든 권리 보유.
             </Text>
           </div>
         </div>
