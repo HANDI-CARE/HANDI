@@ -85,26 +85,6 @@ def calculate_dosage_similarity(drug_dosage: str, target_dosage: str) -> float:
     
     return ratio
 
-@router.get("/count", response_model=SeniorDangerCountResponse)
-async def get_senior_danger_medicine_count():
-    """고령자 위험 약물 컬렉션의 데이터 개수를 반환합니다."""
-    try:
-        collection = get_senior_danger_collection()  # 한국어 임베딩 모델 사용
-        count = collection.count()
-        
-        return SeniorDangerCountResponse(
-            status="success",
-            collection_name="senior_danger_medicine",
-            count=count
-        )
-    except Exception as e:
-        if "does not exist" in str(e):
-            return SeniorDangerCountResponse(
-                status="error", 
-                collection_name="senior_danger_medicine",
-                count=0
-            )
-        raise HTTPException(status_code=500, detail=f"데이터 개수 조회 실패: {str(e)}")
 
 @router.post("/medicine-search", response_model=SeniorDangerMedicineSearchResponse)  
 async def search_senior_danger_medicine(request: SeniorDangerMedicineSearchRequest):

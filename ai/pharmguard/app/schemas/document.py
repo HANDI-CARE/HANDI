@@ -27,12 +27,10 @@ class WordBox(BaseModel):
 
 class MaskingRequest(BaseModel):
     """마스킹 요청"""
-    file_url: str = Field(..., description="암호화된 파일 URL 토큰 또는 일반 URL")
     word_boxes: List[WordBox] = Field(..., description="마스킹할 단어 박스 목록")
 
 class DocumentDetectionResponse(BaseModel):
     """문서 탐지 응답"""
-    file_url: str = Field(..., description="암호화된 파일 URL 토큰 (24시간 유효)")
     word_boxes: List[WordBox] = Field(..., description="탐지된 단어 박스 목록")
 
 class MaskingResponse(BaseModel):

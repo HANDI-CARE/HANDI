@@ -3,6 +3,7 @@
 """
 import uvicorn
 import logging
+from app.main import app
 
 logger = logging.getLogger(__name__)
 

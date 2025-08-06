@@ -14,26 +14,6 @@ from app.schemas.senior_danger_ingredient import (
 
 router = APIRouter(prefix="/api/v1/senior-danger-ingredient", tags=["🧪 Senior Danger Ingredient"])
 
-@router.get("/count", response_model=SeniorDangerCountResponse)
-async def get_senior_danger_ingredient_count():
-    """고령자 위험 약물 성분 컬렉션의 데이터 개수를 반환합니다."""
-    try:
-        collection = get_senior_danger_ingredient_collection()
-        count = collection.count()
-        
-        return SeniorDangerCountResponse(
-            status="success",
-            collection_name="senior_danger_ingredient",
-            count=count
-        )
-    except Exception as e:
-        if "does not exist" in str(e):
-            return SeniorDangerCountResponse(
-                status="error", 
-                collection_name="senior_danger_ingredient",
-                count=0
-            )
-        raise HTTPException(status_code=500, detail=f"데이터 개수 조회 실패: {str(e)}")
 
 @router.post("/ingredient-search", response_model=SeniorDangerIngredientSearchResponse)  
 async def search_senior_danger_ingredient(request: SeniorDangerIngredientSearchRequest):

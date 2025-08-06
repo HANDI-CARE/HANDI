@@ -266,36 +266,3 @@ async def search_medicine_by_name_and_dosage(request: MedicineDetailSearchReques
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"검색 중 오류 발생: {str(e)}")
 
-@router.get("/count", response_model=CountResponse)
-async def get_medicine_detail_count():
-    """
-    medicine_detail_info 컬렉션의 전체 데이터 개수를 반환합니다.
-    
-    **기능:**
-    - 현재 ChromaDB medicine_detail_info 컬렉션에 저장된 총 문서 수 조회
-    - 데이터 적재 상태 확인용
-    
-    **응답 예시:**
-    ```json
-    {
-        "collection_name": "medicine_detail_info",
-        "total_count": 15823
-    }
-    ```
-    """
-    try:
-        # ChromaDB 컬렉션 가져오기
-        count_collection = get_collection_with_embedding(MEDICINE_DETAIL_COLLECTION_NAME)
-        
-        # 총 문서 개수 조회
-        total_count = count_collection.count()
-        
-        return CountResponse(
-            collection_name=MEDICINE_DETAIL_COLLECTION_NAME,
-            total_count=total_count
-        )
-        
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"데이터 개수 조회 중 오류 발생: {str(e)}")
