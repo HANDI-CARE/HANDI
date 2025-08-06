@@ -2,13 +2,10 @@ package com.handi.backend.service;
 
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.senior.significant.*;
-import com.handi.backend.entity.SeniorSignificant;
-import com.handi.backend.entity.SeniorUserRelations;
-import com.handi.backend.entity.Seniors;
-import com.handi.backend.entity.Users;
-import com.handi.backend.enums.Level;
+import com.handi.backend.entity.*;
 import com.handi.backend.enums.Role;
 import com.handi.backend.exception.NotFoundException;
+import com.handi.backend.repository.MeetingMatchesRepository;
 import com.handi.backend.repository.SeniorSignificantRepository;
 import com.handi.backend.repository.SeniorUserRelationsRepository;
 import com.handi.backend.repository.SeniorsRepository;
@@ -31,6 +28,7 @@ public class SeniorSignificantService {
     private final SeniorSignificantRepository seniorSignificantRepository;
     private final SeniorsRepository seniorsRepository;
     private final SeniorUserRelationsRepository seniorUserRelationsRepository;
+    private final MeetingMatchesRepository  meetingMatchesRepository;
 
     public SignificantResponseDto createSeniorSignificant(Integer seniorId, CreateSeniorSignificantRequest createSeniorSignificantRequest) {
         // 환자 정보를 찾을 수 없는 경우
@@ -200,7 +198,9 @@ public class SeniorSignificantService {
                 .orElse(null);
     }
 
-    public List<SignificantResponseDto> getRecentSignificant(Integer userId) {
+
+    // 7일 조회
+    public List<significantRecentResponseDto> getRecentSignificant(Integer userId) {
         List<Integer> seniorIds = seniorUserRelationsRepository.findSeniorIdsByUserId(userId);
 
         if(seniorIds.isEmpty()){
@@ -222,7 +222,7 @@ public class SeniorSignificantService {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-        List<SignificantResponseDto> result = new ArrayList<>();
+        List<significantRecentResponseDto> result = new ArrayList<>();
 
         for (SeniorSignificant ss : seniorSignificants) {
             Seniors senior = ss.getSenior();
@@ -235,14 +235,18 @@ public class SeniorSignificantService {
             nowSenior.setNote(senior.getNote());
             nowSenior.setAge(LocalDate.now().getYear() - senior.getBirthDate().getYear() + 1);
 
+            MeetingMatches recentMatch = meetingMatchesRepository.findTopBySeniorAndMeetingTypeOrderByMeetingTimeDesc(senior, "withDoctor");
 
-            SignificantResponseDto dto = new SignificantResponseDto();
+            significantRecentResponseDto dto = new significantRecentResponseDto();
             dto.setSignificantId(ss.getId());
             dto.setSenior(nowSenior);
             dto.setContent(ss.getContent());
             dto.setLevel(convertLevelToString(ss.getLevel()));
-            dto.setCreatedAt(ss.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+            dto.setCreatedAt(ss.getCreatedAt().format(formatter));
 
+            // 최근 의사 진료 시간
+            if(recentMatch != null) dto.setLastHospitalVisit(recentMatch.getMeetingTime().format(formatter));
+            else dto.setLastHospitalVisit(null);
 
             Users nurse = findRelatedUser(ss.getSenior(), Role.EMPLOYEE);
             Nurse nowNurse = new Nurse();
