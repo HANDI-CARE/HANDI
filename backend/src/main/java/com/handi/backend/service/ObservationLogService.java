@@ -137,6 +137,7 @@ public class ObservationLogService {
         observationLogsRepository.save(observationLogs);
     }
 
+
     public ObservationLogResponseDto getOne(Integer id) {
         ObservationLogs observation = observationLogsRepository.findById(id).orElseThrow(() ->
                 new NotFoundException("해당 특이사항을 찾을 수 없습니다."));

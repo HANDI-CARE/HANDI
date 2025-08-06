@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/v1/medicationSchedules")
+@RequestMapping("/api/v1/medicationSchedules")
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Medication Schedules API", description = "투약 스케줄 API")
@@ -30,7 +30,7 @@ public class MedicationSchedulesController {
 
     private final MedicationSchedulesService medicationSchedulesService;
 
-    @GetMapping("senior/{seniorId}")
+    @GetMapping("/senior/{seniorId}")
     @Operation(summary = "특정 환자 투약 스케줄 조회", description = "특정 환자 투약 스케줄 조회 API")
     public ResponseEntity<CommonResponseDto<List<MedicationSchedulesResponseDto>>> getMedicationSchedules(
             @PathVariable("seniorId") Integer seniorId) {
@@ -42,11 +42,11 @@ public class MedicationSchedulesController {
         return ResponseEntity.ok().body(CommonResponseDto.success("투약 스케줄 조회 성공", medicationSchedule));
     }
 
-    @PostMapping("senior/{seniorId}")
+    @PostMapping("/senior/{seniorId}")
     @Operation(summary = "특정 환자 투약 스케줄 생성", description = "특정 환자 투약 스케줄 생성 API")
     public ResponseEntity<CommonResponseDto<MedicationSchedulesResponseDto>> createMedicationSchedule(
             @PathVariable Integer seniorId,
-            @RequestBody CreateMedicationSchedulesRequestDto requestDto) {
+            @RequestBody CreateMedicationSchedulesRequestDto requestDto){
 
         log.info("투약 스케줄 생성 요청 : seniorId = {}", seniorId);
 
@@ -80,9 +80,9 @@ public class MedicationSchedulesController {
         return ResponseEntity.ok().body(CommonResponseDto.success("투약 스케줄 조회 완료", medicationSchedule));
     }
 
-    @GetMapping("seniors/{seniorId}/range")
+    @GetMapping("/seniors/{seniorId}/range")
     @Operation(summary = "특정 날짜 활력징후 조회", description = "date = yyyyMMdd 형식으로 기재")
-    public ResponseEntity<PageResponseDto<MedicationSchedulesResponseDto>> getMedicationSchedulesByDate(
+    public  ResponseEntity<PageResponseDto<MedicationSchedulesResponseDto>> getMedicationSchedulesByDate(
             @PathVariable Integer seniorId,
             @RequestParam String startDate,
             @RequestParam String endDate,
@@ -99,6 +99,8 @@ public class MedicationSchedulesController {
         return ResponseEntity.ok().body(response);
 
     }
+
+
 
 
 }
