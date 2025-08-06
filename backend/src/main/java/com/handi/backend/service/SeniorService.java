@@ -304,12 +304,13 @@ public class SeniorService {
 
     public SeniorMemoDto updateSeniorMemoById(Integer seniorId, SeniorMemoDto seniorMemoDto) {
         Seniors senior = seniorsRepository.findById(seniorId).orElseThrow(() -> new NotFoundException("해당 시니어를 찾을 수 없습니다."));
-
         senior.setNote(seniorMemoDto.getNote());
+        seniorsRepository.save(senior);
 
         SeniorMemoDto result = new SeniorMemoDto();
         result.setSeniorId(senior.getId());
         result.setNote(senior.getNote());
+
         return result;
     }
 
