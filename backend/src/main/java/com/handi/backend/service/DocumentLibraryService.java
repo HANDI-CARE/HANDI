@@ -10,25 +10,41 @@ import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.DocumentLibraryRepository;
 import com.handi.backend.repository.SeniorsRepository;
 import com.handi.backend.util.MinioUtil;
+import io.minio.GetPresignedObjectUrlArgs;
+import io.minio.MinioClient;
+import io.minio.errors.*;
+import io.minio.http.Method;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class DocumentLibraryService {
+
+    @Value("${minio.bucket}")
+    private String bucketName;
 
     private final SeniorsRepository seniorsRepository;
     private final DocumentLibraryRepository documentLibraryRepository;
     private final MinioUtil minioUtil;
     private final FastApiService fastApiService;
+    private final MinioClient minioClient;
 
+    // 전체 문서 조회
     public Page<DocumentResponseDto> getDocumentList(Integer seniorId, String keyword, Pageable pageable) {
         Seniors senior = seniorsRepository.findById(seniorId)
                 .orElseThrow(()->new NotFoundException("해당 환자가 없습니다."));
@@ -41,6 +57,7 @@ public class DocumentLibraryService {
             page = documentLibraryRepository.findBySeniorAndIsDeletedFalseAndDocumentNameContaining(senior, keyword, pageable);
         }
 
+
         return page.map(document -> {
             Senior seniorDto = new Senior(
                     senior.getId(),
@@ -50,11 +67,26 @@ public class DocumentLibraryService {
                     LocalDate.now().getYear() - senior.getBirthDate().getYear() + 1
             );
 
+            String presignedUrl;
+
+            try {
+                presignedUrl = minioClient.getPresignedObjectUrl(
+                        GetPresignedObjectUrlArgs.builder()
+                                .method(Method.GET)
+                                .bucket(bucketName)
+                                .object(document.getOriginalPhotoPaths())
+                                .expiry(1, TimeUnit.DAYS)
+                                .build()
+                );
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+
             return new DocumentResponseDto(
                     document.getId(),
                     seniorDto,
                     document.getDocumentName(),
-                    document.getOriginalPhotoPaths(),
+                    presignedUrl,
                     document.getUploadedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
             );
         });
@@ -83,11 +115,20 @@ public class DocumentLibraryService {
 
         documentLibrary.setSenior(senior);
         documentLibrary.setDocumentName(documentUploadRequestDto.getFileName());
-        documentLibrary.setOriginalPhotoPaths(null);
+
         documentLibrary.setUploadedAt(LocalDateTime.now());
         documentLibrary.setIsDeleted(false);
 
         DocumentLibrary doc = documentLibraryRepository.save(documentLibrary);
+
+        String filepath = minioUtil.uploadFile(seniorId, doc.getId(), documentUploadRequestDto.getFile());
+        doc.setOriginalPhotoPaths(filepath);
+
+        log.info("filepath : " + filepath);
+
+        documentLibraryRepository.save(documentLibrary);
+
+
 
 
         DocumentMaskRequest documentMaskRequest = new DocumentMaskRequest();
@@ -110,19 +151,47 @@ public class DocumentLibraryService {
         seniorDto.setAge(LocalDate.now().getYear() - senior.getBirthDate().getYear() + 1);
 
         DocumentResponseDto result = new DocumentResponseDto();
-        result.setDocumentId(documentLibrary.getId());
+        result.setDocumentId(doc.getId());
         result.setSenior(seniorDto);
-        result.setDocumentName(documentLibrary.getDocumentName());
+        result.setDocumentName(doc.getDocumentName());
         result.setUploadedAt(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
-        result.setOriginalPhotoPaths(documentLibrary.getOriginalPhotoPaths());
+        result.setOriginalPhotoPaths(doc.getOriginalPhotoPaths());
 
         return result;
     }
 
-    public List<DocumentLibrary> getList(Integer seniorId) {
-        Seniors senior = seniorsRepository.findById(seniorId)
-                .orElseThrow(()->new NotFoundException("해당 환자가 없습니다."));
 
-        return documentLibraryRepository.findBySeniorAndIsDeletedFalse(senior);
+    public DocumentResponseDto getDocumentById(Integer id) throws Exception {
+        DocumentLibrary documentLibrary = documentLibraryRepository.findById(id).orElseThrow(
+                () -> new NotFoundException("해당 문서가 없습니다"));
+
+        Seniors seniors = seniorsRepository.findById(documentLibrary.getSenior().getId()).orElseThrow(
+                () -> new NotFoundException("해당 환자가 없습니다.")
+        );
+
+        String presignedUrl = minioClient.getPresignedObjectUrl(
+                GetPresignedObjectUrlArgs.builder()
+                        .method(Method.GET)
+                        .bucket(bucketName)
+                        .object(documentLibrary.getOriginalPhotoPaths())
+                        .expiry(1, TimeUnit.DAYS)
+                        .build()
+        );
+
+        Senior seniorDto = new Senior();
+        seniorDto.setId(seniors.getId());
+        seniorDto.setName(seniors.getName());
+        seniorDto.setGender(seniors.getGender());
+        seniorDto.setNote(seniors.getNote());
+        seniorDto.setAge(LocalDate.now().getYear() - seniors.getBirthDate().getYear() + 1);
+
+        DocumentResponseDto dto = new DocumentResponseDto();
+        dto.setDocumentId(documentLibrary.getId());
+        dto.setDocumentName(documentLibrary.getDocumentName());
+        dto.setSenior(seniorDto);
+        dto.setUploadedAt(documentLibrary.getDocumentName());
+        dto.setOriginalPhotoPaths(presignedUrl);
+
+        return dto;
     }
 }

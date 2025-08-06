@@ -30,7 +30,7 @@ public class DocumentLibraryController {
 
     private final DocumentLibraryService documentLibraryService;
 
-    @GetMapping("/{seniorId}")
+    @GetMapping("senior/{seniorId}")
     @Operation(summary = "환자별 문서 목록 조회", description = "특정 환자의 삭제되지 않은 모든 문서 조회")
     public ResponseEntity<PageResponseDto<DocumentResponseDto>> getDocumentsById(
             @PathVariable Integer seniorId,
@@ -47,6 +47,17 @@ public class DocumentLibraryController {
         log.info("총 문서 수 {}", documentLibraryPage.getTotalElements());
 
         return ResponseEntity.ok().body(PageResponseDto.success(documentLibraryPage));
+    }
+
+
+    @GetMapping("/{id}")
+    @Operation(summary = "특정 문서 조회", description = "특정 문서 조회")
+    public ResponseEntity<CommonResponseDto<DocumentResponseDto>> getDocumentById(@PathVariable Integer id) throws Exception {
+        log.info("특정 문서 삭제 id={}", id);
+
+        DocumentResponseDto result = documentLibraryService.getDocumentById(id);
+
+        return ResponseEntity.ok().body(CommonResponseDto.success("문서 조회 성공", result));
     }
 
 
