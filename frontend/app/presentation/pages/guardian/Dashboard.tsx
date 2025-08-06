@@ -10,9 +10,13 @@ import HospitalScheduleCard from '../../components/organisms/HospitalScheduleCar
 import ConsultationScheduleCard from '../../components/organisms/ConsultationScheduleCard'
 import { useState } from 'react'
 import type { PatientData } from '../../../features/patient/domain/Patient'
+import { useNavigate } from 'react-router'
+import { Button, Avatar } from 'antd'
+import { BellOutlined, UserOutlined } from '@ant-design/icons'
 
 export default function GuardianDashboard() {
   const { user } = useAuthStore()
+  const navigate = useNavigate()
   const [selectedPatientId, setSelectedPatientId] = useState<string>('all')
   
   // 훅을 사용하여 모든 데이터 가져오기
@@ -48,14 +52,31 @@ export default function GuardianDashboard() {
   return (
     <AppLayout>
       <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* 헤더 */}
-        <div className="mb-8">
-          <SubHeader 
-            userName={user?.name || '고보호자'}
-            date={new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })}
-            title="보호자 대시보드"
-          />
-        </div>
+        {/* Header */}
+        <header className="bg-white shadow-sm px-6 py-4">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center space-x-3 cursor-pointer" onClick={() => navigate('/')}>
+              <div className="w-8 h-8 bg-teal-500 rounded-lg flex items-center justify-center">
+                <i className="fas fa-heartbeat text-white text-lg"></i>
+              </div>
+              <span className="text-xl font-semibold text-gray-900">Handi</span>
+            </div>
+            <div className="flex items-center space-x-4">
+              <Button 
+                type="text" 
+                icon={<BellOutlined />}
+                onClick={() => navigate('/guardian/notifications')}
+              >
+                알림
+              </Button>
+              <Avatar 
+                icon={<UserOutlined />} 
+                className="bg-teal-500"
+              />
+              <span className="text-sm text-gray-600">{user?.name || '보호자'}</span>
+            </div>
+          </div>
+        </header>
 
         {/* 환자 선택 라디오 버튼 */}
         <div className="mb-6">

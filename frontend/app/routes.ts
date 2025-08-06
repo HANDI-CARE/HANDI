@@ -3,6 +3,13 @@ import { type RouteConfig, index, route } from "@react-router/dev/routes";
 export default [
   index("presentation/pages/home/Home.tsx"),
   route("login", "presentation/pages/login/Login.tsx"),
+  route("social-login", "presentation/pages/login/SocialLogin.tsx"),
+  
+  // 온보딩 관련 라우트 (login 폴더로 이동)
+  route("role-selection", "presentation/pages/login/RoleSelection.tsx"),
+  route("organization-code", "presentation/pages/login/OrganizationCode.tsx"),
+  route("additional-info", "presentation/pages/login/AdditionalInfo.tsx"),
+  route("profile", "presentation/pages/login/Profile.tsx"),
   
   // 전역 환자 상세 라우트
   route("patients/:id", "presentation/pages/patients/PatientDetail.tsx"),

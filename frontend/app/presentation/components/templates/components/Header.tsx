@@ -1,33 +1,34 @@
-import { Layout, Dropdown, Avatar } from 'antd'
-import { UserOutlined, LogoutOutlined } from '@ant-design/icons'
-import type { MenuProps } from 'antd'
-import { Button } from '../../atoms'
-import { useAuthStore } from '../../../stores/authStore'
+import { Layout, Dropdown, Avatar } from "antd";
+import { UserOutlined, LogoutOutlined } from "@ant-design/icons";
+import type { MenuProps } from "antd";
+import { Link } from "react-router";
+import { Button } from "../../atoms";
+import { useAuthStore } from "../../../stores/authStore";
 
-const { Header: AntHeader } = Layout
+const { Header: AntHeader } = Layout;
 
 export const Header: React.FC = () => {
-  const { user, isAuthenticated, logout } = useAuthStore()
+  const { user, isAuthenticated, logout } = useAuthStore();
 
   const handleLogout = () => {
-    logout()
-  }
+    logout();
+  };
 
-  const userMenuItems: MenuProps['items'] = [
+  const userMenuItems: MenuProps["items"] = [
     {
-      key: 'logout',
+      key: "logout",
       icon: <LogoutOutlined />,
-      label: '로그아웃',
-      onClick: handleLogout
-    }
-  ]
+      label: "로그아웃",
+      onClick: handleLogout,
+    },
+  ];
 
   return (
     <AntHeader className="bg-white shadow-sm border-b border-gray-200 px-6 flex items-center justify-between">
       <div className="flex items-center">
-        <h1 className="text-2xl font-bold text-blue-600 m-0">
-          Handi
-        </h1>
+        <Link to="/" className="hover:opacity-80 transition-opacity">
+          <h1 className="text-2xl font-bold text-blue-600 m-0">Handi</h1>
+        </Link>
         <span className="text-sm text-gray-500 ml-2">환자 관리 서비스</span>
       </div>
 
@@ -39,7 +40,7 @@ export const Header: React.FC = () => {
               <div className="flex flex-col">
                 <span className="text-sm font-medium">{user.name}</span>
                 <span className="text-xs text-gray-500">
-                  {user.role === 'nurse' ? '간호사' : '관리자'}
+                  {user.role === "nurse" ? "간호사" : "관리자"}
                 </span>
               </div>
             </div>
@@ -51,7 +52,6 @@ export const Header: React.FC = () => {
         )}
       </div>
     </AntHeader>
-  )
-}
-
-export default Header 
+  );
+};
+export default Header;
