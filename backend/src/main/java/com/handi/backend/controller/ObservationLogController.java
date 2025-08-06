@@ -3,7 +3,7 @@ package com.handi.backend.controller;
 import com.handi.backend.dto.senior.significant.*;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
-import com.handi.backend.entity.SeniorSignificant;
+import com.handi.backend.entity.ObservationLogs;
 import com.handi.backend.enums.SortDirection;
 import com.handi.backend.service.SeniorSignificantService;
 import com.handi.backend.util.PageableUtils;
@@ -24,57 +24,57 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("/api/v1/significant")
+@RequestMapping("/api/v1/observation-logs")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Significant", description = "환자 특이사항 (관찰일지) API")
-public class SeniorSignificantController {
+@Tag(name = "Observation Log", description = "특이 사항")
+public class ObservationLogController {
 
     private final SeniorSignificantService seniorSignificantService;
 
     // 생성
     @PostMapping("/{seniorId}")
-    @Operation(summary = "특이사항 생성", description = "당일 특이 사항 생성")
+    @Operation(summary = "특이 사항 생성", description = "당일 특이 사항 생성")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "생성 완료")})
     public ResponseEntity<CommonResponseDto<SignificantResponseDto>> createSeniorSignificant(
             @PathVariable Integer seniorId,
             @RequestBody CreateSeniorSignificantRequest createSeniorSignificantRequest) {
 
-        log.info("특이사항 생성 요청 {}", createSeniorSignificantRequest);
+        log.info("특이 사항 생성 요청 {}", createSeniorSignificantRequest);
 
         SignificantResponseDto savedSeniorSignificant = seniorSignificantService.createSeniorSignificant(seniorId, createSeniorSignificantRequest);
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("특이사항이 생성되었습니다.", savedSeniorSignificant));
+        return ResponseEntity.ok().body(CommonResponseDto.success("특이 사항이 생성되었습니다.", savedSeniorSignificant));
     }
 
     // 수정
     @PatchMapping("/{id}")
-    @Operation(summary = "특이사항 수정", description = "특이 사항 수정")
+    @Operation(summary = "특이 사항 수정", description = "특이 사항 수정")
     public ResponseEntity<CommonResponseDto<SignificantUpdateResponseDto>> updateSeniorSignificant(
             @RequestBody SignificantUpdateDto significantUpdateDto,
             @PathVariable Integer id) {
 
-        log.info("특이사항 수정 요청. id={} , {}", id, significantUpdateDto);
+        log.info("특이 사항 수정 요청. id={} , {}", id, significantUpdateDto);
 
         SignificantUpdateResponseDto result = seniorSignificantService.updateSeniorSignificant(id, significantUpdateDto);
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("특이사항이 수정되었습니다.", result));
+        return ResponseEntity.ok().body(CommonResponseDto.success("특이 사항이 수정되었습니다.", result));
     }
 
     // 삭제
     @DeleteMapping("/{id}")
-    @Operation(summary = "특이사항 삭제", description = "특이 사항 삭제")
-    public ResponseEntity<CommonResponseDto<SeniorSignificant>> deleteSeniorSignificant(
+    @Operation(summary = "특이 사항 삭제", description = "특이 사항 삭제")
+    public ResponseEntity<CommonResponseDto<ObservationLogs>> deleteSeniorSignificant(
             @PathVariable Integer id) {
-        log.info("특이사항 삭제 요청. id={}", id);
+        log.info("특이 사항 삭제 요청. id={}", id);
 
         seniorSignificantService.deleteSeniorSignificant(id);
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("특이사항이 삭제되었습니다.", null));
+        return ResponseEntity.ok().body(CommonResponseDto.success("특이 사항이 삭제되었습니다.", null));
     }
 
     @GetMapping("/{seniorId}")
-    @Operation(summary = "특이사항 조회", description = "특정 환자의 모든 특이사항 조회")
+    @Operation(summary = "특이 사항 조회", description = "특정 환자의 모든 특이 사항 조회")
     public ResponseEntity<PageResponseDto<SignificantResponseDto>> getSeniorSignificant(
             @PathVariable Integer seniorId,
             @PageableDefault(size = 10, page = 1) Pageable pageable,
@@ -89,7 +89,7 @@ public class SeniorSignificantController {
     }
 
     @GetMapping("/recent")
-    @Operation(summary = "최근 7일 위험 특이사항 조회", description = "현재 간호사 담당 환자의 특이사항 중 최근 7일의 특이사항 중 가장 위험한 1개의 특이사항을 조회한다.")
+    @Operation(summary = "최근 7일 위험 특이 사항 조회", description = "현재 간호사 담당 환자의 특이 사항 중 최근 7일의 특이 사항 중 가장 위험한 1개의 특이 사항을 조회한다.")
     public ResponseEntity<CommonResponseDto<List<SignificantResponseDto>>> getRecentSeniorSignificant(HttpServletRequest request) {
 //        Integer userId = (Integer) request.getAttribute("userId");
         Integer userId = 1;
@@ -99,10 +99,10 @@ public class SeniorSignificantController {
             return ResponseEntity.status(401).body(CommonResponseDto.error("로그인이 필요합니다."));
         }
 
-        log.info("자신 담당 환자의 최근 7일 중 위험 특이사항 1개씩 조회 : userId={}", userId);
+        log.info("자신 담당 환자의 최근 7일 중 위험 특이 사항 1개씩 조회 : userId={}", userId);
 
         List<SignificantResponseDto> recentSeniorSignificant = seniorSignificantService.getRecentSignificant(userId);
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("최근 환자별 특이사항 조회 완료", recentSeniorSignificant));
+        return ResponseEntity.ok().body(CommonResponseDto.success("최근 환자별 특이 사항 조회 완료", recentSeniorSignificant));
     }
 }

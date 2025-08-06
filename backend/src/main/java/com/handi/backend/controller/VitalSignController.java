@@ -1,10 +1,8 @@
 package com.handi.backend.controller;
 
-
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.vital.signs.VitalSignsResponse;
 import com.handi.backend.dto.vital.signs.VitalSignsUpdateRequest;
-import com.handi.backend.entity.VitalSigns;
 import com.handi.backend.service.VitalSignsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -23,8 +21,8 @@ import java.time.format.DateTimeFormatter;
 @RequestMapping("/api/v1/vital")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "VitalSigns", description = "환자별 활력징후 API")
-public class VitalSignsController {
+@Tag(name = "Vital Sign", description = "환자별 활력징후")
+public class VitalSignController {
 
     private final VitalSignsService vitalSignsService;
 

@@ -1,6 +1,5 @@
 package com.handi.backend.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.handi.backend.enums.Gender;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -17,15 +16,15 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Schema(description = "시니어 환자")
+
 @Entity
 @Table(name = "seniors")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @EntityListeners(AuditingEntityListener.class)
+@Schema(description = "환자 (시니어)")
 public class Seniors {
     @Schema(description = "PK")
     @Id
@@ -66,7 +65,7 @@ public class Seniors {
 
     // 환자 메모
     @Schema(description = "기타 메모")
-    @Column(length= 10000)
+    @Column(length = 10000)
     private String note;
 
     // 활성 상태 (퇴소 여부)
@@ -74,14 +73,14 @@ public class Seniors {
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 
-    // 생성일자
-    @Schema(description = "생성일자")
+    // 생성 시각
+    @Schema(description = "생성 시각")
     @CreatedDate
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    // 수정일자
-    @Schema(description = "수정일자")
+    // 수정 시각
+    @Schema(description = "수정 시각")
     @LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;

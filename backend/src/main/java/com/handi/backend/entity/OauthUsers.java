@@ -5,6 +5,7 @@ import com.handi.backend.enums.SocialProvider;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -51,6 +52,7 @@ public class OauthUsers {
     @Schema(description = "생성일자")
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
+    @CreationTimestamp
     private LocalDateTime createdAt;
 
     @Schema(description = "삭제 여부")
