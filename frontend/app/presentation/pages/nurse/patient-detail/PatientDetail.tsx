@@ -32,6 +32,8 @@ import VitalSignCard, {
   type VitalSignRecord,
 } from "./components/VitalSignCard";
 import ObservationRecordHistory from "./components/modal/ObservationRecordHistory";
+import ObservationRecordDetail from "./components/modal/ObservationRecordDetail";
+import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
 
 const { Title, Text, Link: TypographyLink } = Typography;
 const { TextArea } = Input;
@@ -138,11 +140,28 @@ export default function PatientDetail() {
       size: 99999,
     });
 
+  // 관찰 일지 상세보기 모달
+  const [
+    isObservationRecordDetailModalOpen,
+    setIsObservationRecordDetailModalOpen,
+  ] = useState(false);
+  const showObservationRecordDetailModal = () => {
+    setIsObservationRecordDetailModalOpen(true);
+  };
+  const [selectedObservationRecord, setSelectedObservationRecord] =
+    useState<ObservationRecord>();
+  const handleObservationRecordClick = (record: ObservationRecord) => {
+    setSelectedObservationRecord(record);
+    setIsObservationRecordDetailModalOpen(true);
+  };
+
   // 관찰 일지 더보기 모달
-  const [isObservationRecordModalOpen, setIsObservationRecordModalOpen] =
-    useState(false);
+  const [
+    isObservationRecordHistoryModalOpen,
+    setIsObservationRecordHistoryModalOpen,
+  ] = useState(false);
   const showObservationRecordModal = () => {
-    setIsObservationRecordModalOpen(true);
+    setIsObservationRecordHistoryModalOpen(true);
   };
 
   // 에러 상태
@@ -258,7 +277,7 @@ export default function PatientDetail() {
                       <ObservationRecordCard
                         key={record.significantId}
                         record={record}
-                        onClick={() => message.info("관찰 일지 상세보기")}
+                        onClick={() => handleObservationRecordClick(record)}
                         ellipsis
                       />
                     ))
@@ -335,13 +354,30 @@ export default function PatientDetail() {
       <ConfigProvider theme={{ token: { motion: false } }}>
         <Modal
           title="관찰 일지"
-          open={isObservationRecordModalOpen}
-          onCancel={() => setIsObservationRecordModalOpen(false)}
-          onOk={() => setIsObservationRecordModalOpen(false)}
-          // destroyOnHidden={true}
+          open={isObservationRecordHistoryModalOpen}
+          onCancel={() => setIsObservationRecordHistoryModalOpen(false)}
+          onOk={() => setIsObservationRecordHistoryModalOpen(false)}
+          destroyOnHidden
           footer={null}
         >
           <ObservationRecordHistory patientId={patientId} />
+        </Modal>
+      </ConfigProvider>
+      {/* 관찰 일지 상세보기 모달 */}
+      <ConfigProvider theme={{ token: { motion: false } }}>
+        <Modal
+          title="관찰 일지"
+          open={isObservationRecordDetailModalOpen}
+          onCancel={() => setIsObservationRecordDetailModalOpen(false)}
+          onOk={() => setIsObservationRecordDetailModalOpen(false)}
+          destroyOnHidden
+          footer={null}
+        >
+          <ObservationRecordDetail
+            patientId={patientId}
+            record={selectedObservationRecord}
+            onClose={() => setIsObservationRecordDetailModalOpen(false)}
+          />
         </Modal>
       </ConfigProvider>
     </AppLayout>
