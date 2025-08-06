@@ -30,7 +30,7 @@ public class ObservationLogService {
     private final SeniorUserRelationsRepository seniorUserRelationsRepository;
     private final MeetingMatchesRepository meetingMatchesRepository;
 
-    public ObservationLogResponseDto createOne(Integer seniorId, ObservationLogCreateRequestDto observationLogCreateRequestDto) {
+    public ObservationLogResponseFullDto createOne(Integer seniorId, ObservationLogRequestDto requestDto) {
         // 환자 정보를 찾을 수 없는 경우
         Seniors senior = seniorsRepository.findById(seniorId).orElseThrow(() ->
                 new NotFoundException("환자를 찾을 수 없습니다."));
@@ -38,15 +38,8 @@ public class ObservationLogService {
         //환자 정보가 있는 경우 추가
         ObservationLogs observationLogs = new ObservationLogs();
         observationLogs.setSenior(senior);
-        observationLogs.setContent(observationLogCreateRequestDto.getContent());
-        int levelCode = switch (observationLogCreateRequestDto.getLevel()) {
-            case "HIGH" -> 1;
-            case "MEDIUM" -> 2;
-            case "LOW" -> 3;
-            default ->
-                    throw new IllegalArgumentException("유효하지 않은 level 값입니다: " + observationLogCreateRequestDto.getLevel());
-        };
-        observationLogs.setLevel(levelCode);
+        observationLogs.setContent(requestDto.getContent());
+        observationLogs.setLevel(requestDto.getLevel());
         observationLogs.setIsDeleted(false);
 
         ObservationLogs observationLog = observationLogsRepository.save(observationLogs);
@@ -60,11 +53,11 @@ public class ObservationLogService {
         nowSenior.setAge(LocalDate.now().getYear() - senior.getBirthDate().getYear() + 1);
 
 
-        ObservationLogResponseDto dto = new ObservationLogResponseDto();
+        ObservationLogResponseFullDto dto = new ObservationLogResponseFullDto();
         dto.setId(observationLog.getId());
         dto.setSenior(nowSenior);
         dto.setContent(observationLog.getContent());
-        dto.setLevel(convertLevelToString(observationLog.getLevel()));
+        dto.setLevel(observationLog.getLevel());
         dto.setCreatedAt(observationLog.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
 
 
@@ -88,41 +81,26 @@ public class ObservationLogService {
     }
 
 
-    public ObservationLogUpdateResponseDto updateOne(Integer id, ObservationLogUpdateRequestDto observationLogUpdateRequestDto) {
+    public ObservationLogResponseSimpleDto updateOne(Integer id, ObservationLogRequestDto requestDto) {
         ObservationLogs observationLogs = observationLogsRepository.findById(id).orElseThrow(() ->
-                new NotFoundException("해당 특이 사항을 찾을 수 없습니다."));
+                new NotFoundException("해당 관찰일지을 찾을 수 없습니다."));
 
         // 삭제되었는지 확인
         if (observationLogs.getIsDeleted()) {
-            throw new NotFoundException("삭제된 특이사항 입니다.");
+            throw new NotFoundException("삭제된 관찰일지 입니다.");
         }
 
-        // 바뀔 내용이 있으면 수정 ( 없다면 그대로 유지 )
-        int levelCode = switch (observationLogUpdateRequestDto.getLevel()) {
-            case "HIGH" -> 1;
-            case "MEDIUM" -> 2;
-            case "LOW" -> 3;
-            default ->
-                    throw new IllegalArgumentException("유효하지 않은 level 값입니다: " + observationLogUpdateRequestDto.getLevel());
-        };
-        observationLogs.setLevel(levelCode);
+        observationLogs.setLevel(requestDto.getLevel());
 
-        if (observationLogUpdateRequestDto.getContent() != null)
-            observationLogs.setContent(observationLogUpdateRequestDto.getContent());
+        if (requestDto.getContent() != null)
+            observationLogs.setContent(requestDto.getContent());
 
         ObservationLogs now = observationLogsRepository.save(observationLogs);
 
 
-        ObservationLogUpdateResponseDto result = new ObservationLogUpdateResponseDto();
+        ObservationLogResponseSimpleDto result = new ObservationLogResponseSimpleDto();
         result.setId(now.getId());
-
-        String level = switch (now.getLevel()) {
-            case 1 -> "HIGH";
-            case 2 -> "MEDIUM";
-            case 3 -> "LOW";
-            default -> throw new IllegalArgumentException("유효하지 않은 level 값입니다");
-        };
-        result.setLevel(level);
+        result.setLevel(now.getLevel());
         result.setContent(now.getContent());
 
         return result;
@@ -131,19 +109,19 @@ public class ObservationLogService {
 
     public void deleteOne(Integer id) {
         ObservationLogs observationLogs = observationLogsRepository.findById(id).orElseThrow(() ->
-                new NotFoundException("해당 특이 사항을 찾을 수 없습니다."));
+                new NotFoundException("해당 관찰일지을 찾을 수 없습니다."));
 
         observationLogs.setIsDeleted(true);
         observationLogsRepository.save(observationLogs);
     }
 
 
-    public ObservationLogResponseDto getOne(Integer id) {
+    public ObservationLogResponseFullDto getOne(Integer id) {
         ObservationLogs observation = observationLogsRepository.findById(id).orElseThrow(() ->
-                new NotFoundException("해당 특이사항을 찾을 수 없습니다."));
+                new NotFoundException("해당 관찰일지을 찾을 수 없습니다."));
 
         Seniors seniors = seniorsRepository.findById(observation.getSenior().getId()).orElseThrow(
-                () ->new NotFoundException("해당 환자가 존재하지 않습니다."));
+                () -> new NotFoundException("해당 환자가 존재하지 않습니다."));
 
         Senior nowSenior = new Senior();
         nowSenior.setId(seniors.getId());
@@ -152,11 +130,11 @@ public class ObservationLogService {
         nowSenior.setNote(seniors.getNote());
         nowSenior.setAge(LocalDate.now().getYear() - seniors.getBirthDate().getYear() + 1);
 
-        ObservationLogResponseDto dto = new ObservationLogResponseDto();
+        ObservationLogResponseFullDto dto = new ObservationLogResponseFullDto();
         dto.setId(observation.getId());
         dto.setSenior(nowSenior);
         dto.setContent(observation.getContent());
-        dto.setLevel(convertLevelToString(observation.getLevel()));
+        dto.setLevel(observation.getLevel());
         dto.setCreatedAt(observation.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
 
 
@@ -180,7 +158,7 @@ public class ObservationLogService {
     }
 
 
-    public PageResponseDto<ObservationLogResponseDto> getList(Integer seniorId, Pageable pageable) {
+    public PageResponseDto<ObservationLogResponseFullDto> getList(Integer seniorId, Pageable pageable) {
         Page<ObservationLogs> page = observationLogsRepository.findBySeniorIdAndIsDeletedFalse(seniorId, pageable);
 
         Seniors seniors = seniorsRepository.findById(seniorId).orElseThrow(() -> new NotFoundException("해당 환자가 존재하지 않습니다."));
@@ -193,12 +171,12 @@ public class ObservationLogService {
         nowSenior.setAge(LocalDate.now().getYear() - seniors.getBirthDate().getYear() + 1);
 
 
-        List<ObservationLogResponseDto> convertList = page.getContent().stream().map(observationLog -> {
-            ObservationLogResponseDto dto = new ObservationLogResponseDto();
+        List<ObservationLogResponseFullDto> convertList = page.getContent().stream().map(observationLog -> {
+            ObservationLogResponseFullDto dto = new ObservationLogResponseFullDto();
             dto.setId(observationLog.getId());
             dto.setSenior(nowSenior);
             dto.setContent(observationLog.getContent());
-            dto.setLevel(convertLevelToString(observationLog.getLevel()));
+            dto.setLevel(observationLog.getLevel());
             dto.setCreatedAt(observationLog.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
 
 
@@ -221,17 +199,8 @@ public class ObservationLogService {
             return dto;
         }).toList();
 
-        return PageResponseDto.from("특이사항 목록 조회 완료", page, convertList);
+        return PageResponseDto.from("관찰일지 목록 조회 완료", page, convertList);
 
-    }
-
-    private String convertLevelToString(Integer level) {
-        return switch (level) {
-            case 1 -> "HIGH";
-            case 2 -> "MEDIUM";
-            case 3 -> "LOW";
-            default -> "알 수 없음";
-        };
     }
 
     private Users findRelatedUser(Seniors senior, Role role) {
@@ -262,17 +231,17 @@ public class ObservationLogService {
 
         List<ObservationLogs> observationLogs = observationLogsRepository.findBySeniorIdInAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(seniorIds, startDate, endDate);
 
-        log.info("조회된 특이사항 수 : {}", observationLogs.size());
+        log.info("조회된 관찰일지 수 : {}", observationLogs.size());
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
         List<RecentObservationLogResponseDto> result = new ArrayList<>();
 
-        for (ObservationLogs ss : observationLogs) {
-            Seniors senior = ss.getSenior();
+        for (ObservationLogs ol : observationLogs) {
+            Seniors senior = ol.getSenior();
 
             Senior nowSenior = new Senior();
-            nowSenior.setId(ss.getId());
+            nowSenior.setId(ol.getId());
             nowSenior.setName(senior.getName());
             nowSenior.setGender(senior.getGender());
             nowSenior.setNote(senior.getNote());
@@ -282,17 +251,17 @@ public class ObservationLogService {
             MeetingMatches recentMatch = meetingMatchesRepository.findTopBySeniorAndMeetingTypeOrderByMeetingTimeDesc(senior, "withDoctor");
 
             RecentObservationLogResponseDto dto = new RecentObservationLogResponseDto();
-            dto.setId(ss.getId());
+            dto.setId(ol.getId());
             dto.setSenior(nowSenior);
-            dto.setContent(ss.getContent());
-            dto.setLevel(convertLevelToString(ss.getLevel()));
-            dto.setCreatedAt(ss.getCreatedAt().format(formatter));
+            dto.setContent(ol.getContent());
+            dto.setLevel(ol.getLevel());
+            dto.setCreatedAt(ol.getCreatedAt().format(formatter));
 
             // 최근 의사 진료 시간
             if (recentMatch != null) dto.setLastHospitalVisit(recentMatch.getMeetingTime().format(formatter));
             else dto.setLastHospitalVisit(null);
 
-            Users nurse = findRelatedUser(ss.getSenior(), Role.EMPLOYEE);
+            Users nurse = findRelatedUser(ol.getSenior(), Role.EMPLOYEE);
             Nurse nowNurse = new Nurse();
             nowNurse.setId(nurse.getId());
             nowNurse.setName(nurse.getName());
@@ -300,7 +269,7 @@ public class ObservationLogService {
             nowNurse.setPhoneNumber(nurse.getPhoneNumber());
             dto.setNurse(nowNurse);
 
-            Users guardian = findRelatedUser(ss.getSenior(), Role.GUARDIAN);
+            Users guardian = findRelatedUser(ol.getSenior(), Role.GUARDIAN);
             Guardian nowGuardian = new Guardian();
             nowGuardian.setId(guardian.getId());
             nowGuardian.setName(guardian.getName());
@@ -316,7 +285,7 @@ public class ObservationLogService {
     }
 
     // startDate - endDate 조회
-    public PageResponseDto<ObservationLogResponseDto> getListByDate(Integer seniorId, String startDate, String endDate, Pageable pageable) {
+    public PageResponseDto<ObservationLogResponseFullDto> getListByDate(Integer seniorId, String startDate, String endDate, Pageable pageable) {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
 
@@ -338,12 +307,12 @@ public class ObservationLogService {
         nowSenior.setNote(seniors.getNote());
         nowSenior.setAge(LocalDate.now().getYear() - seniors.getBirthDate().getYear() + 1);
 
-        List<ObservationLogResponseDto> result = page.getContent().stream().map(observation -> {
-            ObservationLogResponseDto dto = new ObservationLogResponseDto();
+        List<ObservationLogResponseFullDto> result = page.getContent().stream().map(observation -> {
+            ObservationLogResponseFullDto dto = new ObservationLogResponseFullDto();
             dto.setId(observation.getId());
             dto.setSenior(nowSenior);
             dto.setContent(observation.getContent());
-            dto.setLevel(convertLevelToString(observation.getLevel()));
+            dto.setLevel(observation.getLevel());
             dto.setCreatedAt(observation.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
 
             Users nurse = findRelatedUser(observation.getSenior(), Role.EMPLOYEE);
@@ -365,6 +334,6 @@ public class ObservationLogService {
             return dto;
         }).toList();
 
-        return PageResponseDto.from("특이사항 목록 조회 완료", page, result);
+        return PageResponseDto.from("관찰일지 목록 조회 완료", page, result);
     }
 }
