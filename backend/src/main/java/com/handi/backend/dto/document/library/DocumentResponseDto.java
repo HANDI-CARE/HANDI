@@ -1,7 +1,7 @@
 package com.handi.backend.dto.document.library;
 
 
-import com.handi.backend.dto.senior.significant.Senior;
+import com.handi.backend.dto.observation.log.Senior;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

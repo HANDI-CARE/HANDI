@@ -1,11 +1,11 @@
 package com.handi.backend.controller;
 
-import com.handi.backend.dto.senior.significant.*;
+import com.handi.backend.dto.observation.log.*;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.entity.ObservationLogs;
 import com.handi.backend.enums.SortDirection;
-import com.handi.backend.service.SeniorSignificantService;
+import com.handi.backend.service.ObservationLogService;
 import com.handi.backend.util.PageableUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -30,33 +30,33 @@ import java.util.List;
 @Tag(name = "Observation Log", description = "특이 사항")
 public class ObservationLogController {
 
-    private final SeniorSignificantService seniorSignificantService;
+    private final ObservationLogService observationLogService;
 
     // 생성
     @PostMapping("/{seniorId}")
     @Operation(summary = "특이 사항 생성", description = "당일 특이 사항 생성")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "생성 완료")})
-    public ResponseEntity<CommonResponseDto<SignificantResponseDto>> createSeniorSignificant(
+    public ResponseEntity<CommonResponseDto<ObservationLogResponseDto>> createObservationLog(
             @PathVariable Integer seniorId,
-            @RequestBody CreateSeniorSignificantRequest createSeniorSignificantRequest) {
+            @RequestBody ObservationLogCreateRequestDto observationLogCreateRequestDto) {
 
-        log.info("특이 사항 생성 요청 {}", createSeniorSignificantRequest);
+        log.info("특이 사항 생성 요청 {}", observationLogCreateRequestDto);
 
-        SignificantResponseDto savedSeniorSignificant = seniorSignificantService.createSeniorSignificant(seniorId, createSeniorSignificantRequest);
+        ObservationLogResponseDto savedObservationLog = observationLogService.createOne(seniorId, observationLogCreateRequestDto);
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("특이 사항이 생성되었습니다.", savedSeniorSignificant));
+        return ResponseEntity.ok().body(CommonResponseDto.success("특이 사항이 생성되었습니다.", savedObservationLog));
     }
 
     // 수정
     @PatchMapping("/{id}")
     @Operation(summary = "특이 사항 수정", description = "특이 사항 수정")
-    public ResponseEntity<CommonResponseDto<SignificantUpdateResponseDto>> updateSeniorSignificant(
-            @RequestBody SignificantUpdateDto significantUpdateDto,
+    public ResponseEntity<CommonResponseDto<ObservationLogUpdateResponseDto>> updateObservationLog(
+            @RequestBody ObservationLogUpdateRequestDto observationLogUpdateRequestDto,
             @PathVariable Integer id) {
 
-        log.info("특이 사항 수정 요청. id={} , {}", id, significantUpdateDto);
+        log.info("특이 사항 수정 요청. id={} , {}", id, observationLogUpdateRequestDto);
 
-        SignificantUpdateResponseDto result = seniorSignificantService.updateSeniorSignificant(id, significantUpdateDto);
+        ObservationLogUpdateResponseDto result = observationLogService.updateOne(id, observationLogUpdateRequestDto);
 
         return ResponseEntity.ok().body(CommonResponseDto.success("특이 사항이 수정되었습니다.", result));
     }
@@ -64,18 +64,18 @@ public class ObservationLogController {
     // 삭제
     @DeleteMapping("/{id}")
     @Operation(summary = "특이 사항 삭제", description = "특이 사항 삭제")
-    public ResponseEntity<CommonResponseDto<ObservationLogs>> deleteSeniorSignificant(
+    public ResponseEntity<CommonResponseDto<ObservationLogs>> deleteObservationLog(
             @PathVariable Integer id) {
         log.info("특이 사항 삭제 요청. id={}", id);
 
-        seniorSignificantService.deleteSeniorSignificant(id);
+        observationLogService.deleteOne(id);
 
         return ResponseEntity.ok().body(CommonResponseDto.success("특이 사항이 삭제되었습니다.", null));
     }
 
     @GetMapping("/{seniorId}")
     @Operation(summary = "특이 사항 조회", description = "특정 환자의 모든 특이 사항 조회")
-    public ResponseEntity<PageResponseDto<SignificantResponseDto>> getSeniorSignificant(
+    public ResponseEntity<PageResponseDto<ObservationLogResponseDto>> getObservationLog(
             @PathVariable Integer seniorId,
             @PageableDefault(size = 10, page = 1) Pageable pageable,
             @Parameter(description = "정렬 기준 필드 (createdAt: 생성일시)", example = "createdAt") @RequestParam(defaultValue = "createdAt") String sortBy,
@@ -83,14 +83,14 @@ public class ObservationLogController {
 
         log.info("기관 환자 목록 조회 요청: pageable={}, sortBy={}, sortDirection={}", pageable, sortBy, sortDirection);
 
-        PageResponseDto<SignificantResponseDto> response = seniorSignificantService.getList(seniorId, PageableUtils.addSort(pageable, sortBy, sortDirection));
+        PageResponseDto<ObservationLogResponseDto> response = observationLogService.getList(seniorId, PageableUtils.addSort(pageable, sortBy, sortDirection));
 
         return ResponseEntity.ok().body(response);
     }
 
     @GetMapping("/recent")
     @Operation(summary = "최근 7일 위험 특이사항 조회", description = "현재 간호사 담당 환자의 특이사항 중 최근 7일의 특이사항 중 가장 위험한 1개의 특이사항을 조회한다.")
-    public ResponseEntity<CommonResponseDto<List<significantRecentResponseDto>>> getRecentSeniorSignificant(HttpServletRequest request) {
+    public ResponseEntity<CommonResponseDto<List<RecentObservationLogResponseDto>>> getRecentObservationLog(HttpServletRequest request) {
         Integer userId = (Integer) request.getAttribute("userId");
 
         if (userId == null) {
@@ -100,8 +100,8 @@ public class ObservationLogController {
 
         log.info("자신 담당 환자의 최근 7일 중 위험 특이 사항 1개씩 조회 : userId={}", userId);
 
-        List<significantRecentResponseDto> recentSeniorSignificant = seniorSignificantService.getRecentSignificant(userId);
+        List<RecentObservationLogResponseDto> recentObservationLog = observationLogService.getRecentList(userId);
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("최근 환자별 특이 사항 조회 완료", recentSeniorSignificant));
+        return ResponseEntity.ok().body(CommonResponseDto.success("최근 환자별 특이 사항 조회 완료", recentObservationLog));
     }
 }

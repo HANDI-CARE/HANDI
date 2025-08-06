@@ -3,7 +3,7 @@ package com.handi.backend.service;
 import com.handi.backend.dto.ai.document.request.DocumentMaskRequest;
 import com.handi.backend.dto.document.library.DocumentResponseDto;
 import com.handi.backend.dto.document.library.DocumentUploadRequestDto;
-import com.handi.backend.dto.senior.significant.Senior;
+import com.handi.backend.dto.observation.log.Senior;
 import com.handi.backend.entity.DocumentLibrary;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.exception.NotFoundException;

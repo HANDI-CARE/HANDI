@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public interface SeniorSignificantRepository extends JpaRepository<ObservationLogs, Integer> {
+public interface ObservationLogsRepository extends JpaRepository<ObservationLogs, Integer> {
     Page<ObservationLogs> findBySeniorIdAndIsDeletedFalse(Integer seniorId, Pageable pageable);
 
     List<ObservationLogs> findBySeniorIdInAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(List<Integer> seniorIds, LocalDateTime startDate, LocalDateTime endDate );
