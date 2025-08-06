@@ -7,6 +7,7 @@ import com.handi.backend.service.FastApiService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -44,13 +45,20 @@ public class AIDocumentController {
         }
     }
 
-    @PostMapping(value = "/documentMasking")
+    @PostMapping(consumes = "multipart/form-data", value = "/documentMasking")
     @Operation(summary = "이미지 마스킹 함수", description = "FastAPI를 통해 이미지를 마스킹합니다.")
-    public ResponseEntity<DocumentMaskResponse> documentMasking (
-            @RequestBody DocumentMaskRequest request) throws Exception {
+    public ResponseEntity<byte[]> documentMasking (
+            @ModelAttribute DocumentMaskRequest request) throws Exception {
         try{
-            DocumentMaskResponse resposne = fastApiService.documentMask(request);
-            return ResponseEntity.ok(resposne);
+            DocumentMaskResponse response = fastApiService.documentMask(request);
+            
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.valueOf(response.getContentType()));
+            headers.setContentDispositionFormData("attachment", response.getFilename());
+            
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(response.getImageData());
         }catch (Exception e) {
             return ResponseEntity.internalServerError().body(null);
         }

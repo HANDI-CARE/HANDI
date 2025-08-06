@@ -98,13 +98,34 @@ public class FastApiService {
 
         String endpoint = FastApiUrl + "/document/mask-image";
 
-        ResponseEntity<DocumentMaskResponse> response = restTemplate.postForEntity(
+        ByteArrayResource fileResource = new ByteArrayResource(request.getFile().getBytes()) {
+            @Override
+            public String getFilename() {
+                return request.getFile().getOriginalFilename();
+            }
+        };
+
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("file", fileResource);
+        body.add("word_boxes", request.getWord_boxes());
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+        HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
+
+        ResponseEntity<byte[]> response = restTemplate.postForEntity(
                 endpoint,
-                request,
-                DocumentMaskResponse.class
+                requestEntity,
+                byte[].class
         );
 
-        return response.getBody();
+        DocumentMaskResponse documentMaskResponse = new DocumentMaskResponse();
+        documentMaskResponse.setImageData(response.getBody());
+        documentMaskResponse.setContentType("image/jpeg");
+        documentMaskResponse.setFilename("masked_image.jpg");
+
+        return documentMaskResponse;
     }
 
 }

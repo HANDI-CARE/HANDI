@@ -1,6 +1,7 @@
 package com.handi.backend.service;
 
 import com.handi.backend.dto.ai.document.request.DocumentMaskRequest;
+import com.handi.backend.dto.ai.document.response.DocumentMaskResponse;
 import com.handi.backend.dto.document.library.DocumentResponseDto;
 import com.handi.backend.dto.document.library.DocumentUploadRequestDto;
 import com.handi.backend.dto.senior.significant.Senior;
@@ -10,6 +11,7 @@ import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.DocumentLibraryRepository;
 import com.handi.backend.repository.SeniorsRepository;
 import com.handi.backend.util.MinioUtil;
+import com.handi.backend.util.FastAPIUtil;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
 import io.minio.errors.*;
@@ -20,6 +22,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.security.InvalidKeyException;
@@ -106,7 +109,10 @@ public class DocumentLibraryService {
 
 
     // 파일 업로드
-    public DocumentResponseDto uploadFileBySeniorId(Integer seniorId, DocumentUploadRequestDto documentUploadRequestDto) throws Exception{
+    public DocumentResponseDto uploadFileBySeniorId(
+            Integer seniorId,
+            DocumentUploadRequestDto documentUploadRequestDto,
+            DocumentMaskResponse maskedDocument) throws Exception{
         Seniors senior = seniorsRepository.findById(seniorId).orElseThrow(
                 ()-> new NotFoundException("환자가 없습니다."));
 
@@ -121,27 +127,15 @@ public class DocumentLibraryService {
 
         DocumentLibrary doc = documentLibraryRepository.save(documentLibrary);
 
-        String filepath = minioUtil.uploadFile(seniorId, doc.getId(), documentUploadRequestDto.getFile());
+        // DocumentMaskResponse를 MultipartFile로 변환
+        MultipartFile maskedFile = FastAPIUtil.convertToMultipartFile(maskedDocument);
+
+        String filepath = minioUtil.uploadFile(seniorId, doc.getId(), maskedFile);
         doc.setOriginalPhotoPaths(filepath);
 
         log.info("filepath : " + filepath);
 
         documentLibraryRepository.save(documentLibrary);
-
-
-
-
-        DocumentMaskRequest documentMaskRequest = new DocumentMaskRequest();
-        documentMaskRequest.setFile(documentUploadRequestDto.getFile());
-        documentMaskRequest.setWord_boxes(documentMaskRequest.getWord_boxes());
-
-        // 마스킹 된 파일 형태로 던져주기
-//        MultipartFile maskingFile = fastApiService.documentMask(documentMaskRequest);
-
-//        String url = minioUtil.generateFileUrl(minioUtil.uploadFile(seniorId, doc.getId(), maskingFile));
-//        doc.setOriginalPhotoPaths(url);
-//        documentLibraryRepository.save(doc);
-
 
         Senior seniorDto = new Senior();
         seniorDto.setId(seniorId);
