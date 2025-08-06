@@ -1,6 +1,7 @@
 package com.handi.backend.controller;
 
 import com.handi.backend.dto.common.CommonResponseDto;
+import com.handi.backend.dto.vital.signs.VitalSignsRangeResponseDto;
 import com.handi.backend.dto.vital.signs.VitalSignsResponse;
 import com.handi.backend.dto.vital.signs.VitalSignsUpdateRequest;
 import com.handi.backend.service.VitalSignsService;
@@ -18,7 +19,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
 @RestController
-@RequestMapping("/api/v1/vital")
+@RequestMapping("/api/v1/vitals")
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Vital Sign", description = "환자별 활력징후")
@@ -26,7 +27,7 @@ public class VitalSignController {
 
     private final VitalSignsService vitalSignsService;
 
-    @GetMapping("/{seniorId}")
+    @GetMapping("seniors/{seniorId}/today")
     @Operation(summary = "환자 활력징후 조회",
             description = "특정 환자의 오늘 날짜 활력징후를 조회합니다. 오늘 데이터가 없으면 null 값으로 새로 생성합니다.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공")})
@@ -56,30 +57,8 @@ public class VitalSignController {
 
     }
 
-    @GetMapping("/{seniorId}/{date}")
-    @Operation(summary = "특정 날짜 활력징후 조회", description = "date = yyyyMMdd 형식으로 기재 " +
-            " ex) /api/v1/vital/1/20250729")
-    public ResponseEntity<CommonResponseDto<VitalSignsResponse>> getVitalInfoByDate(
-            @PathVariable Integer seniorId,
-            @PathVariable String date) {
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
-        LocalDate parsedDate = LocalDate.parse(date, formatter);
-
-
-        if(parsedDate.isAfter(LocalDate.now())) {
-            return ResponseEntity.status(400).body(CommonResponseDto.error("현재 날짜는 조회할 수 없습니다."));
-        }
-
-        VitalSignsResponse response = vitalSignsService.getVitalSignsByDate(seniorId, parsedDate);
-
-        return ResponseEntity.ok(CommonResponseDto.success(date + " : 활력징후 조회 완료", response));
-
-    }
-
-    @PutMapping("/{seniorId}")
-    @Operation(summary = "활력 징후 수정", description = "오늘만 수정이 되도록 구현" +
-            "수정된 것만 주면 그것만 수정하고 나머지는 그대로 유지")
+    @PutMapping("seniors/{seniorId}/today")
+    @Operation(summary = "활력 징후 수정", description = "오늘 활력 징후 수정")
     public ResponseEntity<CommonResponseDto<VitalSignsResponse>> updateVitalInfo(
             @PathVariable Integer seniorId, @RequestBody VitalSignsUpdateRequest vitalSignsUpdateRequest) {
 
@@ -93,5 +72,28 @@ public class VitalSignController {
         return ResponseEntity.ok(CommonResponseDto.success("활력징후 수정 완료", vitalSignsResponse));
 
     }
+
+    @GetMapping("seniors/{seniorId}/range")
+    @Operation(summary = "특정 날짜 활력징후 조회", description = "date = yyyyMMdd 형식으로 기재")
+    public ResponseEntity<CommonResponseDto<VitalSignsRangeResponseDto>> getVitalInfoByDate(
+            @PathVariable Integer seniorId,
+            @RequestParam String startDate,
+            @RequestParam String endDate) {
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+        LocalDate start = LocalDate.parse(startDate, formatter);
+        LocalDate end = LocalDate.parse(endDate, formatter);
+
+        if(start.isAfter(LocalDate.now())) {
+            return ResponseEntity.status(400).body(CommonResponseDto.error("현재 날짜는 조회할 수 없습니다."));
+        }
+
+        VitalSignsRangeResponseDto response = vitalSignsService.getVitalSignsByDate(seniorId, start, end);
+
+        return ResponseEntity.ok(CommonResponseDto.success(start + "-" + end + " : 활력징후 조회 완료", response));
+
+    }
+
+
 
 }

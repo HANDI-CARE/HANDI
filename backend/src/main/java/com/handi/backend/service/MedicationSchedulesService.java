@@ -1,6 +1,7 @@
 package com.handi.backend.service;
 
 import com.handi.backend.dto.ai.drug.request.DrugSummaryRequest;
+import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.medicationSchedules.CreateMedicationSchedulesRequestDto;
 import com.handi.backend.dto.medicationSchedules.UpdateMedicatonSchedulesRequestDto;
 import com.handi.backend.dto.medicationSchedules.MedicationSchedulesResponseDto;
@@ -11,6 +12,8 @@ import com.handi.backend.repository.MedicationSchedulesRepository;
 import com.handi.backend.repository.SeniorsRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -167,6 +170,34 @@ public class MedicationSchedulesService {
         dto.setMedicationTimes(med.getMedicationTime());
 
         return dto;
+
+
+    }
+
+    // startDate - endDate 조회
+    public PageResponseDto<MedicationSchedulesResponseDto> getListByDate(Integer seniorId, String startDate, String endDate, Pageable pageable) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+
+        LocalDate start = LocalDate.parse(startDate, formatter);
+        LocalDate end = LocalDate.parse(endDate, formatter);
+
+        Page<MedicationSchedules> page = medicationSchedulesRepository.findBySeniorIdAndMedicationEnddateGreaterThanEqualAndMedicationStartdateLessThanEqual(seniorId, start, end, pageable);
+
+        List<MedicationSchedulesResponseDto> convertList = page.getContent().stream().map(schedule -> {
+            MedicationSchedulesResponseDto dto = new MedicationSchedulesResponseDto();
+            dto.setId(schedule.getId());
+            dto.setSeniorId(schedule.getSenior().getId());
+            dto.setSeniorName(schedule.getSenior().getName());
+            dto.setMedicationName(schedule.getMedicationName());
+            dto.setStartDate(schedule.getMedicationStartdate().format(formatter));
+            dto.setEndDate(schedule.getMedicationEnddate().format(formatter));
+            dto.setDescription(schedule.getDescription());
+            dto.setMedicationInfo(schedule.getMedicationInfo());
+            dto.setMedicationTimes(schedule.getMedicationTime()); // 배열 그대로 반환
+            return dto;
+        }).toList();
+
+        return PageResponseDto.from("투약일정 조회 완료", page, convertList);
 
 
     }

@@ -14,8 +14,12 @@ import com.handi.backend.repository.MedicationSchedulesRepository;
 import com.handi.backend.repository.MedicationsRepository;
 import com.handi.backend.repository.SeniorsRepository;
 import com.handi.backend.util.MinioUtil;
+import io.minio.GetPresignedObjectUrlArgs;
+import io.minio.MinioClient;
+import io.minio.http.Method;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,18 +27,23 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class MedicationsService {
 
+    @Value("${minio.bucket}")
+    private String bucketName;
+
     private final MedicationsRepository medicationsRepository;
     private final MedicationSchedulesRepository medicationSchedulesRepository;
     private final MinioUtil minioUtil;
     private final SeniorsRepository seniorsRepository;
+    private final MinioClient minioClient;
 
-
+    // 투약 내역 전체 조회
     public MedicationsResponseDto findBySchedulesId(Integer schedulesId) {
         MedicationSchedules med = medicationSchedulesRepository.findById(schedulesId).orElseThrow(
                 () -> new NotFoundException("해당 투약 스케줄이 없습니다."));
@@ -64,7 +73,23 @@ public class MedicationsService {
             dto.setMedicatedAt(medicatedAt != null ? medicatedAt.format(dateTimeFormatter) : null);
 
             dto.setMedicationDate(medications.getMedicationDate().format(formatter));
-            dto.setMedicationPhotoPath(medications.getMedicationPhotoPath());
+
+            String presignedUrl;
+
+            try {
+                presignedUrl = minioClient.getPresignedObjectUrl(
+                        GetPresignedObjectUrlArgs.builder()
+                                .method(Method.GET)
+                                .bucket(bucketName)
+                                .object(medications.getMedicationPhotoPath())
+                                .expiry(1, TimeUnit.DAYS)
+                                .build()
+                );
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+
+            dto.setMedicationPhotoPath(presignedUrl);
             dto.setMedicationTime(medications.getMedicationSchedule());
             result.getMedications().add(dto);
         }
@@ -117,9 +142,9 @@ public class MedicationsService {
             throw new NotFoundException("파일이 존재하지 않거나 잘못된 형식의 파일입니다");
         }
 
-        String url = minioUtil.generateFileUrl(minioUtil.uploadMedicationFile(requestDto.getSeniorId(), id, requestDto.getMultipartFile()));
+        String filepath = minioUtil.uploadMedicationFile(seniors.getId(), id, requestDto.getMultipartFile());
 
-        medications.setMedicationPhotoPath(url);
+        medications.setMedicationPhotoPath(filepath);
         medications.setMedicatedAt(LocalDateTime.now());
         medicationsRepository.save(medications);
 
@@ -136,13 +161,28 @@ public class MedicationsService {
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+        String presignedUrl;
+
+        try {
+            presignedUrl = minioClient.getPresignedObjectUrl(
+                    GetPresignedObjectUrlArgs.builder()
+                            .method(Method.GET)
+                            .bucket(bucketName)
+                            .object(medications.getMedicationPhotoPath())
+                            .expiry(1, TimeUnit.DAYS)
+                            .build()
+            );
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
         MedicationOneResponseDto dto = new MedicationOneResponseDto();
         dto.setId(medications.getId());
         dto.setSchedulesId(schedule.getId());
         dto.setMedicationName(schedule.getMedicationName());
         dto.setSeniorId(senior.getId());
         dto.setSeniorName(senior.getName());
-        dto.setMedicationPhotoPath(medications.getMedicationPhotoPath());
+        dto.setMedicationPhotoPath(presignedUrl);
 
         if (medications.getMedicatedAt() != null) {
             dto.setMedicatedAt(medications.getMedicatedAt().format(dateTimeFormatter));

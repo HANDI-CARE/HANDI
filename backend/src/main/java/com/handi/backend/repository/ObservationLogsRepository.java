@@ -12,4 +12,6 @@ public interface ObservationLogsRepository extends JpaRepository<ObservationLogs
     Page<ObservationLogs> findBySeniorIdAndIsDeletedFalse(Integer seniorId, Pageable pageable);
 
     List<ObservationLogs> findBySeniorIdInAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(List<Integer> seniorIds, LocalDateTime startDate, LocalDateTime endDate );
+
+    Page<ObservationLogs> findBySeniorIdAndCreatedAtBetweenAndIsDeletedFalse(Integer seniorId, LocalDateTime start, LocalDateTime end, Pageable pageable);
 }

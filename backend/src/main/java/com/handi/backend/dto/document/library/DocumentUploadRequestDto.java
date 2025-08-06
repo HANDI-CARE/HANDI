@@ -16,5 +16,5 @@ import java.util.List;
 public class DocumentUploadRequestDto {
     private String fileName;
     private MultipartFile file;
-    private List<WordBox> word_boxes;
+    private String word_boxes;
 }
