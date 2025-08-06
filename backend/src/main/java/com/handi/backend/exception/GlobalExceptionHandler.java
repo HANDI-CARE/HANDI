@@ -151,6 +151,8 @@ public class GlobalExceptionHandler {
             return ResponseEntity.notFound().build(); // or just return nothing
         }
 
+        log.info("요청 정보 request={}", request);
+
         // 나머지 로깅은 유지
         log.error("[NoResourceFoundException] {}", ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Resource not found");

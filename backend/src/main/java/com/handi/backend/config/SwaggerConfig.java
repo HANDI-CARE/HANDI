@@ -65,7 +65,11 @@ public class SwaggerConfig {
                 .servers(List.of(
                         new Server()
                                 .url("http://localhost:" + serverPort)
-                                .description("Local Server")
+                                .description("Local Server"),
+
+                        new Server()
+                                .url("https://hound-natural-whale.ngrok-free.app")
+                                .description("ngrok Server")
                 ));
     }
 
