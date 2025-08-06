@@ -291,4 +291,27 @@ public class SeniorService {
         if (birthDate == null) return null;
         return Period.between(birthDate, LocalDate.now()).getYears();
     }
+
+
+    public SeniorMemoDto getSeniorMemoById(Integer seniorId) {
+        Seniors senior = seniorsRepository.findById(seniorId).orElseThrow(() -> new NotFoundException("해당 시니어를 찾을 수 없습니다."));
+        SeniorMemoDto result = new SeniorMemoDto();
+        result.setSeniorId(senior.getId());
+        result.setNote(senior.getNote());
+        return result;
+    }
+
+
+    public SeniorMemoDto updateSeniorMemoById(Integer seniorId, SeniorMemoDto seniorMemoDto) {
+        Seniors senior = seniorsRepository.findById(seniorId).orElseThrow(() -> new NotFoundException("해당 시니어를 찾을 수 없습니다."));
+
+        senior.setNote(seniorMemoDto.getNote());
+
+        SeniorMemoDto result = new SeniorMemoDto();
+        result.setSeniorId(senior.getId());
+        result.setNote(senior.getNote());
+        return result;
+    }
+
+
 }
