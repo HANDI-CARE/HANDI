@@ -10,7 +10,10 @@ CHROMADB_HOST = "localhost"
 CHROMADB_PORT = 8000
 CHROMADB_COLLECTION_NAME = "senior_danger_medicine"  # 새로운 컬렉션 이름
 EMBEDDING_MODEL_NAME = "upskyy/bge-m3-korean"  # 한국어에 최적화된 임베딩 모델
-CSV_FILE_PATH = "../data/senior_danger_medicine.csv"
+import os
+# 현재 스크립트 파일의 절대 경로를 기준으로 데이터 파일 경로 설정
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CSV_FILE_PATH = os.path.join(BASE_DIR, "..", "data", "senior_danger_medicine.csv")
 BATCH_SIZE = 100  # 593개 데이터에 적합한 배치 크기
 
 # 한국어 임베딩 함수 클래스

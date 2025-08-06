@@ -10,7 +10,10 @@ CHROMADB_HOST = "localhost"
 CHROMADB_PORT = 8000
 CHROMADB_COLLECTION_NAME = "medicine_detail_info"
 EMBEDDING_MODEL_NAME = "upskyy/bge-m3-korean" # 한국어에 최적화된 임베딩 모델
-CSV_FILE_PATH = "../data/medicine_detail_info.csv"  # 사용자 요청에 따라 파일명 변경
+import os
+# 현재 스크립트 파일의 절대 경로를 기준으로 데이터 파일 경로 설정
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CSV_FILE_PATH = os.path.join(BASE_DIR, "..", "data", "medicine_detail_info.csv")  # 사용자 요청에 따라 파일명 변경
 BATCH_SIZE = 50
 
 # 사용자 정의 임베딩 함수 정의
@@ -115,7 +118,7 @@ def ingest_drug_detail_data_to_chromadb():
         metadata = {}
 
         # 요청된 메타데이터 필드들
-        metadata_fields = ['제품명', '성분', '함량', '의약품안정성정보(DUR)', '용법및용량', '복약정보', '효능및효과']
+        metadata_fields = ['제품명', '성분', '용량', '의약품안정성정보(DUR)', '효능및효과', '용법및용량', '사용상의주의사항', '복약정보' ]
 
         for field in metadata_fields:
             if field in row and pd.notna(row[field]):
@@ -128,8 +131,8 @@ def ingest_drug_detail_data_to_chromadb():
             else:
                 metadata[field] = ''
 
-        # 고유 ID 생성 (제품명 사용)
-        item_id = str(row.get('제품명', f'ingredient_{index}'))
+        # 고유 ID 생성 (고유코드 사용, 없으면 제품명_인덱스 사용)
+        item_id = str(row.get('고유코드', f'{row.get("제품명", "unknown")}_{index}'))
 
         documents_to_add.append(str(document_content))
         metadatas_to_add.append(metadata)
