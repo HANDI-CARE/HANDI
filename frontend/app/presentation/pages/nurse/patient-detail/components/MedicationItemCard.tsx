@@ -2,7 +2,8 @@ import { Card, Spin, Tooltip, Typography } from "antd";
 import type { MedicationItem } from "~/features/patient/domain/MedicationItem";
 import MedicationCheckTag from "./MedicationCheckTag";
 import { InfoCircleOutlined } from "@ant-design/icons";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import AddMedicationPhotoModal from "./modal/AddMedicationPhotoModal";
 
 const { Text } = Typography;
 
@@ -16,7 +17,14 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({ item }) => {
     []
   );
 
-  return (
+  // 복용 사진 촬영 모달 관련
+  const [isAddMedicationPhotoModalOpen, setIsAddMedicationPhotoModalOpen] =
+    useState(false);
+  const showAddMedicationPhotoModal = () => {
+    setIsAddMedicationPhotoModalOpen(true);
+  };
+
+  return (<>
     <Card
       type="inner"
       title={
@@ -73,7 +81,7 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({ item }) => {
             {item.schedule.map((schedule) => (
               <MedicationCheckTag
                 timing={schedule}
-                onClickTakePicture={() => {}}
+                onClickTakePicture={showAddMedicationPhotoModal}
                 onClickPictureTaken={() => {}}
                 isCompleted={item.takenSchedules.includes(schedule)}
               />
@@ -82,6 +90,12 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({ item }) => {
         </div>
       </div>
     </Card>
+    <AddMedicationPhotoModal
+        open={isAddMedicationPhotoModalOpen}
+        onClose={() => setIsAddMedicationPhotoModalOpen(false)}
+        onSaved={() => {}}
+      />
+    </>
   );
 };
 
