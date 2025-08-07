@@ -7,6 +7,7 @@ import com.handi.backend.dto.meeting.MatchedMeeting;
 import com.handi.backend.entity.MeetingMatches;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.Users;
+import com.handi.backend.enums.ConsultationStatus;
 import com.handi.backend.repository.MeetingMatchesRepository;
 import com.handi.backend.repository.SeniorsRepository;
 import com.handi.backend.repository.UsersRepository;
@@ -250,8 +251,8 @@ public class MeetingMatchingService {
                 meetingMatch.setGuardian(guardian);
                 meetingMatch.setSenior(senior);
                 meetingMatch.setMeetingTime(LocalDateTime.parse(match.getMeetingTime()));
-                meetingMatch.setMatchedAt(LocalDateTime.parse(match.getMatchedAt()));
-                meetingMatch.setStatus("SCHEDULED");
+                meetingMatch.setCreatedAt(LocalDateTime.parse(match.getMatchedAt()));
+                meetingMatch.setStatus(ConsultationStatus.CONDUCTED);
                 meetingMatch.setAlgorithmInfo("백트래킹 알고리즘을 통한 최적 매칭");
 
                 // 시작 + 끝 시간 추가
