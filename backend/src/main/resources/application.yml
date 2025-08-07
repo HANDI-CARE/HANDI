@@ -134,8 +134,7 @@ livekit:
     key: ${LIVEKIT_API_KEY:devkey}
     secret: ${LIVEKIT_API_SECRET:secret}
   url: ${LIVEKIT_URL:ws://localhost:7880}
-  recordings:
-    path: ${LIVEKIT_RECORDINGS_PATH:recordings/}
+
 
 server:
   port: 8080
@@ -147,3 +146,6 @@ springdoc:
     path: /api-docs
  # Pageable의 sort 파라미터 숨기기
   show-spring-cloud-functions: true
+
+# TODO loggin level -> debug
+logging:

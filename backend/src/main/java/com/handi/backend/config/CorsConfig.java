@@ -18,7 +18,11 @@ public class CorsConfig implements WebMvcConfigurer {
                         "http://localhost:8090",
                         "http://localhost:8080",
                         "https://hound-natural-whale.ngrok-free.app", // 태호 ngrok
-                        "https://mutual-crab-preferably.ngrok-free.app" // 경민 ngrok
+                        "https://mutual-crab-preferably.ngrok-free.app", // 경민 ngrok
+                        "http://70.12.247.69:8080",
+                        "http://localhost:5173",
+                        "http://70.12.247.69:5173",
+                        "http://70.12.247.73:5173/"
                 )
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
@@ -33,10 +37,17 @@ public class CorsConfig implements WebMvcConfigurer {
         configuration.addAllowedOrigin("http://localhost:8080");
         configuration.addAllowedOrigin("https://hound-natural-whale.ngrok-free.app");
         configuration.addAllowedOrigin("https://mutual-crab-preferably.ngrok-free.app");
+        configuration.addAllowedOrigin("https://70.12.247.69:8080");
+        configuration.addAllowedOrigin("http://localhost:5173");
+        configuration.addAllowedOrigin("http://70.12.247.69:8080");
+        configuration.addAllowedOrigin("http://70.12.247.69:5173");
+        configuration.addAllowedOrigin("http://70.12.247.73:5173/");
+
+
         configuration.addAllowedMethod("*");
         configuration.addAllowedHeader("*");
         configuration.setAllowCredentials(true);
-
+        
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;

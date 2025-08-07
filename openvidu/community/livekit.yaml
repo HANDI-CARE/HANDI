@@ -30,6 +30,7 @@ keys:
 webhook:
     api_key: devkey
     urls:
+        - http://host.docker.internal:8080/api/v1/video/livekit/webhook
         - http://host.docker.internal:6080/livekit/webhook
         - http://default-app:6080/livekit/webhook
 ingress:
