@@ -1,6 +1,6 @@
 import { Card, Spin, Tooltip, Typography } from "antd";
 import type { MedicationItem } from "~/features/patient/domain/MedicationItem";
-import MedicineTimingCard from "./MedicineTimingCard";
+import MedicationCheckTag from "./MedicationCheckTag";
 import { InfoCircleOutlined } from "@ant-design/icons";
 import { useMemo } from "react";
 
@@ -71,7 +71,7 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({ item }) => {
           </div>
           <div className="flex flex-row flex-wrap gap-2">
             {item.schedule.map((schedule) => (
-              <MedicineTimingCard
+              <MedicationCheckTag
                 timing={schedule}
                 onClickTakePicture={() => {}}
                 onClickPictureTaken={() => {}}
