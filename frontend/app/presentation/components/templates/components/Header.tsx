@@ -61,7 +61,7 @@ export const Header: React.FC = () => {
   };
 
   const handleSettings = () => {
-    navigate("/settings");
+    navigate("/admin/settings");
   };
 
   const handleLogoClick = () => {
@@ -73,8 +73,8 @@ export const Header: React.FC = () => {
         navigate("/admin/hospital");
       }
     } else {
-      // 로그인되지 않은 사용자는 Onboarding으로 이동
-      navigate("/onboarding");
+      // 로그인되지 않은 사용자는 Home으로 이동
+      navigate("/");
     }
   };
 
@@ -168,15 +168,16 @@ export const Header: React.FC = () => {
       style={{ backgroundColor: "white", color: "black" }}
     >
       <div className="flex items-center">
-        <h1
-          className="text-2xl font-bold text-cyan-600 dark:text-cyan-400 m-0 cursor-pointer hover:text-cyan-700 dark:hover:text-cyan-300 transition-colors"
+        <div
+          className="flex items-center cursor-pointer hover:opacity-80 transition-opacity"
           onClick={handleLogoClick}
         >
-          Handi
-        </h1>
-        <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">
-          스마트 돌봄 서비스
-        </span>
+          <img
+            src="/images/handi-logo.png"
+            alt="Handi Logo"
+            className="h-8 w-auto mr-2"
+          />
+        </div>
       </div>
 
       <div className="flex items-center gap-4">
@@ -216,7 +217,16 @@ export const Header: React.FC = () => {
             </Dropdown>
           </>
         ) : (
-          <Button variant="primary" href="/login">
+          <Button
+            type="link"
+            onClick={() => navigate("/login")}
+            className="font-bold text-[#006d75] hover:text-[#00838f]"
+            style={{
+              fontFamily: "Pretendard",
+              color: "#006d75 !important",
+              fontWeight: "bold",
+            }}
+          >
             로그인
           </Button>
         )}

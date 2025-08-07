@@ -8,7 +8,7 @@ import {
   UserOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router';
-import { AppLayout } from '../../components/templates/AppLayout';
+import { BASE_URL } from '~/shared/infrastructure/api/httpClient';
 
 const { Title, Text } = Typography;
 
@@ -22,9 +22,9 @@ export default function SocialLogin() {
     try {
       // OAuth 인증 URL로 리다이렉트
       const oauthUrls = {
-        google: 'http://localhost:8080/oauth2/authorization/google',
-        naver: 'http://localhost:8080/oauth2/authorization/naver',
-        kakao: 'http://localhost:8080/oauth2/authorization/kakao'
+        google: BASE_URL+'/oauth2/authorization/google',
+        naver: BASE_URL+'/oauth2/authorization/naver',
+        kakao: BASE_URL+'/oauth2/authorization/kakao'
       };
 
       // 새 창에서 OAuth 인증 페이지 열기
@@ -106,6 +106,10 @@ export default function SocialLogin() {
     }
   };
 
+  const handleLogoClick = () => {
+    navigate('/');
+  };
+
   const socialButtons = [
     {
       provider: 'google' as const,
@@ -158,133 +162,73 @@ export default function SocialLogin() {
   ];
 
   return (
-    <AppLayout>
-      <div className="min-h-[calc(100vh-80px)] bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-        <div className="w-full max-w-md">
-          {/* Title */}
-          <div className="text-center mb-8">
-            <div className="flex justify-center items-center mb-4">
-              <div className="w-12 h-12 bg-cyan-500 rounded-lg flex items-center justify-center">
-                <span className="text-white text-xl font-bold">H</span>
-              </div>
-              <Title level={2} className="ml-3 mb-0 text-cyan-600">Handi</Title>
-            </div>
-            <Title level={3} className="mb-2">
-              환영합니다!
-            </Title>
-            <Text type="secondary" className="text-lg">
-              소셜 로그인을 통해 빠르게 시작하세요
-            </Text>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+      <div className="bg-white rounded-lg shadow-lg p-8 w-full max-w-md">
+        
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div 
+            className="flex justify-center items-center mb-4 cursor-pointer hover:opacity-80 transition-opacity"
+            onClick={handleLogoClick}
+          >
+            <img 
+              src="/images/handi-logo.png" 
+              alt="Handi Logo" 
+              className="h-12 w-auto"
+            />
           </div>
+          <Text type="secondary">
+          빠르고 간편한 소셜 로그인으로 시작하세요
+          </Text>
+        </div>
 
-          {/* Main Content */}
-          <Card className="shadow-lg">
-            <div className="space-y-4">
-              {socialButtons.map((button) => (
-                <Button
-                  key={button.provider}
-                  size="large"
-                  block
-                  className="h-14 flex items-center justify-center gap-3 text-base font-medium"
-                  style={{
-                    borderColor: button.color,
-                    color: button.provider === 'kakao' ? '#000' : '#fff',
-                    backgroundColor: button.color,
-                  }}
-                  onClick={() => handleSocialLogin(button.provider)}
-                  loading={isLoading === button.provider}
-                  disabled={isLoading !== null}
-                  icon={isLoading === button.provider ? <LoadingOutlined /> : button.icon}
-                >
-                  {button.text}
-                </Button>
-              ))}
-            </div>
-
-            <Divider>
-              <Text type="secondary">테스트 로그인</Text>
-            </Divider>
-
-            <div className="space-y-4">
-              {testButtons.map((button) => (
-                <Button
-                  key={button.provider}
-                  size="large"
-                  block
-                  className="h-14 flex items-center justify-center gap-3 text-base font-medium"
-                  style={{
-                    borderColor: '#d9d9d9',
-                    color: '#000',
-                    backgroundColor: '#fff',
-                  }}
-                  onClick={() => handleTestLogin(button)}
-                  loading={isLoading === button.provider}
-                  disabled={isLoading !== null}
-                  icon={isLoading === button.provider ? <LoadingOutlined /> : button.icon}
-                >
-                  {button.text}
-                </Button>
-              ))}
-            </div>
-
-            {/* <Button
-              type="default"
-              size="large"
-              block
-              onClick={() => navigate('/login')}
-              disabled={isLoading !== null}
-            >
-              이메일로 로그인
-            </Button> */}
-            <Divider>
-              <Text type="secondary">소셜 로그인</Text>
-            </Divider>
-
-            {/* Info Section */}
-          <div className="text-center">
-              <div className="space-y-2 text-sm text-gray-600">
-                <p>• 빠르고 간편한 회원가입</p>
-                <p>• 안전한 인증 시스템</p>
-                <p>• 개인정보 보호</p>
-                <p>• 기존 계정 활용</p>
-              </div>
-            </div>
-          </Card>
-
-          {/* Next Button */}
-          <div className="mt-6">
+        {/* Social Login Buttons */}
+        <div className="space-y-4 mb-6">
+          {socialButtons.map((button) => (
             <Button
-              type="default"
+              key={button.provider}
               size="large"
               block
-              className="h-12 bg-white border-gray-300 hover:bg-gray-50 text-gray-700 font-medium"
-              onClick={() => navigate('/role-selection')}
+              className="h-14 flex items-center justify-center gap-3 text-base font-medium"
+              style={{
+                borderColor: button.color,
+                color: button.provider === 'kakao' ? '#000' : '#fff',
+                backgroundColor: button.color,
+              }}
+              onClick={() => handleSocialLogin(button.provider)}
+              loading={isLoading === button.provider}
               disabled={isLoading !== null}
+              icon={isLoading === button.provider ? <LoadingOutlined /> : button.icon}
             >
-              다음으로
+              {button.text}
             </Button>
-          </div>
+          ))}
+        </div>
 
-          {/* Footer */}
-          <div className="text-center mt-8">
-            <Text type="secondary" className="text-sm">
-              로그인함으로써{' '}
-              <a href="#" className="text-blue-600 hover:text-blue-800">
-                이용약관
-              </a>
-              과{' '}
-              <a href="#" className="text-blue-600 hover:text-blue-800">
-                개인정보처리방침
-              </a>
-              에 동의합니다.
-            </Text>
-            <br />
-            <Text type="secondary" className="text-sm">
-              © 2025 Handi. 모든 권리 보유.
-            </Text>
-          </div>
+        {/* Divider */}
+        <Divider>
+          <Text type="secondary"></Text>
+        </Divider>
+
+        {/* Footer */}
+        <div className="text-center">
+          <Text type="secondary" className="text-sm">
+            로그인함으로써{' '}
+            <a href="#" className="text-cyan-600 hover:text-cyan-800">
+              이용약관
+            </a>
+            과{' '}
+            <a href="#" className="text-cyan-600 hover:text-cyan-800">
+              개인정보처리방침
+            </a>
+            에 동의합니다.
+          </Text>
+          <br />
+          <Text type="secondary" className="text-sm">
+            © 2025 Handi. 모든 권리 보유.
+          </Text>
         </div>
       </div>
-    </AppLayout>
+    </div>
   );
 } 

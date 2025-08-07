@@ -17,7 +17,6 @@ import {
   CheckCircleOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router';
-import { AppLayout } from '../../components/templates/AppLayout';
 
 const { Title, Text } = Typography;
 const { Step } = Steps;
@@ -38,6 +37,10 @@ export default function RoleSelection() {
     } else {
       message.warning('역할을 선택해주세요.');
     }
+  };
+
+  const handleLogoClick = () => {
+    navigate('/');
   };
 
   const steps = [
@@ -85,92 +88,99 @@ export default function RoleSelection() {
   ];
 
   return (
-    <AppLayout>
-      <div className="min-h-[calc(100vh-64px)] bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-        <div className="max-w-4xl w-full px-8">
-          {/* Steps */}
-          <div className="mb-8">
-            <Steps current={0} size="small">
-              {steps.map((step, index) => (
-                <Step
-                  key={index}
-                  title={step.title}
-                  description={step.description}
-                />
-              ))}
-            </Steps>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+      <div className="max-w-4xl w-full px-8">
+        
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div 
+            className="flex justify-center items-center mb-4 cursor-pointer hover:opacity-80 transition-opacity"
+            onClick={handleLogoClick}
+          >
+            <img 
+              src="/images/handi-logo.png" 
+              alt="Handi Logo" 
+              className="h-12 w-auto"
+            />
           </div>
+          <Text type="secondary">
+            스마트 돌봄 케어, Handi에 어서오세요!
+          </Text>
+        </div>
 
-          <div className="text-center mb-12">
-            <Title level={2} className="mb-4">
-              역할을 선택해주세요
-            </Title>
-            <Text type="secondary" className="text-lg">
-              어떤 역할로 Handi를 사용하시나요?
-            </Text>
-          </div>
-
-          <Row gutter={[24, 24]} className="mb-12">
-            {roles.map((role) => (
-              <Col xs={24} md={12} key={role.key}>
-                                 <Card
-                   hoverable
-                   style={{
-                     borderColor: selectedRole === role.key ? '#60a5fa' : undefined,
-                     backgroundColor: selectedRole === role.key ? '#eff6ff' : undefined,
-                     boxShadow: selectedRole === role.key ? '0 4px 6px -1px rgba(0, 0, 0, 0.1)' : undefined
-                   }}
-                   className="text-center cursor-pointer transition-all h-full"
-                   onClick={() => handleRoleSelect(role.key)}
-                 >
-                  <Avatar 
-                    size={80} 
-                    icon={role.icon} 
-                    className={`${role.color} mb-6`}
-                  />
-                  <Title level={3} className="mb-3">
-                    {role.title}
-                  </Title>
-                  <Text type="secondary" className="block mb-6">
-                    {role.description}
-                  </Text>
-                  
-                  <div className="space-y-2 text-sm text-gray-600">
-                    {role.features.map((feature, index) => (
-                      <div key={index}>• {feature}</div>
-                    ))}
-                  </div>
-                </Card>
-              </Col>
+        {/* Steps */}
+        <div className="mb-8">
+          <Steps current={0} size="small">
+            {steps.map((step, index) => (
+              <Step
+                key={index}
+                title={step.title}
+                description={step.description}
+              />
             ))}
-          </Row>
+          </Steps>
+        </div>
 
-          <div className="text-center">
-            <Space direction="vertical" size="large">
-              <Button 
-                type={selectedRole ? "primary" : "default"}
-                size="large" 
-                onClick={handleContinue}
-                icon={selectedRole ? <ArrowRightOutlined /> : null}
-                className={`px-8 py-2 h-12 text-lg ${
-                  selectedRole 
-                    ? 'bg-blue-500 hover:bg-blue-600' 
-                    : 'bg-white border-gray-300 hover:bg-gray-50 text-gray-500'
-                }`}
-                disabled={!selectedRole}
+        <Row gutter={[24, 24]} className="mb-12">
+          {roles.map((role) => (
+            <Col xs={24} md={12} key={role.key}>
+              <Card
+                hoverable
+                style={{
+                  borderColor: selectedRole === role.key ? '#60a5fa' : undefined,
+                  backgroundColor: selectedRole === role.key ? '#eff6ff' : undefined,
+                  boxShadow: selectedRole === role.key ? '0 4px 6px -1px rgba(0, 0, 0, 0.1)' : undefined
+                }}
+                className="text-center cursor-pointer transition-all h-full"
+                onClick={() => handleRoleSelect(role.key)}
               >
-                다음 단계로 진행
-              </Button>
-              <Button 
-                type="link" 
-                onClick={() => navigate('/')}
-              >
-                뒤로 가기
-              </Button>
-            </Space>
-          </div>
+                <Avatar 
+                  size={80} 
+                  icon={role.icon} 
+                  className={`${role.color} mb-6`}
+                />
+                <Title level={3} className="mb-3">
+                  {role.title}
+                </Title>
+                <Text type="secondary" className="block mb-6">
+                  {role.description}
+                </Text>
+                
+                <div className="space-y-2 text-sm text-gray-600">
+                  {role.features.map((feature, index) => (
+                    <div key={index}>• {feature}</div>
+                  ))}
+                </div>
+              </Card>
+            </Col>
+          ))}
+        </Row>
+
+        <div className="text-center">
+          <Space direction="vertical" size="large">
+            <Button 
+              type={selectedRole ? "primary" : "default"}
+              size="large" 
+              onClick={handleContinue}
+              icon={selectedRole ? <ArrowRightOutlined /> : null}
+              className={`px-8 py-2 h-12 text-lg ${
+                selectedRole 
+                  ? 'bg-blue-500 hover:bg-blue-600' 
+                  : 'bg-white border-gray-300 hover:bg-gray-50 text-gray-500'
+              }`}
+              disabled={!selectedRole}
+            >
+              다음 단계로 진행
+            </Button>
+            <Button 
+              type="link" 
+              onClick={() => navigate('/')}
+            >
+              뒤로 가기
+            </Button>
+          </Space>
         </div>
       </div>
-    </AppLayout>
+    </div>
   );
 } 

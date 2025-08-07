@@ -1,13 +1,39 @@
 @import "tailwindcss";
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css");
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap");
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+  --font-noto-sans: "Noto Sans KR", sans-serif;
+  --font-pretendard: "Pretendard", sans-serif;
+  
+  /* 기본 색상을 시안-8로 변경 */
+  --color-primary: #006d75;
+  --color-primary-hover: #00838f;
+  --color-primary-active: #004d52;
+  
+  /* Tailwind 기본 색상 재정의 */
+  --color-blue-500: #006d75;
+  --color-blue-600: #00838f;
+  --color-blue-700: #004d52;
+  
+  /* 시안 색상 팔레트 */
+  --color-cyan-50: #e6fffb;
+  --color-cyan-100: #b5f5ec;
+  --color-cyan-200: #87e8de;
+  --color-cyan-300: #5cdbd3;
+  --color-cyan-400: #36cfc9;
+  --color-cyan-500: #13c2c2;
+  --color-cyan-600: #08979c;
+  --color-cyan-700: #006d75;
+  --color-cyan-800: #00474f;
+  --color-cyan-900: #002329;
 }
 
 html,
 body {
   @apply bg-white dark:bg-gray-950;
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
 
   @media (prefers-color-scheme: dark) {
     color-scheme: dark;
@@ -17,4 +43,106 @@ body {
 /* Recharts 클릭 시 주변에 나타나는 검은 테두리 제거 */
 svg.recharts-surface {
   outline: none !important;
+}
+
+/* Ant Design 기본 색상 재정의 */
+:root {
+  --ant-primary-color: #006d75;
+  --ant-primary-color-hover: #00838f;
+  --ant-primary-color-active: #004d52;
+  --ant-primary-color-outline: rgba(0, 109, 117, 0.2);
+}
+
+/* Ant Design 컴포넌트들의 기본 색상을 시안-8로 변경 */
+.ant-btn-primary {
+  background-color: #006d75 !important;
+  border-color: #006d75 !important;
+}
+
+.ant-btn-primary:hover {
+  background-color: #00838f !important;
+  border-color: #00838f !important;
+}
+
+.ant-btn-primary:active {
+  background-color: #004d52 !important;
+  border-color: #004d52 !important;
+}
+
+.ant-btn-link {
+  color: #006d75 !important;
+}
+
+.ant-btn-link:hover {
+  color: #00838f !important;
+}
+
+.ant-link {
+  color: #006d75 !important;
+}
+
+.ant-link:hover {
+  color: #00838f !important;
+}
+
+.ant-menu-item-selected {
+  background-color: #006d75 !important;
+}
+
+.ant-menu-item:hover {
+  color: #006d75 !important;
+}
+
+.ant-tabs-tab-active {
+  color: #006d75 !important;
+}
+
+.ant-tabs-ink-bar {
+  background-color: #006d75 !important;
+}
+
+.ant-checkbox-checked .ant-checkbox-inner {
+  background-color: #006d75 !important;
+  border-color: #006d75 !important;
+}
+
+.ant-radio-checked .ant-radio-inner {
+  border-color: #006d75 !important;
+}
+
+.ant-radio-checked .ant-radio-inner::after {
+  background-color: #006d75 !important;
+}
+
+.ant-switch-checked {
+  background-color: #006d75 !important;
+}
+
+.ant-slider-track {
+  background-color: #006d75 !important;
+}
+
+.ant-slider-handle {
+  border-color: #006d75 !important;
+}
+
+.ant-progress-bg {
+  background-color: #006d75 !important;
+}
+
+.ant-alert-success {
+  border-color: #006d75 !important;
+}
+
+.ant-alert-success .ant-alert-icon {
+  color: #006d75 !important;
+}
+
+/* 폰트 클래스 정의 */
+.font-noto-sans {
+  font-family: "Noto Sans KR", sans-serif;
+}
+
+.font-pretendard {
+  font-family: "Pretendard", sans-serif;
 }
