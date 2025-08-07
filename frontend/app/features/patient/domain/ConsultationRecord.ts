@@ -1,4 +1,5 @@
 export interface ConsultationRecord {
+  id: number;
   classification: string;
   title: string;
   content: string;
