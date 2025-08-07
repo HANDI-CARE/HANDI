@@ -78,7 +78,7 @@ export default function VideoCall() {
 
   const getToken = useCallback(
     async (roomName: string, participantName: string) => {
-      const response = await fetch(VIDEO_CALL_SERVER_URL + "token", {
+      const response = await fetch(VIDEO_CALL_SERVER_URL + "/token", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -95,7 +95,7 @@ export default function VideoCall() {
       }
 
       const data = await response.json();
-      return data.token;
+      return data.result.token;
     },
     []
   );

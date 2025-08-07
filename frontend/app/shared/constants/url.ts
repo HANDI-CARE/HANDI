@@ -1,4 +1,4 @@
-export const VIDEO_CALL_SERVER_URL = "http://localhost:6080/";
+export const VIDEO_CALL_SERVER_URL = "http://localhost:6080/api/v1/video";
 
 export const LIVEKIT_URL = "ws://localhost:7880/";
 
