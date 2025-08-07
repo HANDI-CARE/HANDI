@@ -2,6 +2,7 @@ package com.handi.backend.converter;
 
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -10,15 +11,13 @@ import java.time.format.DateTimeParseException;
 public class DateTimeConverter {
 
     private static final String DATE_TIME_PATTERN = "yyyyMMddHHmmss";
-    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern(DATE_TIME_PATTERN);
+    private static final String DATE_PATTERN = "yyyyMMdd";
 
-    /**
-     * 문자열(yyyyMMddHHmmss)을 LocalDateTime으로 변환
-     *
-     * @param dateTimeString 변환할 날짜시간 문자열 (예: "20221212121212")
-     * @return LocalDateTime 객체
-     * @throws IllegalArgumentException 잘못된 형식의 문자열인 경우
-     */
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DATE_TIME_PATTERN);
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(DATE_PATTERN);
+
+    // --- 기존 기능 ---
+
     public LocalDateTime stringToLocalDateTime(String dateTimeString) {
         if (dateTimeString == null || dateTimeString.trim().isEmpty()) {
             throw new IllegalArgumentException("날짜시간 문자열이 null이거나 비어있습니다.");
@@ -29,49 +28,86 @@ public class DateTimeConverter {
         }
 
         try {
-            return LocalDateTime.parse(dateTimeString, FORMATTER);
+            return LocalDateTime.parse(dateTimeString, DATE_TIME_FORMATTER);
         } catch (DateTimeParseException e) {
             throw new IllegalArgumentException("잘못된 날짜시간 형식입니다: " + dateTimeString, e);
         }
     }
 
-    /**
-     * LocalDateTime을 문자열(yyyyMMddHHmmss)로 변환
-     *
-     * @param dateTime 변환할 LocalDateTime 객체
-     * @return 날짜시간 문자열 (예: "20221212121212")
-     * @throws IllegalArgumentException dateTime이 null인 경우
-     */
     public String localDateTimeToString(LocalDateTime dateTime) {
         if (dateTime == null) {
             throw new IllegalArgumentException("LocalDateTime이 null입니다.");
         }
 
-        return dateTime.format(FORMATTER);
+        return dateTime.format(DATE_TIME_FORMATTER);
     }
 
-    /**
-     * 현재 시간을 문자열(yyyyMMddHHmmss)로 반환
-     *
-     * @return 현재 날짜시간 문자열
-     */
     public String getCurrentDateTimeString() {
-        return LocalDateTime.now().format(FORMATTER);
+        return LocalDateTime.now().format(DATE_TIME_FORMATTER);
     }
 
-    /**
-     * 문자열이 올바른 날짜시간 형식인지 검증
-     *
-     * @param dateTimeString 검증할 문자열
-     * @return 올바른 형식이면 true, 아니면 false
-     */
     public boolean isValidDateTimeString(String dateTimeString) {
         if (dateTimeString == null || dateTimeString.length() != 14) {
             return false;
         }
 
         try {
-            LocalDateTime.parse(dateTimeString, FORMATTER);
+            LocalDateTime.parse(dateTimeString, DATE_TIME_FORMATTER);
+            return true;
+        } catch (DateTimeParseException e) {
+            return false;
+        }
+    }
+
+    // --- 추가된 날짜 전용 기능 ---
+
+    /**
+     * 문자열(yyyyMMdd)을 LocalDate로 변환
+     */
+    public LocalDate stringToLocalDate(String dateString) {
+        if (dateString == null || dateString.trim().isEmpty()) {
+            throw new IllegalArgumentException("날짜 문자열이 null이거나 비어있습니다.");
+        }
+
+        if (dateString.length() != 8) {
+            throw new IllegalArgumentException("날짜 문자열은 8자리여야 합니다. (yyyyMMdd)");
+        }
+
+        try {
+            return LocalDate.parse(dateString, DATE_FORMATTER);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("잘못된 날짜 형식입니다: " + dateString, e);
+        }
+    }
+
+    /**
+     * LocalDate를 문자열(yyyyMMdd)로 변환
+     */
+    public String localDateToString(LocalDate date) {
+        if (date == null) {
+            throw new IllegalArgumentException("LocalDate가 null입니다.");
+        }
+
+        return date.format(DATE_FORMATTER);
+    }
+
+    /**
+     * 오늘 날짜를 문자열(yyyyMMdd)로 반환
+     */
+    public String getCurrentDateString() {
+        return LocalDate.now().format(DATE_FORMATTER);
+    }
+
+    /**
+     * 문자열이 올바른 yyyyMMdd 날짜 형식인지 검증
+     */
+    public boolean isValidDateString(String dateString) {
+        if (dateString == null || dateString.length() != 8) {
+            return false;
+        }
+
+        try {
+            LocalDate.parse(dateString, DATE_FORMATTER);
             return true;
         } catch (DateTimeParseException e) {
             return false;
