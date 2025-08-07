@@ -1,5 +1,15 @@
-import { Row, Col, Statistic, Table, Tag, Tabs, Spin } from 'antd'
-import { UserOutlined, TeamOutlined, HeartOutlined, CalendarOutlined } from '@ant-design/icons'
+import { useState, useEffect } from 'react'
+import { Row, Col, Statistic, Table, Tag, Tabs, Spin, Button, Modal, Steps, Typography } from 'antd'
+import { 
+  UserOutlined, 
+  TeamOutlined, 
+  HeartOutlined, 
+  CalendarOutlined,
+  BarChartOutlined,
+  SettingOutlined,
+  UserAddOutlined,
+  CheckCircleOutlined
+} from '@ant-design/icons'
 import { AppLayout } from '../../components/templates/AppLayout'
 import { Card } from '../../components/atoms'
 import { useUsers } from '../../../features/user/application/hooks/useUsers'
@@ -8,12 +18,102 @@ import { UserRole } from '../../../features/user/domain/User'
 import type { User } from '../../../features/user/domain/User'
 import type { Patient } from '../../../features/patient/domain/Patient'
 
+const { Title, Text, Paragraph } = Typography
+const { Step } = Steps
+
 export default function AdminHospital() {
+  const [showOnboarding, setShowOnboarding] = useState(false)
+  const [currentStep, setCurrentStep] = useState(0)
+  
   // 훅을 사용하여 간호사와 환자 데이터 가져오기
   const { data: nurses = [], isLoading: nursesLoading } = useUsers(UserRole.NURSE)
   const { data: patientsData, isLoading: patientsLoading } = usePatients()
   
   const patients = patientsData?.patients || []
+
+  // 첫 방문 시 온보딩 모달 표시
+  useEffect(() => {
+    const hasSeenOnboarding = localStorage.getItem('admin-dashboard-onboarding')
+    if (!hasSeenOnboarding) {
+      setShowOnboarding(true)
+    }
+  }, [])
+
+  const handleOnboardingComplete = () => {
+    localStorage.setItem('admin-dashboard-onboarding', 'true')
+    setShowOnboarding(false)
+  }
+
+  const onboardingSteps = [
+    {
+      title: '대시보드 개요',
+      description: '관리자 대시보드의 주요 기능을 소개합니다.',
+      content: (
+        <div className="text-center">
+          <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <BarChartOutlined className="text-2xl text-blue-600" />
+          </div>
+          <Title level={4}>관리자 대시보드</Title>
+          <Text type="secondary">
+            병원 전체 운영 현황을 한눈에 파악하고 관리할 수 있는 대시보드입니다.<br />
+            상단의 통계 카드에서 주요 지표를 확인하고, 하단에서 간호사와 환자를 관리하세요.
+          </Text>
+        </div>
+      )
+    },
+    {
+      title: '통계 현황',
+      description: '병원 운영에 필요한 주요 통계를 확인합니다.',
+      content: (
+        <div className="text-center">
+          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <BarChartOutlined className="text-2xl text-green-600" />
+          </div>
+          <Title level={4}>통계 현황</Title>
+          <Text type="secondary">
+            <strong>등록된 간호사:</strong> 현재 등록된 간호사 수를 확인할 수 있습니다.<br />
+            <strong>전체 환자:</strong> 병원에서 관리 중인 전체 환자 수를 확인합니다.<br />
+            <strong>오늘 상담:</strong> 오늘 예정된 상담 건수를 확인합니다.<br />
+            <strong>시스템 가동률:</strong> 서비스의 안정성을 확인합니다.
+          </Text>
+        </div>
+      )
+    },
+    {
+      title: '간호사 관리',
+      description: '간호사 정보와 환자 배정 현황을 관리합니다.',
+      content: (
+        <div className="text-center">
+          <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <TeamOutlined className="text-2xl text-purple-600" />
+          </div>
+          <Title level={4}>간호사 관리</Title>
+          <Text type="secondary">
+            <strong>간호사 등록:</strong> 새로운 간호사를 등록할 수 있습니다.<br />
+            <strong>간호사별 환자 배정:</strong> 각 간호사가 담당하는 환자 수와 목록을 확인합니다.<br />
+            <strong>간호사 관리 탭:</strong> 간호사 목록, 이메일, 담당 환자 수, 등록일 등을 확인할 수 있습니다.
+          </Text>
+        </div>
+      )
+    },
+    {
+      title: '환자 관리',
+      description: '환자 정보와 간호사 배정 현황을 관리합니다.',
+      content: (
+        <div className="text-center">
+          <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <UserOutlined className="text-2xl text-orange-600" />
+          </div>
+          <Title level={4}>환자 관리</Title>
+          <Text type="secondary">
+            <strong>환자 등록:</strong> 새로운 환자를 등록할 수 있습니다.<br />
+            <strong>환자 현황 탭:</strong> 환자 목록, 나이, 담당 간호사, 연락처, 주소 등을 확인할 수 있습니다.<br />
+            <strong>간호사 배정:</strong> 환자별로 담당 간호사를 배정하고 관리할 수 있습니다.
+          </Text>
+        </div>
+      )
+    }
+  ]
   
   // 간호사별 환자 수 계산
   const nursePatientCounts = nurses.map(nurse => ({
@@ -158,6 +258,30 @@ export default function AdminHospital() {
               병원 전체 운영 현황을 관리하고 모니터링하세요
             </p>
           </div>
+          <div className="flex space-x-3">
+            <Button 
+              type="text" 
+              icon={<CheckCircleOutlined />}
+              onClick={() => setShowOnboarding(true)}
+              className="text-blue-600 hover:text-blue-800"
+            >
+              도움말 보기
+            </Button>
+            <Button 
+              type="primary" 
+              href="/admin/nurses/add"
+              className="bg-blue-600 hover:bg-blue-700"
+            >
+              간호사 등록
+            </Button>
+            <Button 
+              type="primary" 
+              href="/admin/patients/add"
+              className="bg-green-600 hover:bg-green-700"
+            >
+              환자 등록
+            </Button>
+          </div>
         </div>
 
         {/* 통계 개요 */}
@@ -258,6 +382,40 @@ export default function AdminHospital() {
           <Tabs items={tabItems} />
         </Card>
       </div>
+
+      {/* 온보딩 모달 */}
+      <Modal
+        title="관리자 대시보드 사용법"
+        open={showOnboarding}
+        onCancel={handleOnboardingComplete}
+        footer={[
+          <Button key="prev" onClick={() => setCurrentStep(Math.max(0, currentStep - 1))} disabled={currentStep === 0}>
+            이전
+          </Button>,
+          currentStep === onboardingSteps.length - 1 ? (
+            <Button key="complete" type="primary" onClick={handleOnboardingComplete}>
+              완료
+            </Button>
+          ) : (
+            <Button key="next" type="primary" onClick={() => setCurrentStep(currentStep + 1)}>
+              다음
+            </Button>
+          )
+        ]}
+        width={600}
+        centered
+      >
+        <div className="py-4">
+          <Steps current={currentStep} onChange={setCurrentStep} className="mb-6">
+            {onboardingSteps.map((step, index) => (
+              <Step key={index} title={step.title} description={step.description} />
+            ))}
+          </Steps>
+          <div className="p-4 bg-gray-50 rounded-lg">
+            {onboardingSteps[currentStep].content}
+          </div>
+        </div>
+      </Modal>
     </AppLayout>
   )
 } 
