@@ -61,6 +61,7 @@ export default function VideoCall() {
       });
       await room.connect(LIVEKIT_URL, token);
       videoCallState.setConnectionState(LiveKitConnectionState.Connected);
+      await startRecording(roomName);
     } catch (error) {
       console.log(
         "There was an error connecting to the room:",
@@ -95,6 +96,18 @@ export default function VideoCall() {
     },
     []
   );
+
+  const startRecording = useCallback(async (roomName: string) => {
+    await fetch(VIDEO_CALL_SERVER_URL + "/start", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        roomName: roomName,
+      }),
+    });
+  }, []);
 
   return (
     <AppLayout>
