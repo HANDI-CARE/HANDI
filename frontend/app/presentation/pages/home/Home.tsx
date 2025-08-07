@@ -11,6 +11,7 @@ import {
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router';
 import { Header } from '../../components/templates/components/Header';
+import { Link } from 'react-router';
 
 const { Title, Paragraph } = Typography;
 
@@ -61,6 +62,9 @@ export default function Home() {
               이미 계정이 있으신가요? 로그인하기
             </Button>
           </Space>
+          <Link to="/videochat">
+            <Button size="large">화상 페이지</Button>
+          </Link>
         </div>
       </main>
     </div>

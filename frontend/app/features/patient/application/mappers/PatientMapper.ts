@@ -1,3 +1,4 @@
+import type { ObservationRecord, ObservationRecordLevel } from '../../domain/ObservationRecord'
 import type { Patient, HealthRecord, ConsultationSchedule, Senior, Nurse, Guardian, PatientList, MedicationSchedule } from '../../domain/Patient'
 import type { 
   PatientResponseDto, 
@@ -7,7 +8,10 @@ import type {
   NurseDto,
   GuardianDto,
   PatientListDto,
-  MedicationScheduleDto
+  MedicationScheduleDto,
+  GetObservationRecordResponseDto,
+  AddObservationRecordRequestDto,
+  UpdateObservationRecordRequestDto
 } from '../../infrastructure/dto/PatientDto'
 
 /**
@@ -89,6 +93,48 @@ export class PatientMapper {
       recorded_by: entity.recordedBy,
       notes: entity.notes
     }
+  }
+
+  /**
+   * ObservationRecordResponseDto를 ObservationRecord로 변환
+   */
+  static observationRecordDtoToEntity(
+    dto: GetObservationRecordResponseDto
+  ): ObservationRecord {
+    return { ...dto, createdAt: new Date(dto.createdAt) };
+  }
+
+  /**
+   * ObservationRecord를 ObservationRecordResponseDto로 변환
+   */
+  static observationRecordToDto(
+    entity: ObservationRecord
+  ): GetObservationRecordResponseDto {
+    return { ...entity, createdAt: entity.createdAt.toISOString() };
+  }
+
+  /**
+   * ObservationRecord를 AddObservationRecordRequestDto로 변환
+   */
+  static observationRecordToAddRequestDto(
+    entity: ObservationRecord
+  ): AddObservationRecordRequestDto {
+    return {
+      content: entity.content,
+      level: entity.level as ObservationRecordLevel,
+    };
+  }
+
+  /**
+   * ObservationRecord를 UpdateObservationRecordRequestDto로 변환
+   */
+  static observationRecordToUpdateRequestDto(
+    entity: ObservationRecord
+  ): UpdateObservationRecordRequestDto {
+    return {
+      content: entity.content,
+      level: entity.level as ObservationRecordLevel,
+    };
   }
 
   /**

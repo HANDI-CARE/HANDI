@@ -1,3 +1,6 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ConfigProvider } from "antd";
+import koKR from "antd/locale/ko_KR";
 import {
   isRouteErrorResponse,
   Links,
@@ -5,12 +8,16 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
-import { ConfigProvider } from 'antd'
-import koKR from 'antd/locale/ko_KR'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
+import { LiveKitRoom, RoomContext } from "@livekit/components-react";
+import { Room } from "livekit-client";
+import { useRef, useState } from "react";
+import Draggable from "react-draggable";
 import type { Route } from "./+types/root";
 import "./app.css";
+import MiniVideoCall from "./presentation/pages/video-call/MiniVideoCall";
+import { useVideoCallStore } from "./presentation/stores/videoCallStore";
+import { LIVEKIT_URL } from "./shared/constants/url";
 
 // QueryClient 인스턴스 생성
 const queryClient = new QueryClient({
@@ -22,7 +29,7 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
     },
   },
-})
+});
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -38,6 +45,11 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  // 화상 통화 관련
+  const [room] = useState(() => new Room());
+  const miniVideoCallRef = useRef<HTMLDivElement>(null);
+  const { token } = useVideoCallStore();
+
   return (
     <html lang="ko">
       <head>
@@ -50,7 +62,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <QueryClientProvider client={queryClient}>
           <ConfigProvider locale={koKR}>
-        {children}
+            <RoomContext.Provider value={room}>
+              <LiveKitRoom
+                token={token ?? undefined}
+                serverUrl={LIVEKIT_URL}
+                audio={true}
+                video={true}
+              >
+                {children}
+                <Draggable nodeRef={miniVideoCallRef}>
+                  <div
+                    ref={miniVideoCallRef}
+                    className="fixed left-24 bottom-24 z-9999"
+                  >
+                    <MiniVideoCall />
+                  </div>
+                </Draggable>
+              </LiveKitRoom>
+            </RoomContext.Provider>
           </ConfigProvider>
         </QueryClientProvider>
         <ScrollRestoration />
