@@ -85,6 +85,10 @@ public class Seniors {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    // 삭제 여부
+    @Column(name = "is_deleted")
+    private Boolean isDeleted;
+
     // SeniorUserRelations와의 양방향 관계
     @JsonManagedReference
     @OneToMany(mappedBy = "senior", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -93,11 +97,19 @@ public class Seniors {
     // 입소일 default
     @PrePersist
     protected void onCreate() {
-        if (admissionDate == null) {
-            admissionDate = LocalDate.now();
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
         }
         if (isActive == null) {
-            isActive = true;
+            isActive = false;
         }
+        if (isDeleted == null) {
+            isDeleted = false;
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 }

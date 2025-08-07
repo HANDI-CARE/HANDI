@@ -27,6 +27,20 @@ public class SeniorUserRelations {
     @EmbeddedId
     private SeniorUserRelationsId id;
 
+    @Schema(description = "사용자")
+    @JsonBackReference("user-senior-relations")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("userId")
+    @JoinColumn(name = "user_id")
+    private Users user;
+
+    @Schema(description = "시니어")
+    @JsonBackReference("senior-user-relations")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("seniorId")
+    @JoinColumn(name = "senior_id")
+    private Seniors senior;
+
     @Schema(description = "관계 역할 (EMPLOYEE: 직원, GUARDIAN: 보호자)")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -42,19 +56,10 @@ public class SeniorUserRelations {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @Schema(description = "사용자")
-    @JsonBackReference("user-senior-relations")
-    @ManyToOne(fetch = FetchType.LAZY)
-    @MapsId("userId")
-    @JoinColumn(name = "user_id")
-    private Users user;
+    @Schema(description = "삭제 여부")
+    @Column(name = "is_deleted")
+    private Boolean isDeleted;
 
-    @Schema(description = "시니어")
-    @JsonBackReference("senior-user-relations")
-    @ManyToOne(fetch = FetchType.LAZY)
-    @MapsId("seniorId")
-    @JoinColumn(name = "senior_id")
-    private Seniors senior;
 
     // 편의 생성자
     public SeniorUserRelations(Users user, Seniors senior, Role role) {
@@ -62,5 +67,21 @@ public class SeniorUserRelations {
         this.user = user;
         this.senior = senior;
         this.role = role;
+    }
+
+    // 생성 시간 default
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+        if (isDeleted == null) {
+            isDeleted = false;
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 }

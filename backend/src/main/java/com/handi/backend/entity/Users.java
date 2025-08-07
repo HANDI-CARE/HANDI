@@ -1,6 +1,5 @@
 package com.handi.backend.entity;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.handi.backend.enums.Role;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
@@ -102,9 +101,13 @@ public class Users implements UserDetails {
     // default value 설정
     @PrePersist
     protected void onCreate() {
-        isApproved = false;
+        if (isDeleted == null) {
+            isDeleted = false;
+        }
         createdAt = LocalDateTime.now();
-        isDeleted = false;
+        if (isDeleted == null) {
+            isDeleted = false;
+        }
     }
 
     @PreUpdate

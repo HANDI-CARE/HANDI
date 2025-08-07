@@ -64,10 +64,9 @@ public class VitalSigns {
     private BigDecimal weight;
 
     // 측정일자
+    @Schema(description = "활력징후 측정일자")
     @Column(name = "measured_date")
-    @Schema(description = "측정일자")
     private LocalDate measuredDate;
-
     // 생성 시각
     @Schema(description = "생성 시각")
     @CreatedDate
@@ -80,8 +79,24 @@ public class VitalSigns {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    // 삭제 여부
+    @Schema(description = "삭제 여부")
+    @Column(name = "is_deleted")
+    private Boolean isDeleted;
+
     //  default
     @PrePersist
     protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+        if (isDeleted == null) {
+            isDeleted = false;
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 }

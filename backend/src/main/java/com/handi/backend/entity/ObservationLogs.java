@@ -74,4 +74,9 @@ public class ObservationLogs {
             isDeleted = false;
         }
     }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }

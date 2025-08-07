@@ -6,6 +6,9 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
@@ -16,8 +19,9 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@EntityListeners(AuditingEntityListener.class)
 public class MeetingMatches {
-    
+
     @Schema(description = "매칭 ID (PK)")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,20 +47,25 @@ public class MeetingMatches {
     private LocalDateTime meetingTime;
 
     @Schema(description = "매칭 생성 시각")
-    @Column(name = "matched_at", nullable = false)
+    @CreatedDate
+    @Column(name = "matched_at", nullable = false, updatable = false)
     private LocalDateTime matchedAt;
 
+    @Schema(description = "생성 시각")
+    @CreatedDate
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
+
     @Schema(description = "매칭 상태", allowableValues = {"SCHEDULED", "COMPLETED", "CANCELLED"})
-    @Column(name = "status", nullable = false)
+    @LastModifiedDate
+    @Column(nullable = false)
     private String status;
 
     @Schema(description = "매칭 알고리즘 정보")
     @Column(name = "algorithm_info")
     private String algorithmInfo;
 
-
     @Schema(description = "상담 제목")
-    @Column(name = "title")
     private String title;
 
     @Schema(description = "상담 분류", allowableValues = {"withEmployee", "withDoctor"})
@@ -64,7 +73,7 @@ public class MeetingMatches {
     private String meetingType;
 
     @Schema(description = "상담 내용")
-    @Column(name = "content")
+    @Column(length = 5000)
     private String content;
 
     @Schema(description = "수정 시각")
@@ -72,15 +81,13 @@ public class MeetingMatches {
     private LocalDateTime updatedAt;
 
     @Schema(description = "화상회의 코드")
-    @Column(name = "code")
     private String code;
 
     @Schema(description = "Minio 저장 주소")
-    @Column(name ="minioUrl")
+    @Column(name = "minio_url")
     private String minioUrl;
 
     @Schema(description = "진료 분류")
-    @Column(name = "classification")
     private String classification;
 
     @Schema(description = "병원 이름")
@@ -95,18 +102,35 @@ public class MeetingMatches {
     @Column(name = "ended_at")
     private LocalDateTime endedAt;
 
+    // 삭제 여부
+    @Schema(description = "삭제 여부")
+    @Column(name = "is_deleted")
+    private Boolean isDeleted;
+
 
     @PrePersist
     protected void onCreate() {
         if (matchedAt == null) {
             matchedAt = LocalDateTime.now();
         }
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
         if (status == null) {
             status = "SCHEDULED";
         }
-        if(meetingType == null){
+        if (meetingType == null) {
             meetingType = "withEmployee";
         }
+        if (isDeleted == null) {
+            isDeleted = false;
+        }
+    }
+
+    // 수정 시각 default
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 
 

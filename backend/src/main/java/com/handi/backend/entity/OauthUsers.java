@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
@@ -55,6 +56,11 @@ public class OauthUsers {
     @CreationTimestamp
     private LocalDateTime createdAt;
 
+    @Schema(description = "수정 시각")
+    @LastModifiedDate
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
     @Schema(description = "삭제 여부")
     @Column(name = "is_deleted", nullable = false)
     private Boolean isDeleted = false;
@@ -67,12 +73,22 @@ public class OauthUsers {
 
     @PrePersist
     protected void onCreate() {
-        if (createdAt == null) createdAt = LocalDateTime.now();
-        if (isDeleted == null) isDeleted = false;
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+        if (isDeleted == null) {
+            isDeleted = true;
+        }
         // profileImageUrl의 길이가 1000자 이상이 되는 경우 이 필드를 제외하고 저장
         // 255 이상 저장하려할 때 따로 설정해주지 않으면 -> SqlExceptionHelper
         if (this.profileImageUrl != null && this.profileImageUrl.length() > 2000) {
             this.profileImageUrl = null;
         }
+    }
+
+    // 수정 시각 default
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 }
