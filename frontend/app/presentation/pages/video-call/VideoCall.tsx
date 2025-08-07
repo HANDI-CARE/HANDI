@@ -51,10 +51,6 @@ export default function VideoCall() {
 
   const videoCallState = useVideoCallStore();
 
-  useEffect(() => {
-    console.log("mounted");
-  }, []);
-
   const joinRoom = useCallback(async () => {
     try {
       const token = await getToken(roomName, participantName);
