@@ -179,34 +179,26 @@ export class PatientService {
         note: '최근 혈당 수치가 높아 주의가 필요합니다.',
         medication_schedule: [
           {
-            id: 'med-1-1',
-            patient_id: '1',
-            medication_name: '메트포르민',
-            dosage: '500mg',
-            frequency: '하루 2회',
-            time: '아침 후',
-            is_required: true,
-            is_completed: false
+            id: 1,
+            seniorId: 1,
+            seniorName: '김환자',
+            medicationName: '메트포르민',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '식후 30분에 복용',
+            medicationInfo: '혈당 조절을 위한 약물',
+            medicationTimes: ['AFTER_BREAKFAST', 'AFTER_DINNER']
           },
           {
-            id: 'med-1-2',
-            patient_id: '1',
-            medication_name: '메트포르민',
-            dosage: '500mg',
-            frequency: '하루 2회',
-            time: '저녁 후',
-            is_required: true,
-            is_completed: false
-          },
-          {
-            id: 'med-1-3',
-            patient_id: '1',
-            medication_name: '아스피린',
-            dosage: '100mg',
-            frequency: '하루 1회',
-            time: '아침 후',
-            is_required: true,
-            is_completed: false
+            id: 2,
+            seniorId: 1,
+            seniorName: '김환자',
+            medicationName: '아스피린',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '아침 식사 후 복용',
+            medicationInfo: '혈액 순환 개선을 위한 약물',
+            medicationTimes: ['AFTER_BREAKFAST']
           }
         ]
       },
@@ -220,34 +212,15 @@ export class PatientService {
         note: '관절 통증이 심해져서 약물 조정이 필요합니다.',
         medication_schedule: [
           {
-            id: 'med-2-1',
-            patient_id: '2',
-            medication_name: '이부프로펜',
-            dosage: '400mg',
-            frequency: '하루 3회',
-            time: '아침 후',
-            is_required: true,
-            is_completed: false
-          },
-          {
-            id: 'med-2-2',
-            patient_id: '2',
-            medication_name: '이부프로펜',
-            dosage: '400mg',
-            frequency: '하루 3회',
-            time: '점심 후',
-            is_required: true,
-            is_completed: false
-          },
-          {
-            id: 'med-2-3',
-            patient_id: '2',
-            medication_name: '이부프로펜',
-            dosage: '400mg',
-            frequency: '하루 3회',
-            time: '저녁 후',
-            is_required: true,
-            is_completed: false
+            id: 3,
+            seniorId: 2,
+            seniorName: '이할머니',
+            medicationName: '이부프로펜',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '식사와 함께 복용',
+            medicationInfo: '통증 완화를 위한 소염제',
+            medicationTimes: ['AFTER_BREAKFAST', 'AFTER_LUNCH', 'AFTER_DINNER']
           }
         ]
       },
@@ -261,24 +234,26 @@ export class PatientService {
         note: '혈압이 안정적으로 유지되고 있습니다.',
         medication_schedule: [
           {
-            id: 'med-3-1',
-            patient_id: '3',
-            medication_name: '아스피린',
-            dosage: '100mg',
-            frequency: '하루 1회',
-            time: '아침 후',
-            is_required: true,
-            is_completed: false
+            id: 4,
+            seniorId: 3,
+            seniorName: '박할아버지',
+            medicationName: '아스피린',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '아침 식사 후 복용',
+            medicationInfo: '혈액 순환 개선을 위한 약물',
+            medicationTimes: ['AFTER_BREAKFAST']
           },
           {
-            id: 'med-3-2',
-            patient_id: '3',
-            medication_name: '아테놀롤',
-            dosage: '50mg',
-            frequency: '하루 1회',
-            time: '아침 후',
-            is_required: true,
-            is_completed: false
+            id: 5,
+            seniorId: 3,
+            seniorName: '박할아버지',
+            medicationName: '아테놀롤',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '아침 식사 후 복용',
+            medicationInfo: '혈압 조절을 위한 베타 차단제',
+            medicationTimes: ['AFTER_BREAKFAST']
           }
         ]
       },
@@ -292,34 +267,26 @@ export class PatientService {
         note: '기침이 심해져서 흡입기 사용법을 재교육했습니다.',
         medication_schedule: [
           {
-            id: 'med-4-1',
-            patient_id: '4',
-            medication_name: '살부타몰',
-            dosage: '흡입기',
-            frequency: '필요시',
-            time: '아침 전',
-            is_required: false,
-            is_completed: false
+            id: 6,
+            seniorId: 4,
+            seniorName: '최환자',
+            medicationName: '살부타몰',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '증상 발생 시 흡입',
+            medicationInfo: '기관지 확장을 위한 흡입제',
+            medicationTimes: ['BEFORE_BREAKFAST']
           },
           {
-            id: 'med-4-2',
-            patient_id: '4',
-            medication_name: '부데소니드',
-            dosage: '흡입기',
-            frequency: '하루 2회',
-            time: '아침 후',
-            is_required: true,
-            is_completed: false
-          },
-          {
-            id: 'med-4-3',
-            patient_id: '4',
-            medication_name: '부데소니드',
-            dosage: '흡입기',
-            frequency: '하루 2회',
-            time: '저녁 후',
-            is_required: true,
-            is_completed: false
+            id: 7,
+            seniorId: 4,
+            seniorName: '최환자',
+            medicationName: '부데소니드',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '정기적으로 흡입',
+            medicationInfo: '천식 예방을 위한 스테로이드 흡입제',
+            medicationTimes: ['AFTER_BREAKFAST', 'AFTER_DINNER']
           }
         ]
       },
@@ -333,14 +300,15 @@ export class PatientService {
         note: '체중 감량이 순조롭게 진행되고 있습니다.',
         medication_schedule: [
           {
-            id: 'med-5-1',
-            patient_id: '5',
-            medication_name: '비타민D',
-            dosage: '1000IU',
-            frequency: '하루 1회',
-            time: '아침 후',
-            is_required: false,
-            is_completed: false
+            id: 8,
+            seniorId: 5,
+            seniorName: '정환자',
+            medicationName: '비타민D',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '아침 식사 후 복용',
+            medicationInfo: '면역력 증진을 위한 비타민',
+            medicationTimes: ['AFTER_BREAKFAST']
           }
         ]
       }
@@ -364,24 +332,15 @@ export class PatientService {
         note: '혈당 수치가 불안정하여 주의가 필요합니다.',
         medication_schedule: [
           {
-            id: 'med-g1-1',
-            patient_id: '1',
-            medication_name: '메트포르민',
-            dosage: '500mg',
-            frequency: '하루 2회',
-            time: '아침 후',
-            is_required: true,
-            is_completed: false
-          },
-          {
-            id: 'med-g1-2',
-            patient_id: '1',
-            medication_name: '메트포르민',
-            dosage: '500mg',
-            frequency: '하루 2회',
-            time: '저녁 후',
-            is_required: true,
-            is_completed: false
+            id: 1,
+            seniorId: 1,
+            seniorName: '김환자',
+            medicationName: '메트포르민',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '식후 30분에 복용',
+            medicationInfo: '혈당 조절을 위한 약물',
+            medicationTimes: ['AFTER_BREAKFAST', 'AFTER_DINNER']
           }
         ]
       },
@@ -395,34 +354,15 @@ export class PatientService {
         note: '관절 통증이 심해져서 약물 조정이 필요합니다.',
         medication_schedule: [
           {
-            id: 'med-g2-1',
-            patient_id: '2',
-            medication_name: '이부프로펜',
-            dosage: '400mg',
-            frequency: '하루 3회',
-            time: '아침 후',
-            is_required: true,
-            is_completed: false
-          },
-          {
-            id: 'med-g2-2',
-            patient_id: '2',
-            medication_name: '이부프로펜',
-            dosage: '400mg',
-            frequency: '하루 3회',
-            time: '점심 후',
-            is_required: true,
-            is_completed: false
-          },
-          {
-            id: 'med-g2-3',
-            patient_id: '2',
-            medication_name: '이부프로펜',
-            dosage: '400mg',
-            frequency: '하루 3회',
-            time: '저녁 후',
-            is_required: true,
-            is_completed: false
+            id: 2,
+            seniorId: 2,
+            seniorName: '이할머니',
+            medicationName: '이부프로펜',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '식사와 함께 복용',
+            medicationInfo: '통증 완화를 위한 소염제',
+            medicationTimes: ['AFTER_BREAKFAST', 'AFTER_LUNCH', 'AFTER_DINNER']
           }
         ]
       },
@@ -436,24 +376,15 @@ export class PatientService {
         note: '혈압이 안정적으로 유지되고 있습니다.',
         medication_schedule: [
           {
-            id: 'med-g3-1',
-            patient_id: '3',
-            medication_name: '아스피린',
-            dosage: '100mg',
-            frequency: '하루 1회',
-            time: '아침 후',
-            is_required: true,
-            is_completed: false
-          },
-          {
-            id: 'med-g3-2',
-            patient_id: '3',
-            medication_name: '아테놀롤',
-            dosage: '50mg',
-            frequency: '하루 1회',
-            time: '아침 후',
-            is_required: true,
-            is_completed: false
+            id: 3,
+            seniorId: 3,
+            seniorName: '박할아버지',
+            medicationName: '아스피린',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '아침 식사 후 복용',
+            medicationInfo: '혈액 순환 개선을 위한 약물',
+            medicationTimes: ['AFTER_BREAKFAST']
           }
         ]
       },
@@ -467,34 +398,15 @@ export class PatientService {
         note: '기침이 심해져서 흡입기 사용법을 재교육했습니다.',
         medication_schedule: [
           {
-            id: 'med-g4-1',
-            patient_id: '4',
-            medication_name: '살부타몰',
-            dosage: '흡입기',
-            frequency: '필요시',
-            time: '아침 전',
-            is_required: false,
-            is_completed: false
-          },
-          {
-            id: 'med-g4-2',
-            patient_id: '4',
-            medication_name: '부데소니드',
-            dosage: '흡입기',
-            frequency: '하루 2회',
-            time: '아침 후',
-            is_required: true,
-            is_completed: false
-          },
-          {
-            id: 'med-g4-3',
-            patient_id: '4',
-            medication_name: '부데소니드',
-            dosage: '흡입기',
-            frequency: '하루 2회',
-            time: '저녁 후',
-            is_required: true,
-            is_completed: false
+            id: 4,
+            seniorId: 4,
+            seniorName: '최환자',
+            medicationName: '살부타몰',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '증상 발생 시 흡입',
+            medicationInfo: '기관지 확장을 위한 흡입제',
+            medicationTimes: ['BEFORE_BREAKFAST']
           }
         ]
       },
@@ -508,14 +420,15 @@ export class PatientService {
         note: '체중 감량이 순조롭게 진행되고 있습니다.',
         medication_schedule: [
           {
-            id: 'med-g5-1',
-            patient_id: '5',
-            medication_name: '비타민D',
-            dosage: '1000IU',
-            frequency: '하루 1회',
-            time: '아침 후',
-            is_required: false,
-            is_completed: false
+            id: 5,
+            seniorId: 5,
+            seniorName: '정환자',
+            medicationName: '비타민D',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '아침 식사 후 복용',
+            medicationInfo: '면역력 증진을 위한 비타민',
+            medicationTimes: ['AFTER_BREAKFAST']
           }
         ]
       }
@@ -540,15 +453,14 @@ export class PatientService {
       note: dto.note,
       medicationSchedule: dto.medication_schedule?.map(med => ({
         id: med.id,
-        patientId: med.patient_id,
-        medicationName: med.medication_name,
-        dosage: med.dosage,
-        frequency: med.frequency,
-        time: med.time,
-        isRequired: med.is_required,
-        isCompleted: med.is_completed,
-        completedAt: med.completed_at ? new Date(med.completed_at) : undefined,
-        notes: med.notes
+        seniorId: med.seniorId,
+        seniorName: med.seniorName,
+        medicationName: med.medicationName,
+        startDate: med.startDate,
+        endDate: med.endDate,
+        description: med.description,
+        medicationInfo: med.medicationInfo,
+        medicationTimes: med.medicationTimes
       })) || []
     }
   }

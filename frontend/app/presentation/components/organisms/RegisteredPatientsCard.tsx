@@ -1,9 +1,9 @@
 import { Card } from '../atoms/Card'
 import { Spin } from 'antd'
 import RegisteredPatientItem from '../molecules/RegisteredPatientItem'
-import type { PatientData } from '../../../features/patient/domain/Patient'
+import type { PatientList } from '../../../features/patient/domain/Patient'
 
-export default function RegisteredPatientsCard({ patients, isLoading = false }: { patients: PatientData[], isLoading?: boolean }) {
+export default function RegisteredPatientsCard({ patients, isLoading = false }: { patients: PatientList[], isLoading?: boolean }) {
   return (
     <Card
       title={<span className="text-xl font-semibold">등록된 환자</span>}
@@ -30,7 +30,7 @@ export default function RegisteredPatientsCard({ patients, isLoading = false }: 
       ) : (
         <div className="flex flex-col gap-4 max-h-[392px] overflow-y-auto">
           {patients.map((patient) => (
-            <RegisteredPatientItem key={patient.id} {...patient} />
+            <RegisteredPatientItem key={patient.senior.id} {...patient} />
           ))}
         </div>
       )}

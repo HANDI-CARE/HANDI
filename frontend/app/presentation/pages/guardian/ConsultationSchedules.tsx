@@ -4,7 +4,7 @@ import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
 import { AppLayout } from '../../components/templates/AppLayout'
 import { useAuthStore } from '../../stores/authStore'
-import { useConsultationsForGuardian } from '../../../features/consultation/application/hooks/useConsultations'
+import { useConsultations } from '../../../features/consultation/application/hooks/useConsultations'
 import GenericCalendar from '../../components/organisms/GenericCalendar'
 import GenericDetailList from '../../components/organisms/GenericDetailList'
 import GenericStatistics from '../../components/organisms/GenericStatistics'
@@ -14,14 +14,14 @@ import BackToDashboardButton from './components/BackToDashboardButton'
 export default function GuardianConsultationSchedules() {
   const { user } = useAuthStore()
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs('2024-01-23'))
-  const { data: consultations, isLoading } = useConsultationsForGuardian(user?.id || 'mock-guardian-id')
+  const { data: consultations, isLoading } = useConsultations()
 
   const selectedDateConsultations = consultations?.filter(c =>
-    dayjs(c.dateTime).format('YYYY-MM-DD') === selectedDate.format('YYYY-MM-DD')
+    dayjs(c.meetingTime).format('YYYY-MM-DD') === selectedDate.format('YYYY-MM-DD')
   ) || []
 
   const currentMonthConsultations = consultations?.filter(c =>
-    dayjs(c.dateTime).format('YYYY-MM') === selectedDate.format('YYYY-MM')
+    dayjs(c.meetingTime).format('YYYY-MM') === selectedDate.format('YYYY-MM')
   ) || []
 
   const handleDateSelect = (date: Dayjs) => {
@@ -31,8 +31,8 @@ export default function GuardianConsultationSchedules() {
   // 상담 추가 정보 렌더링 함수
   const renderConsultationInfo = (consultation: Consultation) => (
     <>
-      <p className="text-gray-700 text-sm mb-1">{consultation.topic}</p>
-      <p className="text-gray-500 text-xs">보호자: {consultation.guardian}</p>
+      <p className="text-gray-700 text-sm mb-1">{consultation.title}</p>
+      <p className="text-gray-500 text-xs">보호자: {consultation.guardianName}</p>
     </>
   )
 
@@ -45,17 +45,17 @@ export default function GuardianConsultationSchedules() {
     },
     {
       title: '질병 관리',
-      value: currentMonthConsultations.filter(c => c.topic.includes('관리')).length,
+      value: currentMonthConsultations.filter(c => c.title.includes('관리')).length,
       color: '#059669'
     },
     {
       title: '일반 상담',
-      value: currentMonthConsultations.filter(c => !c.topic.includes('관리') && !c.topic.includes('지도')).length,
+      value: currentMonthConsultations.filter(c => !c.title.includes('관리') && !c.title.includes('지도')).length,
       color: '#2563eb'
     },
     {
       title: '지도 상담',
-      value: currentMonthConsultations.filter(c => c.topic.includes('지도')).length,
+      value: currentMonthConsultations.filter(c => c.title.includes('지도')).length,
       color: '#7c3aed'
     }
   ]
