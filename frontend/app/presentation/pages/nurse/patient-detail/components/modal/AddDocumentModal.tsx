@@ -145,7 +145,6 @@ function SelectDocumentContent({
     accept: ".png,.jpg,.jpeg,.webp",
     showUploadList: false,
     beforeUpload: async (file) => {
-      console.log("beforeUpload", file);
       if (!validateFileType(file)) {
         console.error("지원되지 않는 파일 형식입니다");
         return false;
@@ -267,9 +266,8 @@ function MaskDocumentModalContent({
   const handleSave = async () => {
     setIsSaving(true);
 
-    const maskedImage = await imageMaskerRef.current?.getMaskedImage();
     //maskedImage는 base64 포맷임.
-    console.log("maskedImage:::", maskedImage);
+    const maskedImage = await imageMaskerRef.current?.getMaskedImage();
     if (!maskedImage) {
       throw new Error("maskedImage is null");
     }
@@ -285,8 +283,6 @@ function MaskDocumentModalContent({
       URL.revokeObjectURL(fileUrl);
     };
   }, [fileUrl]);
-
-  console.log("result:::", result);
 
   const [predefinedMasks, setPredefinedMasks] = useState<PredefinedMask[]>(
     result.word_boxes.map((wordBox, index) => ({
