@@ -58,16 +58,15 @@ public class VitalSignController {
     }
 
     @PutMapping("seniors/{seniorId}/today")
-    @Operation(summary = "활력 징후 수정", description = "오늘 활력 징후 수정")
+    @Operation(summary = "활력징후 수정", description = "오늘 활력징후 수정")
     public ResponseEntity<CommonResponseDto<VitalSignsResponse>> updateVitalInfo(
             @PathVariable Integer seniorId, @RequestBody VitalSignsUpdateRequest vitalSignsUpdateRequest) {
 
-        log.info("활력 징후 수정 요청 : seniorId={}", seniorId );
+        log.info("활력징후 수정 요청 : seniorId={}", seniorId);
 
         VitalSignsResponse vitalSignsResponse = vitalSignsService.updateVitalSigns(seniorId, vitalSignsUpdateRequest);
 
-
-        log.info("활력 징후 수정 성공 : seniorId={}", seniorId );
+        log.info("활력징후 수정 성공 : seniorId={}", seniorId);
 
         return ResponseEntity.ok(CommonResponseDto.success("활력징후 수정 완료", vitalSignsResponse));
 
@@ -84,7 +83,7 @@ public class VitalSignController {
         LocalDate start = LocalDate.parse(startDate, formatter);
         LocalDate end = LocalDate.parse(endDate, formatter);
 
-        if(start.isAfter(LocalDate.now())) {
+        if (start.isAfter(LocalDate.now())) {
             return ResponseEntity.status(400).body(CommonResponseDto.error("현재 날짜는 조회할 수 없습니다."));
         }
 
@@ -93,7 +92,6 @@ public class VitalSignController {
         return ResponseEntity.ok(CommonResponseDto.success(start + "-" + end + " : 활력징후 조회 완료", response));
 
     }
-
 
 
 }
