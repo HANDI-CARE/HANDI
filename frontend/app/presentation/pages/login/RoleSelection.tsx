@@ -7,7 +7,8 @@ import {
   Col, 
   Avatar,
   Space,
-  Steps
+  Steps,
+  message
 } from 'antd';
 import { 
   UserOutlined, 
@@ -34,6 +35,8 @@ export default function RoleSelection() {
       // 선택된 역할을 로컬 스토리지에 저장
       localStorage.setItem('selectedRole', selectedRole);
       navigate('/organization-code');
+    } else {
+      message.warning('역할을 선택해주세요.');
     }
   };
 
@@ -110,13 +113,16 @@ export default function RoleSelection() {
           <Row gutter={[24, 24]} className="mb-12">
             {roles.map((role) => (
               <Col xs={24} md={12} key={role.key}>
-                <Card
-                  hoverable
-                  className={`text-center cursor-pointer transition-all h-full ${
-                    selectedRole === role.key ? 'border-teal-500 bg-teal-50' : ''
-                  }`}
-                  onClick={() => handleRoleSelect(role.key)}
-                >
+                                 <Card
+                   hoverable
+                   style={{
+                     borderColor: selectedRole === role.key ? '#60a5fa' : undefined,
+                     backgroundColor: selectedRole === role.key ? '#eff6ff' : undefined,
+                     boxShadow: selectedRole === role.key ? '0 4px 6px -1px rgba(0, 0, 0, 0.1)' : undefined
+                   }}
+                   className="text-center cursor-pointer transition-all h-full"
+                   onClick={() => handleRoleSelect(role.key)}
+                 >
                   <Avatar 
                     size={80} 
                     icon={role.icon} 
@@ -141,17 +147,20 @@ export default function RoleSelection() {
 
           <div className="text-center">
             <Space direction="vertical" size="large">
-              {selectedRole && (
-                <Button 
-                  type="primary" 
-                  size="large" 
-                  onClick={handleContinue}
-                  icon={<ArrowRightOutlined />}
-                  className="px-8 py-2 h-12 text-lg"
-                >
-                  다음 단계로 진행
-                </Button>
-              )}
+              <Button 
+                type={selectedRole ? "primary" : "default"}
+                size="large" 
+                onClick={handleContinue}
+                icon={selectedRole ? <ArrowRightOutlined /> : null}
+                className={`px-8 py-2 h-12 text-lg ${
+                  selectedRole 
+                    ? 'bg-blue-500 hover:bg-blue-600' 
+                    : 'bg-white border-gray-300 hover:bg-gray-50 text-gray-500'
+                }`}
+                disabled={!selectedRole}
+              >
+                다음 단계로 진행
+              </Button>
               <Button 
                 type="link" 
                 onClick={() => navigate('/')}

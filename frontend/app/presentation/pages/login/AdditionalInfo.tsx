@@ -7,8 +7,7 @@ import {
   Typography, 
   Space, 
   Steps, 
-  message,
-  Radio
+  message
 } from 'antd';
 import { 
   UserOutlined, 
@@ -27,7 +26,6 @@ interface AdditionalInfoForm {
   name: string;
   phone: string;
   address?: string;
-  role: string;
 }
 
 export default function AdditionalInfo() {
@@ -44,13 +42,20 @@ export default function AdditionalInfo() {
       
       // 백엔드 API 호출
       const { AuthService } = await import('../../../features/auth/application/services/AuthService');
+      const selectedRole = localStorage.getItem('selectedRole') || 'nurse';
       const user = await AuthService.updateAdditionalInfo({
         ...values,
+        role: selectedRole,
         organizationCode: organizationCode || undefined
       });
       
       message.success('정보가 성공적으로 저장되었습니다!');
-      setCurrentStep(1);
+      
+      // 잠시 후 간호사 대시보드로 이동
+      setTimeout(() => {
+        navigate('/nurse/dashboard');
+      }, 1000);
+      
     } catch (error) {
       message.error('정보 저장 중 오류가 발생했습니다.');
     } finally {
@@ -59,20 +64,11 @@ export default function AdditionalInfo() {
   };
 
   const handleComplete = () => {
-    const formValues = form.getFieldsValue();
-    const selectedRole = formValues.role || 'nurse'; // 폼에서 역할 가져오기
-    
-    // 역할을 localStorage에 저장
-    localStorage.setItem('selectedRole', selectedRole);
-    
-    // 역할에 따라 대시보드로 이동
-    if (selectedRole === 'nurse') {
-      navigate('/nurse/dashboard');
-    } else if (selectedRole === 'guardian') {
-      navigate('/guardian/dashboard');
-    } else {
-      navigate('/');
-    }
+    navigate('/nurse/dashboard');
+  };
+
+  const handleGuardianDashboard = () => {
+    navigate('/guardian/dashboard');
   };
 
   const steps = [
@@ -167,18 +163,7 @@ export default function AdditionalInfo() {
                     </Form.Item>
                   </div>
 
-                  <Form.Item
-                    name="role"
-                    label="역할 *"
-                    rules={[
-                      { required: true, message: '역할을 선택해주세요' }
-                    ]}
-                  >
-                    <Radio.Group>
-                      <Radio.Button value="nurse">간호사</Radio.Button>
-                      <Radio.Button value="guardian">보호자</Radio.Button>
-                    </Radio.Group>
-                  </Form.Item>
+
 
                   <Form.Item
                     name="address"
@@ -224,7 +209,16 @@ export default function AdditionalInfo() {
                     onClick={handleComplete}
                     icon={<ArrowRightOutlined />}
                   >
-                    대시보드로 이동
+                    간호사 대시보드로 이동
+                  </Button>
+                  <Button
+                    type="default"
+                    size="large"
+                    block
+                    onClick={handleGuardianDashboard}
+                    className="bg-white border-gray-300 hover:bg-gray-50"
+                  >
+                    보호자 대시보드로 이동
                   </Button>
                   <Button
                     size="large"

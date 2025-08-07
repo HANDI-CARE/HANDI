@@ -251,6 +251,19 @@ export default function SocialLogin() {
             </div>
           </Card>
 
+          {/* Next Button */}
+          <div className="mt-6">
+            <Button
+              type="default"
+              size="large"
+              block
+              className="h-12 bg-white border-gray-300 hover:bg-gray-50 text-gray-700 font-medium"
+              onClick={() => navigate('/role-selection')}
+              disabled={isLoading !== null}
+            >
+              다음으로
+            </Button>
+          </div>
 
           {/* Footer */}
           <div className="text-center mt-8">
