@@ -32,11 +32,21 @@ export default function Login() {
       <div className="min-h-[calc(100vh-64px)] flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
         <div className="bg-white rounded-lg shadow-lg p-8 w-full max-w-md">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <div className="flex justify-center items-center mb-4">
+              <img 
+                src="/images/handi-logo.png" 
+                alt="Handi Logo" 
+                className="h-12 w-auto mr-3"
+              />
+              <h1 className="text-3xl font-bold text-cyan-600">
+                Handi
+              </h1>
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">
               로그인
-            </h1>
+            </h2>
             <p className="text-gray-600">
-              Handi 환자 관리 서비스에 오신 것을 환영합니다
+              스마트 돌봄 서비스에 오신 것을 환영합니다
             </p>
           </div>
 

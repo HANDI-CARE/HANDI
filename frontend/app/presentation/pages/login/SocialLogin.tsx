@@ -9,6 +9,7 @@ import {
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router';
 import { AppLayout } from '../../components/templates/AppLayout';
+import { BASE_URL } from '~/shared/infrastructure/api/httpClient';
 
 const { Title, Text } = Typography;
 
@@ -22,9 +23,9 @@ export default function SocialLogin() {
     try {
       // OAuth 인증 URL로 리다이렉트
       const oauthUrls = {
-        google: 'http://localhost:8080/oauth2/authorization/google',
-        naver: 'http://localhost:8080/oauth2/authorization/naver',
-        kakao: 'http://localhost:8080/oauth2/authorization/kakao'
+        google: BASE_URL+'/oauth2/authorization/google',
+        naver: BASE_URL+'/oauth2/authorization/naver',
+        kakao: BASE_URL+'/oauth2/authorization/kakao'
       };
 
       // 새 창에서 OAuth 인증 페이지 열기
@@ -201,7 +202,7 @@ export default function SocialLogin() {
               ))}
             </div>
 
-            <Divider>
+            {/* <Divider>
               <Text type="secondary">테스트 로그인</Text>
             </Divider>
 
@@ -225,7 +226,7 @@ export default function SocialLogin() {
                   {button.text}
                 </Button>
               ))}
-            </div>
+            </div> */}
 
             {/* <Button
               type="default"

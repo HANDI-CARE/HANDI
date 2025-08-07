@@ -1,10 +1,10 @@
 import axios from 'axios'
 
 // API 기본 URL (백엔드 서버)
-const BASE_URL = process.env.NODE_ENV === 'production' 
+export const BASE_URL = process.env.NODE_ENV === 'production' 
   ? 'https://api.handi.com' 
-  // : 'https://mutual-crab-preferably.ngrok-free.app'
-  : ''
+ : 'https://mutual-crab-preferably.ngrok-free.app'
+  //: ''
 
 // 공통 API 응답 타입
 export interface ApiResponse<T> {
