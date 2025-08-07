@@ -10,6 +10,7 @@ export interface User {
   profileImageUrl?: string
   phoneNumber?: string
   department?: string
+  needsAdditionalInfo?: boolean
 }
 
 export enum UserRole {

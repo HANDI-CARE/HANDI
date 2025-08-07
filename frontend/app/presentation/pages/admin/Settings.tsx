@@ -140,8 +140,10 @@ export default function AdminSettings() {
           </div>
         </div>
 
-        <Tabs defaultActiveKey="general" size="large">
-          {/* 일반 설정 */}
+        <Tabs 
+          defaultActiveKey="general" 
+          size="large"
+        >
           <TabPane tab={<span><SettingOutlined />일반 설정</span>} key="general">
             <Row gutter={[24, 24]}>
               <Col xs={24} lg={16}>
@@ -548,4 +550,4 @@ export default function AdminSettings() {
       </div>
     </AppLayout>
   )
-} 
+}

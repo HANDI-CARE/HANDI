@@ -51,7 +51,7 @@ export default function SocialLogin() {
     }
   };
 
-  const handleTestLogin = async (testButton: typeof testButtons[0]) => {
+  const handleTestLogin = async (testButton: (typeof testButtons)[0]) => {
     setIsLoading(testButton.provider);
 
     try {

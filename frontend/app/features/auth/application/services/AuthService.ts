@@ -1,4 +1,5 @@
-import { authApi, LoginRequest, SocialLoginRequest, RegisterRequest } from '../../infrastructure/api/authApi';
+import { authApi } from '../../infrastructure/api/authApi';
+import type { LoginRequest, SocialLoginRequest, RegisterRequest } from '../../infrastructure/api/authApi';
 
 // AuthResponse 타입을 직접 정의
 interface AuthResponse {
@@ -10,6 +11,7 @@ interface AuthResponse {
     email: string;
     role: string;
     organizationId?: string;
+    needsAdditionalInfo?: boolean;
   };
 }
 
