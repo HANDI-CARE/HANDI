@@ -3,6 +3,7 @@ import { Spin } from 'antd'
 import ConsultationScheduleItem from '../molecules/ConsultationScheduleItem'
 import GuardianConsultationScheduleItem from '../molecules/GuardianConsultationScheduleItem'
 import type { Consultation } from '../../../features/consultation/domain/Consultation'
+import { Link } from 'react-router'
 
 interface ConsultationScheduleCardProps {
   schedules: Consultation[]
@@ -23,16 +24,12 @@ export default function ConsultationScheduleCard({
     <Card
       title={<span className="text-xl font-semibold">상담 일정</span>}
       extra={
-        <a
-          href="#"
-          onClick={(e) => { 
-            e.preventDefault(); 
-            window.location.href = linkTo; 
-          }}
+        <Link
+          to={linkTo}
           className="text-blue-600 hover:text-blue-800 text-sm hover:underline"
         >
           전체보기 →
-        </a>
+        </Link>
       }
       className="h-full shadow-lg"
       styles={{ body: { padding: '24px' } }}

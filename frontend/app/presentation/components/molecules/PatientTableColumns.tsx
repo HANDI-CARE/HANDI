@@ -2,6 +2,7 @@ import { Tag } from 'antd'
 import { UserOutlined } from '@ant-design/icons'
 import type { PatientData } from '../../../features/patient/domain/Patient'
 import PatientTableItem from './PatientTableItem'
+import { Link } from 'react-router'
 
 export const getPatientTableColumns = () => [
   {
@@ -53,9 +54,9 @@ export const getPatientTableColumns = () => [
     title: '작업',
     key: 'action',
     render: (record: PatientData) => (
-      <a href={`/patients/${record.id}`} className="text-blue-600 hover:text-blue-800 hover:underline">
+      <Link to={`/nurse/patients/${record.id}`} className="text-blue-600 hover:text-blue-800 hover:underline">
         상세보기
-      </a>
+      </Link>
     ),
   },
 ] 

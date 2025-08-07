@@ -3,6 +3,7 @@ import { Spin } from 'antd'
 import HospitalScheduleItem from '../molecules/HospitalScheduleItem'
 import GuardianHospitalScheduleItem from '../molecules/GuardianHospitalScheduleItem'
 import type { Hospital } from '../../../features/hospital/domain/Hospital'
+import { Link } from 'react-router'
 
 interface HospitalScheduleCardProps {
   schedules: Hospital[]
@@ -23,16 +24,12 @@ export default function HospitalScheduleCard({
     <Card
       title={<span className="text-xl font-semibold">병원 일정</span>}
       extra={
-        <a
-          href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            window.location.href = linkTo;
-          }}
+        <Link
+          to={linkTo}
           className="text-blue-600 hover:text-blue-800 text-sm hover:underline"
         >
           전체보기 →
-        </a>
+        </Link>
       }
       className="h-full shadow-lg"
       styles={{ body: { padding: '24px' } }}

@@ -5,6 +5,7 @@ import type { Hospital } from '../../../features/hospital/domain/Hospital'
 import type { Consultation } from '../../../features/consultation/domain/Consultation'
 import type { PatientList, MedicationTimeType, MedicationSchedule } from '../../../features/patient/domain/Patient'
 import dayjs from 'dayjs'
+import { Link } from 'react-router'
 
 interface TodayWorkListCardProps {
   tasks: TaskType[]
@@ -217,12 +218,12 @@ export default function TodayWorkListCard({
                                     </div>
                                     {schedule.type === 'hospital' && (
                                       <Button size="small" type="primary" className="ml-2">
-                                        <a href={`/nurse/hospital-schedules`}>일정보기</a>
+                                        <Link to={`/nurse/hospital-schedules`}>일정보기</Link>
                                       </Button>
                                     )}
                                     {schedule.type === 'consultation' && (
                                       <Button size="small" type="primary" className="ml-2">
-                                        <a href={`/nurse/consultation-schedules`}>일정보기</a>
+                                        <Link to={`/nurse/consultation-schedules`}>일정보기</Link>
                                       </Button>
                                     )}
                                   </div>

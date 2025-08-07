@@ -10,7 +10,7 @@ import HospitalScheduleCard from '../../components/organisms/HospitalScheduleCar
 import ConsultationScheduleCard from '../../components/organisms/ConsultationScheduleCard'
 import { useState } from 'react'
 import type { PatientData } from '../../../features/patient/domain/Patient'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Button, Avatar } from 'antd'
 import { BellOutlined, UserOutlined } from '@ant-design/icons'
 
@@ -103,12 +103,12 @@ export default function GuardianDashboard() {
               title={
                 <div className="flex items-center justify-between">
                   <span>환자 요약 정보</span>
-                  <a 
-                    href={`/patients/${selectedPatient.id}`}
+                  <Link 
+                    to={`/nurse/patients/${selectedPatient.id}`}
                     className="text-blue-600 hover:text-blue-800 hover:underline text-sm"
                   >
                     환자 상세 보기 →
-                  </a>
+                  </Link>
                 </div>
               } 
               className="shadow-md"
