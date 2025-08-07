@@ -10,9 +10,13 @@ import GenericDetailList from '../../components/organisms/GenericDetailList'
 import GenericStatistics from '../../components/organisms/GenericStatistics'
 import type { Consultation } from '../../../features/consultation/domain/Consultation'
 import BackToDashboardButton from './components/BackToDashboardButton'
+import { useNavigate } from 'react-router'
 
 export default function ConsultationSchedules() {
   const { user } = useAuthStore()
+  
+  const navigate = useNavigate()
+
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs('2024-01-23'))
   const { data: consultations, isLoading } = useConsultations()
 
@@ -29,7 +33,7 @@ export default function ConsultationSchedules() {
   }
 
   const handleBackToDashboard = () => {
-    window.location.href = '/nurse/dashboard'
+    navigate('/nurse/dashboard')
   }
 
   // 상담 추가 정보 렌더링 함수

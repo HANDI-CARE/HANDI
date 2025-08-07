@@ -1,9 +1,10 @@
 import { CalendarOutlined, CheckOutlined } from "@ant-design/icons";
-import { Card, Typography } from "antd";
+import { Button, Card, Typography } from "antd";
 import React from "react";
 
 import { gray, green } from "@ant-design/colors";
 import type { ConsultationRecord } from "~/features/patient/domain/ConsultationRecord";
+import { useNavigate } from "react-router";
 
 const { Text } = Typography;
 
@@ -18,6 +19,8 @@ const ConsultationRecordCard: React.FC<ConsultationRecordCardProps> = ({
   onClick,
   ellipsis,
 }) => {
+  const navigate = useNavigate()
+  
   const getCardStyles = () => {
     switch (record.status) {
       case "COMPLETED":
@@ -63,6 +66,10 @@ const ConsultationRecordCard: React.FC<ConsultationRecordCardProps> = ({
     }
   };
 
+  const handleClickEnter = () => {
+    navigate(`/video-call/${record.id}`)
+  };
+
   return (
     <Card
       className={`${onClick ? "cursor-pointer" : ""}`}
@@ -76,7 +83,7 @@ const ConsultationRecordCard: React.FC<ConsultationRecordCardProps> = ({
     >
       <div className="flex items-center w-full">
         {getIcon()}
-        <div className="flex flex-1 flex-col min-w-0">
+        <div className="flex flex-1 flex-col min-w-0 items-start">
           {record.status === "COMPLETED" ? (
             <>
               <Text strong>{record.classification}</Text>
@@ -87,6 +94,7 @@ const ConsultationRecordCard: React.FC<ConsultationRecordCardProps> = ({
             <Text strong>진료가 예정되어 있습니다.</Text>
           )}
           <Text type="secondary">{record.createdAt.toLocaleDateString()}</Text>
+          <Button className="mt-2"size="small" onClick={handleClickEnter}>통화방 입장하기</Button>
         </div>
       </div>
     </Card>

@@ -2,22 +2,19 @@ import { Card } from '../atoms/Card'
 import { Spin } from 'antd'
 import RegisteredPatientItem from '../molecules/RegisteredPatientItem'
 import type { PatientList } from '../../../features/patient/domain/Patient'
+import { Link } from 'react-router';
 
 export default function RegisteredPatientsCard({ patients, isLoading = false }: { patients: PatientList[], isLoading?: boolean }) {
   return (
     <Card
       title={<span className="text-xl font-semibold">등록된 환자</span>}
       extra={
-        <a
-          href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            window.location.href = '/guardian/patients';
-          }}
+        <Link
+          to="/guardian/patients"
           className="text-blue-600 hover:text-blue-800 text-sm hover:underline"
         >
           전체보기 →
-        </a>
+        </Link>
       }
       className="h-full shadow-lg"
       styles={{ body: { padding: '24px' } }}

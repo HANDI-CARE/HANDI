@@ -5,6 +5,7 @@ import Modal from '../atoms/Modal';
 import PatientOverviewItem from '../molecules/PatientOverviewItem';
 import RegisteredPatientItem from '../molecules/RegisteredPatientItem';
 import type { PatientList } from '../../../features/patient/domain/Patient';
+import { Link } from 'react-router';
 
 interface PatientListCardProps {
   patients: PatientList[]
@@ -33,10 +34,6 @@ export default function PatientListCard({
     }
   };
 
-  const handleViewAllClick = () => {
-    window.location.href = linkTo;
-  };
-
   const getStatusColor = (levelText: string) => {
     switch (levelText) {
       case '위험': return 'red'
@@ -60,16 +57,12 @@ export default function PatientListCard({
       title={
         <div className="flex items-center justify-between">
           <span className="text-xl font-bold text-gray-900">{title}</span>
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
-              handleViewAllClick();
-            }}
+          <Link
+            to={linkTo}
             className="text-blue-600 hover:text-blue-800 text-sm font-medium hover:underline transition-colors"
           >
             전체보기 →
-          </a>
+          </Link>
         </div>
       }
       className="h-full shadow-lg border border-gray-200"

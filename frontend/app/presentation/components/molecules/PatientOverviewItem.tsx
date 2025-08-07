@@ -2,6 +2,7 @@ import React from 'react'
 import { Card, Tag, Button } from 'antd'
 import { UserOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import type { PatientData } from '../../../features/patient/domain/Patient'
+import { Link, useNavigate } from 'react-router'
 
 interface PatientOverviewItemProps {
   patientId: string
@@ -22,6 +23,8 @@ export default function PatientOverviewItem({
   status,
   onStatusClick
 }: PatientOverviewItemProps) {
+  const navigate = useNavigate()
+  
   const getStatusColor = (status: string) => {
     switch (status) {
       case '위험': return 'red'
@@ -41,7 +44,7 @@ export default function PatientOverviewItem({
   }
 
   const handleCardClick = () => {
-    window.location.href = `/patients/${patientId}/`;
+    navigate(`/nurse/patients/${patientId}/`);
   }
 
   return (
@@ -51,15 +54,15 @@ export default function PatientOverviewItem({
       bodyStyle={{ padding: '16px', height: '120px' }}
     >
       {/* 상세보기 링크 - 더 우측 상단으로 */}
-      <a
-        href={`/patients/${patientId}/`}
+      <Link
+        to={`/nurse/patients/${patientId}/`}
         className="absolute top-2 right-2 text-blue-600 hover:text-blue-800 text-sm font-medium hover:underline transition-colors z-10 bg-white px-2 py-1 rounded"
         onClick={(e) => {
           e.stopPropagation();
         }}
       >
         상세보기
-      </a>
+      </Link>
 
       {/* 환자 정보와 상태를 포함하는 영역 - 세로 중앙 정렬 */}
       <div className="h-full flex items-center">

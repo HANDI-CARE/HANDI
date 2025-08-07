@@ -76,6 +76,7 @@ export default function PatientDetail() {
 
   const consultationRecords: ConsultationRecord[] = [
     {
+      id: 1,
       status: "PENDING",
       title: "진료가 예정되어 있습니다.",
       content: "",
@@ -83,6 +84,7 @@ export default function PatientDetail() {
       classification: "신경계",
     },
     {
+      id: 2,
       status: "COMPLETED",
       title: "허리 통증에 대한 진료",
       content:
@@ -91,6 +93,7 @@ export default function PatientDetail() {
       classification: "신경계",
     },
     {
+      id: 3,
       status: "COMPLETED",
       title: "허리 통증에 대한 진료",
       content:

@@ -17,11 +17,14 @@ import { usePatients } from '../../../features/patient/application/hooks/usePati
 import { UserRole } from '../../../features/user/domain/User'
 import type { User } from '../../../features/user/domain/User'
 import type { Patient } from '../../../features/patient/domain/Patient'
+import { useNavigate } from 'react-router'
 
 const { Title, Text, Paragraph } = Typography
 const { Step } = Steps
 
 export default function AdminHospital() {
+  const navigate = useNavigate()
+  
   const [showOnboarding, setShowOnboarding] = useState(false)
   const [currentStep, setCurrentStep] = useState(0)
   
@@ -269,14 +272,14 @@ export default function AdminHospital() {
             </Button>
             <Button 
               type="primary" 
-              href="/admin/nurses/add"
+              onClick={() => navigate('/admin/nurses/add')}
               className="bg-blue-600 hover:bg-blue-700"
             >
               간호사 등록
             </Button>
             <Button 
               type="primary" 
-              href="/admin/patients/add"
+              onClick={() => navigate('/admin/patients/add')}
               className="bg-green-600 hover:bg-green-700"
             >
               환자 등록

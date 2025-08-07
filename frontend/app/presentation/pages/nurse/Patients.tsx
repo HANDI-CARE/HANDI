@@ -9,6 +9,7 @@ import { usePatientsForDashboard } from '../../../features/patient/application/h
 import { useAuthStore } from '../../stores/authStore'
 import type { PatientData } from '../../../features/patient/domain/Patient'
 import BackToDashboardButton from './components/BackToDashboardButton'
+import { useNavigate } from 'react-router'
 
 const { Search } = AntInput
 
@@ -44,11 +45,13 @@ export default function Patients() {
     return matchesSearch
   })
 
+  const navigate = useNavigate()
+
   // 카드 뷰용 환자 카드 컴포넌트 (PatientData 타입용)
   const DashboardPatientCard = ({ patient }: { patient: PatientData }) => (
     <Card
       hoverable
-      onClick={() => window.location.href = `/patients/${patient.id}`}
+      onClick={() => navigate(`/nurse/patients/${patient.id}`)}
       className="cursor-pointer"
       title={
         <div className="flex items-center gap-2">
