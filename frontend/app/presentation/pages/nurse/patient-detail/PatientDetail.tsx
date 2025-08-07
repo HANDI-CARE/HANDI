@@ -130,7 +130,8 @@ export default function PatientDetail() {
     .map((_, index) => ({
       name: "진료확인서",
       uploadedAt: new Date("2025-07-06"),
-      imageUrls: [],
+      // TODO: 추후 실제 데이터로 교체 필요
+      imageUrls: ["https://i.imgur.com/DnQM6fx.jpeg"],
     }));
 
   // 환자 관찰 일지 관련
