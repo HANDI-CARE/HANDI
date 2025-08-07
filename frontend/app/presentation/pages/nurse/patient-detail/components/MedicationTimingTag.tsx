@@ -123,9 +123,13 @@ const MedicationCheckTag: React.FC<MedicationCheckTagProps> = ({
       className={className}
       style={{
         backgroundColor: "#fafafa",
-        width: "288px",
+        opacity: isEnabled ? 1 : 0.5,
       }}
-      bodyStyle={{ padding: "8px 12px" }}
+      styles={{
+        body: {
+          padding: "4px 16px",
+        },
+      }}
       size="small"
     >
       <Space

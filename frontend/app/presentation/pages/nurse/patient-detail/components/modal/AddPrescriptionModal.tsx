@@ -1,47 +1,43 @@
-import { useState, useEffect } from "react";
-import { 
-  ConfigProvider, 
-  Modal, 
-  Input, 
-  DatePicker, 
-  Button, 
-  Tag, 
-  Form, 
-  Space,
+import { CloseOutlined, SearchOutlined } from "@ant-design/icons";
+import {
+  Button,
+  Card,
+  ConfigProvider,
+  DatePicker,
   Divider,
+  Empty,
+  Form,
+  Input,
   List,
-  Card
+  Modal,
+  Spin,
+  Typography,
 } from "antd";
-import { SearchOutlined, CloseOutlined } from "@ant-design/icons";
 import dayjs, { type Dayjs } from "dayjs";
-import type { RangePickerProps } from "antd/es/date-picker";
-import type { PrescriptionItem } from "~/features/patient/domain/PrescriptionItem";
+import { useEffect, useState } from "react";
 import type { DrugInfo } from "~/features/drug/application/domain/DrugInfo";
 import type { MedicationScheduleTime } from "~/features/patient/domain/MedicationItem";
+import { DRUG_AI_URL } from "~/shared/constants/url";
+import { httpClient } from "~/shared/infrastructure/api/httpClient";
 import MedicationTimingTag from "../MedicationTimingTag";
+import DetectPrescriptionModal from "./DetectPrescriptionModal";
 
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
+const { Text, Title } = Typography;
 
 type RangeValue = [Dayjs | null, Dayjs | null] | null;
 
 // MedicineTimingCard에서 사용하는 타이밍 옵션들
 const medicationTimings: MedicationScheduleTime[] = [
   "BEFORE_BREAKFAST",
-  "AFTER_BREAKFAST", 
+  "AFTER_BREAKFAST",
   "BEFORE_LUNCH",
   "AFTER_LUNCH",
   "BEFORE_DINNER",
   "AFTER_DINNER",
-  "BEDTIME"
+  "BEDTIME",
 ];
-
-interface DrugSearchResult {
-  id: string;
-  name: string;
-  manufacturer: string;
-  dosage: string;
-}
 
 interface AddPrescriptionModalProps {
   open: boolean;
@@ -76,29 +72,50 @@ export default function AddPrescriptionModal({
 function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
   const [form] = Form.useForm();
   const [prescriptionTitle, setPrescriptionTitle] = useState("");
-  const [selectedTimes, setSelectedTimes] = useState<MedicationScheduleTime[]>([]);
-  const [dateRange, setDateRange] = useState<RangeValue>([dayjs(), dayjs().add(7, 'day')]);
-  const [drugList, setDrugList] = useState<DrugInfo[]>([]);
+  const [selectedTimes, setSelectedTimes] = useState<MedicationScheduleTime[]>(
+    []
+  );
+  const [dateRange, setDateRange] = useState<RangeValue>([
+    dayjs(),
+    dayjs().add(7, "day"),
+  ]);
+  const [drugInfoList, setDrugInfoList] = useState<DrugInfo[]>([]);
+  const [drugSummaryInfoList, setDrugSummaryInfoList] = useState<
+    DrugSummaryInfo[]
+  >([]);
   const [drugSearchQuery, setDrugSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<DrugSearchResult[]>([]);
+  const [searchResults, setSearchResults] = useState<DrugSearchResult | null>(
+    null
+  );
+
+  // 약물 정보를 모두 추가한 후 저장 중 상태
+  const [isSaving, setIsSaving] = useState(false);
 
   // 약물 검색 API 호출 함수 (구현은 비워놔)
   const searchDrugs = async (query: string) => {
     if (!query.trim()) {
-      setSearchResults([]);
+      setSearchResults(null);
       return;
     }
-    
-    // TODO: 실제 API 호출 구현
-    // const response = await drugSearchAPI(query);
-    // setSearchResults(response.data);
-    
-    // 임시 모킹 데이터
-    const mockResults: DrugSearchResult[] = [
-      { id: "1", name: `${query}정`, manufacturer: "한국제약", dosage: "250mg" },
-      { id: "2", name: `${query}캡슐`, manufacturer: "대한약품", dosage: "500mg" },
-    ];
-    setSearchResults(mockResults);
+    let searchResult: DrugSearchResult;
+    try {
+      const response = await httpClient.post<DrugSearchResult>(
+        `/ai/drug/searchByName`,
+        {
+          query: query,
+          limit: 5,
+        },
+        {
+          baseURL: DRUG_AI_URL,
+          timeout: 1500, // TODO: 테스트용, 타임아웃 시간 조정
+        }
+      );
+      searchResult = response.data;
+    } catch (error) {
+      console.error(error);
+      searchResult = mockSearchResult;
+    }
+    setSearchResults(searchResult);
   };
 
   // 검색어 변경 시 API 호출
@@ -112,7 +129,7 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
 
   const handleTimingSelect = (timing: MedicationScheduleTime) => {
     if (selectedTimes.includes(timing)) {
-      setSelectedTimes(selectedTimes.filter(t => t !== timing));
+      setSelectedTimes(selectedTimes.filter((t) => t !== timing));
     } else {
       setSelectedTimes([...selectedTimes, timing]);
     }
@@ -122,233 +139,302 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
     return selectedTimes.includes(timing);
   };
 
-  const addDrugToList = (searchResult: DrugSearchResult) => {
-    const newDrug: DrugInfo = {
-      productName: searchResult.name,
-      extraInfo: "녹색 원형",
-      dosage: searchResult.dosage,
-      manufacturer: searchResult.manufacturer,
-      appearance: "원형",
-      dosageForm: "정제",
-      image: "",
-      category: "약물",
-      formCodeName: "정제",
-      thicknessMm: "3.5"
-    };
-    
-    setDrugList([...drugList, newDrug]);
+  const addDrugToList = (selectedDrug: DrugInfo) => {
     setDrugSearchQuery("");
-    setSearchResults([]);
+    setSearchResults(null);
+    setDrugInfoList((prev) => [...prev, selectedDrug]);
+    setDrugSummaryInfoList((prev) => [
+      ...prev,
+      {
+        name: selectedDrug.productName,
+        capacity: selectedDrug.dosage,
+      },
+    ]);
   };
 
   const removeDrugFromList = (index: number) => {
-    setDrugList(drugList.filter((_, i) => i !== index));
+    // drugInfoList와 drugSummaryInfoList의 index 번째를 제거
+    setDrugInfoList((prev) => prev.filter((_, i) => i !== index));
+    setDrugSummaryInfoList((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleSave = () => {
-    form.validateFields().then(values => {
-      console.log("저장할 데이터:", {
-        ...values,
-        prescriptionTitle,
-        dateRange,
-        selectedTimes,
-        drugList
-      });
-      onClose();
-    });
+  const handleSave = async () => {
+    setIsSaving(true);
+    // TODO: 저장 구현
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    setIsSaving(false);
+    onClose();
+  };
+
+  // 처방전 인식 모달 관련
+  const [isDetectPrescriptionModalOpen, setIsDetectPrescriptionModalOpen] =
+    useState(false);
+  const showDetectPrescriptionModal = () => {
+    setIsDetectPrescriptionModalOpen(true);
+  };
+
+  const onImageDetectDone = (result: DrugDetectResult) => {
+    setDrugInfoList((prev) => [...prev, ...result.drug_candidates]);
+    setDrugSummaryInfoList((prev) => [...prev, ...result.drug_summary]);
   };
 
   return (
-    <div className="px-2">
-      <Form form={form} layout="vertical" className="space-y-4">
-        {/* 처방 내역 입력 */}
-        <div>
-          <label className="block text-sm font-medium mb-2">처방 내역</label>
-          <Input
-            placeholder="처방 내역을 입력하세요"
-            value={prescriptionTitle}
-            onChange={(e) => setPrescriptionTitle(e.target.value)}
-            size="large"
-            className="mb-4"
-          />
-        </div>
-
-        {/* 복용 기간 */}
-        <div>
-          <label className="block text-sm font-medium mb-2">복용 기간</label>
-          <RangePicker
-            value={dateRange}
-            onChange={(dates) => setDateRange(dates)}
-            format="YYYY-MM-DD"
-            placeholder={["2023-09-02", "2023-09-09"]}
-            size="large"
-            className="w-full"
-          />
-          <div className="flex gap-2 mt-2">
-            <Button size="small" onClick={() => setDateRange([dayjs(), dayjs().add(3, 'day')])}>3일</Button>
-            <Button size="small" onClick={() => setDateRange([dayjs(), dayjs().add(7, 'day')])}>7일</Button>
-            <Button size="small" onClick={() => setDateRange([dayjs(), dayjs().add(14, 'day')])}>14일</Button>
-            <Button size="small" onClick={() => setDateRange([dayjs(), dayjs().add(30, 'day')])}>30일</Button>
+    <Spin size="large" spinning={isSaving} tip="처방 정보를 저장 중이에요.">
+      <div className="px-2">
+        <Form
+          form={form}
+          layout="vertical"
+          className="space-y-4 flex flex-col gap-4"
+        >
+          {/* 처방 내역 입력 */}
+          <div>
+            <Input
+              placeholder="처방 내역을 입력하세요"
+              value={prescriptionTitle}
+              onChange={(e) => setPrescriptionTitle(e.target.value)}
+              size="large"
+              className="mb-4"
+            />
           </div>
-        </div>
 
-        {/* 복용 시기 */}
-        <div>
-          <label className="block text-sm font-medium mb-2">복용 시기</label>
-          <div className="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto">
-            {medicationTimings.map(timing => (
-              <div 
-                key={timing}
-                className={`cursor-pointer transition-all duration-200 ${
-                  isTimingSelected(timing) 
-                    ? 'ring-2 ring-blue-500 ring-opacity-50' 
-                    : 'hover:shadow-md'
-                }`}
-                onClick={() => handleTimingSelect(timing)}
+          {/* 복용 기간 */}
+          <div className="flex flex-col gap-2">
+            <Text strong>복용 기간</Text>
+            <RangePicker
+              value={dateRange}
+              onChange={(dates) => setDateRange(dates)}
+              format="YYYY-MM-DD"
+              placeholder={["2023-09-02", "2023-09-09"]}
+              size="large"
+              className="w-full"
+            />
+            <div className="flex gap-2 mt-2">
+              <Button
+                size="small"
+                onClick={() => setDateRange([dayjs(), dayjs().add(3, "day")])}
               >
-                <MedicationTimingTag
-                  timing={timing}
-                  isEnabled={isTimingSelected(timing)}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <Divider />
-
-        {/* 약물 정보 */}
-        <div>
-          <h3 className="text-lg font-medium mb-4">약물 정보</h3>
-          {drugList.length === 0 ? (
-            <div className="bg-gray-50 p-8 rounded-lg text-center">
-              <p className="text-gray-500">추가된 약물이 없습니다.</p>
-              <p className="text-sm text-gray-400 mt-1">하단에서 약물을 검색하여 추가해주세요.</p>
+                3일
+              </Button>
+              <Button
+                size="small"
+                onClick={() => setDateRange([dayjs(), dayjs().add(7, "day")])}
+              >
+                7일
+              </Button>
+              <Button
+                size="small"
+                onClick={() => setDateRange([dayjs(), dayjs().add(14, "day")])}
+              >
+                14일
+              </Button>
+              <Button
+                size="small"
+                onClick={() => setDateRange([dayjs(), dayjs().add(30, "day")])}
+              >
+                30일
+              </Button>
             </div>
-          ) : (
-            <div className="space-y-3">
-              {drugList.map((drug, index) => (
-                <Card key={index} className="relative">
-                  <Button
-                    type="text"
-                    icon={<CloseOutlined />}
-                    onClick={() => removeDrugFromList(index)}
-                    className="absolute top-2 right-2 text-gray-400 hover:text-red-500"
-                    size="small"
+          </div>
+
+          {/* 복용 시기 */}
+          <div className="flex flex-col gap-2">
+            <Text strong>복용 시기</Text>
+            <div className="flex flex-row flex-wrap gap-2">
+              {medicationTimings.map((timing) => (
+                <div
+                  key={timing}
+                  className="contents"
+                  onClick={() => handleTimingSelect(timing)}
+                >
+                  <MedicationTimingTag
+                    className="cursor-pointer"
+                    timing={timing}
+                    isEnabled={isTimingSelected(timing)}
                   />
-                  
-                  <div className="pr-8">
-                    <div className="flex items-center gap-4 mb-4">
-                      <div className="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center">
-                        <div className="w-12 h-12 bg-green-200 rounded-full flex items-center justify-center">
-                          <span className="text-sm font-medium text-green-800">HBP</span>
-                        </div>
-                      </div>
-                      <div className="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center">
-                        <div className="w-12 h-12 bg-green-300 rounded-full flex items-center justify-center">
-                          <span className="text-sm font-medium text-green-800">C</span>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-3">
-                      <div>
-                        <h4 className="font-medium text-gray-900 mb-2">{drug.productName}</h4>
-                        <p className="text-sm text-gray-600">{drug.extraInfo}</p>
-                        <p className="text-sm text-gray-500">제조사: {drug.manufacturer} | 용량: {drug.dosage}</p>
-                      </div>
-
-                      <div>
-                        <h5 className="font-medium text-gray-700 mb-1">효능 및 효과</h5>
-                        <p className="text-sm text-gray-600">
-                          키가 커지고 체중이 줄어지며 없던 모발이 자라나고 이동속도가 증가하며 대미지가 증가하고 방어력이 증가합니다.
-                        </p>
-                      </div>
-
-                      <div>
-                        <h5 className="font-medium text-gray-700 mb-1">용법</h5>
-                        <p className="text-sm text-gray-600">
-                          키가 커지고 체중이 줄어지며 없던 모발이 자라나고 이동속도가 증가하며 대미지가 증가하고 방어력이 증가합니다.
-                        </p>
-                      </div>
-
-                      <div>
-                        <h5 className="font-medium text-gray-700 mb-1">복약 정보</h5>
-                        <p className="text-sm text-gray-600">
-                          키가 커지고 체중이 줄어지며 없던 모발이 자라나고 이동속도가 증가하며 대미지가 증가하고 방어력이 증가합니다.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </Card>
+                </div>
               ))}
             </div>
-          )}
-        </div>
+          </div>
 
-        {/* 약물 검색 및 추가 */}
-        <div>
-          <Divider />
-          <h3 className="text-lg font-medium mb-4">약물 검색</h3>
-          <div className="space-y-3">
-            <Input
-              placeholder="약물을 검색하여 추가하세요..."
-              value={drugSearchQuery}
-              onChange={(e) => setDrugSearchQuery(e.target.value)}
-              prefix={<SearchOutlined className="text-gray-400" />}
-              size="large"
-            />
-            
-            {searchResults.length > 0 && (
-              <Card className="max-h-48 overflow-auto">
-                <List
-                  size="small"
-                  dataSource={searchResults}
-                  renderItem={(item) => (
-                    <List.Item
-                      className="cursor-pointer hover:bg-gray-50 px-3 py-2"
-                      onClick={() => addDrugToList(item)}
-                    >
-                      <div>
-                        <div className="font-medium">{item.name}</div>
-                        <div className="text-sm text-gray-500">
-                          {item.manufacturer} | {item.dosage}
-                        </div>
-                      </div>
-                    </List.Item>
-                  )}
+          {/* 약물 정보 */}
+          <div className="flex flex-col gap-2">
+            <Text strong>약물 정보</Text>
+            {drugInfoList.length === 0 ? (
+              <div className="bg-gray-50 p-8 rounded-lg text-center">
+                <Empty
+                  description={
+                    <>
+                      약물을 추가해주세요.
+                      <br />
+                      하단에 처방받은 약 정보를 입력하여 검색하거나,
+                      <br />
+                      처방전 사진을 올려주시면 자동으로 추가해드려요.
+                    </>
+                  }
                 />
-              </Card>
+              </div>
+            ) : (
+              <div className="bg-gray-50 p-6 rounded-lg space-y-3">
+                {drugInfoList.map((drugInfo, index) => (
+                  <>
+                    <div className="flex flex-row gap-4 items-start">
+                      <img
+                        src={drugInfo.image}
+                        alt={drugInfo.productName}
+                        className="max-w-48 md:max-w-56 lg:max-w-64 rounded-lg"
+                      />
+                      <div className="flex flex-col flex-1">
+                        <Title level={5}>{drugInfo.productName}</Title>
+                        {drugInfo.dosage ? (
+                          <Text>{drugInfo.dosage}</Text>
+                        ) : (
+                          <Text type="secondary">용량 미상</Text>
+                        )}
+                        {drugInfo.manufacturer ? (
+                          <Text>{drugInfo.manufacturer}</Text>
+                        ) : (
+                          <Text type="secondary">제조사 미상</Text>
+                        )}
+                      </div>
+                      <CloseOutlined
+                        onClick={() => removeDrugFromList(index)}
+                      />
+                    </div>
+                    {index !== drugInfoList.length - 1 && <Divider />}
+                  </>
+                ))}
+              </div>
             )}
-            
-            <div className="text-center pt-2">
-              <Button type="primary" disabled className="opacity-50">
-                사진으로부터 자동 추가
-              </Button>
-              <p className="text-xs text-gray-400 mt-1">향후 지원 예정</p>
+          </div>
+          {/* 처방전 인식 */}
+          <Button className="w-full" onClick={showDetectPrescriptionModal}>
+            사진으로부터 자동 추가
+          </Button>
+
+          {/* 약물 검색 및 추가 */}
+          <div className="flex flex-col gap-2">
+            <Text strong>약물 검색</Text>
+            <div className="space-y-3">
+              <Input
+                placeholder="약물을 검색하여 추가하세요."
+                value={drugSearchQuery}
+                onChange={(e) => setDrugSearchQuery(e.target.value)}
+                prefix={<SearchOutlined className="text-gray-400" />}
+                size="large"
+              />
+              {searchResults !== null && (
+                <Card
+                  className="max-h-48 overflow-auto"
+                  styles={{ body: { padding: "8px" } }}
+                >
+                  {searchResults.results.length > 0 ? (
+                    <List
+                      size="small"
+                      dataSource={searchResults?.results}
+                      renderItem={(item) => (
+                        <List.Item
+                          className="cursor-pointer hover:bg-gray-50"
+                          onClick={() => addDrugToList(item)}
+                        >
+                          <div>
+                            <div className="font-medium">
+                              {item.productName}
+                            </div>
+                            <div className="text-sm text-gray-500">
+                              {item.manufacturer} • {item.dosage}
+                            </div>
+                          </div>
+                        </List.Item>
+                      )}
+                    />
+                  ) : (
+                    <Empty description="검색 결과가 없습니다." />
+                  )}
+                </Card>
+              )}
             </div>
           </div>
-        </div>
 
-        {/* 하단 버튼 */}
-        <div className="flex justify-center gap-3 pt-4 border-t">
-          <Button
-            size="large"
-            onClick={onClose}
-            className="px-8"
-          >
-            취소
-          </Button>
-          <Button
-            type="primary"
-            size="large"
-            onClick={handleSave}
-            className="px-8"
-          >
-            새 처방 내역 추가
-          </Button>
-        </div>
-      </Form>
-    </div>
+          {/* 하단 버튼 */}
+          <div className="flex justify-end gap-3 pt-4">
+            <Button size="large" onClick={onClose} className="px-8">
+              취소
+            </Button>
+            <Button
+              type="primary"
+              size="large"
+              onClick={handleSave}
+              className="px-8"
+            >
+              저장
+            </Button>
+          </div>
+        </Form>
+      </div>
+      {/* 처방전 인식 모달 */}
+      <DetectPrescriptionModal
+        open={isDetectPrescriptionModalOpen}
+        onClose={() => setIsDetectPrescriptionModalOpen(false)}
+        onDetectDone={onImageDetectDone}
+      />
+    </Spin>
   );
+}
+
+export interface DrugSearchResult {
+  query: string;
+  results: DrugInfo[];
+  total_found: number;
+}
+
+const mockSearchResult: DrugSearchResult = {
+  query: "아스피린",
+  results: [
+    {
+      productName: "아스피린",
+      extraInfo: "string",
+      dosage: "dosage",
+      manufacturer: "제조사",
+      appearance: "string",
+      dosageForm: "string",
+      image: "string",
+      category: "string",
+      formCodeName: "string",
+      thicknessMm: "string",
+    },
+    {
+      productName: "아스피린",
+      extraInfo: "string",
+      dosage: "dosage",
+      manufacturer: "제조사",
+      appearance: "string",
+      dosageForm: "string",
+      image: "string",
+      category: "string",
+      formCodeName: "string",
+      thicknessMm: "string",
+    },
+    {
+      productName: "아스피린",
+      extraInfo: "string",
+      dosage: "dosage",
+      manufacturer: "제조사",
+      appearance: "string",
+      dosageForm: "string",
+      image: "string",
+      category: "string",
+      formCodeName: "string",
+      thicknessMm: "string",
+    },
+  ],
+  total_found: 3,
+};
+
+export interface DrugDetectResult {
+  drug_candidates: DrugInfo[];
+  drug_summary: DrugSummaryInfo[];
+}
+export interface DrugSummaryInfo {
+  name: string;
+  capacity: string;
 }

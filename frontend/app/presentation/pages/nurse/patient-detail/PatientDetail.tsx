@@ -331,7 +331,7 @@ export default function PatientDetail() {
           title="복약 내역"
           extra={
             <TypographyLink onClick={showAddPrescriptionModal}>
-              더보기
+              추가하기
             </TypographyLink>
           }
         >
