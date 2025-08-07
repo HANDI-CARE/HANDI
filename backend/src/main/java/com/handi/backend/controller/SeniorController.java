@@ -156,4 +156,28 @@ public class SeniorController {
         return ResponseEntity.ok(CommonResponseDto.success("시니어가 성공적으로 삭제되었습니다.", null));
     }
 
+    @GetMapping("/note/{seniorId}")
+    @Operation(summary = "시니어 메모 수정", description = "시니어 메모를 조회합니다.")
+    public ResponseEntity<CommonResponseDto<SeniorMemoDto>> getSeniorMemo(
+            @PathVariable Integer seniorId
+    ){
+        log.info("시니어 메모 조회 요청 : {}", seniorId);
+
+        SeniorMemoDto result = seniorService.getSeniorMemoById(seniorId);
+
+        return ResponseEntity.ok(CommonResponseDto.success("시니어 메모 수정 완료", result)  );
+    }
+
+    @PutMapping("/note/{seniorId}")
+    @Operation(summary = "시니어 메모 수정", description = "시니어 메모를 조회합니다.")
+    public ResponseEntity<CommonResponseDto<SeniorMemoDto>> updateSeniorMemo(
+            @PathVariable Integer seniorId,
+            @RequestBody SeniorMemoDto seniorMemoDto
+    ){
+        log.info("시니어 메모 수정 요청 : {}", seniorId);
+
+        SeniorMemoDto result = seniorService.updateSeniorMemoById(seniorId, seniorMemoDto);
+
+        return ResponseEntity.ok(CommonResponseDto.success("시니어 메모 수정 완료", result)  );
+    }
 }

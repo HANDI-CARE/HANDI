@@ -12,4 +12,6 @@ public interface SeniorSignificantRepository extends JpaRepository<SeniorSignifi
     Page<SeniorSignificant> findBySeniorIdAndIsDeletedFalse(Integer seniorId, Pageable pageable);
 
     List<SeniorSignificant> findBySeniorIdInAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(List<Integer> seniorIds, LocalDateTime startDate, LocalDateTime endDate );
+
+    Page<SeniorSignificant> findBySeniorIdAndCreatedAtBetweenAndIsDeletedFalse(Integer seniorId, LocalDateTime start, LocalDateTime end, Pageable pageable);
 }

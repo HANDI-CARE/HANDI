@@ -1,11 +1,14 @@
 package com.handi.backend.controller;
 
+import com.handi.backend.dto.ai.document.request.DocumentMaskRequest;
+import com.handi.backend.dto.ai.document.response.DocumentMaskResponse;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.document.library.DocumentResponseDto;
 import com.handi.backend.dto.document.library.DocumentUploadRequestDto;
 import com.handi.backend.enums.SortDirection;
 import com.handi.backend.service.DocumentLibraryService;
+import com.handi.backend.service.FastApiService;
 import com.handi.backend.util.PageableUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -17,6 +20,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -29,8 +33,9 @@ import java.util.List;
 public class DocumentLibraryController {
 
     private final DocumentLibraryService documentLibraryService;
+    private final FastApiService fastApiService;
 
-    @GetMapping("/{seniorId}")
+    @GetMapping("senior/{seniorId}")
     @Operation(summary = "환자별 문서 목록 조회", description = "특정 환자의 삭제되지 않은 모든 문서 조회")
     public ResponseEntity<PageResponseDto<DocumentResponseDto>> getDocumentsById(
             @PathVariable Integer seniorId,
@@ -50,6 +55,17 @@ public class DocumentLibraryController {
     }
 
 
+    @GetMapping("/{id}")
+    @Operation(summary = "특정 문서 조회", description = "특정 문서 조회")
+    public ResponseEntity<CommonResponseDto<DocumentResponseDto>> getDocumentById(@PathVariable Integer id) throws Exception {
+        log.info("특정 문서 삭제 id={}", id);
+
+        DocumentResponseDto result = documentLibraryService.getDocumentById(id);
+
+        return ResponseEntity.ok().body(CommonResponseDto.success("문서 조회 성공", result));
+    }
+
+
     @DeleteMapping("/{id}")
     @Operation(summary = "특정 문서 삭제", description = "특정 문서 삭제 기능")
     public ResponseEntity<CommonResponseDto<?>> deleteDocumentById(@PathVariable Integer id){
@@ -59,19 +75,28 @@ public class DocumentLibraryController {
         return ResponseEntity.ok().body(CommonResponseDto.success("문서 삭제 성공", null));
     }
 
-    @PostMapping(consumes = "multipart/form-data", path = "/{seniorId}")
+    @PostMapping(consumes = "multipart/form-data", path = "seniors/{seniorId}")
     @Operation(summary = "문서 업로드", description = "환자 문서 업로드 API")
     public ResponseEntity<CommonResponseDto<DocumentResponseDto>> uploadDocumentBySeniorId (
             @Parameter(description = "환자 ID", example = "1", required = true) @PathVariable Integer seniorId,
-            @Parameter(description = "업로드할 파일", required = true) @ModelAttribute DocumentUploadRequestDto documentUploadRequestDto ) throws Exception {
+            @Parameter(description = "업로드할 파일", required = true) @RequestParam("file") MultipartFile file,
+            @Parameter(description = "파일명", required = true) @RequestParam("fileName") String fileName,
+            @Parameter(description = "워드 박스 JSON", required = true) @RequestParam("word_boxes") String wordBoxes ) throws Exception {
 
-        log.info("문서 업로드 요청, fileName={}, Type={}", documentUploadRequestDto.getFileName(), documentUploadRequestDto.getFile().getSize());
+        log.info("문서 업로드 요청, fileName={}, Type={}", fileName, file.getSize());
 
-        if(documentUploadRequestDto.getFile().isEmpty()){
+        if(file.isEmpty()){
             return ResponseEntity.badRequest().body(CommonResponseDto.error("파일이 없습니다"));
         }
 
-        DocumentResponseDto document = documentLibraryService.uploadFileBySeniorId(seniorId, documentUploadRequestDto);
+        // DocumentUploadRequestDto 생성
+        DocumentUploadRequestDto documentUploadRequestDto = new DocumentUploadRequestDto(fileName, file, wordBoxes);
+
+        // 이미지 파일을 받아온다.
+        DocumentMaskRequest fastApiRequest = new DocumentMaskRequest(file, wordBoxes);
+        DocumentMaskResponse fastApiResponse = fastApiService.documentMask(fastApiRequest);
+
+        DocumentResponseDto document = documentLibraryService.uploadFileBySeniorId(seniorId, documentUploadRequestDto, fastApiResponse);
 
         return ResponseEntity.ok().body(CommonResponseDto.success("파일이 업로드 되었습니다.", document));
 

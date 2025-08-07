@@ -2,13 +2,10 @@ package com.handi.backend.service;
 
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.senior.significant.*;
-import com.handi.backend.entity.SeniorSignificant;
-import com.handi.backend.entity.SeniorUserRelations;
-import com.handi.backend.entity.Seniors;
-import com.handi.backend.entity.Users;
-import com.handi.backend.enums.Level;
+import com.handi.backend.entity.*;
 import com.handi.backend.enums.Role;
 import com.handi.backend.exception.NotFoundException;
+import com.handi.backend.repository.MeetingMatchesRepository;
 import com.handi.backend.repository.SeniorSignificantRepository;
 import com.handi.backend.repository.SeniorUserRelationsRepository;
 import com.handi.backend.repository.SeniorsRepository;
@@ -31,6 +28,7 @@ public class SeniorSignificantService {
     private final SeniorSignificantRepository seniorSignificantRepository;
     private final SeniorsRepository seniorsRepository;
     private final SeniorUserRelationsRepository seniorUserRelationsRepository;
+    private final MeetingMatchesRepository  meetingMatchesRepository;
 
     public SignificantResponseDto createSeniorSignificant(Integer seniorId, CreateSeniorSignificantRequest createSeniorSignificantRequest) {
         // 환자 정보를 찾을 수 없는 경우
@@ -136,6 +134,47 @@ public class SeniorSignificantService {
         seniorSignificantRepository.save(seniorSignificant);
     }
 
+    public SignificantResponseDto getSeniorSignificant(Integer id) {
+        SeniorSignificant significant = seniorSignificantRepository.findById(id).orElseThrow(() ->
+                new NotFoundException("해당 특이사항을 찾을 수 없습니다."));
+
+        Seniors seniors = seniorsRepository.findById(significant.getSenior().getId()).orElseThrow(
+                () ->new NotFoundException("해당 환자가 존재하지 않습니다."));
+
+        Senior nowSenior = new Senior();
+        nowSenior.setId(seniors.getId());
+        nowSenior.setName(seniors.getName());
+        nowSenior.setGender(seniors.getGender());
+        nowSenior.setNote(seniors.getNote());
+        nowSenior.setAge(LocalDate.now().getYear() - seniors.getBirthDate().getYear() + 1);
+
+        SignificantResponseDto dto = new SignificantResponseDto();
+        dto.setSignificantId(significant.getId());
+        dto.setSenior(nowSenior);
+        dto.setContent(significant.getContent());
+        dto.setLevel(convertLevelToString(significant.getLevel()));
+        dto.setCreatedAt(significant.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+
+
+        Users nurse = findRelatedUser(significant.getSenior(), Role.EMPLOYEE);
+        Nurse nowNurse = new Nurse();
+        nowNurse.setId(nurse.getId());
+        nowNurse.setName(nurse.getName());
+        nowNurse.setEmail(nurse.getEmail());
+        nowNurse.setPhoneNumber(nurse.getPhoneNumber());
+        dto.setNurse(nowNurse);
+
+        Users guardian = findRelatedUser(significant.getSenior(), Role.GUARDIAN);
+        Guardian nowGuardian = new Guardian();
+        nowGuardian.setId(guardian.getId());
+        nowGuardian.setName(guardian.getName());
+        nowGuardian.setEmail(guardian.getEmail());
+        nowGuardian.setPhoneNumber(guardian.getPhoneNumber());
+        dto.setGuardian(nowGuardian);
+
+        return dto;
+    }
+
 
     public PageResponseDto<SignificantResponseDto> getList(Integer seniorId, Pageable pageable) {
         Page<SeniorSignificant> page = seniorSignificantRepository.findBySeniorIdAndIsDeletedFalse(seniorId, pageable);
@@ -200,7 +239,9 @@ public class SeniorSignificantService {
                 .orElse(null);
     }
 
-    public List<SignificantResponseDto> getRecentSignificant(Integer userId) {
+
+    // 7일 조회
+    public List<significantRecentResponseDto> getRecentSignificant(Integer userId) {
         List<Integer> seniorIds = seniorUserRelationsRepository.findSeniorIdsByUserId(userId);
 
         if(seniorIds.isEmpty()){
@@ -222,7 +263,7 @@ public class SeniorSignificantService {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-        List<SignificantResponseDto> result = new ArrayList<>();
+        List<significantRecentResponseDto> result = new ArrayList<>();
 
         for (SeniorSignificant ss : seniorSignificants) {
             Seniors senior = ss.getSenior();
@@ -235,14 +276,18 @@ public class SeniorSignificantService {
             nowSenior.setNote(senior.getNote());
             nowSenior.setAge(LocalDate.now().getYear() - senior.getBirthDate().getYear() + 1);
 
+            MeetingMatches recentMatch = meetingMatchesRepository.findTopBySeniorAndMeetingTypeOrderByMeetingTimeDesc(senior, "withDoctor");
 
-            SignificantResponseDto dto = new SignificantResponseDto();
+            significantRecentResponseDto dto = new significantRecentResponseDto();
             dto.setSignificantId(ss.getId());
             dto.setSenior(nowSenior);
             dto.setContent(ss.getContent());
             dto.setLevel(convertLevelToString(ss.getLevel()));
-            dto.setCreatedAt(ss.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+            dto.setCreatedAt(ss.getCreatedAt().format(formatter));
 
+            // 최근 의사 진료 시간
+            if(recentMatch != null) dto.setLastHospitalVisit(recentMatch.getMeetingTime().format(formatter));
+            else dto.setLastHospitalVisit(null);
 
             Users nurse = findRelatedUser(ss.getSenior(), Role.EMPLOYEE);
             Nurse nowNurse = new Nurse();
@@ -265,5 +310,58 @@ public class SeniorSignificantService {
         }
 
         return result;
+    }
+
+    // startDate - endDate 조회
+    public PageResponseDto<SignificantResponseDto> getListByDate(Integer seniorId, String startDate, String endDate, Pageable pageable) {
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+
+        LocalDate start = LocalDate.parse(startDate, formatter);
+        LocalDate end = LocalDate.parse(endDate, formatter);
+
+        LocalDateTime startDateTime = start.atStartOfDay();
+        LocalDateTime endDateTime = end.atTime(23, 59, 59);
+
+        Page<SeniorSignificant> page = seniorSignificantRepository.findBySeniorIdAndCreatedAtBetweenAndIsDeletedFalse(seniorId, startDateTime, endDateTime, pageable);
+
+        Seniors seniors = seniorsRepository.findById(seniorId).orElseThrow(
+                () -> new NotFoundException("해당 환자가 존재하지 않습니다."));
+
+        Senior nowSenior = new Senior();
+        nowSenior.setId(seniorId);
+        nowSenior.setName(seniors.getName());
+        nowSenior.setGender(seniors.getGender());
+        nowSenior.setNote(seniors.getNote());
+        nowSenior.setAge(LocalDate.now().getYear() - seniors.getBirthDate().getYear() + 1);
+
+        List<SignificantResponseDto> result = page.getContent().stream().map(significant -> {
+            SignificantResponseDto dto = new SignificantResponseDto();
+            dto.setSignificantId(significant.getId());
+            dto.setSenior(nowSenior);
+            dto.setContent(significant.getContent());
+            dto.setLevel(convertLevelToString(significant.getLevel()));
+            dto.setCreatedAt(significant.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+
+            Users nurse = findRelatedUser(significant.getSenior(), Role.EMPLOYEE);
+            Nurse nowNurse = new Nurse();
+            nowNurse.setId(nurse.getId());
+            nowNurse.setName(nurse.getName());
+            nowNurse.setEmail(nurse.getEmail());
+            nowNurse.setPhoneNumber(nurse.getPhoneNumber());
+            dto.setNurse(nowNurse);
+
+            Users guardian = findRelatedUser(significant.getSenior(), Role.GUARDIAN);
+            Guardian nowGuardian = new Guardian();
+            nowGuardian.setId(guardian.getId());
+            nowGuardian.setName(guardian.getName());
+            nowGuardian.setEmail(guardian.getEmail());
+            nowGuardian.setPhoneNumber(guardian.getPhoneNumber());
+            dto.setGuardian(nowGuardian);
+
+            return dto;
+        }).toList();
+
+        return PageResponseDto.from("특이사항 목록 조회 완료", page, result);
     }
 }
