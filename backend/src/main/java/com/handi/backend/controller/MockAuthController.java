@@ -65,12 +65,7 @@ public class MockAuthController {
                 String host = request.getHeader("Host");
                 targetUrl = scheme + "://" + host;
 
-                // localhost인 경우 스웨거로, 그 외에는 정적 페이지로 리다이렉트
-                if (host.contains("localhost") || host.contains("127.0.0.1")) {
-                    targetUrl += "/swagger-ui/index.html";
-                } else {
-                    targetUrl += "/mock-oauth/index.html";
-                }
+                targetUrl += "/mock-oauth/index.html";
             }
 
             response.sendRedirect(targetUrl);
