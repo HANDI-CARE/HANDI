@@ -2,32 +2,29 @@ import { Badge as AntBadge } from 'antd'
 
 interface CalendarItemProps {
   item: {
-    id: string
+    id: number
     patientName: string
-    status: '위험' | '주의' | '양호'
+    title?: string
+    guardianName?: string
+    employeeName?: string
+    meetingTime?: string
+    appointmentTime?: string
+    dateTime?: string
+    seniorId?: string
+    hospitalName?: string
+    department?: string
+    doctorName?: string
+    status?: string
+    note?: string
     [key: string]: any
   }
   isSelected?: boolean
 }
 
 export default function CalendarItem({ item, isSelected = false }: CalendarItemProps) {
-  // 환자 상태에 따른 Badge status 매핑
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case '위험':
-        return 'error' as const
-      case '주의':
-        return 'warning' as const
-      case '양호':
-        return 'success' as const
-      default:
-        return 'default' as const
-    }
-  }
-
   return (
     <AntBadge
-      status={getStatusBadge(item.status || '양호')}
+      status="default"
       text={
         <span className="text-xs">
           {item.patientName}

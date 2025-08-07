@@ -1,15 +1,13 @@
 import { BuildOutlined } from '@ant-design/icons'
 import { Card } from '../atoms'
 import dayjs from 'dayjs'
+import type { Hospital } from '../../../features/hospital/domain/Hospital'
 
 interface HospitalScheduleItemProps {
-  patientName: string
-  hospital: string
-  department: string
-  dateTime: string
+  hospital: Hospital
 }
 
-export default function HospitalScheduleItem({ patientName, hospital, department, dateTime }: HospitalScheduleItemProps) {
+export default function HospitalScheduleItem({ hospital }: HospitalScheduleItemProps) {
   return (
     <Card
       className="mb-2 h-[120px] transition-colors"
@@ -19,13 +17,14 @@ export default function HospitalScheduleItem({ patientName, hospital, department
         <div className="flex items-start gap-2">
           <BuildOutlined style={{ fontSize: '20px', marginTop: 4 }} />
           <div>
-            <div className="font-semibold">{patientName}</div>
-            <div className="text-gray-500 text-sm">{hospital}</div>
-            <div className="text-gray-500 text-sm">{department}</div>
+            <div className="font-semibold">{hospital.patientName}</div>
+            <div className="text-gray-500 text-sm">{hospital.hospitalName}</div>
+            <div className="text-gray-500 text-sm">{hospital.department}</div>
           </div>
         </div>
         <div className="text-right text-sm">
-          <div className="font-semibold">{dayjs(dateTime).format('YYYY-MM-DD HH:mm')}</div>
+          <div className="font-semibold">{dayjs(hospital.appointmentTime).format('YYYY-MM-DD HH:mm')}</div>
+          <div className="text-gray-500 text-sm">{hospital.doctorName}</div>
         </div>
       </div>
     </Card>

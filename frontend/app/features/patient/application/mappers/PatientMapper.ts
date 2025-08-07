@@ -1,8 +1,13 @@
-import type { Patient, HealthRecord, ConsultationSchedule } from '../../domain/Patient'
+import type { Patient, HealthRecord, ConsultationSchedule, Senior, Nurse, Guardian, PatientList, MedicationSchedule } from '../../domain/Patient'
 import type { 
   PatientResponseDto, 
   HealthRecordResponseDto, 
-  ConsultationScheduleResponseDto 
+  ConsultationScheduleResponseDto,
+  SeniorDto,
+  NurseDto,
+  GuardianDto,
+  PatientListDto,
+  MedicationScheduleDto
 } from '../../infrastructure/dto/PatientDto'
 
 /**
@@ -122,5 +127,97 @@ export class PatientMapper {
       created_at: entity.createdAt.toISOString(),
       updated_at: entity.updatedAt.toISOString()
     }
+  }
+
+  /**
+   * SeniorDto를 Senior로 변환
+   */
+  static seniorToEntity(dto: SeniorDto): Senior {
+    return {
+      id: dto.id,
+      name: dto.name,
+      gender: dto.gender,
+      note: dto.note,
+      age: dto.age
+    }
+  }
+
+  /**
+   * NurseDto를 Nurse로 변환
+   */
+  static nurseToEntity(dto: NurseDto): Nurse {
+    return {
+      id: dto.id,
+      name: dto.name,
+      email: dto.email,
+      phoneNumber: dto.phoneNumber
+    }
+  }
+
+  /**
+   * GuardianDto를 Guardian으로 변환
+   */
+  static guardianToEntity(dto: GuardianDto): Guardian {
+    return {
+      id: dto.id,
+      name: dto.name,
+      email: dto.email,
+      phoneNumber: dto.phoneNumber
+    }
+  }
+
+    /**
+   * PatientListDto를 PatientList로 변환
+   */
+  static patientListToEntity(dto: PatientListDto): PatientList {
+    // level을 levelText로 변환
+    const levelTextMap = {
+      'HIGH': '위험' as const,
+      'MEDIUM': '주의' as const,
+      'LOW': '양호' as const
+    }
+
+    return {
+      significantId: dto.significantId,
+      senior: PatientMapper.seniorToEntity(dto.senior),
+      content: dto.content,
+      level: dto.level === 'HIGH' ? 3 : dto.level === 'MEDIUM' ? 2 : 1,
+      levelText: levelTextMap[dto.level],
+      createdAt: dto.createdAt,
+      lastHospitalVisit: dto.lastHospitalVisit,
+      nurse: PatientMapper.nurseToEntity(dto.nurse),
+      guardian: PatientMapper.guardianToEntity(dto.guardian)
+    }
+  }
+
+  /**
+   * PatientListDto 배열을 PatientList 배열로 변환
+   */
+  static patientListToEntityList(dtos: PatientListDto[]): PatientList[] {
+    return dtos.map(dto => PatientMapper.patientListToEntity(dto))
+  }
+
+  /**
+   * MedicationScheduleDto를 MedicationSchedule로 변환
+   */
+  static medicationScheduleToEntity(dto: MedicationScheduleDto): MedicationSchedule {
+    return {
+      id: dto.id,
+      seniorId: dto.seniorId,
+      seniorName: dto.seniorName,
+      medicationName: dto.medicationName,
+      startDate: dto.startDate,
+      endDate: dto.endDate,
+      description: dto.description,
+      medicationInfo: dto.medicationInfo,
+      medicationTimes: dto.medicationTimes
+    }
+  }
+
+  /**
+   * MedicationScheduleDto 배열을 MedicationSchedule 배열로 변환
+   */
+  static medicationScheduleToEntityList(dtos: MedicationScheduleDto[]): MedicationSchedule[] {
+    return dtos.map(dto => PatientMapper.medicationScheduleToEntity(dto))
   }
 } 

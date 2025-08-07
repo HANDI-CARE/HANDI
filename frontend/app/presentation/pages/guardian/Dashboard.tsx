@@ -2,8 +2,8 @@ import { Row, Col, Radio, Card, Descriptions, Tag } from 'antd'
 import { AppLayout } from '../../components/templates/AppLayout'
 import { useAuthStore } from '../../stores/authStore'
 import { usePatientsForGuardian } from '../../../features/patient/application/hooks/usePatients'
-import { useHospitalsForGuardian } from '../../../features/hospital/application/hooks/useHospitals'
-import { useConsultationsForGuardian } from '../../../features/consultation/application/hooks/useConsultations'
+import { useHospitals } from '../../../features/hospital/application/hooks/useHospitals'
+import { useConsultations } from '../../../features/consultation/application/hooks/useConsultations'
 import PatientListCard from '../../components/organisms/PatientListCard'
 import SubHeader from '../../components/templates/components/SubHeader'
 import HospitalScheduleCard from '../../components/organisms/HospitalScheduleCard'
@@ -21,8 +21,8 @@ export default function GuardianDashboard() {
   
   // 훅을 사용하여 모든 데이터 가져오기
   const { data: patientsData, isLoading: patientsLoading } = usePatientsForGuardian(user?.id || 'mock-guardian-id')
-  const { data: hospitalSchedulesData, isLoading: hospitalSchedulesLoading } = useHospitalsForGuardian(user?.id || 'mock-guardian-id')
-  const { data: consultationSchedulesData, isLoading: consultationSchedulesLoading } = useConsultationsForGuardian(user?.id || 'mock-guardian-id')
+  const { data: hospitalSchedulesData, isLoading: hospitalSchedulesLoading } = useHospitals()
+  const { data: consultationSchedulesData, isLoading: consultationSchedulesLoading } = useConsultations()
   
   const patients = patientsData || []
   const hospitalSchedules = hospitalSchedulesData || []
@@ -136,7 +136,33 @@ export default function GuardianDashboard() {
           {selectedPatientId === 'all' && (
             <Col xs={24}>
               <PatientListCard 
-                patients={patients} 
+                patients={patients.map(patient => ({
+                  significantId: parseInt(patient.id),
+                  senior: {
+                    id: parseInt(patient.id),
+                    name: patient.name,
+                    gender: 'MALE' as const,
+                    note: patient.note,
+                    age: patient.age
+                  },
+                  content: patient.diagnosis,
+                  level: patient.status === '위험' ? 3 : patient.status === '주의' ? 2 : 1,
+                  levelText: patient.status,
+                  createdAt: new Date().toISOString(),
+                  lastHospitalVisit: patient.lastVisit,
+                  nurse: {
+                    id: 1,
+                    name: '담당간호사',
+                    email: 'nurse@hospital.com',
+                    phoneNumber: '010-0000-0000'
+                  },
+                  guardian: {
+                    id: 1,
+                    name: '보호자',
+                    email: 'guardian@email.com',
+                    phoneNumber: '010-0000-0000'
+                  }
+                }))} 
                 isLoading={patientsLoading}
                 title="등록된 환자"
                 linkTo="/guardian/patients"

@@ -1,11 +1,11 @@
 import { ExclamationCircleOutlined, WarningOutlined, CheckCircleOutlined } from '@ant-design/icons'
-import type { PatientData } from '../../../features/patient/domain/Patient'
+import type { PatientList } from '../../../features/patient/domain/Patient'
 
-interface RegisteredPatientItemProps extends PatientData {}
+interface RegisteredPatientItemProps extends PatientList {}
 
-export default function RegisteredPatientItem({ name, note, status }: RegisteredPatientItemProps) {
+export default function RegisteredPatientItem({ senior, content, levelText, lastHospitalVisit }: RegisteredPatientItemProps) {
   const getStatusIcon = () => {
-    switch (status) {
+    switch (levelText) {
       case '위험':
         return <ExclamationCircleOutlined className="text-red-500 text-lg" />
       case '주의':
@@ -18,7 +18,7 @@ export default function RegisteredPatientItem({ name, note, status }: Registered
   }
 
   const getStatusText = () => {
-    switch (status) {
+    switch (levelText) {
       case '위험':
         return '위험'
       case '주의':
@@ -26,17 +26,19 @@ export default function RegisteredPatientItem({ name, note, status }: Registered
       case '양호':
         return '양호'
       default:
-        return '주의요망'
+        return '정보 없음'
     }
   }
 
+  console.log(senior)
+  
   return (
     <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
       <div className="flex-1">
         <div className="flex items-center gap-2 mb-1">
-          <span className="font-medium text-gray-900">{name}</span>
+          <span className="font-medium text-gray-900">{senior.name}</span>
         </div>
-        <p className="text-sm text-gray-600">{note || '주의 사항 요약'}</p>
+        <p className="text-sm text-gray-600">{senior.note || '주의 사항 요약'}</p>
       </div>
       <div className="flex items-center gap-2">
         {getStatusIcon()}

@@ -1,11 +1,10 @@
 export interface ConsultationDto {
-  id: string
+  id: number
   patientName: string
-  topic: string
-  guardian: string
-  dateTime: string
-  status: '위험' | '주의' | '양호'
-  note?: string
+  title: string
+  guardianName: string
+  employeeName: string
+  meetingTime: string
 }
 
 export interface ConsultationTypeDto {

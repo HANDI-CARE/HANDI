@@ -1,12 +1,10 @@
 import { PatientMapper } from '../mappers/PatientMapper'
-import type { Patient, HealthRecord, ConsultationSchedule, PatientData, HospitalScheduleData, ConsultationScheduleData } from '../../domain/Patient'
+import type { Patient, HealthRecord, ConsultationSchedule, PatientData, PatientList, MedicationSchedule } from '../../domain/Patient'
 import type {
   CreatePatientRequestDto,
   UpdatePatientRequestDto,
   CreateHealthRecordRequestDto,
-  PatientDataDto,
-  HospitalScheduleDataDto,
-  ConsultationScheduleDataDto
+  PatientDataDto
 } from '../../infrastructure/dto/PatientDto'
 import { patientApi } from '../../infrastructure/api/patientApi'
 
@@ -28,6 +26,19 @@ export class PatientService {
   private constructor() {}
 
   /**
+   * 대시보드용 환자 리스트 조회 (쿠키 기반 사용자 식별)
+   */
+  async getRecentSignificant(): Promise<PatientList[]> {
+    try {
+      const response = await patientApi.getRecentSignificant()
+      return PatientMapper.patientListToEntityList(response)
+    } catch (error) {
+      console.warn('Recent significant API not available, using mock data')
+      return this.getMockSignificantData()
+    }
+  }
+
+  /**
    * 대시보드용 환자 데이터 조회
    */
   async getPatientDataForDashboard(nurseId: string): Promise<PatientData[]> {
@@ -46,38 +57,108 @@ export class PatientService {
   }
 
   /**
-   * 대시보드용 병원 일정 데이터 조회
+   * 전체 환자목록 (/nurse/patients)
    */
-  async getHospitalScheduleDataForDashboard(nurseId: string): Promise<HospitalScheduleData[]> {
-    // Mock nurse ID인 경우 바로 mock 데이터 반환
-    if (nurseId === 'mock-nurse-id') {
-      return this.getMockHospitalScheduleData()
-    }
-    
+  async getPatientsForDashboard(nurseId: string): Promise<PatientData[]> {
+    // API가 없는 경우 mock 데이터 반환
+    console.warn('Patients for dashboard API not available, using mock data')
+    return this.getMockPatientData()
+  }
+
+
+
+  /**
+   * 오늘 복약 스케줄 조회 (쿠키 기반 사용자 식별)
+   */
+  async getTodayMedicationSchedules(): Promise<MedicationSchedule[]> {
     try {
-      const response = await patientApi.getHospitalScheduleDataForDashboard(nurseId)
-      return response.map(dto => this.mapHospitalScheduleDtoToEntity(dto))
+      const response = await patientApi.getTodayMedicationSchedules()
+      return PatientMapper.medicationScheduleToEntityList(response)
     } catch (error) {
-      console.warn('Hospital schedule dashboard API not available, using mock data')
-      return this.getMockHospitalScheduleData()
+      console.warn('Today medication schedules API not available, using mock data')
+      return this.getMockMedicationSchedules()
     }
   }
 
   /**
-   * 대시보드용 상담 일정 데이터 조회
+   * 특정 복약 스케줄 조회
    */
-  async getConsultationScheduleData(nurseId: string): Promise<ConsultationScheduleData[]> {
-    // Mock nurse ID인 경우 바로 mock 데이터 반환
-    if (nurseId === 'mock-nurse-id') {
-      return this.getMockConsultationScheduleData()
-    }
-    
+  async getMedicationSchedule(id: number): Promise<MedicationSchedule> {
     try {
-      const response = await patientApi.getConsultationScheduleData(nurseId)
-      return response.map(dto => this.mapConsultationScheduleDtoToEntity(dto))
+      const response = await patientApi.getMedicationSchedule(id)
+      return PatientMapper.medicationScheduleToEntity(response)
     } catch (error) {
-      console.warn('Consultation schedule dashboard API not available, using mock data')
-      return this.getMockConsultationScheduleData()
+      console.warn('Medication schedule API not available, using mock data')
+      return this.getMockMedicationSchedule(id)
+    }
+  }
+
+  /**
+   * Mock 복약 스케줄 데이터 반환
+   */
+  private getMockMedicationSchedules(): MedicationSchedule[] {
+    return [
+      {
+        id: 1,
+        seniorId: 1,
+        seniorName: '김할머니',
+        medicationName: '아스피린',
+        startDate: '2025-01-01',
+        endDate: '2025-01-31',
+        description: '식후 30분에 복용',
+        medicationInfo: '혈압 조절을 위한 약물',
+        medicationTimes: ['AFTER_BREAKFAST', 'AFTER_DINNER']
+      },
+      {
+        id: 2,
+        seniorId: 2,
+        seniorName: '박할아버지',
+        medicationName: '메트포르민',
+        startDate: '2025-01-01',
+        endDate: '2025-01-31',
+        description: '식사와 함께 복용',
+        medicationInfo: '당뇨 관리 약물',
+        medicationTimes: ['BEFORE_BREAKFAST', 'BEFORE_DINNER']
+      },
+      {
+        id: 3,
+        seniorId: 3,
+        seniorName: '이할머니',
+        medicationName: '칼슘제',
+        startDate: '2025-01-01',
+        endDate: '2025-01-31',
+        description: '식후 복용',
+        medicationInfo: '뼈 건강을 위한 보조제',
+        medicationTimes: ['AFTER_LUNCH', 'BEDTIME']
+      },
+      {
+        id: 4,
+        seniorId: 4,
+        seniorName: '최할아버지',
+        medicationName: '비타민D',
+        startDate: '2025-01-01',
+        endDate: '2025-01-31',
+        description: '아침 식사 후 복용',
+        medicationInfo: '면역력 증진을 위한 비타민',
+        medicationTimes: ['AFTER_BREAKFAST']
+      }
+    ]
+  }
+
+  /**
+   * Mock 특정 복약 스케줄 데이터 반환
+   */
+  private getMockMedicationSchedule(id: number): MedicationSchedule {
+    return {
+      id: id,
+      seniorId: 1,
+      seniorName: '김할머니',
+      medicationName: '아스피린',
+      startDate: '2025-01-01',
+      endDate: '2025-01-31',
+      description: '식후 30분에 복용',
+      medicationInfo: '혈압 조절을 위한 약물',
+      medicationTimes: ['AFTER_BREAKFAST', 'AFTER_DINNER']
     }
   }
 
@@ -441,94 +522,7 @@ export class PatientService {
     return mockGuardianPatientData.map(dto => this.mapDtoToEntity(dto))
   }
 
-  /**
-   * Mock 병원 일정 데이터 반환
-   */
-  private getMockHospitalScheduleData(): HospitalScheduleData[] {
-    const today = new Date()
-    const todayStr = today.toISOString().split('T')[0] // YYYY-MM-DD 형식
-    
-    const mockHospitalScheduleData: HospitalScheduleDataDto[] = [
-      {
-        id: '1',
-        patient_name: '김환자',
-        hospital: '서울대병원',
-        department: '내분비내과',
-        date_time: `${todayStr} 09:00`
-      },
-      {
-        id: '2',
-        patient_name: '이할머니',
-        hospital: '연세대병원',
-        department: '정형외과',
-        date_time: `${todayStr} 11:00`
-      },
-      {
-        id: '3',
-        patient_name: '박할아버지',
-        hospital: '삼성서울병원',
-        department: '심장내과',
-        date_time: `${todayStr} 14:00`
-      },
-      {
-        id: '4',
-        patient_name: '최환자',
-        hospital: '고려대병원',
-        department: '호흡기내과',
-        date_time: `${todayStr} 16:00`
-      },
-      {
-        id: '5',
-        patient_name: '정환자',
-        hospital: '성균관대병원',
-        department: '소화기내과',
-        date_time: `${todayStr} 17:00`
-      }
-    ]
-    
-    return mockHospitalScheduleData.map(dto => this.mapHospitalScheduleDtoToEntity(dto))
-  }
 
-  /**
-   * Mock 상담 일정 데이터 반환
-   */
-  private getMockConsultationScheduleData(): ConsultationScheduleData[] {
-    const today = new Date()
-    const todayStr = today.toISOString().split('T')[0] // YYYY-MM-DD 형식
-    
-    const mockConsultationScheduleData: ConsultationScheduleDataDto[] = [
-      {
-        id: '1',
-        patient_name: '김환자',
-        topic: '당뇨 관리 상담',
-        guardian: '김아들',
-        date_time: `${todayStr} 10:00`
-      },
-      {
-        id: '2',
-        patient_name: '이할머니',
-        topic: '관절염 관리 상담',
-        guardian: '이딸',
-        date_time: `${todayStr} 13:00`
-      },
-      {
-        id: '3',
-        patient_name: '박할아버지',
-        topic: '혈압 관리 상담',
-        guardian: '박아들',
-        date_time: `${todayStr} 15:00`
-      },
-      {
-        id: '4',
-        patient_name: '최환자',
-        topic: '천식 관리 상담',
-        guardian: '최딸',
-        date_time: `${todayStr} 16:30`
-      }
-    ]
-    
-    return mockConsultationScheduleData.map(dto => this.mapConsultationScheduleDtoToEntity(dto))
-  }
 
   /**
    * DTO를 Entity로 변환
@@ -557,44 +551,9 @@ export class PatientService {
     }
   }
 
-  /**
-   * 병원 일정 DTO를 Entity로 변환
-   */
-  private mapHospitalScheduleDtoToEntity(dto: HospitalScheduleDataDto): HospitalScheduleData {
-    return {
-      id: dto.id,
-      patientName: dto.patient_name,
-      hospital: dto.hospital,
-      department: dto.department,
-      dateTime: dto.date_time
-    }
-  }
 
-  /**
-   * 상담 일정 DTO를 Entity로 변환
-   */
-  private mapConsultationScheduleDtoToEntity(dto: ConsultationScheduleDataDto): ConsultationScheduleData {
-    return {
-      id: dto.id,
-      patientName: dto.patient_name,
-      topic: dto.topic,
-      guardian: dto.guardian,
-      dateTime: dto.date_time
-    }
-  }
 
-  /**
-   * 대시보드용 환자 데이터 조회 (간단한 정보)
-   */
-  async getPatientsForDashboard(nurseId?: string): Promise<PatientData[]> {
-    try {
-      const response = await patientApi.getPatientDataForDashboard(nurseId || 'mock-nurse-id')
-      return response.map(dto => this.mapDtoToEntity(dto))
-    } catch (error) {
-      console.warn('Patient dashboard API not available, using mock data')
-      return this.getMockPatientData()
-    }
-  }
+
 
   /**
    * 보호자용 환자 데이터 조회
@@ -1226,5 +1185,100 @@ export class PatientService {
       const result = await this.getPatients({ search: query, nurseId })
       return result.patients
     }
+  }
+
+  /**
+   * Mock Significant 데이터 생성
+   */
+  private getMockSignificantData(): PatientList[] {
+    const today = new Date()
+    const yesterday = new Date(today)
+    yesterday.setDate(yesterday.getDate() - 1)
+    
+    const mockData = [
+      {
+        significantId: 1,
+        senior: {
+          id: 1,
+          name: '김환자',
+          gender: 'MALE' as const,
+          note: '혈당 수치가 불안정하여 주의가 필요합니다.',
+          age: 65
+        },
+        content: '혈당 수치가 200mg/dL로 높게 측정되었습니다. 식이조절과 운동이 필요합니다.',
+        level: 3,
+        levelText: '위험' as const,
+        createdAt: today.toISOString(),
+        lastHospitalVisit: '2025-01-02 09:30:00',
+        nurse: {
+          id: 1,
+          name: '박간호사',
+          email: 'nurse.park@hospital.com',
+          phoneNumber: '010-1234-5678'
+        },
+        guardian: {
+          id: 1,
+          name: '김아들',
+          email: 'kim.son@email.com',
+          phoneNumber: '010-9876-5432'
+        }
+      },
+      {
+        significantId: 2,
+        senior: {
+          id: 2,
+          name: '이할머니',
+          gender: 'FEMALE' as const,
+          note: '관절 통증이 심해져서 약물 조정이 필요합니다.',
+          age: 78
+        },
+        content: '무릎 관절 통증 호소, 진통제 효과가 제한적입니다.',
+        level: 2,
+        levelText: '주의' as const,
+        createdAt: yesterday.toISOString(),
+        lastHospitalVisit: '2025-01-01 13:00:00',
+        nurse: {
+          id: 2,
+          name: '김간호사',
+          email: 'nurse.kim@hospital.com',
+          phoneNumber: '010-2345-6789'
+        },
+        guardian: {
+          id: 2,
+          name: '이딸',
+          email: 'lee.daughter@email.com',
+          phoneNumber: '010-8765-4321'
+        }
+      },
+      {
+        significantId: 3,
+        senior: {
+          id: 3,
+          name: '박할아버지',
+          gender: 'MALE' as const,
+          note: '혈압이 안정적으로 유지되고 있습니다.',
+          age: 72
+        },
+        content: '혈압 측정 결과 정상 범위 내에서 안정적으로 유지되고 있습니다.',
+        level: 1,
+        levelText: '양호' as const,
+        createdAt: new Date(today.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2일 전
+        lastHospitalVisit: '2024-12-30 15:00:00',
+        nurse: {
+          id: 3,
+          name: '이간호사',
+          email: 'nurse.lee@hospital.com',
+          phoneNumber: '010-3456-7890'
+        },
+        guardian: {
+          id: 3,
+          name: '박아들',
+          email: 'park.son@email.com',
+          phoneNumber: '010-7654-3210'
+        }
+      }
+    ]
+    
+    return mockData
   }
 } 

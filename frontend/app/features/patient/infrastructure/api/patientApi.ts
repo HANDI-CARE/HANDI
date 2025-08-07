@@ -9,14 +9,47 @@ import type {
   CreateConsultationScheduleRequestDto,
   PaginatedResponseDto,
   PatientDataDto,
-  HospitalScheduleDataDto,
-  ConsultationScheduleDataDto
+  PatientListDto,
+  MedicationScheduleDto
 } from '../dto/PatientDto'
+
+interface ApiResponse<T> {
+  success: boolean
+  message: string
+  result: T
+}
 
 /**
  * 환자 관련 API 호출 함수들 (통합)
  */
 export const patientApi = {
+  /**
+   * 대시보드용 환자 리스트 조회 API (쿠키 기반 사용자 식별)
+   * GET /api/v1/significant/recent
+   */
+  async getRecentSignificant(): Promise<PatientListDto[]> {
+    const response = await httpClient.get<ApiResponse<PatientListDto[]>>('/api/v1/significant/recent')
+    return response.data.result
+  },
+
+  /**
+   * 특정 투약 스케줄 조회 API
+   * GET /api/v1/medicationSchedules/{id}
+   */
+  async getMedicationSchedule(id: number): Promise<MedicationScheduleDto> {
+    const response = await httpClient.get<ApiResponse<MedicationScheduleDto>>(`/api/v1/medicationSchedules/${id}`)
+    return response.data.result
+  },
+
+  /**
+   * 간호사 담당 환자들의 오늘 복약 스케줄 조회 API
+   * GET /api/v1/medicationSchedules/today
+   */
+  async getTodayMedicationSchedules(): Promise<MedicationScheduleDto[]> {
+    const response = await httpClient.get<ApiResponse<MedicationScheduleDto[]>>('/api/v1/medicationSchedules/today')
+    return response.data.result
+  },
+
   /**
    * 대시보드용 환자 데이터 조회 API
    * GET /patients/dashboard
@@ -28,27 +61,7 @@ export const patientApi = {
     return response.data
   },
 
-  /**
-   * 대시보드용 병원 일정 데이터 조회 API
-   * GET /hospital-schedules/dashboard
-   */
-  async getHospitalScheduleDataForDashboard(nurseId: string): Promise<HospitalScheduleDataDto[]> {
-    const response = await httpClient.get<HospitalScheduleDataDto[]>(`/hospital-schedules/dashboard`, {
-      params: { nurse_id: nurseId }
-    })
-    return response.data
-  },
 
-  /**
-   * 대시보드용 상담 일정 데이터 조회 API
-   * GET /consultation-schedules/dashboard
-   */
-  async getConsultationScheduleData(nurseId: string): Promise<ConsultationScheduleDataDto[]> {
-    const response = await httpClient.get<ConsultationScheduleDataDto[]>(`/consultation-schedules/dashboard`, {
-      params: { nurse_id: nurseId }
-    })
-    return response.data
-  },
 
   /**
    * 보호자용 환자 데이터 조회 API
