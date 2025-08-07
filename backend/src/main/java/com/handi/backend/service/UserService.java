@@ -92,14 +92,19 @@ public class UserService {
     public UserResponseDto createUserMe(Integer oauthUserId, String email, UserRequestDto requestDto) {
         log.info("사용자 생성 서비스 시작: email={}", email);
 
+        // organization 존재 검증
+        Organizations organization =
+                organizationsRepository.findById(requestDto.getOrganizationId()).orElseThrow(() -> new NotFoundException("기관을 찾을 수 없습니다: " + requestDto.getOrganizationId()));
+
+
+        // ouath user 존재 검증
+        OauthUsers oauthUser =
+                oauthUsersRepository.findById(oauthUserId).orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + oauthUserId)); // 직접 조회를 하지 않아도 프록시만 생성해서 JPA가 자동으로 관계를 설정해줌
+
         // 휴대폰 번호 중복 검증
         if (requestDto.getPhoneNumber() != null) {
             validateUniquePhoneNumber(requestDto.getPhoneNumber());
         }
-
-        OauthUsers oauthUser =
-                oauthUsersRepository.findById(oauthUserId).orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + oauthUserId)); // 직접 조회를 하지 않아도 프록시만 생성해서 JPA가 자동으로 관계를 설정해줌
-
 
         // DTO -> Entity 변환
         Users user = userMapper.toEntity(requestDto);
