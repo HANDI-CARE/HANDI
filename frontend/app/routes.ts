@@ -9,10 +9,7 @@ export default [
   route("role-selection", "presentation/pages/login/RoleSelection.tsx"),
   route("organization-code", "presentation/pages/login/OrganizationCode.tsx"),
   route("additional-info", "presentation/pages/login/AdditionalInfo.tsx"),
-  route("profile", "presentation/pages/login/Profile.tsx"),
-  
-  // 전역 환자 상세 라우트
-  route("patients/:id", "presentation/pages/patients/PatientDetail.tsx"),
+  route("profile", "presentation/pages/login/Profile.tsx"),  
   
   // 간호사 모드 라우트
   route("nurse/dashboard", "presentation/pages/nurse/Dashboard.tsx"),
