@@ -3,6 +3,9 @@ package com.handi.backend.repository;
 import com.handi.backend.entity.MeetingMatches;
 import com.handi.backend.entity.Users;
 import com.handi.backend.entity.Seniors;
+import com.handi.backend.enums.ConsultationStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -51,7 +54,7 @@ public interface MeetingMatchesRepository extends JpaRepository<MeetingMatches, 
     /**
      * 특정 상태의 매칭 결과 조회
      */
-    List<MeetingMatches> findByStatus(String status);
+    List<MeetingMatches> findByStatus(ConsultationStatus status);
 
     /**
      * 특정 간호사의 특정 날짜 매칭 조회
@@ -63,7 +66,7 @@ public interface MeetingMatchesRepository extends JpaRepository<MeetingMatches, 
     /**
      * 특정 시니어의 최근 매칭 조회 (최신 1개)
      */
-    @Query("SELECT m FROM MeetingMatches m WHERE m.senior = :senior ORDER BY m.matchedAt DESC LIMIT 1")
+    @Query("SELECT m FROM MeetingMatches m WHERE m.senior = :senior ORDER BY m.createdAt DESC LIMIT 1")
     MeetingMatches findLatestMatchBySenior(@Param("senior") Seniors senior);
 
     /**
@@ -72,8 +75,7 @@ public interface MeetingMatchesRepository extends JpaRepository<MeetingMatches, 
     @Query("SELECT DATE(m.meetingTime) as meetingDate, COUNT(m) as matchCount " +
            "FROM MeetingMatches m " +
            "WHERE m.meetingTime BETWEEN :startDate AND :endDate " +
-           "GROUP BY DATE(m.meetingTime) " +
-           "ORDER BY meetingDate")
+           "GROUP BY DATE(m.meetingTime) ")
     List<Object[]> getMatchingStatsByDateRange(@Param("startDate") LocalDateTime startDate, 
                                                @Param("endDate") LocalDateTime endDate);
 
@@ -86,4 +88,7 @@ public interface MeetingMatchesRepository extends JpaRepository<MeetingMatches, 
 
     MeetingMatches findTopBySeniorAndMeetingTypeOrderByMeetingTimeDesc(Seniors senior, String meetingType);
 
+    MeetingMatches findByEmployeeAndMeetingTime(Users employee, LocalDateTime meetingTime);
+
+    Page<MeetingMatches> findByEmployeeAndMeetingTypeAndMeetingTimeAfter(Users user, String meetingType, LocalDateTime now, Pageable pageable);
 }
