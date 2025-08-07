@@ -29,7 +29,7 @@ public class MeetingController {
     private final MeetingMatchesService meetingMatchesService;
 
     @GetMapping("/{id}")
-    @Operation(summary = "상담 상세정보 조회", description = "고유 id로 상담 정보 조회")
+    @Operation(summary = "✅ 상담 상세정보 조회", description = "고유 id로 상담 정보 조회")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공")})
     public ResponseEntity<CommonResponseDto<MeetingMatchesResponseDto>> getMatchById(
             @Parameter(description = "상담 ID", example = "1") @PathVariable Integer id){
@@ -42,7 +42,7 @@ public class MeetingController {
 
     // 상담 생성
     @PostMapping()
-    @Operation(summary = "상담 생성", description = "자동 매칭이 아닌 의사와의 상담은 직접 상담 일정 생성")
+    @Operation(summary = "✅ 상담 생성", description = "자동 매칭이 아닌 의사와의 상담은 직접 상담 일정 생성")
     public ResponseEntity<CommonResponseDto<MeetingMatchesResponseDto>> createMatch(
             @RequestBody MeetingMatchesCreateRequestDto meetingMatchesCreateRequestDto){
 
@@ -55,7 +55,7 @@ public class MeetingController {
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "상담 정보 수정", description = "특정 상담 정보 내용 추가 및 수정")
+    @Operation(summary = "✅ 상담 정보 수정", description = "특정 상담 정보 내용 추가 및 수정")
     public ResponseEntity<CommonResponseDto<?>> updateMatchById(
             @Parameter(description = "상담 ID", example = "1") @PathVariable Integer id,
             @RequestBody MeetingUpdateRequestDto meetingUpdateRequestDto){
@@ -69,7 +69,7 @@ public class MeetingController {
 
 
     @PutMapping("/{id}/status")
-    @Operation(summary = "매칭 상태 수정", description = "상담 매칭 상태 수정")
+    @Operation(summary = "✅ 매칭 상태 수정", description = "상담 매칭 상태 수정")
     public ResponseEntity<CommonResponseDto<MeetingMatchesStatusDto>> updateMatchStatus(
             @Parameter(description = "상담 ID", example = "1") @PathVariable Integer id,
             @RequestBody MeetingMatchesStatusDto requestDto){
@@ -84,7 +84,7 @@ public class MeetingController {
 
 
     @PutMapping("/{id}/doctor")
-    @Operation(summary = "병원 진료 내용 수정", description = "병원 상담만 추가해야할 내용을 추가 및 수정 합니다.")
+    @Operation(summary = "✅ 병원 진료 내용 수정", description = "병원 상담만 추가해야할 내용을 추가 및 수정 합니다.")
     public ResponseEntity<CommonResponseDto<?>> updateClassificationById(
             @Parameter(description = "상담 ID", example = "1") @PathVariable Integer id,
             @RequestBody UpdateMeetingMatchesDoctorRequestDto updateMeetingMatchesDoctorRequestDto){
@@ -98,7 +98,7 @@ public class MeetingController {
 
 
     @GetMapping("/meetingType")
-    @Operation(summary = "상담 분류에 따른 상담 조회", description = "병원상담, 간호상담 으로 오늘 이후 모든 데이터를 조회합니다")
+    @Operation(summary = "✅ 상담 분류에 따른 상담 조회", description = "병원상담, 간호상담 으로 오늘 이후 모든 데이터를 조회합니다")
     public ResponseEntity<PageResponseDto<MeetingMatchesResponseDto>> getMeetingByMeetingType(
             @Parameter(description = "상담 분류 (withDoctor 또는 withEmployee)", example = "withDoctor") @RequestParam String meetingType,
             @PageableDefault(size = 10, page = 1) Pageable pageable,
