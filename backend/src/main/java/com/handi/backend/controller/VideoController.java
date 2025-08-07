@@ -1,10 +1,12 @@
 package com.handi.backend.controller;
 
+import com.handi.backend.dto.ai.video.request.VideoSummaryRequest;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.meeting.*;
 import com.handi.backend.entity.MeetingMatches;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.MeetingMatchesRepository;
+import com.handi.backend.service.RabbitMQService;
 import io.livekit.server.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,6 +26,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -42,11 +45,12 @@ public class VideoController {
     private String LIVEKIT_API_SECRET;
 
     private static final String LIVEKIT_URL = "http://localhost:7880";
-    private final String recordingsPath = "recordings/";
 
     private EgressServiceClient egressClient; // final 제거, 초기화 제거
 
     private final MeetingMatchesRepository meetingMatchesRepository;
+
+    private final RabbitMQService rabbitMQService;
 
     // 의존성 주입 후 실행 ( @Value 받고 실행 )
     @PostConstruct
@@ -60,17 +64,20 @@ public class VideoController {
     public ResponseEntity<CommonResponseDto<TokenResponseDto>> getToken(
             @RequestBody TokenRequestDto tokenRequestDto) {
 
-        MeetingMatches meetingMatches = meetingMatchesRepository.findById(tokenRequestDto.getMeetingId())
+        MeetingMatches meetingMatches = meetingMatchesRepository.findById(Integer.parseInt(tokenRequestDto.getRoomName()))
                 .orElseThrow(() -> new NotFoundException("해당 미팅이 없습니다."));
 
         if(tokenRequestDto.getRoomName() == null || tokenRequestDto.getParticipantName() == null){
             throw new RuntimeException("해당 정보가 없습니다.");
         }
+
         LocalDateTime now = LocalDateTime.now();
 
         if (now.isBefore(meetingMatches.getMeetingTime().minusMinutes(20))) {
             throw new RuntimeException("아직 토큰을 발급할 수 없습니다. 미팅 20분 전부터 가능합니다.");
         }
+
+        log.info("토큰 발급 요청 : RoomName={}, ParticipantName={}", tokenRequestDto.getRoomName(), tokenRequestDto.getParticipantName());
 
         AccessToken token = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
         token.setName(tokenRequestDto.getParticipantName());
@@ -85,14 +92,46 @@ public class VideoController {
 
     @PostMapping(value = "/livekit/webhook", consumes = "application/webhook+json")
     public ResponseEntity<String> receiveWebhook(@RequestHeader("Authorization") String authHeader, @RequestBody String body) {
+        log.info("livekit/webhook API 시작");
+
         WebhookReceiver webhookReceiver = new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
+
+        log.info("WebhookReceiver 응답 완료");
+
         try {
             WebhookEvent event = webhookReceiver.receive(body, authHeader);
+            log.info("event 발생");
+            log.info(event.toString());
+            log.info("event 출력 완료");
+            log.info("==========================================================================================");
+            String status = event.getEvent();
+            String roomName = event.getEgressInfo().getRoomComposite().getRoomName();
+            String filepath = event.getEgressInfo().getFileResults(0).getFilename();
 
-            System.out.println("LiveKit Webhook: " + event.toString());
+            log.info("status : {}", status);
+            log.info("roomName : {}", roomName);
+            log.info("filepath : {}", filepath);
+
+            log.info("==========================================================================================");
+
+            // 녹음이 끝났어
+            if(status.equals("egress_ended")){
+                String responseFilePath = "openvidu-appdata/" + filepath;
+                VideoSummaryRequest result = new VideoSummaryRequest();
+                result.setId(Integer.parseInt(roomName));
+                result.setLink(responseFilePath);
+
+                log.info("rabbitMQService로 실행");
+                rabbitMQService.sendVideoSummaryRequest(result);
+                log.info("rabbitMQService 실행 성공");
+            }
+
         } catch (Exception e) {
-            System.err.println("Error validating webhook event: " + e.getMessage());
+            log.error("Error validating webhook event: " + e.getMessage());
         }
+
+        log.info("webhook API 종료");
+
         return ResponseEntity.ok("ok");
     }
 
@@ -100,6 +139,9 @@ public class VideoController {
 
     @PostMapping("/start")
     public ResponseEntity<?> startRecording(@RequestBody StartRequest req) {
+
+        log.info("녹화 시작!");
+
         String roomName = req.getRoomName();
         if (roomName == null || roomName.isBlank()) {
             return ResponseEntity
@@ -115,14 +157,17 @@ public class VideoController {
             );
         }
 
-        // 파일 경로 예: /recordings/roomA-1690761600-12345.mp4
-        String filepathStr = String.format("%s/%s-%d-%s.ogg",
-                recordingsPath,
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+
+        // 파일 경로 예: roomA-20251212121212.ogg
+        String filepathStr = String.format("%s-%s.ogg",
                 roomName,
-                Instant.now().getEpochSecond(),
-                UUID.randomUUID().toString()
+                LocalDateTime.now().format(formatter)  // 시간 : 없애기 ( )
         );
+
         Path filepath = Paths.get(filepathStr);
+
+
 
         LivekitEgress.EncodedFileOutput fileOutput =
                 LivekitEgress.EncodedFileOutput.newBuilder().setFileType(LivekitEgress.EncodedFileType.OGG)
@@ -139,6 +184,7 @@ public class VideoController {
                 true);
         try {
             Response<LivekitEgress.EgressInfo> response = call.execute();
+            log.info("/start API 종료");
 
             var recording = Map.of(
                     "name", filepath.getFileName(),
@@ -155,10 +201,13 @@ public class VideoController {
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("errorMessage", "Error starting recording"));
         }
+
+
     }
 
     @PostMapping("/stop")
     public ResponseEntity<?> stopRecording(@RequestBody StopRequest req) {
+        log.info("녹화 종료!!!!");
         String roomName = req.getRoomName();
         if (roomName == null || roomName.isBlank()) {
             return ResponseEntity
@@ -174,6 +223,7 @@ public class VideoController {
         }
 
         Call<LivekitEgress.EgressInfo> call = egressClient.stopEgress(activeRecording);
+
         try {
             Response<LivekitEgress.EgressInfo> response = call.execute();
             LivekitEgress.FileInfo file = response.body().getFileResults(0);
