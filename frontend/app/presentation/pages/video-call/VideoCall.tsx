@@ -51,10 +51,6 @@ export default function VideoCall() {
 
   const videoCallState = useVideoCallStore();
 
-  useEffect(() => {
-    console.log("mounted");
-  }, []);
-
   const joinRoom = useCallback(async () => {
     try {
       const token = await getToken(roomName, participantName);
@@ -65,6 +61,7 @@ export default function VideoCall() {
       });
       await room.connect(LIVEKIT_URL, token);
       videoCallState.setConnectionState(LiveKitConnectionState.Connected);
+      await startRecording(roomName);
     } catch (error) {
       console.log(
         "There was an error connecting to the room:",
@@ -78,7 +75,7 @@ export default function VideoCall() {
 
   const getToken = useCallback(
     async (roomName: string, participantName: string) => {
-      const response = await fetch(VIDEO_CALL_SERVER_URL + "token", {
+      const response = await fetch(VIDEO_CALL_SERVER_URL + "/token", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -95,10 +92,22 @@ export default function VideoCall() {
       }
 
       const data = await response.json();
-      return data.token;
+      return data.result.token;
     },
     []
   );
+
+  const startRecording = useCallback(async (roomName: string) => {
+    await fetch(VIDEO_CALL_SERVER_URL + "/start", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        roomName: roomName,
+      }),
+    });
+  }, []);
 
   return (
     <AppLayout>
