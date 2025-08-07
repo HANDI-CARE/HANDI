@@ -34,6 +34,8 @@ import VitalSignCard, {
 import ObservationRecordHistory from "./components/modal/ObservationRecordHistory";
 import ObservationRecordDetail from "./components/modal/ObservationRecordDetail";
 import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
+import AddPrescriptionModal from "./components/modal/AddPrescriptionModal";
+import AddDocumentModal from "./components/modal/AddDocumentModal";
 
 const { Title, Text, Link: TypographyLink } = Typography;
 const { TextArea } = Input;
@@ -162,6 +164,19 @@ export default function PatientDetail() {
   ] = useState(false);
   const showObservationRecordModal = () => {
     setIsObservationRecordHistoryModalOpen(true);
+  };
+
+  // 복약 내역 추가 모달
+  const [isAddPrescriptionModalOpen, setIsAddPrescriptionModalOpen] =
+    useState(false);
+  const showAddPrescriptionModal = () => {
+    setIsAddPrescriptionModalOpen(true);
+  };
+
+  // 문서 추가 모달
+  const [isAddDocumentModalOpen, setIsAddDocumentModalOpen] = useState(false);
+  const showAddDocumentModal = () => {
+    setIsAddDocumentModalOpen(true);
   };
 
   // 에러 상태
@@ -312,7 +327,14 @@ export default function PatientDetail() {
         </Row>
 
         {/* 복약 내역 섹션 */}
-        <Card title="복약 내역" extra={<TypographyLink>더보기</TypographyLink>}>
+        <Card
+          title="복약 내역"
+          extra={
+            <TypographyLink onClick={showAddPrescriptionModal}>
+              더보기
+            </TypographyLink>
+          }
+        >
           <Space direction="vertical" style={{ width: "100%" }} size="large">
             {medicationItems.map((item, index) => (
               <MedicationItemCard key={index} item={item} />
@@ -323,7 +345,12 @@ export default function PatientDetail() {
         {/* 문서보관함 섹션 */}
         <Card
           title="문서보관함"
-          extra={<TypographyLink>더보기</TypographyLink>}
+          extra={
+            <div className="flex flex-row gap-4">
+              <TypographyLink onClick={showAddDocumentModal}>추가</TypographyLink>
+              <TypographyLink>더보기</TypographyLink>
+            </div>
+          }
         >
           <Row gutter={[16, 16]}>
             {documentItems.map((item, index) => (
@@ -380,6 +407,17 @@ export default function PatientDetail() {
           />
         </Modal>
       </ConfigProvider>
+      {/* 복약 내역 추가 모달 */}
+      <AddPrescriptionModal
+        open={isAddPrescriptionModalOpen}
+        onClose={() => setIsAddPrescriptionModalOpen(false)}
+      />
+      {/* 문서 추가 모달 */}
+      <AddDocumentModal
+        open={isAddDocumentModalOpen}
+        onClose={() => setIsAddDocumentModalOpen(false)}
+        seniorId={patientId}
+      />
     </AppLayout>
   );
 }

@@ -10,7 +10,7 @@ import type { MedicationScheduleTime } from "~/features/patient/domain/Medicatio
 
 const { Text } = Typography;
 
-interface MedicineTimingCardProps {
+interface MedicationCheckTagProps {
   timing: MedicationScheduleTime;
   onClickTakePicture?: (timing: MedicationScheduleTime) => void;
   onClickPictureTaken?: (timing: MedicationScheduleTime) => void;
@@ -63,7 +63,7 @@ const timingConfigs = {
   },
 };
 
-const MedicineTimingCard: React.FC<MedicineTimingCardProps> = ({
+const MedicationCheckTag: React.FC<MedicationCheckTagProps> = ({
   timing,
   onClickTakePicture,
   onClickPictureTaken,
@@ -184,4 +184,4 @@ const MedicineTimingCard: React.FC<MedicineTimingCardProps> = ({
   );
 };
 
-export default MedicineTimingCard;
+export default MedicationCheckTag;
