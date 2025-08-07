@@ -4,6 +4,6 @@ import lombok.Data;
 
 @Data
 public class VideoSummaryRequest {
-    private int pk;
+    private int id;
     private String link;
 }

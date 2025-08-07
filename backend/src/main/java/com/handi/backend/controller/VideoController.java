@@ -1,10 +1,12 @@
 package com.handi.backend.controller;
 
+import com.handi.backend.dto.ai.video.request.VideoSummaryRequest;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.meeting.*;
 import com.handi.backend.entity.MeetingMatches;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.MeetingMatchesRepository;
+import com.handi.backend.service.RabbitMQService;
 import io.livekit.server.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,6 +26,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -46,6 +49,8 @@ public class VideoController {
     private EgressServiceClient egressClient; // final 제거, 초기화 제거
 
     private final MeetingMatchesRepository meetingMatchesRepository;
+
+    private final RabbitMQService rabbitMQService;
 
     // 의존성 주입 후 실행 ( @Value 받고 실행 )
     @PostConstruct
@@ -98,14 +103,29 @@ public class VideoController {
             log.info("event 발생");
             log.info(event.toString());
             log.info("event 출력 완료");
-
+            log.info("==========================================================================================");
             String status = event.getEvent();
             String roomName = event.getEgressInfo().getRoomComposite().getRoomName();
-            String filepath = event.getEgressInfo().getRoomComposite().getFileOutputs(0).getFilepath();
-            
-            // 여기서 링크
+            String filepath = event.getEgressInfo().getFileResults(0).getFilename();
 
-            
+            log.info("status : {}", status);
+            log.info("roomName : {}", roomName);
+            log.info("filepath : {}", filepath);
+
+            log.info("==========================================================================================");
+
+            // 녹음이 끝났어
+            if(status.equals("egress_ended")){
+                String responseFilePath = "openvidu-appdata/" + filepath;
+                VideoSummaryRequest result = new VideoSummaryRequest();
+                result.setId(Integer.parseInt(roomName));
+                result.setLink(responseFilePath);
+
+                log.info("rabbitMQService로 실행");
+                rabbitMQService.sendVideoSummaryRequest(result);
+                log.info("rabbitMQService 실행 성공");
+            }
+
         } catch (Exception e) {
             log.error("Error validating webhook event: " + e.getMessage());
         }
@@ -137,13 +157,17 @@ public class VideoController {
             );
         }
 
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+
         // 파일 경로 예: roomA-20251212121212.ogg
         String filepathStr = String.format("%s-%s.ogg",
                 roomName,
-                LocalDateTime.now().toString()
+                LocalDateTime.now().format(formatter)  // 시간 : 없애기 ( )
         );
 
         Path filepath = Paths.get(filepathStr);
+
+
 
         LivekitEgress.EncodedFileOutput fileOutput =
                 LivekitEgress.EncodedFileOutput.newBuilder().setFileType(LivekitEgress.EncodedFileType.OGG)
