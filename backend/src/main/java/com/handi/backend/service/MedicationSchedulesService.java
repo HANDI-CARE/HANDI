@@ -6,7 +6,6 @@ import com.handi.backend.dto.medicationSchedules.CreateMedicationSchedulesReques
 import com.handi.backend.dto.medicationSchedules.UpdateMedicatonSchedulesRequestDto;
 import com.handi.backend.dto.medicationSchedules.MedicationSchedulesResponseDto;
 import com.handi.backend.entity.MedicationSchedules;
-import com.handi.backend.entity.SeniorSignificant;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.MedicationSchedulesRepository;
