@@ -1,5 +1,6 @@
 package com.handi.backend.entity;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -19,7 +20,7 @@ import java.time.LocalTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
-@Schema(description = "기관/조직")
+@Schema(description = "소속 기관")
 public class Organizations {
     // PK
     @Schema(description = "기관 ID")
