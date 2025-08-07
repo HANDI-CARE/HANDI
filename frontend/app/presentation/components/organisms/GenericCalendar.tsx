@@ -8,10 +8,14 @@ import { ArrowLeftOutlined, ArrowRightOutlined } from '@ant-design/icons'
 interface GenericCalendarProps {
   title?: string
   items: Array<{
-    id: string
+    id: number
     patientName: string
-    dateTime: string
-    status: '위험' | '주의' | '양호'
+    title?: string
+    guardianName?: string
+    employeeName?: string
+    meetingTime?: string
+    appointmentTime?: string
+    dateTime?: string
     [key: string]: any
   }>
   selectedDate: Dayjs
@@ -124,9 +128,10 @@ export default function GenericCalendar({
            if (info.type !== 'date') return null
            
            const dateStr = current.format('YYYY-MM-DD')
-           const dayItems = items?.filter(item =>
-             dayjs(item.dateTime).format('YYYY-MM-DD') === dateStr
-           ) || []
+           const dayItems = items?.filter(item => {
+             const itemDate = item.dateTime || item.meetingTime || item.appointmentTime
+             return itemDate && dayjs(itemDate).format('YYYY-MM-DD') === dateStr
+           }) || []
 
            const isSelected = selectedDate.format('YYYY-MM-DD') === dateStr
 

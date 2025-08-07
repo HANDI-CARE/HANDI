@@ -17,11 +17,11 @@ export default function GuardianHospitalSchedules() {
   const { data: hospitals, isLoading } = useHospitalsForGuardian(user?.id || 'mock-guardian-id')
 
   const selectedDateHospitals = hospitals?.filter(h =>
-    dayjs(h.dateTime).format('YYYY-MM-DD') === selectedDate.format('YYYY-MM-DD')
+    dayjs(h.appointmentTime).format('YYYY-MM-DD') === selectedDate.format('YYYY-MM-DD')
   ) || []
 
   const currentMonthHospitals = hospitals?.filter(h =>
-    dayjs(h.dateTime).format('YYYY-MM') === selectedDate.format('YYYY-MM')
+    dayjs(h.appointmentTime).format('YYYY-MM') === selectedDate.format('YYYY-MM')
   ) || []
 
   const handleDateSelect = (date: Dayjs) => {
@@ -31,9 +31,9 @@ export default function GuardianHospitalSchedules() {
   // 병원 추가 정보 렌더링 함수
   const renderHospitalInfo = (hospital: Hospital) => (
     <>
-      <p className="text-gray-700 text-sm mb-1">{hospital.hospital}</p>
+      <p className="text-gray-700 text-sm mb-1">{hospital.hospitalName}</p>
       <p className="text-gray-600 text-sm mb-1">{hospital.department}</p>
-      <p className="text-gray-500 text-xs">담당의: {hospital.doctor}</p>
+      <p className="text-gray-500 text-xs">담당의: {hospital.doctorName}</p>
     </>
   )
 

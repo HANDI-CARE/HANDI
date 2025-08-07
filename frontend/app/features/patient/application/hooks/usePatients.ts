@@ -5,6 +5,19 @@ import type { CreatePatientRequestDto, UpdatePatientRequestDto, CreateHealthReco
 const patientService = PatientService.getInstance()
 
 /**
+ * 대시보드용 환자 리스트 조회 훅 (쿠키 기반 사용자 식별)
+ */
+export const useRecentSignificant = () => {
+  return useQuery({
+    queryKey: ['recentSignificant'],
+    queryFn: () => patientService.getRecentSignificant(),
+    enabled: true,
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  })
+}
+
+/**
  * 대시보드용 환자 데이터 조회 훅
  */
 export const usePatientDataForDashboard = (nurseId?: string) => {
@@ -17,28 +30,44 @@ export const usePatientDataForDashboard = (nurseId?: string) => {
 }
 
 /**
- * 대시보드용 병원 일정 데이터 조회 훅
+ * 전체 환자목록 (/nurse/patients)
  */
-export const useHospitalScheduleDataForDashboard = (nurseId?: string) => {
+export const usePatientsForDashboard = (nurseId?: string) => {
   return useQuery({
-    queryKey: ['hospitalScheduleDataForDashboard', nurseId],
-    queryFn: () => patientService.getHospitalScheduleDataForDashboard(nurseId || 'mock-nurse-id'),
+    queryKey: ['patientsForDashboard', nurseId],
+    queryFn: () => patientService.getPatientsForDashboard(nurseId || 'mock-nurse-id'),
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분
   })
 }
 
 /**
- * 대시보드용 상담 일정 데이터 조회 훅
+ * 오늘 복약 스케줄 조회 훅 (쿠키 기반 사용자 식별)
  */
-export const useConsultationScheduleData = (nurseId?: string) => {
+export const useTodayMedicationSchedules = () => {
   return useQuery({
-    queryKey: ['consultationScheduleData', nurseId],
-    queryFn: () => patientService.getConsultationScheduleData(nurseId || 'mock-nurse-id'),
+    queryKey: ['todayMedicationSchedules'],
+    queryFn: () => patientService.getTodayMedicationSchedules(),
+    enabled: true,
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분
   })
 }
+
+/**
+ * 특정 복약 스케줄 조회 훅
+ */
+export const useMedicationSchedule = (id: number) => {
+  return useQuery({
+    queryKey: ['medicationSchedule', id],
+    queryFn: () => patientService.getMedicationSchedule(id),
+    enabled: !!id,
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  })
+}
+
+
 
 /**
  * 전체 환자 목록 조회 훅
@@ -58,18 +87,7 @@ export const usePatients = (filters?: {
   })
 }
 
-/**
- * 대시보드용 환자 데이터 조회 훅 (usePatients 기반)
- */
-export const usePatientsForDashboard = (nurseId?: string) => {
-  return useQuery({
-    queryKey: ['patientsForDashboard', nurseId],
-    queryFn: () => patientService.getPatientsForDashboard(nurseId),
-    enabled: true,
-    staleTime: 5 * 60 * 1000, // 5분
-    gcTime: 10 * 60 * 1000, // 10분
-  })
-}
+
 
 /**
  * 보호자용 환자 데이터 조회 훅

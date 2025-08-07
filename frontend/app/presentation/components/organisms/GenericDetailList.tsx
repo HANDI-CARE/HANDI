@@ -5,10 +5,14 @@ import DetailItem from '../molecules/DetailItem'
 interface GenericDetailListProps {
   selectedDate: Dayjs
   items: Array<{
-    id: string
+    id: number
     patientName: string
-    dateTime: string
-    status: '위험' | '주의' | '양호'
+    title?: string
+    guardianName?: string
+    employeeName?: string
+    meetingTime?: string
+    appointmentTime?: string
+    dateTime?: string
     [key: string]: any
   }>
   title: string

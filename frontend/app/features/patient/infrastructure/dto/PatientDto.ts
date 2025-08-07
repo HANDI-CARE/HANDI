@@ -1,15 +1,14 @@
-// 복약 스케줄 DTO
+// 복약 스케줄 DTO (API 응답)
 export interface MedicationScheduleDto {
-  id: string
-  patient_id: string
-  medication_name: string
-  dosage: string
-  frequency: string
-  time: '아침 전' | '아침 후' | '점심 전' | '점심 후' | '저녁 전' | '저녁 후' | '취침 전'
-  is_required: boolean
-  is_completed: boolean
-  completed_at?: string
-  notes?: string
+  id: number
+  seniorId: number
+  seniorName: string
+  medicationName: string
+  startDate: string
+  endDate: string
+  description: string
+  medicationInfo: string
+  medicationTimes: ('BEFORE_BREAKFAST' | 'AFTER_BREAKFAST' | 'BEFORE_LUNCH' | 'AFTER_LUNCH' | 'BEFORE_DINNER' | 'AFTER_DINNER' | 'BEDTIME')[]
 }
 
 // API 응답용 Patient DTO
@@ -139,4 +138,43 @@ export interface PaginatedResponseDto<T> {
   page: number
   limit: number
   total_pages: number
-} 
+}
+
+// 시니어(환자) DTO
+export interface SeniorDto {
+  id: number
+  name: string
+  gender: 'MALE' | 'FEMALE'
+  note: string
+  age: number
+}
+
+// 간호사 DTO
+export interface NurseDto {
+  id: number
+  name: string
+  email: string
+  phoneNumber: string
+}
+
+// 보호자 DTO
+export interface GuardianDto {
+  id: number
+  name: string
+  email: string
+  phoneNumber: string
+}
+
+// 환자 리스트 DTO (Significant)
+export interface PatientListDto {
+  significantId: number
+  senior: SeniorDto
+  content: string
+  level: 'HIGH' | 'MEDIUM' | 'LOW'
+  createdAt: string
+  lastHospitalVisit: string
+  nurse: NurseDto
+  guardian: GuardianDto
+}
+
+ 

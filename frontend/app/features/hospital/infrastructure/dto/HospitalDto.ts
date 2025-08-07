@@ -1,12 +1,13 @@
 export interface HospitalDto {
-  id: string
+  id: number
+  seniorId: number
   patientName: string
-  hospital: string
+  hospitalName: string
   department: string
-  doctor: string
-  dateTime: string
-  status: '위험' | '주의' | '양호'
+  appointmentTime: string
+  status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED'
   note?: string
+  doctorName?: string
 }
 
 export interface HospitalTypeDto {

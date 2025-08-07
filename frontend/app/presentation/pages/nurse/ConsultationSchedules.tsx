@@ -14,14 +14,14 @@ import BackToDashboardButton from './components/BackToDashboardButton'
 export default function ConsultationSchedules() {
   const { user } = useAuthStore()
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs('2024-01-23'))
-  const { data: consultations, isLoading } = useConsultations(user?.id || 'mock-nurse-id')
+  const { data: consultations, isLoading } = useConsultations()
 
   const selectedDateConsultations = consultations?.filter(c =>
-    dayjs(c.dateTime).format('YYYY-MM-DD') === selectedDate.format('YYYY-MM-DD')
+    dayjs(c.meetingTime).format('YYYY-MM-DD') === selectedDate.format('YYYY-MM-DD')
   ) || []
 
   const currentMonthConsultations = consultations?.filter(c =>
-    dayjs(c.dateTime).format('YYYY-MM') === selectedDate.format('YYYY-MM')
+    dayjs(c.meetingTime).format('YYYY-MM') === selectedDate.format('YYYY-MM')
   ) || []
 
   const handleDateSelect = (date: Dayjs) => {
@@ -35,8 +35,8 @@ export default function ConsultationSchedules() {
   // 상담 추가 정보 렌더링 함수
   const renderConsultationInfo = (consultation: Consultation) => (
     <>
-      <p className="text-gray-700 text-sm mb-1">{consultation.topic}</p>
-      <p className="text-gray-500 text-xs">보호자: {consultation.guardian}</p>
+      <p className="text-gray-700 text-sm mb-1">{consultation.title}</p>
+      <p className="text-gray-500 text-xs">보호자: {consultation.guardianName}</p>
     </>
   )
 
@@ -49,17 +49,17 @@ export default function ConsultationSchedules() {
     },
     {
       title: '질병 관리',
-      value: currentMonthConsultations.filter(c => c.topic.includes('관리')).length,
+      value: currentMonthConsultations.filter(c => c.title && c.title.includes('관리')).length,
       color: '#059669'
     },
     {
       title: '일반 상담',
-      value: currentMonthConsultations.filter(c => !c.topic.includes('관리') && !c.topic.includes('지도')).length,
+      value: currentMonthConsultations.filter(c => c.title && !c.title.includes('관리') && !c.title.includes('지도')).length,
       color: '#2563eb'
     },
     {
       title: '지도 상담',
-      value: currentMonthConsultations.filter(c => c.topic.includes('지도')).length,
+      value: currentMonthConsultations.filter(c => c.title && c.title.includes('지도')).length,
       color: '#7c3aed'
     }
   ]
@@ -85,28 +85,28 @@ export default function ConsultationSchedules() {
               className="h-full shadow-lg"
               styles={{ body: { padding: '16px' } }}
             >
-              <GenericCalendar
-                items={consultations || []}
-                selectedDate={selectedDate}
-                onDateSelect={handleDateSelect}
-                className="consultation-calendar"
-              />
+                <GenericCalendar
+                 items={consultations || []}
+                 selectedDate={selectedDate}
+                 onDateSelect={handleDateSelect}
+                 className="consultation-calendar"
+               />
             </Card>
           </Col>
 
           {/* Selected Date Details */}
           <Col xs={24} lg={8}>
-            <GenericDetailList
-              selectedDate={selectedDate}
-              items={selectedDateConsultations}
-              title="상담 일정"
-              emptyMessage="해당 날짜에 상담 일정이 없습니다."
-              emptyIcon="📅"
-              isLoading={isLoading}
-              renderAdditionalInfo={renderConsultationInfo}
-              primaryButtonText="상세보기"
-              secondaryButtonText="수정"
-            />
+                         <GenericDetailList
+               selectedDate={selectedDate}
+               items={selectedDateConsultations}
+               title="상담 일정"
+               emptyMessage="해당 날짜에 상담 일정이 없습니다."
+               emptyIcon="📅"
+               isLoading={isLoading}
+               renderAdditionalInfo={renderConsultationInfo}
+               primaryButtonText="상세보기"
+               secondaryButtonText="수정"
+             />
           </Col>
         </Row>
 

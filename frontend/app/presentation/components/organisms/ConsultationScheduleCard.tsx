@@ -45,7 +45,7 @@ export default function ConsultationScheduleCard({
       ) : (
         <div className="flex flex-col gap-4 max-h-[392px] overflow-y-auto">
           {schedules.map((schedule) => (
-            <ScheduleItem key={schedule.id} {...schedule} />
+            <ScheduleItem key={schedule.id} consultation={schedule} />
           ))}
         </div>
       )}
