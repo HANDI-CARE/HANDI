@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import { Row, Col, Calendar, TimePicker, Button as AntButton, Table, Tag, message } from 'antd'
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
+import { Row, Col, Calendar, Button as AntButton, Table, Tag, message, Typography, Space, Alert } from 'antd'
+import { PlusOutlined, EditOutlined, DeleteOutlined, CalendarOutlined, ClockCircleOutlined } from '@ant-design/icons'
 import type { CalendarProps } from 'antd'
 import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
 import { AppLayout } from '../../components/templates/AppLayout'
 import { Card } from '../../components/atoms'
 import type { ConsultationSchedule } from '../../../features/patient/domain/Patient'
-import BackToDashboardButton from './components/BackToDashboardButton'
+
+const { Title, Text } = Typography
 
 // 목업 스케줄 데이터
 const mockSchedules: ConsultationSchedule[] = [
@@ -42,48 +43,101 @@ const mockSchedules: ConsultationSchedule[] = [
   }
 ]
 
+// 9:00부터 17:30까지 30분 단위로 시간 슬롯 생성
 const timeSlots = [
-  '09:00-09:30', '09:30-10:00', '10:00-10:30', '10:30-11:00',
-  '11:00-11:30', '11:30-12:00', '14:00-14:30', '14:30-15:00',
-  '15:00-15:30', '15:30-16:00', '16:00-16:30', '16:30-17:00'
+  '09:00', '09:30', '10:00', '10:30', '11:00', '11:30', 
+  '12:00', '12:30', '13:00', '13:30', '14:00', '14:30',
+  '15:00', '15:30', '16:00', '16:30', '17:00', '17:30'
 ]
 
 export default function Consultation() {
-  const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs())
+  const [selectedDates, setSelectedDates] = useState<Dayjs[]>([dayjs()])
   const [schedules, setSchedules] = useState<ConsultationSchedule[]>(mockSchedules)
+  const [selectedTimeSlotsPerDate, setSelectedTimeSlotsPerDate] = useState<{[key: string]: string[]}>({[dayjs().format('YYYY-MM-DD')]: []})
 
-  const handleDateSelect = (date: Dayjs) => {
-    setSelectedDate(date)
+  // 한글 요일 변환 함수
+  const getKoreanDayOfWeek = (date: Dayjs): string => {
+    const dayOfWeek = date.day()
+    const koreanDays = ['일', '월', '화', '수', '목', '금', '토']
+    return koreanDays[dayOfWeek]
   }
 
-  const toggleTimeSlot = (timeSlot: string) => {
-    const dateString = selectedDate.format('YYYY-MM-DD')
-    const existingSchedule = schedules.find(
-      s => dayjs(s.date).format('YYYY-MM-DD') === dateString && s.timeSlot === timeSlot
-    )
-
-    if (existingSchedule) {
-      if (existingSchedule.patientId) {
-        message.warning('이미 예약된 시간입니다.')
+  const handleDateSelect = (date: Dayjs) => {
+    const dateString = date.format('YYYY-MM-DD')
+    
+    if (selectedDates.some(d => d.format('YYYY-MM-DD') === dateString)) {
+      // 이미 선택된 날짜면 제거
+      setSelectedDates(prev => prev.filter(d => d.format('YYYY-MM-DD') !== dateString))
+      setSelectedTimeSlotsPerDate(prev => {
+        const newSlots = { ...prev }
+        delete newSlots[dateString]
+        return newSlots
+      })
+    } else {
+      // 새로운 날짜 추가
+      if (selectedDates.length >= 30) {
+        message.warning('일자는 한 번에 30개까지만 선택 가능합니다')
         return
       }
-      // 기존 스케줄 토글
-      setSchedules(prev => prev.filter(s => s.id !== existingSchedule.id))
-      message.success('상담 시간이 해제되었습니다.')
-    } else {
-      // 새 스케줄 추가
-      const newSchedule: ConsultationSchedule = {
-        id: Date.now().toString(),
-        nurseId: 'nurse-user-1',
-        date: selectedDate.toDate(),
-        timeSlot,
-        isAvailable: true,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      }
-      setSchedules(prev => [...prev, newSchedule])
-      message.success('상담 가능 시간이 추가되었습니다.')
+      
+      setSelectedDates(prev => [...prev, date])
+      
+      // 선택된 날짜의 기존 스케줄을 selectedTimeSlotsPerDate에 반영
+      const existingSchedules = schedules.filter(
+        s => dayjs(s.date).format('YYYY-MM-DD') === dateString && s.isAvailable
+      )
+      setSelectedTimeSlotsPerDate(prev => ({
+        ...prev,
+        [dateString]: existingSchedules.map(s => s.timeSlot)
+      }))
     }
+  }
+
+  const toggleTimeSlot = (dateString: string, timeSlot: string) => {
+    setSelectedTimeSlotsPerDate(prev => {
+      const currentSlots = prev[dateString] || []
+      if (currentSlots.includes(timeSlot)) {
+        return {
+          ...prev,
+          [dateString]: currentSlots.filter(t => t !== timeSlot)
+        }
+      } else {
+        return {
+          ...prev,
+          [dateString]: [...currentSlots, timeSlot]
+        }
+      }
+    })
+  }
+
+  const saveSchedule = () => {
+    // 기존 스케줄에서 선택된 날짜들의 것들을 제거
+    const selectedDateStrings = selectedDates.map(d => d.format('YYYY-MM-DD'))
+    const filteredSchedules = schedules.filter(
+      s => !selectedDateStrings.includes(dayjs(s.date).format('YYYY-MM-DD')) || !s.isAvailable
+    )
+
+    // 새로운 스케줄들 추가
+    const newSchedules: ConsultationSchedule[] = []
+    selectedDates.forEach(date => {
+      const dateString = date.format('YYYY-MM-DD')
+      const timeSlots = selectedTimeSlotsPerDate[dateString] || []
+      
+      timeSlots.forEach(timeSlot => {
+        newSchedules.push({
+          id: Date.now().toString() + Math.random(),
+          nurseId: 'nurse-user-1',
+          date: date.toDate(),
+          timeSlot,
+          isAvailable: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        })
+      })
+    })
+
+    setSchedules([...filteredSchedules, ...newSchedules])
+    message.success('상담 일정이 저장되었습니다.')
   }
 
   const getScheduleForDate = (date: Dayjs) => {
@@ -91,27 +145,35 @@ export default function Consultation() {
     return schedules.filter(s => dayjs(s.date).format('YYYY-MM-DD') === dateString)
   }
 
-  const selectedDateSchedules = getScheduleForDate(selectedDate)
+  // 선택된 날짜들에 대한 예약된 시간들 (환자가 예약한 시간)
+  const getBookedTimeSlotsForDate = (date: Dayjs) => {
+    const dateSchedules = getScheduleForDate(date)
+    return dateSchedules
+      .filter(s => !s.isAvailable && s.patientId)
+      .map(s => s.timeSlot)
+  }
 
   const dateCellRender = (value: Dayjs) => {
     const daySchedules = getScheduleForDate(value)
     if (daySchedules.length === 0) return null
 
+    const availableSchedules = daySchedules.filter(s => s.isAvailable)
+    const bookedSchedules = daySchedules.filter(s => !s.isAvailable && s.patientId)
+
     return (
       <div className="events">
-        {daySchedules.slice(0, 2).map((schedule) => (
-          <div key={schedule.id} className="text-xs">
-            <Tag 
-              color={schedule.isAvailable ? 'green' : 'blue'} 
-              className="text-xs"
-            >
-              {schedule.timeSlot}
+        {availableSchedules.length > 0 && (
+          <div className="text-xs mb-1">
+            <Tag color="green" className="text-xs">
+              상담가능 {availableSchedules.length}개
             </Tag>
           </div>
-        ))}
-        {daySchedules.length > 2 && (
-          <div className="text-xs text-gray-500">
-            +{daySchedules.length - 2}개 더
+        )}
+        {bookedSchedules.length > 0 && (
+          <div className="text-xs">
+            <Tag color="blue" className="text-xs">
+              예약 {bookedSchedules.length}개
+            </Tag>
           </div>
         )}
       </div>
@@ -175,62 +237,108 @@ export default function Consultation() {
               상담 가능한 시간을 설정하고 예약을 관리하세요
             </p>
           </div>
-          <BackToDashboardButton />
         </div>
 
-        <Row gutter={[16, 16]}>
-          {/* 캘린더 */}
-          <Col xs={24} lg={16}>
-            <Card title="상담 일정 캘린더">
-              <Calendar
-                cellRender={cellRender}
-                onSelect={handleDateSelect}
-                value={selectedDate}
-              />
-            </Card>
-          </Col>
+        {/* 날짜 선택 섹션 */}
+                 <Card title={
+           <div className="flex items-center gap-2">
+             <CalendarOutlined className="text-cyan-600" />
+             <span>상담 일자 선택</span>
+           </div>
+         }>
+          {/* 캘린더 표시 */}
+          <div className="space-y-4">
+            <Calendar
+              cellRender={cellRender}
+              onSelect={handleDateSelect}
+              fullscreen={true}
+            />
+          </div>
+        </Card>
 
-          {/* 선택된 날짜의 시간 슬롯 */}
-          <Col xs={24} lg={8}>
-            <Card 
-              title={`${selectedDate.format('MM월 DD일')} 시간 설정`}
-              className="h-full"
-            >
-              <div className="space-y-2">
-                {timeSlots.map(timeSlot => {
-                  const existingSchedule = selectedDateSchedules.find(s => s.timeSlot === timeSlot)
-                  const isBooked = existingSchedule && !existingSchedule.isAvailable
-                  const isAvailable = existingSchedule && existingSchedule.isAvailable
-
-                  return (
-                    <div key={timeSlot} className="flex items-center justify-between">
-                      <span className="text-sm">{timeSlot}</span>
-                      <div className="flex items-center gap-2">
-                        {isBooked ? (
-                          <Tag color="blue">예약됨</Tag>
-                        ) : isAvailable ? (
-                          <Tag color="green">상담가능</Tag>
-                        ) : (
-                          <Tag color="default">미설정</Tag>
-                        )}
-                        {!isBooked && (
-                          <AntButton
-                            size="small"
-                            type={isAvailable ? "default" : "primary"}
-                            icon={isAvailable ? <DeleteOutlined /> : <PlusOutlined />}
-                            onClick={() => toggleTimeSlot(timeSlot)}
-                          >
-                            {isAvailable ? '해제' : '추가'}
-                          </AntButton>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })}
+        {/* 시간 선택 섹션 */}
+                 <Card title={
+           <div className="flex items-center gap-2">
+             <ClockCircleOutlined className="text-cyan-600" />
+             <span>상담 시간 선택</span>
+           </div>
+         }>
+          {/* 다중 선택된 날짜 */}
+          {selectedDates.length > 0 && (
+               <div className="flex flex-wrap gap-2 p-3 bg-cyan-50 rounded-lg">
+                 {selectedDates.map(date => (
+                   <AntButton
+                     key={date.format('YYYY-MM-DD')}
+                     type="primary"
+                     size="small"
+                     onClick={() => handleDateSelect(date)}
+                     className="bg-cyan-600 hover:bg-cyan-700"
+                   >
+                     {date.format('M/D')} ✕
+                   </AntButton>
+                 ))}
+               </div>
+             )}
+          <div className="space-y-6">
+            {selectedDates.length === 0 ? (
+              <div className="text-center py-8">
+                <Text type="secondary">먼저 날짜를 선택해주세요</Text>
               </div>
-            </Card>
-          </Col>
-        </Row>
+            ) : (
+              selectedDates.map(date => {
+                const dateString = date.format('YYYY-MM-DD')
+                const selectedTimeSlots = selectedTimeSlotsPerDate[dateString] || []
+                const bookedTimeSlots = getBookedTimeSlotsForDate(date)
+                
+                                 return (
+                   <div key={dateString} className="rounded-lg p-2">
+                                           <div className="flex items-center gap-2 mb-3">
+                        <Text strong>{date.format('YYYY. M. D.')} {getKoreanDayOfWeek(date)}</Text>
+                      </div>
+                    
+                    {/* 시간 슬롯 버튼들 */}
+                    <div className="grid grid-cols-20 gap-1">
+                      {timeSlots.map(timeSlot => {
+                        const isSelected = selectedTimeSlots.includes(timeSlot)
+                        const isBooked = bookedTimeSlots.includes(timeSlot)
+                        
+                        return (
+                          <AntButton
+                            key={timeSlot}
+                            color={isSelected ? "cyan" : "default"}
+                            variant={isSelected ? "filled" : "outlined"}
+                            disabled={isBooked}
+                            size="small"
+                            onClick={() => toggleTimeSlot(dateString, timeSlot)}
+                            className={`text-xs px-1 ${
+                              isBooked ? 'opacity-50 cursor-not-allowed' : ''
+                            }`}
+                          >
+                            {timeSlot}
+                          </AntButton>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )
+              })
+            )}
+
+            {/* 저장 버튼 */}
+            {selectedDates.length > 0 && (
+              <div className="flex justify-center mt-6">
+                                 <AntButton
+                   type="primary"
+                   size="large"
+                   onClick={saveSchedule}
+                   className="bg-cyan-600 hover:bg-cyan-700"
+                 >
+                  일정 등록하기
+                </AntButton>
+              </div>
+            )}
+          </div>
+        </Card>
 
         {/* 예정된 상담 목록 */}
         <Card title="예정된 상담 목록">

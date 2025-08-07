@@ -217,7 +217,16 @@ export const Header: React.FC = () => {
             </Dropdown>
           </>
         ) : (
-          <Button variant="primary" href="/login">
+          <Button
+            type="link"
+            onClick={() => navigate("/login")}
+            className="font-bold text-[#006d75] hover:text-[#00838f]"
+            style={{
+              fontFamily: "Pretendard",
+              color: "#006d75 !important",
+              fontWeight: "bold",
+            }}
+          >
             로그인
           </Button>
         )}
