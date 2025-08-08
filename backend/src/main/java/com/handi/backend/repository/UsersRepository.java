@@ -18,19 +18,10 @@ public interface UsersRepository extends JpaRepository<Users, Integer> {
     // OAuthUsers FK로 찾기
     Optional<Users> findByOauthUserId(Integer oauthUserId);
 
-    /**
-     * 이메일로 사용자 조회
-     */
+    // 이메일로 사용자 조회
     Optional<Users> findByEmail(String email);
 
-    /**
-     * 이메일 중복 검사
-     */
-    boolean existsByEmail(String email);
-
-    /**
-     * 휴대폰 번호 중복 검사
-     */
+    // 휴대폰 번호 중복 검사
     boolean existsByPhoneNumber(String phoneNumber);
 
     /**
@@ -78,16 +69,6 @@ public interface UsersRepository extends JpaRepository<Users, Integer> {
     Page<Users> findByNameContainingOrEmailContaining(String nameKeyword, String emailKeyword, Pageable pageable);
 
     /**
-     * 승인 대기 중인 사용자 목록 조회
-     */
-    Page<Users> findByIsApprovedFalseAndIsDeletedFalse(Pageable pageable);
-
-    /**
-     * 승인 대기 중인 사용자 이름 또는 이메일 검색
-     */
-    Page<Users> findByIsApprovedFalseAndIsDeletedFalseAndNameContainingOrEmailContaining(String nameKeyword, String emailKeyword, Pageable pageable);
-
-    /**
      * 특정 기관의 사용자 목록 조회 (삭제되지 않은)
      */
     Page<Users> findByOrganizationIdAndIsDeletedFalse(Integer organizationId, Pageable pageable);
@@ -100,10 +81,10 @@ public interface UsersRepository extends JpaRepository<Users, Integer> {
     /**
      * 특정 기관의 특정 역할 사용자 목록 (삭제되지 않고 승인된)
      */
-    Page<Users> findByOrganizationIdAndRoleAndIsDeletedFalseAndIsApprovedTrue(Integer organizationId, Role role, Pageable pageable);
+    Page<Users> findByOrganizationIdAndRoleAndIsDeletedFalse(Integer organizationId, Role role, Pageable pageable);
 
     /**
      * 특정 기관의 특정 역할 사용자 이름 검색 (삭제되지 않고 승인된)
      */
-    Page<Users> findByOrganizationIdAndRoleAndNameContainingAndIsDeletedFalseAndIsApprovedTrue(Integer organizationId, Role role, String keyword, Pageable pageable);
+    Page<Users> findByOrganizationIdAndRoleAndNameContainingAndIsDeletedFalse(Integer organizationId, Role role, String keyword, Pageable pageable);
 }

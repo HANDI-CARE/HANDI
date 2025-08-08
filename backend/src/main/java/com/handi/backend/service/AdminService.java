@@ -36,7 +36,7 @@ public class AdminService {
      * @return 생성된 사용자
      */
     public UserResponseDto createUser(UserRequestDto requestDto) {
-//        record.info("관리자 사용자 생성 서비스 시작: 이메일={}", requestDto.getEmail());
+//        log.info("관리자 사용자 생성 서비스 시작: 이메일={}", requestDto.getEmail());
 //
 //        // 이메일 중복 검증
 //        if (usersRepository.existsByEmail(requestDto.getEmail())) {
@@ -50,11 +50,6 @@ public class AdminService {
 
         // DTO -> Entity 변환
         Users user = userMapper.toEntity(requestDto);
-
-        // 관리자가 생성하는 경우 기본적으로 승인 상태로 설정 (필요에 따라 조정)
-//        if (requestDto.getIsApproved() == null) {
-//            user.setIsApproved(true);
-//        }
 
         // 데이터베이스에 저장
         Users savedUser = usersRepository.save(user);
@@ -105,7 +100,7 @@ public class AdminService {
     public UserResponseDto getUserById(Integer id) {
         log.info("관리자 사용자 상세 조회 서비스 시작: ID={}", id);
         Users user = usersRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
+                                    .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
         log.info("관리자 사용자 상세 조회 완료: ID={}, 이메일={}", id, user.getEmail());
         return userMapper.toResponseDto(user);
     }
@@ -118,11 +113,11 @@ public class AdminService {
      * @return 수정된 사용자
      */
     public UserResponseDto updateUser(Integer id, UserRequestDto requestDto) {
-//        record.info("관리자 사용자 수정 서비스 시작: ID={}, 이메일={}", id, requestDto.getEmail());
+//        log.info("관리자 사용자 수정 서비스 시작: ID={}, 이메일={}", id, requestDto.getEmail());
 
         // 사용자 조회
         Users user = usersRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
+                                    .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
 
 //        // 이메일 중복 검증 (다른 사용자와 중복되는 경우만)
 //        if (!user.getEmail().equals(requestDto.getEmail()) && usersRepository.existsByEmail(requestDto.getEmail())) {
@@ -155,7 +150,7 @@ public class AdminService {
 
         // 삭제 전 존재 여부 확인
         Users user = usersRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
+                                    .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
 
         // 논리 삭제 (실제로는 isDeleted 플래그를 true로 설정)
         user.setIsDeleted(true);
@@ -164,65 +159,6 @@ public class AdminService {
         log.info("관리자 사용자 삭제 완료: ID={}, 이메일={}", user.getId(), user.getEmail());
     }
 
-    /**
-     * 관리자가 사용자 승인
-     *
-     * @param id 사용자 ID
-     * @return 승인된 사용자
-     */
-    public UserResponseDto approveUser(Integer id) {
-        log.info("관리자 사용자 승인 서비스 시작: ID={}", id);
-
-        Users user = usersRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
-
-        user.setIsApproved(true);
-        Users savedUser = usersRepository.save(user);
-
-        log.info("관리자 사용자 승인 완료: ID={}, 이메일={}", savedUser.getId(), savedUser.getEmail());
-
-        return userMapper.toResponseDto(savedUser);
-    }
-
-    /**
-     * 관리자가 사용자 승인 거부
-     *
-     * @param id 사용자 ID
-     * @return 거부된 사용자
-     */
-    public UserResponseDto rejectUser(Integer id) {
-        log.info("관리자 사용자 승인 거부 서비스 시작: ID={}", id);
-
-        Users user = usersRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
-
-        user.setIsApproved(false);
-        Users savedUser = usersRepository.save(user);
-
-        log.info("관리자 사용자 승인 거부 완료: ID={}, 이메일={}", savedUser.getId(), savedUser.getEmail());
-
-        return userMapper.toResponseDto(savedUser);
-    }
-
-    /**
-     * 관리자가 승인 대기 중인 사용자 목록 조회
-     *
-     * @param keyword  검색 키워드
-     * @param pageable 페이지 정보
-     * @return 승인 대기 사용자 목록
-     */
-    public Page<UserResponseDto> getPendingApprovalUsers(String keyword, Pageable pageable) {
-        log.info("관리자 승인 대기 사용자 목록 조회 서비스 시작");
-
-        Page<Users> pendingUsers;
-        if (keyword == null || keyword.trim().isEmpty()) {
-            pendingUsers = usersRepository.findByIsApprovedFalseAndIsDeletedFalse(pageable);
-        } else {
-            pendingUsers = usersRepository.findByIsApprovedFalseAndIsDeletedFalseAndNameContainingOrEmailContaining(keyword, keyword, pageable);
-        }
-
-        return pendingUsers.map(userMapper::toResponseDto);
-    }
 
     /**
      * 관리자가 특정 기관의 사용자 목록 조회
@@ -255,7 +191,7 @@ public class AdminService {
         log.info("관리자 사용자 복구 서비스 시작: ID={}", id);
 
         Users user = usersRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
+                                    .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
 
         if (!Boolean.TRUE.equals(user.getIsDeleted())) {
             throw new IllegalArgumentException("삭제되지 않은 사용자입니다: " + id);
@@ -272,8 +208,8 @@ public class AdminService {
     public AdminOrganizationResponseDto getOrganizations() {
         List<Organizations> organizations = organizationsRepository.findAll();
         List<OrganizationResponseSimpleDto> simpleOrgs = organizations.stream()
-                .map(org -> new OrganizationResponseSimpleDto(org.getId(), org.getName(), org.getCreatedAt(), org.getUpdatedAt()))
-                .toList();
+                                                                      .map(org -> new OrganizationResponseSimpleDto(org.getId(), org.getName(), org.getCreatedAt(), org.getUpdatedAt()))
+                                                                      .toList();
         AdminOrganizationResponseDto dto = new AdminOrganizationResponseDto();
         dto.setOrganizations(simpleOrgs);
         return dto;
