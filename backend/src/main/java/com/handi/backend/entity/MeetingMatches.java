@@ -45,10 +45,15 @@ public class MeetingMatches {
 
     @Schema(description = "매칭 생성 시각", example = "20250101121212")
     @Column(name = "matched_at", nullable = false)
+    private LocalDateTime matchedAt;
+
+    @Schema(description = "레코드 생성 시각", example = "20250101121212")
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
     @Schema(description = "매칭 상태", allowableValues = {"PENDING", "CONDUCTED", "CANCELED"}, example = "PENDING")
     @Column(name = "status", nullable = false)
+    @Enumerated(EnumType.STRING)
     private ConsultationStatus status;
 
     @Schema(description = "매칭 알고리즘 정보", example = "BackTracking")
@@ -71,6 +76,14 @@ public class MeetingMatches {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @Schema(description = "화상 회의 코드", example = "MEET0001")
+    @Column(name = "code")
+    private String code;
+
+    @Schema(description = "상담 녹화/자료 MinIO URL")
+    @Column(name = "minio_url")
+    private String minioUrl;
+
     @Schema(description = "화상 채팅방 입장 가능 시간", example = "20250101121212")
     @Column(name = "started_at")
     private LocalDateTime startedAt;
@@ -91,9 +104,16 @@ public class MeetingMatches {
     @Column(name = "doctor_name")
     private String doctorName;
 
+    @Schema(description = "삭제 여부", example = "false")
+    @Column(name = "is_deleted")
+    private Boolean isDeleted;
+
 
     @PrePersist
     protected void onCreate() {
+        if (matchedAt == null) {
+            matchedAt = LocalDateTime.now();
+        }
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
         }
@@ -102,6 +122,9 @@ public class MeetingMatches {
         }
         if(meetingType == null){
             meetingType = "withEmployee";
+        }
+        if (isDeleted == null) {
+            isDeleted = false;
         }
     }
 
