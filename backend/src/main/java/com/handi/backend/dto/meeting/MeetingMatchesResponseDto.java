@@ -1,8 +1,8 @@
 package com.handi.backend.dto.meeting;
 
-import com.handi.backend.dto.senior.significant.Guardian;
-import com.handi.backend.dto.senior.significant.Nurse;
-import com.handi.backend.dto.senior.significant.Senior;
+import com.handi.backend.dto.observation.log.Guardian;
+import com.handi.backend.dto.observation.log.Nurse;
+import com.handi.backend.dto.observation.log.Senior;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
