@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/meetings")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Meeting API", description = "화상 상담 일정 API")
+@Tag(name = "✅ Meeting API", description = "화상 상담 일정 API")
 public class MeetingController {
 
     private final MeetingMatchesService meetingMatchesService;
@@ -56,15 +56,15 @@ public class MeetingController {
 
     @PutMapping("/{id}")
     @Operation(summary = "✅ 상담 정보 수정", description = "특정 상담 정보 내용 추가 및 수정")
-    public ResponseEntity<CommonResponseDto<?>> updateMatchById(
+    public ResponseEntity<CommonResponseDto<MeetingMatchesResponseDto>> updateMatchById(
             @Parameter(description = "상담 ID", example = "1") @PathVariable Integer id,
             @RequestBody MeetingUpdateRequestDto meetingUpdateRequestDto){
 
         log.info("상담 정보 추가 및 수정 : id={}", id);
 
-        meetingMatchesService.updateById(id, meetingUpdateRequestDto);
+        MeetingMatchesResponseDto result = meetingMatchesService.updateById(id, meetingUpdateRequestDto);
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("상담 정보가 수정되었습니다.", null));
+        return ResponseEntity.ok().body(CommonResponseDto.success("상담 정보가 수정되었습니다.", result));
     }
 
 
@@ -76,9 +76,9 @@ public class MeetingController {
 
         log.info("상담 상태 수정 id={}", id);
 
-        meetingMatchesService.updateStatusById(id, requestDto);
+        MeetingMatchesStatusDto response = meetingMatchesService.updateStatusById(id, requestDto);
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("상담 상태가 수정되었습니다.", requestDto));
+        return ResponseEntity.ok().body(CommonResponseDto.success("상담 상태가 수정되었습니다.", response));
 
     }
 

@@ -41,7 +41,7 @@ public class MeetingMatchesService {
         Users nowGuardian = usersRepository.findById(meetingMatches.getGuardian().getId()).orElseThrow(
                 () -> new NotFoundException("해당 보호자가 없습니다."));
         Users nowNurse = usersRepository.findById(meetingMatches.getEmployee().getId()).orElseThrow(
-                () -> new NotFoundException("해당 보호자가 없습니다."));
+                () -> new NotFoundException("해당 간호사가 없습니다."));
 
         Senior senior = new Senior();
         senior.setId(nowSeniors.getId());
@@ -79,28 +79,76 @@ public class MeetingMatchesService {
         return dto;
     }
 
-    public void updateById(Integer id, MeetingUpdateRequestDto requestDto) {
-        MeetingMatches meetingMatches = meetingMatchesRepository.findById(id).orElseThrow(
+    public MeetingMatchesResponseDto updateById(Integer id, MeetingUpdateRequestDto requestDto) {
+        MeetingMatches mm = meetingMatchesRepository.findById(id).orElseThrow(
                 () -> new NotFoundException("해당 상담 정보가 없습니다."));
 
-        if(requestDto.getTitle() != null ) meetingMatches.setTitle(requestDto.getTitle());
-        if(requestDto.getContent() != null ) meetingMatches.setContent(requestDto.getContent());
-        if(requestDto.getClassification() != null ) meetingMatches.setClassification(requestDto.getClassification());
-        if(requestDto.getHospitalName() != null ) meetingMatches.setHospitalName(requestDto.getHospitalName());
-        if(requestDto.getDoctorName() != null ) meetingMatches.setDoctorName(requestDto.getDoctorName());
+        if(requestDto.getTitle() != null ) mm.setTitle(requestDto.getTitle());
+        if(requestDto.getContent() != null ) mm.setContent(requestDto.getContent());
+        if(requestDto.getClassification() != null ) mm.setClassification(requestDto.getClassification());
+        if(requestDto.getHospitalName() != null ) mm.setHospitalName(requestDto.getHospitalName());
+        if(requestDto.getDoctorName() != null ) mm.setDoctorName(requestDto.getDoctorName());
 
-        meetingMatches.setUpdatedAt(LocalDateTime.now());
-        meetingMatchesRepository.save(meetingMatches);
+        mm.setUpdatedAt(LocalDateTime.now());
+
+        MeetingMatches meetingMatches = meetingMatchesRepository.save(mm);
+
+        Seniors nowSeniors = seniorsRepository.findById(meetingMatches.getSenior().getId()).orElseThrow(
+                () -> new NotFoundException("해당 환자가 없습니다."));
+        Users nowGuardian = usersRepository.findById(meetingMatches.getGuardian().getId()).orElseThrow(
+                () -> new NotFoundException("해당 보호자가 없습니다."));
+        Users nowNurse = usersRepository.findById(meetingMatches.getEmployee().getId()).orElseThrow(
+                () -> new NotFoundException("해당 간호사가 없습니다."));
+
+        Senior senior = new Senior();
+        senior.setId(nowSeniors.getId());
+        senior.setName(nowSeniors.getName());
+        senior.setGender(nowSeniors.getGender());
+        senior.setNote(nowSeniors.getNote());
+        senior.setAge(LocalDateTime.now().getYear() - nowSeniors.getBirthDate().getYear() + 1);
+
+        Nurse nurse = new Nurse();
+        nurse.setId(nowNurse.getId());
+        nurse.setName(nowNurse.getName());
+        nurse.setEmail(nowNurse.getEmail());
+        nurse.setPhoneNumber(nowNurse.getPhoneNumber());
+
+        Guardian guardian = new Guardian();
+        guardian.setId(nowGuardian.getId());
+        guardian.setName(nowGuardian.getName());
+        guardian.setEmail(nowGuardian.getEmail());
+        guardian.setPhoneNumber(nowGuardian.getPhoneNumber());
+
+        MeetingMatchesResponseDto dto = new MeetingMatchesResponseDto();
+        dto.setId(meetingMatches.getId());
+        dto.setNurse(nurse);
+        dto.setGuardian(guardian);
+        dto.setSenior(senior);
+        dto.setMeetingTime(dateTimeConverter.localDateTimeToString(meetingMatches.getMeetingTime()));
+        dto.setStatus(meetingMatches.getStatus().toString());
+        dto.setTitle(meetingMatches.getTitle());
+        dto.setMeetingType(meetingMatches.getMeetingType());
+        dto.setContent(meetingMatches.getContent());
+        dto.setClassification(meetingMatches.getClassification());
+        dto.setHospitalName(meetingMatches.getHospitalName());
+        dto.setDoctorName(meetingMatches.getDoctorName());
+
+        return dto;
 
     }
 
-    public void updateStatusById(Integer id, MeetingMatchesStatusDto requestDto) {
+    public MeetingMatchesStatusDto updateStatusById(Integer id, MeetingMatchesStatusDto requestDto) {
         MeetingMatches meetingMatches = meetingMatchesRepository.findById(id).orElseThrow(
                 ()-> new NotFoundException("해당 상담 정보가 없습니다."));
 
         meetingMatches.setStatus(requestDto.getStatus());
         meetingMatches.setUpdatedAt(LocalDateTime.now());
-        meetingMatchesRepository.save(meetingMatches);
+        MeetingMatches mm = meetingMatchesRepository.save(meetingMatches);
+
+        MeetingMatchesStatusDto dto = new MeetingMatchesStatusDto();
+        dto.setId(mm.getId());
+        dto.setStatus(mm.getStatus());
+        return dto;
     }
 
     public MeetingMatchesResponseDto createMeetingMatches(MeetingMatchesCreateRequestDto requestDto) {
