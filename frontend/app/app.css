@@ -86,10 +86,26 @@ svg.recharts-surface {
 }
 
 .ant-menu-item-selected {
-  background-color: #006d75 !important;
+  background-color: #e6fffb !important;
+  color: #006d75 !important;
 }
 
 .ant-menu-item:hover {
+  color: #006d75 !important;
+}
+
+/* 사이드바 메뉴 선택된 항목 스타일 */
+.custom-sidebar-menu .ant-menu-item-selected {
+  background-color: #e6fffb !important;
+  color: #006d75 !important;
+}
+
+.custom-sidebar-menu .ant-menu-item-selected .anticon {
+  color: #006d75 !important;
+}
+
+.custom-sidebar-menu .ant-menu-item:hover {
+  background-color: #e6fffb !important;
   color: #006d75 !important;
 }
 
@@ -135,6 +151,37 @@ svg.recharts-surface {
 }
 
 .ant-alert-success .ant-alert-icon {
+  color: #006d75 !important;
+}
+
+/* Steps 컴포넌트 색상 변경 */
+.ant-steps-item-process .ant-steps-item-icon {
+  background-color: #006d75 !important;
+  border-color: #006d75 !important;
+}
+
+.ant-steps-item-finish .ant-steps-item-icon {
+  background-color: #006d75 !important;
+  border-color: #006d75 !important;
+}
+
+.ant-steps-item-finish .ant-steps-item-icon > .ant-steps-icon {
+  color: white !important;
+}
+
+.ant-steps-item-process .ant-steps-item-icon > .ant-steps-icon {
+  color: white !important;
+}
+
+.ant-steps-item-finish > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title::after {
+  background-color: #006d75 !important;
+}
+
+.ant-steps-item-process > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title {
+  color: #006d75 !important;
+}
+
+.ant-steps-item-finish > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title {
   color: #006d75 !important;
 }
 

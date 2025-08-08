@@ -6,7 +6,6 @@ import {
   Card, 
   Typography, 
   Space, 
-  Steps, 
   Select,
   DatePicker,
   Radio,
@@ -24,9 +23,9 @@ import {
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router';
 import type { UploadFile } from 'antd/es/upload/interface';
+import { LoginSteps } from '../../components/atoms/LoginSteps';
 
 const { Title, Text } = Typography;
-const { Step } = Steps;
 const { Option } = Select;
 
 interface ProfileForm {
@@ -82,16 +81,7 @@ export default function Profile() {
     navigate('/login');
   };
 
-  const steps = [
-    {
-      title: '기본 정보',
-      description: '개인 정보를 입력하세요',
-    },
-    {
-      title: '완료',
-      description: '프로필 설정이 완료되었습니다',
-    },
-  ];
+
 
   const roleOptions = [
     { value: 'nurse', label: '간호사' },
@@ -109,7 +99,7 @@ export default function Profile() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(to bottom, #ffffff, #b5f5ec)' }}>
       <div className="w-full max-w-2xl">
         {/* Header */}
         <div className="text-center mb-8">
@@ -126,16 +116,10 @@ export default function Profile() {
 
         {/* Steps */}
         <div className="mb-8">
-          <Steps current={currentStep} size="small">
-            {steps.map((step, index) => (
-              <Step
-                key={index}
-                title={step.title}
-                description={step.description}
-                icon={index === 1 && currentStep === 1 ? <CheckCircleOutlined /> : undefined}
-              />
-            ))}
-          </Steps>
+          <LoginSteps
+            current={currentStep}
+            size="small"
+          />
         </div>
 
         {/* Main Content */}

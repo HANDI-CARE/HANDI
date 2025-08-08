@@ -117,7 +117,7 @@ export const Sidebar: React.FC = () => {
         mode="inline"
         selectedKeys={[location.pathname]}
         items={menuItems}
-        className="border-r-0"
+        className="border-r-0 custom-sidebar-menu"
       />
     </Sider>
   );
