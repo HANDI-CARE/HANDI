@@ -4,8 +4,8 @@ import type {
   ConsultationScheduleResponseDto 
 } from '../infrastructure/dto/PatientDto'
 
-// 복약 시간대 정의
-export type MedicationTimeType = 'BEFORE_BREAKFAST' | 'AFTER_BREAKFAST' | 'BEFORE_LUNCH' | 'AFTER_LUNCH' | 'BEFORE_DINNER' | 'AFTER_DINNER' | 'BEDTIME'
+// 복약 시간 분류 타입
+export type MedicationTimeCategory = 'BEFORE_BREAKFAST' | 'AFTER_BREAKFAST' | 'BEFORE_LUNCH' | 'AFTER_LUNCH' | 'BEFORE_DINNER' | 'AFTER_DINNER' | 'BEDTIME'
 
 // 복약 스케줄 데이터 타입
 export interface MedicationSchedule {
@@ -17,7 +17,28 @@ export interface MedicationSchedule {
   endDate: string
   description: string
   medicationInfo: string
-  medicationTimes: MedicationTimeType[]
+  // 변경: 시간 분류와 정확한 시간을 함께 저장
+  medicationTimes: MedicationTimeCategory[] // ["BEFORE_BREAKFAST", "AFTER_DINNER"]
+  scheduledTimes: string[] // ["07:30", "19:30"] - 기관별 정확한 시간
+  // 추가: 복약 완료 상태
+  isCompleted?: boolean
+  completedAt?: string
+}
+
+// 오늘 복약 내역 도메인 타입 (새로 추가)
+export interface TodayMedicationSchedule {
+  schedulesId: number
+  seniorId: number
+  seniorName: string
+  medicationName: string
+  medicationsId: number
+  medicationPhotoPath: string | null
+  medicatedAt: string | null
+  medicationTime: MedicationTimeCategory // "AFTER_BREAKFAST", "BEFORE_DINNER" 등
+  scheduledTime: string // "08:30", "18:00" 등 - 기관별 정확한 시간
+  medicationDate: string // "2025-08-06"
+  isCompleted?: boolean
+  completedAt?: string
 }
 
 // 환자 데이터 타입
