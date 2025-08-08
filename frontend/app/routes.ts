@@ -9,7 +9,10 @@ export default [
   route("role-selection", "presentation/pages/login/RoleSelection.tsx"),
   route("organization-code", "presentation/pages/login/OrganizationCode.tsx"),
   route("additional-info", "presentation/pages/login/AdditionalInfo.tsx"),
-  route("profile", "presentation/pages/login/Profile.tsx"),  
+  route("profile", "presentation/pages/login/Profile.tsx"),
+  
+  // 전역 환자 상세 라우트 (삭제됨 - 역할별 전용 페이지 사용)
+  // route("patients/:id", "presentation/pages/patients/PatientDetail.tsx"),
   
   // 간호사 모드 라우트
   route("nurse/dashboard", "presentation/pages/nurse/Dashboard.tsx"),
@@ -17,7 +20,6 @@ export default [
   route("nurse/consultation-schedules", "presentation/pages/nurse/ConsultationSchedules.tsx"),
   route("nurse/hospital-schedules", "presentation/pages/nurse/HospitalSchedules.tsx"),
   route("nurse/patients", "presentation/pages/nurse/Patients.tsx"),
-  route("nurse/patients/:patientId", "presentation/pages/nurse/patient-detail/PatientDetail.tsx"),
   route("nurse/video-call", "presentation/pages/nurse/VideoCall.tsx"),
   
   // 관리자 모드 라우트
@@ -29,7 +31,4 @@ export default [
   route("guardian/patients", "presentation/pages/guardian/Patients.tsx"),
   route("guardian/hospital-schedules", "presentation/pages/guardian/HospitalSchedules.tsx"),
   route("guardian/consultation-schedules", "presentation/pages/guardian/ConsultationSchedules.tsx"),
-
-  // 화상 페이지
-  route("video-call/:roomName", "presentation/pages/video-call/VideoCall.tsx",{id:"video-call-room"}),
 ] satisfies RouteConfig;

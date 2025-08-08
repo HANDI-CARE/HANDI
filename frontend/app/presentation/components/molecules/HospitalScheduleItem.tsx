@@ -10,21 +10,19 @@ interface HospitalScheduleItemProps {
 export default function HospitalScheduleItem({ hospital }: HospitalScheduleItemProps) {
   return (
     <Card
-      className="mb-2 h-[120px] transition-colors"
+      className="mb-2 h-[100px] transition-colors"
       styles={{ body: { backgroundColor: "#f9fafb", height: "100%" } }}
     >
       <div className="flex justify-between items-start h-full">
         <div className="flex items-start gap-2">
           <BuildOutlined style={{ fontSize: '20px', marginTop: 4 }} />
-          <div>
-            <div className="font-semibold">{hospital.patientName}</div>
-            <div className="text-gray-500 text-sm">{hospital.hospitalName}</div>
-            <div className="text-gray-500 text-sm">{hospital.department}</div>
+          <div className="flex-1">
+            <div className="text-lg font-bold text-gray-800 mb-1">{hospital.patientName}</div>
+            <div className="text-gray-600 text-sm">{hospital.hospitalName} {hospital.department}</div>
           </div>
         </div>
-        <div className="text-right text-sm">
-          <div className="font-semibold">{dayjs(hospital.appointmentTime).format('YYYY-MM-DD HH:mm')}</div>
-          <div className="text-gray-500 text-sm">{hospital.doctorName}</div>
+        <div className="text-right text-xs text-gray-500">
+          <div>{dayjs(hospital.appointmentTime).format('YYYY년 M월 D일 H시 m분')}</div>
         </div>
       </div>
     </Card>

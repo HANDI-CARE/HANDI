@@ -1,14 +1,12 @@
 import { PatientMapper } from '../mappers/PatientMapper'
-import type { Patient, HealthRecord, ConsultationSchedule, PatientData, PatientList, MedicationSchedule } from '../../domain/Patient'
+import type { Patient, HealthRecord, ConsultationSchedule, PatientData, PatientList, MedicationSchedule, TodayMedicationSchedule } from '../../domain/Patient'
 import type {
-  CreateHealthRecordRequestDto,
   CreatePatientRequestDto,
   UpdatePatientRequestDto,
+  CreateHealthRecordRequestDto,
   PatientDataDto
 } from '../../infrastructure/dto/PatientDto'
 import { patientApi } from '../../infrastructure/api/patientApi'
-import type { ObservationRecord } from '../../domain/ObservationRecord'
-import type { OffsetPaginated } from '~/shared/domain/pagination'
 
 export class PatientService {
   private readonly basePath = '/patients'
@@ -96,6 +94,19 @@ export class PatientService {
   }
 
   /**
+   * 오늘 복약 내역 조회 (새로운 API 응답 구조)
+   */
+  async getTodayMedicationSchedulesNew(): Promise<TodayMedicationSchedule[]> {
+    try {
+      const response = await patientApi.getTodayMedicationSchedulesNew()
+      return PatientMapper.todayMedicationScheduleToEntityList(response)
+    } catch (error) {
+      console.warn('Today medication schedules new API not available, using mock data')
+      return this.getMockTodayMedicationSchedules()
+    }
+  }
+
+  /**
    * Mock 복약 스케줄 데이터 반환
    */
   private getMockMedicationSchedules(): MedicationSchedule[] {
@@ -109,40 +120,48 @@ export class PatientService {
         endDate: '2025-01-31',
         description: '식후 30분에 복용',
         medicationInfo: '혈압 조절을 위한 약물',
-        medicationTimes: ['AFTER_BREAKFAST', 'AFTER_DINNER']
+        medicationTimes: ['AFTER_BREAKFAST', 'AFTER_DINNER'],
+        scheduledTimes: ['08:30', '19:30'],
+        isCompleted: false,
+        completedAt: null
       },
-      {
-        id: 2,
-        seniorId: 2,
-        seniorName: '박할아버지',
-        medicationName: '메트포르민',
-        startDate: '2025-01-01',
-        endDate: '2025-01-31',
-        description: '식사와 함께 복용',
-        medicationInfo: '당뇨 관리 약물',
-        medicationTimes: ['BEFORE_BREAKFAST', 'BEFORE_DINNER']
-      },
-      {
-        id: 3,
-        seniorId: 3,
-        seniorName: '이할머니',
-        medicationName: '칼슘제',
-        startDate: '2025-01-01',
-        endDate: '2025-01-31',
-        description: '식후 복용',
-        medicationInfo: '뼈 건강을 위한 보조제',
-        medicationTimes: ['AFTER_LUNCH', 'BEDTIME']
-      },
-      {
-        id: 4,
-        seniorId: 4,
-        seniorName: '최할아버지',
-        medicationName: '비타민D',
-        startDate: '2025-01-01',
-        endDate: '2025-01-31',
-        description: '아침 식사 후 복용',
-        medicationInfo: '면역력 증진을 위한 비타민',
-        medicationTimes: ['AFTER_BREAKFAST']
+          {
+            id: 2,
+            seniorId: 2,
+            seniorName: '박할아버지',
+            medicationName: '메트포르민',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '식사와 함께 복용',
+            medicationInfo: '당뇨 관리 약물',
+            medicationTimes: ['BEFORE_BREAKFAST', 'BEFORE_DINNER'],
+            scheduledTimes: ['07:30', '18:30']
+          },
+          {
+            id: 3,
+            seniorId: 3,
+            seniorName: '이할머니',
+            medicationName: '칼슘제',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '식후 복용',
+            medicationInfo: '뼈 건강을 위한 보조제',
+            medicationTimes: ['AFTER_LUNCH', 'BEDTIME'],
+            scheduledTimes: ['13:30', '21:00']
+          },
+          {
+            id: 4,
+            seniorId: 4,
+            seniorName: '최할아버지',
+            medicationName: '비타민D',
+            startDate: '2025-01-01',
+            endDate: '2025-01-31',
+            description: '아침 식사 후 복용',
+            medicationInfo: '면역력 증진을 위한 비타민',
+            medicationTimes: ['AFTER_BREAKFAST'],
+            scheduledTimes: ['08:30'],
+            isCompleted: false,
+            completedAt: null
       }
     ]
   }
@@ -160,7 +179,10 @@ export class PatientService {
       endDate: '2025-01-31',
       description: '식후 30분에 복용',
       medicationInfo: '혈압 조절을 위한 약물',
-      medicationTimes: ['AFTER_BREAKFAST', 'AFTER_DINNER']
+      medicationTimes: ['AFTER_BREAKFAST', 'AFTER_DINNER'],
+      scheduledTimes: ['08:30', '19:30'],
+      isCompleted: false,
+      completedAt: null
     }
   }
 
@@ -187,7 +209,10 @@ export class PatientService {
             endDate: '2025-01-31',
             description: '식후 30분에 복용',
             medicationInfo: '혈당 조절을 위한 약물',
-            medicationTimes: ['AFTER_BREAKFAST', 'AFTER_DINNER']
+            medicationTimes: ['AFTER_BREAKFAST', 'AFTER_DINNER'],
+            scheduledTimes: ['08:30', '19:30'],
+            isCompleted: false,
+            completedAt: null
           },
           {
             id: 2,
@@ -198,7 +223,10 @@ export class PatientService {
             endDate: '2025-01-31',
             description: '아침 식사 후 복용',
             medicationInfo: '혈액 순환 개선을 위한 약물',
-            medicationTimes: ['AFTER_BREAKFAST']
+            medicationTimes: ['AFTER_BREAKFAST'],
+            scheduledTimes: ['08:30'],
+            isCompleted: false,
+            completedAt: null
           }
         ]
       },
@@ -220,7 +248,10 @@ export class PatientService {
             endDate: '2025-01-31',
             description: '식사와 함께 복용',
             medicationInfo: '통증 완화를 위한 소염제',
-            medicationTimes: ['AFTER_BREAKFAST', 'AFTER_LUNCH', 'AFTER_DINNER']
+            medicationTimes: ['AFTER_BREAKFAST', 'AFTER_LUNCH', 'AFTER_DINNER'],
+            scheduledTimes: ['08:30', '13:30', '19:30'],
+            isCompleted: false,
+            completedAt: null
           }
         ]
       },
@@ -242,7 +273,10 @@ export class PatientService {
             endDate: '2025-01-31',
             description: '아침 식사 후 복용',
             medicationInfo: '혈액 순환 개선을 위한 약물',
-            medicationTimes: ['AFTER_BREAKFAST']
+            medicationTimes: ['AFTER_BREAKFAST'],
+            scheduledTimes: ['08:30'],
+            isCompleted: false,
+            completedAt: null
           },
           {
             id: 5,
@@ -253,7 +287,10 @@ export class PatientService {
             endDate: '2025-01-31',
             description: '아침 식사 후 복용',
             medicationInfo: '혈압 조절을 위한 베타 차단제',
-            medicationTimes: ['AFTER_BREAKFAST']
+            medicationTimes: ['AFTER_BREAKFAST'],
+            scheduledTimes: ['08:30'],
+            isCompleted: false,
+            completedAt: null
           }
         ]
       },
@@ -275,7 +312,8 @@ export class PatientService {
             endDate: '2025-01-31',
             description: '증상 발생 시 흡입',
             medicationInfo: '기관지 확장을 위한 흡입제',
-            medicationTimes: ['BEFORE_BREAKFAST']
+            medicationTimes: ['BEFORE_BREAKFAST'],
+            scheduledTimes: ['07:00']
           },
           {
             id: 7,
@@ -286,7 +324,10 @@ export class PatientService {
             endDate: '2025-01-31',
             description: '정기적으로 흡입',
             medicationInfo: '천식 예방을 위한 스테로이드 흡입제',
-            medicationTimes: ['AFTER_BREAKFAST', 'AFTER_DINNER']
+            medicationTimes: ['AFTER_BREAKFAST', 'AFTER_DINNER'],
+            scheduledTimes: ['08:30', '19:30'],
+            isCompleted: false,
+            completedAt: null
           }
         ]
       },
@@ -308,7 +349,10 @@ export class PatientService {
             endDate: '2025-01-31',
             description: '아침 식사 후 복용',
             medicationInfo: '면역력 증진을 위한 비타민',
-            medicationTimes: ['AFTER_BREAKFAST']
+            medicationTimes: ['AFTER_BREAKFAST'],
+            scheduledTimes: ['08:30'],
+            isCompleted: false,
+            completedAt: null
           }
         ]
       }
@@ -340,7 +384,10 @@ export class PatientService {
             endDate: '2025-01-31',
             description: '식후 30분에 복용',
             medicationInfo: '혈당 조절을 위한 약물',
-            medicationTimes: ['AFTER_BREAKFAST', 'AFTER_DINNER']
+            medicationTimes: ['AFTER_BREAKFAST', 'AFTER_DINNER'],
+            scheduledTimes: ['08:30', '19:30'],
+            isCompleted: false,
+            completedAt: null
           }
         ]
       },
@@ -362,7 +409,10 @@ export class PatientService {
             endDate: '2025-01-31',
             description: '식사와 함께 복용',
             medicationInfo: '통증 완화를 위한 소염제',
-            medicationTimes: ['AFTER_BREAKFAST', 'AFTER_LUNCH', 'AFTER_DINNER']
+            medicationTimes: ['AFTER_BREAKFAST', 'AFTER_LUNCH', 'AFTER_DINNER'],
+            scheduledTimes: ['08:30', '13:30', '19:30'],
+            isCompleted: false,
+            completedAt: null
           }
         ]
       },
@@ -384,7 +434,10 @@ export class PatientService {
             endDate: '2025-01-31',
             description: '아침 식사 후 복용',
             medicationInfo: '혈액 순환 개선을 위한 약물',
-            medicationTimes: ['AFTER_BREAKFAST']
+            medicationTimes: ['AFTER_BREAKFAST'],
+            scheduledTimes: ['08:30'],
+            isCompleted: false,
+            completedAt: null
           }
         ]
       },
@@ -406,7 +459,8 @@ export class PatientService {
             endDate: '2025-01-31',
             description: '증상 발생 시 흡입',
             medicationInfo: '기관지 확장을 위한 흡입제',
-            medicationTimes: ['BEFORE_BREAKFAST']
+            medicationTimes: ['BEFORE_BREAKFAST'],
+            scheduledTimes: ['07:00']
           }
         ]
       },
@@ -428,7 +482,10 @@ export class PatientService {
             endDate: '2025-01-31',
             description: '아침 식사 후 복용',
             medicationInfo: '면역력 증진을 위한 비타민',
-            medicationTimes: ['AFTER_BREAKFAST']
+            medicationTimes: ['AFTER_BREAKFAST'],
+            scheduledTimes: ['08:30'],
+            isCompleted: false,
+            completedAt: null
           }
         ]
       }
@@ -460,7 +517,10 @@ export class PatientService {
         endDate: med.endDate,
         description: med.description,
         medicationInfo: med.medicationInfo,
-        medicationTimes: med.medicationTimes
+        medicationTimes: med.medicationTimes || [],
+        scheduledTimes: med.scheduledTimes || [],
+        isCompleted: med.isCompleted,
+        completedAt: med.completedAt
       })) || []
     }
   }
@@ -1051,112 +1111,6 @@ export class PatientService {
   }
 
   /**
-   * 환자 관찰 일지 조회
-   */
-  async getPatientObservationRecord(
-    significantId: number
-  ): Promise<ObservationRecord> {
-    try {
-      const response = await patientApi.getPatientObservationRecord(
-        significantId
-      );
-      return PatientMapper.observationRecordDtoToEntity(response);
-    } catch (error) {
-      throw new Error("Failed to get patient observation record");
-    }
-  }
-
-  /**
-   * 환자 관찰 일지 목록 조회
-   */
-  async getPatientObservationRecords(filters: {
-    page: number;
-    size: number;
-    startDate: Date;
-    endDate: Date;
-  }): Promise<OffsetPaginated<ObservationRecord[]>> {
-    const params = {
-      startDate: filters.startDate.toISOString(),
-      endDate: filters.endDate.toISOString(),
-    };
-
-    try {
-      const response = await patientApi.getPatientObservationRecords(
-        {
-          startDate: filters.startDate.toISOString(),
-          endDate: filters.endDate.toISOString(),
-        },
-        {
-          page: filters.page ?? 1,
-          size: filters.size ?? 10,
-        }
-      );
-      return {
-        pageInfo: response.pageInfo,
-        data: response.result?.map((dto) =>
-          PatientMapper.observationRecordDtoToEntity(dto)
-        ) ?? [],
-      };
-    } catch (error) {
-      throw new Error("Failed to get patient observation records");
-    }
-  }
-
-  /**
-   * 환자 관찰 일지 추가
-   */
-  async addPatientObservationRecord(
-    patientId: number,
-    data: ObservationRecord
-  ): Promise<ObservationRecord> {
-    try {
-      const requestDto = PatientMapper.observationRecordToAddRequestDto(data);
-      const response = await patientApi.addPatientObservationRecord(
-        patientId,
-        requestDto
-      );
-      return PatientMapper.observationRecordDtoToEntity(response);
-    } catch (error) {
-      throw new Error("Failed to add patient observation record");
-    }
-  }
-
-  /**
-   * 환자 관찰 일지 수정
-   */
-  async updatePatientObservationRecord(
-    recordId: number,
-    data: ObservationRecord
-  ): Promise<ObservationRecord> {
-    try {
-      const requestDto =
-        PatientMapper.observationRecordToUpdateRequestDto(data);
-      const response = await patientApi.updatePatientObservationRecord(
-        recordId,
-        requestDto
-      );
-      const updatedData = {
-        ...data,
-        content: response.content,
-      } satisfies ObservationRecord;
-      return updatedData;
-    } catch (error) {
-      throw new Error("Failed to update patient observation record");
-    }
-  }
-
-  /**
-   * 환자 관찰 일지 삭제
-   */
-  async deletePatientObservationRecord(recordId: number): Promise<void> {
-    try {
-      await patientApi.deletePatientObservationRecord(recordId);
-    } catch (error) {
-      throw new Error("Failed to delete patient observation record");
-    }
-  }
-
-  /**
    * 환자 통계 조회
    */
   async getPatientStats(nurseId?: string): Promise<{
@@ -1300,5 +1254,87 @@ export class PatientService {
     ]
     
     return mockData
+  }
+
+  /**
+   * Mock 오늘 복약 내역 데이터 생성 (새로운 API 응답 구조)
+   */
+  private getMockTodayMedicationSchedules(): TodayMedicationSchedule[] {
+    const today = new Date().toISOString().split('T')[0] // YYYY-MM-DD
+    
+    return [
+      {
+        schedulesId: 1,
+        seniorId: 1,
+        seniorName: '박할아버지',
+        medicationName: '아스피린',
+        medicationsId: 7,
+        medicationPhotoPath: null,
+        medicatedAt: null,
+        medicationTime: 'AFTER_BREAKFAST',
+        scheduledTime: '08:30',
+        medicationDate: today
+      },
+      {
+        schedulesId: 1,
+        seniorId: 1,
+        seniorName: '박할아버지',
+        medicationName: '아스피린',
+        medicationsId: 8,
+        medicationPhotoPath: null,
+        medicatedAt: null,
+        medicationTime: 'BEFORE_DINNER',
+        scheduledTime: '18:00',
+        medicationDate: today
+      },
+      {
+        schedulesId: 2,
+        seniorId: 2,
+        seniorName: '이할머니',
+        medicationName: '혈압약',
+        medicationsId: 9,
+        medicationPhotoPath: null,
+        medicatedAt: null,
+        medicationTime: 'BEFORE_BREAKFAST',
+        scheduledTime: '07:00',
+        medicationDate: today
+      },
+      {
+        schedulesId: 2,
+        seniorId: 2,
+        seniorName: '이할머니',
+        medicationName: '혈압약',
+        medicationsId: 10,
+        medicationPhotoPath: null,
+        medicatedAt: null,
+        medicationTime: 'AFTER_DINNER',
+        scheduledTime: '19:30',
+        medicationDate: today
+      },
+      {
+        schedulesId: 3,
+        seniorId: 3,
+        seniorName: '김환자',
+        medicationName: '당뇨약',
+        medicationsId: 11,
+        medicationPhotoPath: null,
+        medicatedAt: null,
+        medicationTime: 'BEFORE_LUNCH',
+        scheduledTime: '12:00',
+        medicationDate: today
+      },
+      {
+        schedulesId: 3,
+        seniorId: 3,
+        seniorName: '김환자',
+        medicationName: '당뇨약',
+        medicationsId: 12,
+        medicationPhotoPath: null,
+        medicatedAt: null,
+        medicationTime: 'BEDTIME',
+        scheduledTime: '21:00',
+        medicationDate: today
+      }
+    ]
   }
 } 

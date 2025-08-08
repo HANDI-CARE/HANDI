@@ -2,7 +2,7 @@ import { Row, Col } from 'antd'
 import { AppLayout } from '../../components/templates/AppLayout'
 import { useAuthStore } from '../../stores/authStore'
 import { useTodayTasksForDashboard } from '../../../features/task/application/hooks/useTasks'
-import { useRecentSignificant, useTodayMedicationSchedules } from '../../../features/patient/application/hooks/usePatients'
+import { useRecentSignificant, useTodayMedicationSchedulesNew } from '../../../features/patient/application/hooks/usePatients'
 import { useHospitals } from '../../../features/hospital/application/hooks/useHospitals'
 import { useConsultations } from '../../../features/consultation/application/hooks/useConsultations'
 import TodayWorkListCard from '../../components/organisms/TodayWorkList'
@@ -17,7 +17,7 @@ export default function NurseDashboard() {
   // 훅을 사용하여 모든 데이터 가져오기
   const { data: tasksData, isLoading: tasksLoading } = useTodayTasksForDashboard(user?.id || 'mock-nurse-id')
   const { data: patientsData, isLoading: patientsLoading } = useRecentSignificant()
-  const { data: medicationSchedulesData, isLoading: medicationSchedulesLoading } = useTodayMedicationSchedules()
+  const { data: medicationSchedulesData, isLoading: medicationSchedulesLoading } = useTodayMedicationSchedulesNew()
   const { data: hospitalSchedulesData, isLoading: hospitalSchedulesLoading } = useHospitals()
   const { data: consultationSchedulesData, isLoading: consultationSchedulesLoading } = useConsultations()
   
