@@ -1,6 +1,6 @@
 package com.handi.backend.controller;
 
-import com.handi.backend.dto.observation.log.*;
+import com.handi.backend.dto.observation.logs.*;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.entity.ObservationLogs;
