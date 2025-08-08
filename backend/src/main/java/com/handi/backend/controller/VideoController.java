@@ -38,7 +38,7 @@ import java.util.UUID;
 @RequestMapping("/api/v1/video")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Video Meeting", description = "LiveKit 화상 상담")
+@Tag(name = "✅ LiveKit API", description = "LiveKit 화상 상담")
 public class VideoController {
 
     @Value("${livekit.api.key}")
@@ -63,7 +63,7 @@ public class VideoController {
 
 
     @PostMapping("/token")
-    @Operation(summary = "화상채팅을 위한 Token 발급 API")
+    @Operation(summary = "✅ 화상채팅을 위한 Token 발급 API", description = "roomName을 기반으로 토큰 발급")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "토큰 발급 성공"),
         @ApiResponse(responseCode = "400", description = "잘못된 요청"),
@@ -99,6 +99,7 @@ public class VideoController {
         return ResponseEntity.ok().body(CommonResponseDto.success("토큰이 발급되었습니다.",  tokenResponseDto));
     }
 
+    @Operation(summary = "✅ livekit webhook receiver", description = "WebhookReceiver의 livekit event 응답 확인, ")
     @PostMapping(value = "/livekit/webhook", consumes = "application/webhook+json")
     public ResponseEntity<String> receiveWebhook(@RequestHeader("Authorization") String authHeader, @RequestBody String body) {
         log.info("livekit/webhook API 시작");
@@ -145,7 +146,7 @@ public class VideoController {
     }
 
 
-
+    @Operation(summary = "✅ 녹음 시작", description = "녹음 시작")
     @PostMapping("/start")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "녹화 시작 성공"),
@@ -222,6 +223,7 @@ public class VideoController {
 
     }
 
+    @Operation(summary = "✅ 녹음 종료", description = "녹음 종료")
     @PostMapping("/stop")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "녹화 중지 성공"),
