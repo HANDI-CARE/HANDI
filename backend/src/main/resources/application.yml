@@ -18,6 +18,14 @@ spring:
         format_sql: true
     show-sql: true
     database-platform: org.hibernate.dialect.PostgreSQLDialect
+    # Hibernate가 스키마를 만든 뒤 data.sql(seed.sql)이 실행되도록 지연 초기화
+    defer-datasource-initialization: true
+
+  # seed.sql을 애플리케이션 기동 시 자동 실행
+  sql:
+    init:
+      mode: always
+      data-locations: classpath:seed.sql
 
   data:
     # Pageble 객체가 page를 1부터 받을 수 있도록함
@@ -146,6 +154,3 @@ springdoc:
     path: /api-docs
  # Pageable의 sort 파라미터 숨기기
   show-spring-cloud-functions: true
-
-# TODO loggin level -> debug
-logging:
