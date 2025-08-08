@@ -12,13 +12,13 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class MeetingScheduleRequestDto {
-    @Schema(description = "사용자 ID")
+    @Schema(description = "사용자 ID", example = "1")
     private Integer userId;
     
-    @Schema(description = "사용자 타입", allowableValues = {"employee", "guardian"})
+    @Schema(description = "사용자 타입", allowableValues = {"employee", "guardian"}, example = "employee")
     private String userType;
     
-    @Schema(description = "관련 시니어 ID 목록")
+    @Schema(description = "관련 시니어 ID 목록", example = "[10, 11]")
     private List<Integer> seniors;
     
     @Schema(description = "가능한 시간 목록", example = "[\"2025-06-05T09:00:00\", \"2025-06-05T10:00:00\"]")

@@ -25,11 +25,14 @@ public class RedisService {
     // 키 네이밍 상수
     private static final String REFRESH_TOKEN_PREFIX = "refresh_token:";
     private static final String VERIFICATION_CODE_PREFIX = "verification:";
+
+    private static final String ORG_CODE_PREFIX = "org:";
     private static final String HEALTH_CHECK_KEY = "health:check";
 
     // TTL 상수
     private static final long REFRESH_TOKEN_EXPIRE_TIME = 7; // 7일
     private static final long VERIFICATION_CODE_EXPIRE_TIME = 5; // 5분
+    private static final long ORG_CODE_EXPIRE_TIME = 30; // 30분
 
     // ==================== JWT/Auth 관련 ====================
 
@@ -86,6 +89,22 @@ public class RedisService {
             log.debug("Redis에 인증 코드 저장: key={}", key);
         } catch (Exception e) {
             log.error("Redis 저장 실패: key={}, error={}", key, e.getMessage());
+            throw new RuntimeException("시스템 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
+        }
+    }
+
+    /**
+     * SMS 기관 코드를 Redis에 저장
+     */
+    public void storeOrgCode(String code, String phoneNumber, Integer organizationId) {
+        String key = buildOrgKey(code, phoneNumber);
+
+        try {
+            // 덮어쓰기 방식으로 바로 저장 (존재 여부 확인/삭제 불필요)
+            redisTemplate.opsForValue().set(key, organizationId, ORG_CODE_EXPIRE_TIME, TimeUnit.MINUTES);
+            log.debug("Redis에 기관 코드 저장: code={}, phone={}", code, maskPhoneNumber(phoneNumber));
+        } catch (Exception e) {
+            log.error("Redis 저장 실패: code={}, phone={}, error={}", code, maskPhoneNumber(phoneNumber), e.getMessage());
             throw new RuntimeException("시스템 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
         }
     }
@@ -229,5 +248,21 @@ public class RedisService {
         // 기존 AuthService와 동일한 방식으로 통일
         String cleanPhoneNumber = phoneNumber.replace("+", "").replace("-", "");
         return VERIFICATION_CODE_PREFIX + organizationId + ":" + cleanPhoneNumber;
+    }
+
+    private String buildOrgKey(String code, String phoneNumber) {
+        String cleanPhoneNumber = phoneNumber.replace("+", "").replace("-", "");
+        return ORG_CODE_PREFIX + code + ":" + cleanPhoneNumber;
+    }
+
+    private String maskPhoneNumber(String phoneNumber) {
+        String digits = phoneNumber == null ? "" : phoneNumber.replaceAll("[^0-9]", "");
+        if (digits.length() <= 4) {
+            return "****";
+        }
+        int length = digits.length();
+        String prefix = digits.substring(0, Math.min(3, length));
+        String suffix = digits.substring(length - Math.min(2, length));
+        return prefix + "****" + suffix;
     }
 }

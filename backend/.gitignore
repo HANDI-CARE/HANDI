@@ -134,6 +134,7 @@ log/
 *.log.*
 *.gz
 
+
 ### Database ###
 *.db
 *.sqlite

@@ -23,24 +23,9 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
 public class SeniorUserRelations {
-    @Schema(description = "복합키 (userId + seniorId)")
+    @Schema(description = "복합키 (userId + seniorId)", example = "{\"userId\": 1, \"seniorId\": 1}")
     @EmbeddedId
     private SeniorUserRelationsId id;
-
-    @Schema(description = "관계 역할 (EMPLOYEE: 직원, GUARDIAN: 보호자)")
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Role role;
-
-    @Schema(description = "생성일자")
-    @CreatedDate
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    @Schema(description = "수정일자")
-    @LastModifiedDate
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
 
     @Schema(description = "사용자")
     @JsonBackReference("user-senior-relations")
@@ -56,11 +41,47 @@ public class SeniorUserRelations {
     @JoinColumn(name = "senior_id")
     private Seniors senior;
 
+    @Schema(description = "관계 역할 (EMPLOYEE: 직원, GUARDIAN: 보호자)", example = "GUARDIAN")
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
+
+    @Schema(description = "생성 시각", example = "2024-01-15T10:00:00")
+    @CreatedDate
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Schema(description = "수정 시각", example = "2024-01-15T10:30:00")
+    @LastModifiedDate
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Schema(description = "삭제 여부", example = "false")
+    @Column(name = "is_deleted")
+    private Boolean isDeleted;
+
+
     // 편의 생성자
     public SeniorUserRelations(Users user, Seniors senior, Role role) {
         this.id = new SeniorUserRelationsId(user.getId(), senior.getId());
         this.user = user;
         this.senior = senior;
         this.role = role;
+    }
+
+    // 생성 시간 default
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+        if (isDeleted == null) {
+            isDeleted = false;
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 }

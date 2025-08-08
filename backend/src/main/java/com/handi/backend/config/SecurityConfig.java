@@ -73,6 +73,8 @@ public class SecurityConfig {
                 )
 
                 // JWT 인증 필터 추가
+                // Spring Security 필터 체인에 등록
+                // UsernamePasswordAuthenticationFilter 이전에 실행되도록함
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
 
                 // OAuth 처리

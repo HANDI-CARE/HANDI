@@ -74,7 +74,7 @@ public class OrganizationService {
      */
     public OrganizationResponseDto getOne(Integer id) {
         log.info("기관 조회 서비스 시작: ID={}", id);
-        Organizations org = organizationsRepository.findById(id)
+        Organizations org = organizationsRepository.findByIdAndIsDeletedFalse(id)
                 .orElseThrow(() -> new NotFoundException("기관을 찾을 수 없습니다: " + id));
         log.info("기관 조회 완료: ID={}, 기관명={}", id, org.getName());
         return organizationMapper.toResponseDto(org);
@@ -135,8 +135,10 @@ public class OrganizationService {
         Organizations org = organizationsRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("기관을 찾을 수 없습니다: " + id));
 
-        organizationsRepository.deleteById(id);
-        log.info("기관 삭제 완료: ID={}, 기관명={}", org.getId(), org.getName());
+        // 소프트 삭제 적용
+        org.setIsDeleted(true);
+        organizationsRepository.save(org);
+        log.info("기관 소프트 삭제 완료: ID={}, 기관명={}", org.getId(), org.getName());
     }
 
 
@@ -151,13 +153,11 @@ public class OrganizationService {
         log.info("기관 목록 조회 서비스 시작");
 
         if (keyword == null || keyword.trim().isEmpty()) {
-            // organizationMapper::toResponseDto => 'Method reference'
-            // Lamda 표현식보다 간결
-            // "organizationMapper의 toResponseDto() 메서드를 호출한다" 라는 의미가 잘 전달됨
-            // 컴파일러 최적화
-            return organizationsRepository.findAll(pageable).map(organizationMapper::toResponseDto);
+            return organizationsRepository.findAllByIsDeletedFalse(pageable)
+                    .map(organizationMapper::toResponseDto);
         }
-        return organizationsRepository.findByNameContaining(keyword, pageable).map(organizationMapper::toResponseDto);
+        return organizationsRepository.findByNameContainingAndIsDeletedFalse(keyword, pageable)
+                .map(organizationMapper::toResponseDto);
     }
 
     /**
@@ -171,9 +171,9 @@ public class OrganizationService {
     public Page<Users> getUserList(Integer id, String keyword, Pageable pageable) {
         log.info("기관 사용자 목록 조회 서비스 시작");
         if (keyword == null || keyword.trim().isEmpty()) {
-            return usersRepository.findByOrganizationId(id, pageable);
+            return usersRepository.findByOrganizationIdAndIsDeletedFalse(id, pageable);
         }
-        return usersRepository.findByOrganizationIdAndNameContaining(id, keyword, pageable);
+        return usersRepository.findByOrganizationIdAndNameContainingAndIsDeletedFalse(id, keyword, pageable);
     }
 
     /**
@@ -187,9 +187,9 @@ public class OrganizationService {
     public Page<Seniors> getSeniorList(Integer id, String keyword, Pageable pageable) {
         log.info("기관 환자 목록 조회 서비스 시작 (활성 환자만)");
         if (keyword == null || keyword.trim().isEmpty()) {
-            return seniorsRepository.findByOrganizationIdAndIsActiveTrue(id, pageable);
+            return seniorsRepository.findByOrganizationIdAndIsActiveTrueAndIsDeletedFalse(id, pageable);
         }
-        return seniorsRepository.findByOrganizationIdAndNameContainingAndIsActiveTrue(id, keyword, pageable);
+        return seniorsRepository.findByOrganizationIdAndNameContainingAndIsActiveTrueAndIsDeletedFalse(id, keyword, pageable);
     }
 
     /**

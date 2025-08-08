@@ -6,7 +6,6 @@ import com.handi.backend.dto.medicationSchedules.CreateMedicationSchedulesReques
 import com.handi.backend.dto.medicationSchedules.UpdateMedicatonSchedulesRequestDto;
 import com.handi.backend.dto.medicationSchedules.MedicationSchedulesResponseDto;
 import com.handi.backend.entity.MedicationSchedules;
-import com.handi.backend.entity.SeniorSignificant;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.MedicationSchedulesRepository;
@@ -34,7 +33,7 @@ public class MedicationSchedulesService {
     private final RabbitMQService rabbitMQService;
 
     public List<MedicationSchedulesResponseDto> findBySeniorId(Integer seniorId) {
-        Seniors senior =  seniorsRepository.findById(seniorId).orElseThrow(
+        Seniors senior =  seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(
                 () -> new NotFoundException("해당 환자를 찾을 수 없습니다."));
 
         List<MedicationSchedules> medList = medicationSchedulesRepository.findBySenior(senior);
@@ -56,6 +55,8 @@ public class MedicationSchedulesService {
             dto.setEndDate(med.getMedicationEnddate().format(formatter));
             dto.setDescription(med.getDescription());
             dto.setMedicationTimes(med.getMedicationTime());
+            dto.setCreatedAt(med.getCreatedAt());
+            dto.setUpdatedAt(med.getUpdatedAt());
 
             result.add(dto);
         }
@@ -66,7 +67,7 @@ public class MedicationSchedulesService {
     // 스케줄 생성
     // 이때 투약 내역을 미리 만들어둔다
     public MedicationSchedulesResponseDto createBySeniorId(Integer seniorId, CreateMedicationSchedulesRequestDto requestDto) {
-        Seniors senior =  seniorsRepository.findById(seniorId).orElseThrow(
+        Seniors senior =  seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(
                 () -> new NotFoundException("해당 환자를 찾을 수 없습니다."));
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -97,6 +98,8 @@ public class MedicationSchedulesService {
         dto.setEndDate(med.getMedicationEnddate().format(formatter));
         dto.setDescription(med.getDescription());
         dto.setMedicationTimes(med.getMedicationTime());
+        dto.setCreatedAt(med.getCreatedAt());
+        dto.setUpdatedAt(med.getUpdatedAt());
 
 
         // AI 한테 보내기
@@ -113,7 +116,7 @@ public class MedicationSchedulesService {
         MedicationSchedules med = medicationSchedulesRepository.findById(id).orElseThrow(
                 () -> new NotFoundException("해당 일정을 찾을 수 없습니다."));
 
-        Seniors senior = seniorsRepository.findById(med.getSenior().getId()).orElseThrow(
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(med.getSenior().getId()).orElseThrow(
                 () -> new NotFoundException("해당 환자를 찾을 수 없습니다.")
         );
 
@@ -137,6 +140,8 @@ public class MedicationSchedulesService {
         dto.setEndDate(med.getMedicationEnddate().format(formatter));
         dto.setDescription(med.getDescription());
         dto.setMedicationTimes(med.getMedicationTime());
+        dto.setCreatedAt(med.getCreatedAt());
+        dto.setUpdatedAt(med.getUpdatedAt());
 
         return dto;
     }
@@ -174,7 +179,7 @@ public class MedicationSchedulesService {
         LocalDate start = LocalDate.parse(startDate, formatter);
         LocalDate end = LocalDate.parse(endDate, formatter);
 
-        Page<MedicationSchedules> page = medicationSchedulesRepository.findBySeniorIdAndMedicationEnddateGreaterThanEqualAndMedicationStartdateLessThanEqual(seniorId, start, end, pageable);
+        Page<MedicationSchedules> page = medicationSchedulesRepository.findBySeniorIdAndMedicationEnddateGreaterThanEqualAndMedicationStartdateLessThanEqualAndIsDeletedFalse(seniorId, start, end, pageable);
 
         List<MedicationSchedulesResponseDto> convertList = page.getContent().stream().map(schedule -> {
             MedicationSchedulesResponseDto dto = new MedicationSchedulesResponseDto();
@@ -186,6 +191,8 @@ public class MedicationSchedulesService {
             dto.setEndDate(schedule.getMedicationEnddate().format(formatter));
             dto.setDescription(schedule.getDescription());
             dto.setMedicationTimes(schedule.getMedicationTime()); // 배열 그대로 반환
+            dto.setCreatedAt(schedule.getCreatedAt());
+            dto.setUpdatedAt(schedule.getUpdatedAt());
             return dto;
         }).toList();
 

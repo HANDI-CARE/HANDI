@@ -1,6 +1,5 @@
 package com.handi.backend.entity;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.handi.backend.enums.Role;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
@@ -25,7 +24,7 @@ import java.util.List;
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
 public class Users implements UserDetails {
-    @Schema(description = "PK")
+    @Schema(description = "PK", example = "1")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -40,71 +39,76 @@ public class Users implements UserDetails {
     private OauthUsers oauthUser;
 
     // 소속기관
-    @Schema(description = "소속기관")
+    @Schema(description = "소속기관", example = "1")
+    @Column(name = "organization_id")
     private Integer organizationId;
 
     // 소속 기관 인가 여부
-    @Schema(description = "소속기관 인가 여부")
+    @Schema(description = "소속기관 인가 여부", example = "false")
     @Column(name = "is_approved", nullable = false)
     private Boolean isApproved = false;
 
     // Role ( EMPLOYEE, ADMIN, GUARDIAN )
-    @Schema(description = "역할")
+    @Schema(description = "역할", example = "EMPLOYEE")
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private Role role;
 
     // email
-    @Schema(description = "email")
+    @Schema(description = "email", example = "user@example.com")
     @Column(nullable = false, unique = true)
     private String email;
 
     // 이름
-    @Schema(description = "이름")
+    @Schema(description = "이름", example = "김철수")
     @Column(nullable = false)
     private String name;
 
     // 휴대폰 번호
-    @Schema(description = "휴대폰 번호")
+    @Schema(description = "휴대폰 번호", example = "01012345678")
     @Column(name = "phone_number", nullable = false)
     private String phoneNumber;
 
     // 프로필 이미지 URL
-    @Schema(description = "프로필 이미지 URL")
+    @Schema(description = "프로필 이미지 URL", example = "https://example.com/profile.jpg")
     @Column(name = "profile_image_url", length = 2000)
     private String profileImageUrl;
 
     // 주소
-    @Schema(description = "주소")
+    @Schema(description = "주소", example = "서울시 강남구 테헤란로 123")
     private String address;
 
     // FCM Token
-    @Schema(description = "FCM Token")
+    @Schema(description = "FCM Token", example = "dKj2L3m4N5o6P7q8R9s0T1u2V3w4X5y6Z7a8B9c0D1e2F3g4")
     @Column(name = "fcm_token")
     private String fcmToken;
 
     // 생성일자
-    @Schema(description = "생성일자")
+    @Schema(description = "생성 시각", example = "2024-01-15T10:00:00")
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
     // 수정일자
-    @Schema(description = "수정일자")
+    @Schema(description = "수정 시각", example = "2024-01-15T15:30:00")
     @LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
     // 삭제 여부
-    @Schema(description = "삭제 여부")
+    @Schema(description = "삭제 여부", example = "false")
     @Column(name = "is_deleted")
     private Boolean isDeleted;
 
     // default value 설정
     @PrePersist
     protected void onCreate() {
-        isApproved = false;
+        if (isDeleted == null) {
+            isDeleted = false;
+        }
         createdAt = LocalDateTime.now();
-        isDeleted = false;
+        if (isDeleted == null) {
+            isDeleted = false;
+        }
     }
 
     @PreUpdate

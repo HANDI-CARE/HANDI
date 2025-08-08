@@ -14,23 +14,23 @@ public class OrganizationRequestDto {
     @NotBlank(message = "기관명은 필수입니다.")
     @Size(min = 3, max = 25, message = "기관명은 3~25자여야 합니다.")
     @Valid()
-    @Schema(description = "소속기관명")
+    @Schema(description = "소속기관명", example = "하는대학요양원")
     private String name;
 
     // Json 요청 처리시 JsonFormat annotation을 사용함
     @JsonFormat(pattern = "HH:mm")
-    @Schema(description = "아침시간")
+    @Schema(description = "아침시간", example = "08:00")
     private LocalTime breakfastTime;
 
     @JsonFormat(pattern = "HH:mm")
-    @Schema(description = "점심시간")
+    @Schema(description = "점심시간", example = "12:30")
     private LocalTime lunchTime;
 
     @JsonFormat(pattern = "HH:mm")
-    @Schema(description = "저녁시간")
+    @Schema(description = "저녁시간", example = "18:00")
     private LocalTime dinnerTime;
 
     @JsonFormat(pattern = "HH:mm")
-    @Schema(description = "취침시간")
+    @Schema(description = "취침시간", example = "21:30")
     private LocalTime sleepTime;
 }

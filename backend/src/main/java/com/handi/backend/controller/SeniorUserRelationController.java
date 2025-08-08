@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/senior-relations")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "SeniorUserRelation", description = "시니어-사용자 관계 관리 API")
+@Tag(name = "SeniorUserRelation", description = "시니어-사용자 관계 관리")
 public class SeniorUserRelationController {
 
     private final SeniorService seniorService;
@@ -35,6 +35,7 @@ public class SeniorUserRelationController {
     public ResponseEntity<CommonResponseDto<Void>> createSeniorEmployeeRelation(
             @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
+            @Parameter(description = "요청 데이터")
             @Valid @RequestBody SeniorEmployeeRelationRequestDto request) {
 
         log.info("시니어-직원 관계 생성 요청: seniorId={}, employeeIds={}", 
@@ -55,6 +56,7 @@ public class SeniorUserRelationController {
     public ResponseEntity<CommonResponseDto<Void>> createSeniorGuardianRelation(
             @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
+            @Parameter(description = "요청 데이터")
             @Valid @RequestBody SeniorGuardianRelationRequestDto request) {
 
         log.info("시니어-보호자 관계 생성 요청: seniorId={}, guardianIds={}", 

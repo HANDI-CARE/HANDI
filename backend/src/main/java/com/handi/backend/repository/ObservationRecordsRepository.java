@@ -1,0 +1,17 @@
+package com.handi.backend.repository;
+
+import com.handi.backend.entity.ObservationRecords;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+public interface ObservationRecordsRepository extends JpaRepository<ObservationRecords, Integer> {
+    Page<ObservationRecords> findBySeniorIdAndIsDeletedFalse(Integer seniorId, Pageable pageable);
+
+    List<ObservationRecords> findBySeniorIdInAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(List<Integer> seniorIds, LocalDateTime startDate, LocalDateTime endDate );
+
+    Page<ObservationRecords> findBySeniorIdAndCreatedAtBetweenAndIsDeletedFalse(Integer seniorId, LocalDateTime start, LocalDateTime end, Pageable pageable);
+}

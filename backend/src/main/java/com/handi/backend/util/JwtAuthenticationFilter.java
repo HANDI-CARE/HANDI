@@ -34,6 +34,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final RedisService redisService;
 
     // Public 주소 : 인증 / 인가가 필요하지 않은 주소
+    // SecurityContext에 인증 정보 없음
+    // Controller에서 @AuthenticationPrincipal 사용 불
     private static final List<String> EXCLUDED_PATHS = Arrays.asList(
             "/swagger-ui",
             "/api-docs",
@@ -41,13 +43,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/oauth2",
             "/auth/refresh",
             "/error",
-            "/mock-oauth",
-            "/api/v1"
+            "/mock-oauth"
     );
 
     private boolean isExcludedPath(String requestURI) {
         return EXCLUDED_PATHS.stream()
-                             .anyMatch(requestURI::startsWith);
+                .anyMatch(requestURI::startsWith);
     }
 
     // 임시 사용자가 접근 가능한 경로들
@@ -60,7 +61,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private boolean isAllowedPathForTempUser(String requestURI) {
         return TEMP_USER_ALLOWED_PATHS.stream()
-                                      .anyMatch(requestURI::startsWith);
+                .anyMatch(requestURI::startsWith);
     }
 
     @Override
@@ -73,7 +74,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // 제외 경로 확인
         if (isExcludedPath(requestURI)) {
-            log.debug("제외 경로이므로 인증 스킵: {}", requestURI);
+            log.info("제외 경로이므로 인증 과정 스킵: {}", requestURI);
             filterChain.doFilter(request, response);
             return;
         }

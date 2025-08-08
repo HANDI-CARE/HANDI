@@ -3,8 +3,10 @@ package com.handi.backend.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+@AllArgsConstructor
 public enum SocialProvider {
     GOOGLE("google", "구글"),
     KAKAO("kakao", "카카오"),
@@ -15,10 +17,6 @@ public enum SocialProvider {
     @Getter
     private final String displayName;
 
-    SocialProvider(String code, String displayName) {
-        this.code = code;
-        this.displayName = displayName;
-    }
 
     // 역직렬화: JSON → enum
     @JsonCreator

@@ -1,5 +1,7 @@
 package com.handi.backend.service;
 
+import com.handi.backend.dto.admin.CodeSendRequestDto;
+import com.handi.backend.dto.admin.CodeSendResponseDto;
 import com.handi.backend.dto.user.CodeRequestResponseDto;
 import com.handi.backend.dto.user.CodeVerifyResponseDto;
 import com.handi.backend.exception.NotFoundException;
@@ -65,6 +67,7 @@ public class VerificationService {
         }
     }
 
+
     /**
      * Redis를 사용하여 기관의 코드를 비교 대조함
      *
@@ -81,6 +84,51 @@ public class VerificationService {
         Map<String, Object> res = redisService.validateVerificationCode(organizationId, phoneNumber, inputCode);
         return new CodeVerifyResponseDto((Boolean) res.getOrDefault("result", false), (String) res.getOrDefault("reason", ""));
     }
+
+
+    /**
+     * Redis를 사용하여 기관의 코드를 생성함
+     *
+     * @param organizationId 소속기관 ID
+     * @return CodeRequestResponseDto
+     */
+    public CodeSendResponseDto sendOrgCode(int organizationId, String koreanPhoneNumber) {
+        // 국제 휴대폰 양식으로 변환 후 사용
+        String phoneNumber = normalizeKoreanPhoneNumber(koreanPhoneNumber);
+
+        log.info("기관 코드 발행 서비스 시작: organizationId={}, phoneNumber={}", organizationId, phoneNumber);
+
+        // 기관 유무 확인
+        organizationsRepository.findById(organizationId).orElseThrow(() -> new NotFoundException("기관을 찾을 수 없습니다: " + organizationId));
+
+        // redis key, code 생성
+        String code = generateCode(); // key값으로 사용할 것
+
+        // 30분 넉넉히 TTL 설정
+        Duration ttl = Duration.ofMinutes(30);
+        LocalDateTime expiresAt = LocalDateTime.now().plus(ttl);
+
+        // redis에 저장
+        redisService.storeOrgCode(code,phoneNumber, organizationId);
+
+        try {
+            String message = String.format("한디 기관 가입 코드: [%s]\n타인에게 절대 알리지 마세요.", code);
+
+            smsService.sendSms(phoneNumber, message);
+
+            log.info("인증 코드 발행 완료: organizationId={}, code={}", organizationId, code);
+
+            return new CodeSendResponseDto(organizationId, 300, expiresAt, "30분 내로 기관 코드를 사용하여 가입 절차를 진행해주세요");
+        } catch (Exception e) {
+            // Redis에서 코드 삭제 (SMS 실패시)
+            redisService.deleteVerificationCode(organizationId, phoneNumber);
+
+            log.error("SMS 발송 실패: phone={}, error={}", phoneNumber, e.getMessage());
+
+            throw new RuntimeException("SMS 발송에 실패했습니다. 다시 시도해주세요.");
+        }
+    }
+
 
     /**
      * 6자리의 숫자 코드를 생성함

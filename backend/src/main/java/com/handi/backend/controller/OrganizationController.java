@@ -37,9 +37,10 @@ public class OrganizationController {
 
     @PostMapping
     @Operation(summary = "기관 생성 (관리자 전용)", description = "기관을 생성합니다.")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "등록 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "403", description = "관리자 권한 필요")})
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "등록 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "관리자 권한 필요")})
 //    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CommonResponseDto<OrganizationResponseDto>> createOrganization(
+            @Parameter(description = "요청 데이터")
             @Valid
             @RequestBody
             OrganizationRequestDto requestDto) {
@@ -53,8 +54,9 @@ public class OrganizationController {
 
     @GetMapping("/{id}")
     @Operation(summary = "기관 정보 조회 (by id)", description = "기관 정보(이름, 식사시간, 취침시간)를 조회합니다.")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "404", description = "기관을 찾을 수 없음")})
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "404", description = "기관을 찾을 수 없음")})
     public ResponseEntity<CommonResponseDto<OrganizationResponseDto>> getOrganization(
+            @Parameter(description = "ID", example = "1")
             @PathVariable
             @Min(value = 1, message = "ID는 1 이상이어야 합니다")
             Integer id) {
@@ -65,12 +67,14 @@ public class OrganizationController {
 
     @PutMapping("/{id}")
     @Operation(summary = "기관 정보 수정 (관리자 전용)", description = "기관 정보(이름, 식사시간, 취침시간)를 수정합니다.")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "수정 성공"), @ApiResponse(responseCode = "403", description = "관리자 권한 필요")})
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "수정 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "관리자 권한 필요"), @ApiResponse(responseCode = "404", description = "기관을 찾을 수 없음")})
 //    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CommonResponseDto<OrganizationResponseDto>> updateOrganization(
+            @Parameter(description = "ID", example = "1")
             @PathVariable
             @Min(value = 1, message = "ID는 1 이상이어야 합니다")
             Integer id,
+            @Parameter(description = "요청 데이터")
             @Valid
             @RequestBody
             OrganizationRequestDto requestDto) {
@@ -81,9 +85,10 @@ public class OrganizationController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "기관 삭제 (관리자 전용)", description = "기관을 삭제합니다.")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "삭제 성공"), @ApiResponse(responseCode = "403", description = "관리자 권한 필요")})
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "삭제 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "관리자 권한 필요"), @ApiResponse(responseCode = "404", description = "기관을 찾을 수 없음"), @ApiResponse(responseCode = "409", description = "삭제할 수 없음 (관련 데이터 존재)")})
 //    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CommonResponseDto<Integer>> deleteOrganization(
+            @Parameter(description = "ID", example = "1")
             @PathVariable
             @Min(value = 1, message = "ID는 1 이상이어야 합니다")
             Integer id) {
@@ -94,7 +99,7 @@ public class OrganizationController {
 
     @GetMapping
     @Operation(summary = "기관 목록 조회", description = "전체 기관 목록을 페이징하여 조회합니다. 키워드로 기관명 검색이 가능합니다.")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "500", description = "서버 오류")})
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "500", description = "서버 오류")})
     public ResponseEntity<PageResponseDto<OrganizationResponseDto>> getOrganizations(
             Pageable pageable,
             @Parameter(description = "검색 키워드 (기관명에 포함된 문자열 검색)", example = "대한병원")
@@ -116,7 +121,7 @@ public class OrganizationController {
 
     @GetMapping("/{id}/users")
     @Operation(summary = "기관 사용자 목록 조회", description = "해당 기관에 소속된 사용자 목록을 페이징하여 조회합니다.")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공")})
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "404", description = "기관을 찾을 수 없음")})
     public ResponseEntity<PageResponseDto<Users>> getOrganizationUsers(
             @Parameter(description = "기관 ID", example = "1")
             @PathVariable
@@ -143,7 +148,7 @@ public class OrganizationController {
 
     @GetMapping("/{id}/seniors")
     @Operation(summary = "기관 환자 목록 조회", description = "해당 기관에 소속된 환자 목록을 페이징하여 조회합니다.")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공")})
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "404", description = "기관을 찾을 수 없음")})
     public ResponseEntity<PageResponseDto<Seniors>> getOrganizationSeniors(
             @Parameter(description = "기관 ID", example = "1")
             @PathVariable
