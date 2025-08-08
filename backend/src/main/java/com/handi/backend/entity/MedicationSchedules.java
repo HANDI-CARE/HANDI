@@ -27,7 +27,7 @@ import java.time.LocalDateTime;
 @Schema(description = "투약 스케줄")
 public class MedicationSchedules {
     // PK
-    @Schema(description = "투약 스케줄 ID")
+    @Schema(description = "투약 스케줄 ID", example = "1")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -40,49 +40,49 @@ public class MedicationSchedules {
     private Seniors senior;
 
     // 약 이름
-    @Schema(description = "약물 이름")
+    @Schema(description = "약물 이름", example = "아스피린")
     @Column(name = "medication_name")
     private String medicationName;
 
     // 투약 시작 날짜
-    @Schema(description = "투약 시작 일자")
+    @Schema(description = "투약 시작 일자", example = "2024-01-15")
     @Column(name = "medication_startdate")
     private LocalDate medicationStartdate;
 
     // 투약 종료 날짜
-    @Schema(description = "투약 종료 일자")
+    @Schema(description = "투약 종료 일자", example = "2024-02-15")
     @Column(name = "medication_enddate")
     private LocalDate medicationEnddate;
 
     // 생성 일자
-    @Schema(description = "생성 시각")
+    @Schema(description = "생성 시각", example = "2024-01-15T10:00:00")
     @Column(name = "created_at", updatable = false)
     @CreatedDate
     private LocalDateTime createdAt;
 
     // 수정 시각
-    @Schema(description = "수정 시각")
+    @Schema(description = "수정 시각", example = "2024-01-15T15:30:00")
     @LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
     // 주의사항
-    @Schema(description = "주의사항")
+    @Schema(description = "주의사항", example = "식후 30분에 복용")
     private String description;
 
     // 약품정보
-    @Schema(description = "약품 정보")
+    @Schema(description = "약품 정보", example = "해열진통제")
     @Column(name = "medication_info")
     private String medicationInfo;
 
     // 해당 약을 먹어야하는 시간
-    @Schema(description = "투약 시간 배열")
+    @Schema(description = "투약 시간 배열", example = "[\"09:00\", \"21:00\"]")
     @Convert(converter = StringArrayConverter.class)
     @Column(name = "medication_times")
     private String[] medicationTime;
 
     // 삭제 여부
-    @Schema(description = "삭제 여부")
+    @Schema(description = "삭제 여부", example = "false")
     @Column(name = "is_deleted")
     private Boolean isDeleted;
 

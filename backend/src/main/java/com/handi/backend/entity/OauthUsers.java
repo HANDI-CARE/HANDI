@@ -21,47 +21,47 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class) // 이게 있어야 CreatedDate가 작동함
 public class OauthUsers {
-    @Schema(description = "PK")
+    @Schema(description = "PK", example = "1")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Schema(description = "소셜 로그인 프로바이더")
+    @Schema(description = "소셜 로그인 프로바이더", example = "GOOGLE")
     @Column(name = "social_provider", nullable = false)
     @Enumerated(EnumType.STRING)
     private SocialProvider socialProvider;
 
-    @Schema(description = "소셜 로그인 프로바이더 user ID")
+    @Schema(description = "소셜 로그인 프로바이더 user ID", example = "1234567890")
     @Column(name = "provider_user_id", nullable = false)
     private String providerUserId;
 
-    @Schema(description = "email")
+    @Schema(description = "email", example = "user@gmail.com")
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Schema(description = "이름")
+    @Schema(description = "이름", example = "김철수")
     private String name;
 
-    @Schema(description = "휴대폰 번호")
+    @Schema(description = "휴대폰 번호", example = "01012345678")
     @Column(name = "phone_number")
     private String phoneNumber;
 
-    @Schema(description = "프로필 이미지 URL")
+    @Schema(description = "프로필 이미지 URL", example = "https://lh3.googleusercontent.com/a/example")
     @Column(name = "profile_image_url", length = 2000)
     private String profileImageUrl;
 
-    @Schema(description = "생성 시각")
+    @Schema(description = "생성 시각", example = "2024-01-15T10:00:00")
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     @CreationTimestamp
     private LocalDateTime createdAt;
 
-    @Schema(description = "수정 시각")
+    @Schema(description = "수정 시각", example = "2024-01-15T15:30:00")
     @LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @Schema(description = "삭제 여부")
+    @Schema(description = "삭제 여부", example = "false")
     @Column(name = "is_deleted", nullable = false)
     private Boolean isDeleted = false;
 

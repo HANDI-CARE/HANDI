@@ -9,24 +9,23 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum Level {
-    HIGH("HIGH", 1),
-    MEDIUM("MEDIUM", 2),
-    LOW("LOW", 3);
+    HIGH("HIGH"),
+    MEDIUM("MEDIUM"),
+    LOW("LOW");
 
 
     private final String value;
-    private final Integer code;
 
 
     // 역직렬화: JSON → enum
     @JsonCreator
-    public static Level fromLevel(int code) {
+    public static Level fromLevel(String string) {
         for (Level level : values()) {
-            if (level.code == code) {
+            if (level.value.equals(string)) {
                 return level;
             }
         }
-        throw new IllegalArgumentException("Unknown level: " + code);
+        throw new IllegalArgumentException("Unknown level: " + string);
     }
 
     // 직렬화: enum -> JSON

@@ -23,7 +23,7 @@ import java.time.LocalDateTime;
 @Schema(description = "관찰일지")
 public class ObservationLogs {
     // PK
-    @Schema(description = "관찰일지 ID")
+    @Schema(description = "관찰일지 ID", example = "1")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -35,31 +35,31 @@ public class ObservationLogs {
     private Seniors senior;
 
     // 내용
-    @Schema(description = "관찰 내용")
+    @Schema(description = "관찰 내용", example = "오늘 어르신반이 평소보다 안좋아 보이신다. 식사량도 줄어들었고 활동성도 떨어져 보입니다.")
     @Column(length = 5000)
     private String content;
 
     // 중요도
-    @Schema(description = "중요도 (HIGH, MEDIUM, LOW)")
+    @Schema(description = "중요도 (HIGH, MEDIUM, LOW)", example = "MEDIUM")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Level level;
 
     // 생성 시각
-    @Schema(description = "생성 시각")
+    @Schema(description = "생성 시각", example = "2024-01-15T10:00:00")
     @CreatedDate
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
     // 수정 시각
-    @Schema(description = "수정 시각")
+    @Schema(description = "수정 시각", example = "2024-01-15T10:30:00")
     @LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
     // 삭제 여부
     @Column(name = "is_deleted")
-    @Schema(description = "삭제 여부", nullable = false)
+    @Schema(description = "삭제 여부", nullable = false, example = "false")
     private Boolean isDeleted;
 
 
