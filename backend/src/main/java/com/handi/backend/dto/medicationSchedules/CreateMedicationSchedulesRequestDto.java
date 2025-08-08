@@ -11,6 +11,7 @@ import lombok.Setter;
 import java.util.List;
 import java.util.Map;
 
+@Schema(description = "투약 스케줄 생성 요청")
 @Getter
 @Setter
 @AllArgsConstructor
