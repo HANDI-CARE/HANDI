@@ -41,8 +41,15 @@ class Settings:
     
     # MinIO Configuration
     MINIO_ENDPOINT: str = os.getenv("MINIO_ENDPOINT", "localhost:9000")
-    MINIO_ACCESS_KEY: str = os.getenv("MINIO_ACCESS_KEY", "handi")
-    MINIO_SECRET_KEY: str = os.getenv("MINIO_SECRET_KEY", "handi123")
+    MINIO_ACCESS_KEY: str = os.getenv("MINIO_ACCESS_KEY", "minioadmin")
+    MINIO_SECRET_KEY: str = os.getenv("MINIO_SECRET_KEY", "minioadmin")
     MINIO_SECURE: bool = os.getenv("MINIO_SECURE", "false").lower() == "true"
+    
+    # PostgreSQL Database Configuration
+    POSTGRES_HOST: str = os.getenv("POSTGRES_HOST", "localhost")
+    POSTGRES_PORT: int = int(os.getenv("POSTGRES_PORT", "5432"))
+    POSTGRES_DB: str = os.getenv("POSTGRES_DB", "handi")
+    POSTGRES_USER: str = os.getenv("POSTGRES_USER", "handi")
+    POSTGRES_PASSWORD: str = os.getenv("POSTGRES_PASSWORD", "ssafyhandia306")
 
 settings = Settings()
