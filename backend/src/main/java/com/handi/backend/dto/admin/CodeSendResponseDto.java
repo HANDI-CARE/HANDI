@@ -16,7 +16,7 @@ public class CodeSendResponseDto {
     @Schema(description = "기관 ID", example = "1")
     private Integer organizationId;
 
-    @Schema(description = "만료 기한", example = "300")
+    @Schema(description = "만료 기한", example = "1800")
     private Integer expiresIn;
 
     // ISO 8601 형식
