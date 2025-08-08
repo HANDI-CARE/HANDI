@@ -154,6 +154,37 @@ svg.recharts-surface {
   color: #006d75 !important;
 }
 
+/* Steps 컴포넌트 색상 변경 */
+.ant-steps-item-process .ant-steps-item-icon {
+  background-color: #006d75 !important;
+  border-color: #006d75 !important;
+}
+
+.ant-steps-item-finish .ant-steps-item-icon {
+  background-color: #006d75 !important;
+  border-color: #006d75 !important;
+}
+
+.ant-steps-item-finish .ant-steps-item-icon > .ant-steps-icon {
+  color: white !important;
+}
+
+.ant-steps-item-process .ant-steps-item-icon > .ant-steps-icon {
+  color: white !important;
+}
+
+.ant-steps-item-finish > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title::after {
+  background-color: #006d75 !important;
+}
+
+.ant-steps-item-process > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title {
+  color: #006d75 !important;
+}
+
+.ant-steps-item-finish > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title {
+  color: #006d75 !important;
+}
+
 /* 폰트 클래스 정의 */
 .font-noto-sans {
   font-family: "Noto Sans KR", sans-serif;

@@ -219,6 +219,35 @@ export default function SocialLogin() {
           <Text type="secondary"></Text>
         </Divider>
 
+        {/* Next Button */}
+        <div className="mb-6">
+          <Button
+            type="text"
+            size="large"
+            block
+            className="h-12"
+            style={{ 
+              backgroundColor: 'transparent', 
+              border: 'none',
+              outline: 'none',
+              color: '#006d75',
+              fontWeight: 600,
+              boxShadow: 'none'
+            }}
+            onMouseEnter={(e) => {
+              (e.target as HTMLButtonElement).style.backgroundColor = '#e6fffb';
+              (e.target as HTMLButtonElement).style.color = '#00838f';
+            }}
+            onMouseLeave={(e) => {
+              (e.target as HTMLButtonElement).style.backgroundColor = 'transparent';
+              (e.target as HTMLButtonElement).style.color = '#006d75';
+            }}
+            onClick={() => navigate('/role-selection')}
+          >
+            다음으로
+          </Button>
+        </div>
+
         {/* Footer */}
         <div className="text-center">
           <Text type="secondary" className="text-sm">

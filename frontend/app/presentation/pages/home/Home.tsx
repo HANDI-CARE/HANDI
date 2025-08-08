@@ -66,6 +66,27 @@ export default function Home() {
                   <span className="font-pretendard font-normal">케어에 몰입할 수 있게, </span>
                   <span className="font-pretendard font-bold">Handi</span>
                 </Paragraph>
+                
+                <Button 
+                    type="default" 
+                    size="large" 
+                    onClick={()=>{navigate('/video-call/1')}}
+                    className='bg-white border-white'
+                    style={{ 
+                      color: '#08979c', 
+                      fontFamily: 'Noto Sans', 
+                      fontWeight: 600, 
+                      fontSize: '14px',
+                      padding: '16px 24px',
+                      border: 'none',
+                      outline: 'none',
+                      borderRadius: '36px',
+                      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)'
+                    }}
+                  >
+                    화상 상담 체험
+                  </Button>
+
                                <Button 
                   type="default" 
                   size="large" 

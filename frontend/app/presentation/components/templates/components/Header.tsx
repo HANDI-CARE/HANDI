@@ -65,17 +65,8 @@ export const Header: React.FC = () => {
   };
 
   const handleLogoClick = () => {
-    if (isAuthenticated && user) {
-      // 로그인된 사용자는 각자의 대시보드로 이동
-      if (user.role === "nurse") {
-        navigate("/nurse/dashboard");
-      } else if (user.role === "admin") {
-        navigate("/admin/hospital");
-      }
-    } else {
-      // 로그인되지 않은 사용자는 Home으로 이동
-      navigate("/");
-    }
+    // 모든 사용자가 Home으로 이동
+    navigate("/");
   };
 
   const userMenuItems: MenuProps["items"] = [
