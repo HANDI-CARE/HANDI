@@ -16,9 +16,11 @@ from app.router.database_router import router as database_router
 from app.router.medication_schedule_router import router as medication_schedule_router
 from app.router.meeting_match_router import router as meeting_match_router
 from app.router.minio_router import router as minio_router
+from app.router.health_router import router as health_router
 from app.core.logger import logger
 from app.services.chromadb_service import init_chromadb
 from app.services.rabbitmq_service import RabbitMQService
+from app.services.keep_alive_service import keep_alive_service
 from app.core.database import init_database, test_connection
 
 app = FastAPI(
@@ -93,12 +95,28 @@ async def startup_event():
     except Exception as e:
         logger.warning(f"RabbitMQ consumer startup failed: {e}")
     
+    # Keep-alive 서비스 시작
+    logger.info("Starting Keep-alive service...")
+    try:
+        await keep_alive_service.start()
+        logger.info("Keep-alive service started successfully")
+    except Exception as e:
+        logger.warning(f"Keep-alive service startup failed: {e}")
+    
     logger.info("Banchan STT & LLM API server ready")
 
 @app.on_event("shutdown")
 async def shutdown_event():
     """서버 종료 시 정리 작업"""
     logger.info("Banchan STT & LLM API server shutting down")
+    
+    # Keep-alive 서비스 중지
+    logger.info("Stopping Keep-alive service...")
+    try:
+        await keep_alive_service.stop()
+        logger.info("Keep-alive service stopped successfully")
+    except Exception as e:
+        logger.warning(f"Error stopping Keep-alive service: {e}")
     
     # RabbitMQ consuming 중지
     logger.info("Stopping RabbitMQ consumer...")
@@ -124,6 +142,7 @@ app.include_router(database_router, prefix="/api/v1/database", tags=["Database"]
 app.include_router(medication_schedule_router, prefix="/api/v1", tags=["Medication Schedule"])
 app.include_router(meeting_match_router, prefix="/api/v1", tags=["Meeting Matches"])
 app.include_router(minio_router, prefix="/api/v1/minio", tags=["MinIO"])
+app.include_router(health_router, prefix="/api/v1", tags=["Health & Keep-alive"])
 
 
 # 기본 루트 엔드포인트
