@@ -10,7 +10,7 @@ from minio import Minio
 from minio.error import S3Error
 from app.core.config.config import settings
 from app.services.drug_analysis_service import drug_analysis_service
-from app.services.chromadb_service import init_chromadb, search_drug_info_by_name
+from app.services.chromadb_service import init_chromadb
 from app.schemas.drug_analysis import DrugInfoAnalysisRequest, DrugSummaryItem
 from app.services.video_analysis_service import VideoAnalysisService
 from app.schemas.video_analysis import VideoSummaryRequest
@@ -84,8 +84,50 @@ class RabbitMQConsumer:
             self.connection.close()
             logger.info("RabbitMQ connection closed")
 
+    def _get_existing_medication_schedule_data(self, medication_id: int) -> Dict[str, Any]:
+        """PostgreSQL에서 기존 medication_schedule의 description 데이터를 가져옵니다."""
+        import psycopg2
+        import json
+        
+        try:
+            # PostgreSQL 동기 연결 생성
+            conn = psycopg2.connect(
+                host=settings.POSTGRES_HOST,
+                port=settings.POSTGRES_PORT,
+                database=settings.POSTGRES_DB,
+                user=settings.POSTGRES_USER,
+                password=settings.POSTGRES_PASSWORD
+            )
+            
+            cursor = conn.cursor()
+            
+            # 기존 description 데이터 조회
+            cursor.execute("""
+                SELECT description 
+                FROM medication_schedules 
+                WHERE id = %s
+            """, (medication_id,))
+            
+            result = cursor.fetchone()
+            cursor.close()
+            conn.close()
+            
+            if result and result[0]:
+                # JSONB 데이터가 존재하는 경우
+                existing_data = result[0]
+                print(f"📋 기존 description 데이터 조회 완료: {len(str(existing_data))} characters")
+                return existing_data
+            else:
+                print(f"⚠️ medication_id {medication_id}에 대한 기존 description 데이터가 없음")
+                return {"drug_candidates": []}
+                
+        except Exception as e:
+            print(f"❌ 기존 description 데이터 조회 실패: {str(e)}")
+            logger.error(f"Failed to get existing medication schedule data for id {medication_id}: {str(e)}")
+            return {"drug_candidates": []}
+
     def _process_drug_summary(self, data: Dict[str, Any], medication_id=None):
-        """약물 요약 요청 처리 - Stuff vs LangChain 비교 (동기 버전)"""
+        """약물 요약 요청 처리 - 기존 DB 데이터와 LLM 분석 결과 병합 (동기 버전)"""
         try:
             # 컨슈머 스레드 내에서 ChromaDB 및 임베딩 모델 초기화
             init_chromadb()
@@ -117,7 +159,13 @@ class RabbitMQConsumer:
                 print(f"\n--- 약물 분석 처리 시작 (약물 {len(request.drug_summary)}개, medication_id: {medication_id}) ---")
                 print(f"   - 입력 데이터 크기: {total_input_chars:,} characters")
                 
-                # LangChain 방식으로만 실행
+                # 1. 기존 PostgreSQL에서 description 데이터 조회
+                print(f"\n🔍 PostgreSQL에서 기존 약물 기본 정보 조회 시작...")
+                existing_data = self._get_existing_medication_schedule_data(medication_id)
+                existing_drug_candidates = existing_data.get('drug_candidates', [])
+                print(f"   - 기존 약물 수: {len(existing_drug_candidates)}개")
+                
+                # 2. LangChain 방식으로 LLM 분석 실행
                 try:
                     langchain_result = loop.run_until_complete(drug_analysis_service.analyze_drug_info_langchain(request))
                     
@@ -130,64 +178,58 @@ class RabbitMQConsumer:
                     print(f"\n📋 분석 결과:")
                     print(langchain_result.analysis_result)
                     
-                    # ChromaDB에서 각 약물의 기본 정보 검색
-                    print(f"\n🔍 ChromaDB에서 약물 기본 정보 검색 시작...")
-                    drug_candidates = []
-                    for drug_item in request.drug_summary:
-                        drug_info = search_drug_info_by_name(drug_item.name, drug_item.capacity)
-                        if drug_info:
-                            print(f"   ✅ '{drug_item.name}' 정보 찾음 (유사도: {drug_info['similarity_score']})")
-                            drug_candidates.append(drug_info)
-                        else:
-                            print(f"   ❌ '{drug_item.name}' 정보 없음 - 기본 정보로 대체")
-                            # 기본 정보로 대체
-                            drug_candidates.append({
-                                "productName": drug_item.name,
-                                "extraInfo": "",
-                                "dosage": drug_item.capacity or "",
-                                "manufacturer": "",
-                                "appearance": "",
-                                "dosageForm": "",
-                                "image": "",
-                                "category": "",
-                                "formCodeName": "",
-                                "thicknessMm": "",
-                                "similarity_score": 0.0
-                            })
+                    # 3. LLM 분석 결과를 기존 drug_candidates에 병합
+                    print(f"\n🔄 기존 데이터와 LLM 분석 결과 병합 시작...")
+                    updated_drug_candidates = []
                     
-                    # 분석 결과를 JSON 형태로 파싱하여 description에 추가
                     try:
                         import json
                         # LLM 결과가 JSON 형태인지 확인하고 파싱
                         analysis_json = json.loads(langchain_result.analysis_result)
                         
-                        # 각 약물에 description 추가
-                        for i, drug_candidate in enumerate(drug_candidates):
-                            drug_name = drug_candidate["productName"]
+                        # 기존 약물 데이터에 LLM 분석 결과 추가
+                        for existing_candidate in existing_drug_candidates:
+                            drug_name = existing_candidate.get("productName", "")
+                            updated_candidate = existing_candidate.copy()
+                            
+                            # 약물명으로 LLM 분석 결과 매칭
                             if drug_name in analysis_json:
-                                drug_candidate["description"] = analysis_json[drug_name]
-                                print(f"   📄 '{drug_name}' description 추가 완료")
+                                updated_candidate["description"] = analysis_json[drug_name]
+                                print(f"   📄 '{drug_name}' LLM 분석 결과 추가 완료")
                             else:
-                                # 약물명이 정확히 매치되지 않는 경우 첫 번째 결과 사용
-                                if i < len(analysis_json):
-                                    first_key = list(analysis_json.keys())[i] if analysis_json else None
-                                    if first_key:
-                                        drug_candidate["description"] = analysis_json[first_key]
-                                        print(f"   📄 '{drug_name}' -> '{first_key}' description 매핑")
-                    except json.JSONDecodeError:
-                        print(f"   ⚠️ LLM 결과가 JSON 형태가 아님 - 텍스트 형태로 저장")
-                        # JSON이 아닌 경우 첫 번째 약물에만 전체 텍스트 추가
-                        if drug_candidates:
-                            drug_candidates[0]["description"] = {"분석결과": langchain_result.analysis_result}
+                                # 약물명이 정확히 매치되지 않는 경우 유사한 이름 검색
+                                matched_key = None
+                                for analysis_key in analysis_json.keys():
+                                    if drug_name in analysis_key or analysis_key in drug_name:
+                                        matched_key = analysis_key
+                                        break
+                                
+                                if matched_key:
+                                    updated_candidate["description"] = analysis_json[matched_key]
+                                    print(f"   📄 '{drug_name}' -> '{matched_key}' LLM 분석 결과 매핑 완료")
+                                else:
+                                    print(f"   ⚠️ '{drug_name}'에 대한 LLM 분석 결과를 찾을 수 없음")
+                            
+                            updated_drug_candidates.append(updated_candidate)
                     
-                    # 최종 결과 구조 생성 (DB 저장용 - analysis_summary 제외)
+                    except json.JSONDecodeError:
+                        print(f"   ⚠️ LLM 결과가 JSON 형태가 아님 - 첫 번째 약물에 텍스트 형태로 저장")
+                        # JSON이 아닌 경우 첫 번째 약물에만 전체 텍스트 추가
+                        for i, existing_candidate in enumerate(existing_drug_candidates):
+                            updated_candidate = existing_candidate.copy()
+                            if i == 0:
+                                updated_candidate["description"] = {"분석결과": langchain_result.analysis_result}
+                            updated_drug_candidates.append(updated_candidate)
+                    
+                    # 4. 최종 결과 구조 생성
                     final_result = {
-                        "drug_candidates": drug_candidates
+                        "drug_candidates": updated_drug_candidates
                     }
                     
-                    # 데이터베이스 업데이트 (새로운 구조로 저장)
+                    # 5. 데이터베이스 업데이트
                     print(f"\n💾 데이터베이스 업데이트 시작...")
-                    print(f"   - 총 약물 수: {len(drug_candidates)}")
+                    print(f"   - 총 약물 수: {len(updated_drug_candidates)}")
+                    print(f"   - LLM 분석이 추가된 약물 수: {sum(1 for candidate in updated_drug_candidates if 'description' in candidate)}")
                     print(f"   - 처리 시간: {langchain_result.data_collection_time + langchain_result.processing_time}s")
                     try:
                         self._update_medication_schedule_description_sync(medication_id, json.dumps(final_result, ensure_ascii=False))

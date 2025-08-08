@@ -71,50 +71,6 @@ def get_collection_with_embedding(collection_name: str) -> chromadb.Collection:
         logger.error(f"Failed to get collection '{collection_name}': {e}")
         raise HTTPException(status_code=500, detail=f"Could not get collection '{collection_name}'.")
 
-def search_drug_info_by_name(drug_name: str, capacity: str = None) -> Optional[dict]:
-    """약물명과 용량으로 ChromaDB에서 약물 정보를 검색합니다."""
-    try:
-        # medicine_total_info 컬렉션에서 검색
-        collection = get_collection_with_embedding("medicine_total_info")
-        
-        # 검색어 구성 (용량이 있으면 함께 검색)
-        search_query = drug_name
-        if capacity:
-            search_query = f"{drug_name} {capacity}"
-        
-        # 벡터 검색 수행
-        results = collection.query(
-            query_texts=[search_query],
-            n_results=1,
-            include=['documents', 'metadatas', 'distances']
-        )
-        
-        if results['ids'] and len(results['ids'][0]) > 0:
-            metadata = results['metadatas'][0][0]
-            distance = results['distances'][0][0]
-            similarity_score = 1 - distance
-            
-            # 임계값 이상인 경우만 반환 (0.7 이상)
-            if similarity_score >= 0.7:
-                return {
-                    "productName": metadata.get('품목명', ''),
-                    "extraInfo": metadata.get('상세내용', ''),
-                    "dosage": metadata.get('용량', ''),
-                    "manufacturer": metadata.get('업소명', ''),
-                    "appearance": metadata.get('성상', ''),
-                    "dosageForm": metadata.get('의약품제형', ''),
-                    "image": metadata.get('큰제품이미지', ''),
-                    "category": metadata.get('분류명', ''),
-                    "formCodeName": metadata.get('제형코드명', ''),
-                    "thicknessMm": metadata.get('크기두께', ''),
-                    "similarity_score": round(similarity_score, 4)
-                }
-        
-        return None
-        
-    except Exception as e:
-        logger.error(f"Failed to search drug info for '{drug_name}': {e}")
-        return None
 
 def init_chromadb():
     """애플리케이션 시작 시 ChromaDB와 임베딩 모델을 명시적으로 초기화합니다."""
