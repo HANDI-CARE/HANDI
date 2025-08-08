@@ -21,12 +21,12 @@ import java.util.Map;
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Auth Controller", description = "jwt 인증")
+@Tag(name = "✅ Auth Controller", description = "jwt 인증")
 public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/refresh")
-    @Operation(summary = "Access Token 갱신", description = "Refresh Token을 사용하여 새로운 Access Token 발급")
+    @Operation(summary = "✅ Access Token 갱신", description = "Refresh Token을 사용하여 새로운 Access Token 발급")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "갱신 성공"),
         @ApiResponse(responseCode = "401", description = "인증 실패"),
@@ -57,7 +57,7 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    @Operation(summary = "로그아웃", description = "사용자를 로그아웃하고 모든 토큰을 무효화합니다.")
+    @Operation(summary = "✅ 로그아웃", description = "사용자를 로그아웃하고 모든 토큰을 무효화합니다.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "로그아웃 성공"),
         @ApiResponse(responseCode = "500", description = "서버 오류")

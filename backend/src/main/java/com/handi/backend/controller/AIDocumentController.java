@@ -19,13 +19,13 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/v1/ai/document")
 @RequiredArgsConstructor
-@Tag(name = "AI Document", description = "FastAPI 개인정보마스킹")
+@Tag(name = "✅ AI Document", description = "FastAPI 개인정보마스킹")
 public class AIDocumentController {
 
     private final FastApiService fastApiService;
 
     @PostMapping(value = "/detectAllFromImage",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "이미지에서 전체 텍스트 탐지", description = "FastAPI를 통해 이미지에서 전체 텍스츠를 분석합니다.")
+    @Operation(summary = "✅ 이미지에서 전체 텍스트 탐지", description = "FastAPI를 통해 이미지에서 전체 텍스츠를 분석합니다.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "탐지 성공"),
         @ApiResponse(responseCode = "400", description = "잘못된 요청 - 파일 누락"),
@@ -43,7 +43,7 @@ public class AIDocumentController {
     }
 
     @PostMapping(value = "/detectEntitiesFromImage",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "이미지에서 개인정보만 탐지", description = "FastAPI를 통해 이미지에서 개인정보만 추출합니다.")
+    @Operation(summary = "✅ 이미지에서 개인정보만 탐지", description = "FastAPI를 통해 이미지에서 개인정보만 추출합니다.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "탐지 성공"),
         @ApiResponse(responseCode = "400", description = "잘못된 요청 - 파일 누락"),
@@ -61,7 +61,7 @@ public class AIDocumentController {
     }
 
     @PostMapping(consumes = "multipart/form-data", value = "/documentMasking")
-    @Operation(summary = "이미지 마스킹 함수", description = "FastAPI를 통해 이미지를 마스킹합니다.")
+    @Operation(summary = "✅ 이미지 마스킹 함수", description = "FastAPI를 통해 이미지를 마스킹합니다.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "마스킹 성공"),
         @ApiResponse(responseCode = "400", description = "잘못된 요청"),
