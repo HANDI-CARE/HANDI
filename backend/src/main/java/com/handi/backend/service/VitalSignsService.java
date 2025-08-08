@@ -1,5 +1,6 @@
 package com.handi.backend.service;
 
+import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.vital.signs.VitalSignsDto;
 import com.handi.backend.dto.vital.signs.VitalSignsRangeResponseDto;
 import com.handi.backend.dto.vital.signs.VitalSignsResponseDto;
@@ -15,7 +16,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
@@ -23,6 +23,7 @@ import java.util.List;
 @Slf4j
 public class VitalSignsService {
 
+    private final DateTimeConverter dateTimeConverter;
     private final VitalSignsRepository vitalSignsRepository;
     private final SeniorsRepository seniorsRepository;
 
@@ -45,8 +46,6 @@ public class VitalSignsService {
             log.info("새로운 활력징후 데이터 생성: seniorId={}, date={}", seniorId, today);
         }
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
         VitalSignsResponseDto result = new VitalSignsResponseDto();
         result.setId(existingVitalSigns.getId());
         result.setSeniorId(senior.getId());
@@ -57,10 +56,8 @@ public class VitalSignsService {
         result.setTemperature(existingVitalSigns.getTemperature());
         result.setHeight(existingVitalSigns.getHeight());
         result.setWeight(existingVitalSigns.getWeight());
-        result.setUpdateAt(LocalDateTime.now().format(formatter));
-        result.setCreatedAt(existingVitalSigns.getCreatedAt());
-        result.setUpdatedAt(existingVitalSigns.getUpdatedAt());
-
+        result.setUpdateAt(dateTimeConverter.localDateTimeToString(existingVitalSigns.getUpdatedAt()));
+        result.setCreatedAt(dateTimeConverter.localDateTimeToString(existingVitalSigns.getCreatedAt()));
 
         return result;
 
@@ -85,7 +82,15 @@ public class VitalSignsService {
     }
 
 
-    public VitalSignsRangeResponseDto getVitalSignsByDate(Integer seniorId, LocalDate startDate, LocalDate endDate) {
+    // 특정 시간 사이 활력 징후
+    public VitalSignsRangeResponseDto getVitalSignsByDate(Integer seniorId, String start, String end) {
+
+        LocalDate startDate = dateTimeConverter.stringToLocalDate(start);
+        LocalDate endDate = dateTimeConverter.stringToLocalDate(end);
+
+        if (startDate.isAfter(LocalDate.now())) {
+            throw new RuntimeException("해당 날짜는 조회할 수 없습니다.");
+        }
 
         // 1. 시니어 존재 확인
         Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId)
@@ -97,7 +102,6 @@ public class VitalSignsService {
             throw new NotFoundException("해당 날짜 데이터가 없습니다.");
         }
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
         VitalSignsRangeResponseDto result = new VitalSignsRangeResponseDto();
         result.setSeniorId(senior.getId());
@@ -111,7 +115,7 @@ public class VitalSignsService {
             dto.setTemperature(vitalSigns.getTemperature());
             dto.setHeight(vitalSigns.getHeight());
             dto.setWeight(vitalSigns.getWeight());
-            dto.setDate(vitalSigns.getMeasuredDate().format(formatter));
+            dto.setDate(dateTimeConverter.localDateToString(vitalSigns.getMeasuredDate()));
             result.getSigns().add(dto);
         }
         return result;
@@ -131,12 +135,9 @@ public class VitalSignsService {
         if(vitalSignsUpdateRequest.getHeight() != null) vitalSigns.setHeight(vitalSignsUpdateRequest.getHeight());
         if(vitalSignsUpdateRequest.getWeight() != null) vitalSigns.setWeight(vitalSignsUpdateRequest.getWeight());
         vitalSigns.setMeasuredDate(LocalDate.now());
+        vitalSigns.setUpdatedAt(LocalDateTime.now());
 
         VitalSigns existingVitalSigns = vitalSignsRepository.save(vitalSigns);
-
-
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
         VitalSignsResponseDto result = new VitalSignsResponseDto();
         result.setId(existingVitalSigns.getId());
@@ -148,10 +149,9 @@ public class VitalSignsService {
         result.setTemperature(existingVitalSigns.getTemperature());
         result.setHeight(existingVitalSigns.getHeight());
         result.setWeight(existingVitalSigns.getWeight());
-        result.setUpdateAt(LocalDateTime.now().format(formatter));
-        result.setCreatedAt(existingVitalSigns.getCreatedAt());
-        result.setUpdatedAt(existingVitalSigns.getUpdatedAt());
-
+        result.setUpdateAt(dateTimeConverter.localDateTimeToString(existingVitalSigns.getUpdatedAt()));
+        result.setCreatedAt(dateTimeConverter.localDateTimeToString(existingVitalSigns.getCreatedAt()));
+        result.setUpdatedAt(dateTimeConverter.localDateTimeToString(existingVitalSigns.getUpdatedAt()));
 
         return result;
     }
