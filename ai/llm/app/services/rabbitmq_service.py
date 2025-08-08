@@ -129,8 +129,8 @@ class RabbitMQConsumer:
     def _process_drug_summary(self, data: Dict[str, Any], medication_id=None):
         """약물 요약 요청 처리 - 기존 DB 데이터와 LLM 분석 결과 병합 (동기 버전)"""
         try:
-            # 컨슈머 스레드 내에서 ChromaDB 및 임베딩 모델 초기화
-            init_chromadb()
+            # ChromaDB는 이미 서버 시작시 초기화됨 - 중복 초기화 제거
+            # init_chromadb()  # 제거: 이미 메인 스레드에서 초기화됨
 
             drug_summary_data = data.get('drug_summary', [])
             if not drug_summary_data:
