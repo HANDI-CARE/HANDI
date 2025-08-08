@@ -1,7 +1,7 @@
 package com.handi.backend.dto.document.library;
 
 
-import com.handi.backend.dto.observation.logs.Senior;
+import com.handi.backend.dto.observation.log.Senior;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

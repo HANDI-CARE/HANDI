@@ -1,7 +1,7 @@
 package com.handi.backend.service;
 
 import com.handi.backend.dto.common.PageResponseDto;
-import com.handi.backend.dto.observation.logs.*;
+import com.handi.backend.dto.observation.log.*;
 import com.handi.backend.entity.*;
 import com.handi.backend.enums.Role;
 import com.handi.backend.exception.NotFoundException;

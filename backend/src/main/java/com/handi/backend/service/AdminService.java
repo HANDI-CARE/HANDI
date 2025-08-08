@@ -36,7 +36,7 @@ public class AdminService {
      * @return 생성된 사용자
      */
     public UserResponseDto createUser(UserRequestDto requestDto) {
-//        logs.info("관리자 사용자 생성 서비스 시작: 이메일={}", requestDto.getEmail());
+//        log.info("관리자 사용자 생성 서비스 시작: 이메일={}", requestDto.getEmail());
 //
 //        // 이메일 중복 검증
 //        if (usersRepository.existsByEmail(requestDto.getEmail())) {
@@ -118,7 +118,7 @@ public class AdminService {
      * @return 수정된 사용자
      */
     public UserResponseDto updateUser(Integer id, UserRequestDto requestDto) {
-//        logs.info("관리자 사용자 수정 서비스 시작: ID={}, 이메일={}", id, requestDto.getEmail());
+//        log.info("관리자 사용자 수정 서비스 시작: ID={}, 이메일={}", id, requestDto.getEmail());
 
         // 사용자 조회
         Users user = usersRepository.findById(id)
