@@ -9,13 +9,17 @@ import com.handi.backend.service.AuthService;
 import com.handi.backend.util.CookieUtil;
 import com.handi.backend.util.JwtTokenProvider;
 import io.jsonwebtoken.Jwts;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.Date;
 
@@ -23,6 +27,7 @@ import java.util.Date;
 @RequestMapping("/mock-oauth")
 @RequiredArgsConstructor
 @Slf4j
+@Tag(name="Mock OAuth", description = "가짜 OAuth 계정을 만들어 테스트를 진행할 수 있습니다.")
 public class MockAuthController {
 
     private final OauthUsersRepository oauthUsersRepository;
@@ -37,11 +42,21 @@ public class MockAuthController {
      * redirectUri가 없으면 접속한 도메인으로 자동 설정
      */
     @GetMapping
+    @Operation(summary = "Mock OAuth 로그인", description = "email만으로 OAuth 로그인 플로우를 모의합니다. 선택적으로 name, phoneNumber, profileImageUrl, redirectUri를 제공할 수 있습니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "302", description = "리다이렉트 성공"),
+            @ApiResponse(responseCode = "500", description = "로그인 실패")
+    })
     public void mockOAuthLogin(
+            @Parameter(description = "사용자 이메일", example = "test@example.com", required = true)
             @RequestParam String email,
+            @Parameter(description = "사용자 이름(선택)", example = "김예시")
             @RequestParam(required = false) String name,
+            @Parameter(description = "휴대폰 번호(선택)", example = "01012345678")
             @RequestParam(required = false) String phoneNumber,
+            @Parameter(description = "프로필 이미지 URL(선택)", example = "https://example.com/profile.jpg")
             @RequestParam(required = false) String profileImageUrl,
+            @Parameter(description = "로그인 후 리다이렉트할 URI(선택)", example = "http://localhost:5173")
             @RequestParam(required = false) String redirectUri,
             HttpServletRequest request,
             HttpServletResponse response) {
@@ -193,6 +208,10 @@ public class MockAuthController {
      * Mock 사용자 목록 조회 (테스트용)
      */
     @GetMapping("/users")
+    @Operation(summary = "Mock 사용자 로그인 링크 페이지", description = "현재 도메인 기준으로 샘플 로그인 링크를 제공하는 HTML 페이지를 반환합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "페이지 반환 성공")
+    })
     public String getMockUsers(HttpServletRequest request) {
         String scheme = request.getScheme();
         String host = request.getHeader("Host");

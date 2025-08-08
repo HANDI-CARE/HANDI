@@ -27,15 +27,17 @@ import java.util.List;
 @RequestMapping("/api/v1/observation-logs")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Observation Log", description = "관찰일지 API")
+@Tag(name = "✅ Observation Log", description = "관찰일지")
 public class ObservationLogController {
 
     private final ObservationLogService observationLogService;
 
     // 전체 관찰일지 조회
     @GetMapping("/seniors/{seniorId}")
-    @Operation(summary = "시니어의 관찰일지 전체조회", description = "특정 환자의 모든 관찰일지 조회")
+    @Operation(summary = "✅ 시니어의 관찰일지 전체조회", description = "특정 환자의 모든 관찰일지 조회")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "404", description = "환자를 찾을 수 없음")})
     public ResponseEntity<PageResponseDto<ObservationLogResponseFullDto>> getSeniorObservationLogs(
+            @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
             @PageableDefault(size = 10, page = 1) Pageable pageable,
             @Parameter(description = "정렬 기준 필드 (createdAt: 생성일시)", example = "createdAt") @RequestParam(defaultValue = "createdAt") String sortBy,
@@ -50,10 +52,12 @@ public class ObservationLogController {
 
     // 생성
     @PostMapping("/seniors/{seniorId}")
-    @Operation(summary = "시니어의 관찰일지 생성", description = "시니어의 당일 관찰일지 생성")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "생성 완료")})
+    @Operation(summary = "✅ 시니어의 관찰일지 생성", description = "시니어의 당일 관찰일지 생성")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "생성 완료"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "환자를 찾을 수 없음")})
     public ResponseEntity<CommonResponseDto<ObservationLogResponseFullDto>> createSeniorObservationLog(
+            @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
+            @Parameter(description = "요청 데이터")
             @RequestBody ObservationLogRequestDto createSeniorObservationLogRequest) {
 
         log.info("관찰일지 생성 요청 {}", createSeniorObservationLogRequest);
@@ -65,8 +69,10 @@ public class ObservationLogController {
 
     // 조회
     @GetMapping("/{id}")
-    @Operation(summary = "관찰일지 조회", description = "관찰일지 조회")
+    @Operation(summary = "✅ 관찰일지 조회", description = "관찰일지 조회")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "404", description = "관찰일지를 찾을 수 없음")})
     public ResponseEntity<CommonResponseDto<ObservationLogResponseFullDto>> getObservationLog(
+            @Parameter(description = "ID", example = "1")
             @PathVariable Integer id) {
 
         log.info("관찰일지 수정 요청. id={}", id);
@@ -79,9 +85,12 @@ public class ObservationLogController {
 
     // 수정
     @PutMapping("/{id}")
-    @Operation(summary = "관찰일지 수정", description = "관찰일지 수정")
+    @Operation(summary = "✅ 관찰일지 수정", description = "관찰일지 수정")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "수정 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "관찰일지를 찾을 수 없음")})
     public ResponseEntity<CommonResponseDto<ObservationLogResponseSimpleDto>> updateObservationLog(
+            @Parameter(description = "요청 데이터")
             @RequestBody ObservationLogRequestDto observationLogUpdateRequestDto,
+            @Parameter(description = "ID", example = "1")
             @PathVariable Integer id) {
 
         log.info("관찰일지 수정 요청. id={} , {}", id, observationLogUpdateRequestDto);
@@ -93,8 +102,10 @@ public class ObservationLogController {
 
     // 삭제
     @DeleteMapping("/{id}")
-    @Operation(summary = "관찰일지 삭제", description = "관찰일지 삭제")
+    @Operation(summary = "✅ 관찰일지 삭제", description = "관찰일지 삭제")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "삭제 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "관찰일지를 찾을 수 없음")})
     public ResponseEntity<CommonResponseDto<ObservationLogs>> deleteObservationLog(
+            @Parameter(description = "ID", example = "1")
             @PathVariable Integer id) {
 
         log.info("관찰일지 삭제 요청. id={}", id);
@@ -106,7 +117,8 @@ public class ObservationLogController {
 
 
     @GetMapping("/recent")
-    @Operation(summary = "최근 7일 위험 관찰일지 조회", description = "현재 간호사 담당 환자의 관찰일지 중 최근 7일의 관찰일지 중 가장 위험한 1개의 관찰일지을 조회한다.")
+    @Operation(summary = "✅ 최근 7일 위험 관찰일지 조회", description = "현재 간호사 담당 환자의 관찰일지 중 최근 7일의 관찰일지 중 가장 위험한 1개의 관찰일지을 조회한다.")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "401", description = "인증 실패 - 로그인 필요"), @ApiResponse(responseCode = "403", description = "권한 없음")})
     public ResponseEntity<CommonResponseDto<List<RecentObservationLogResponseDto>>> getRecentObservationLog(HttpServletRequest request) {
         Integer userId = (Integer) request.getAttribute("userId");
 
@@ -124,10 +136,14 @@ public class ObservationLogController {
 
 
     @GetMapping("/seniors/{seniorId}/range")
-    @Operation(summary = "특정 날짜 관찰일지 조회", description = "date = yyyyMMdd 형식으로 기재")
+    @Operation(summary = "✅ 특정 날짜 관찰일지 조회", description = "date = yyyyMMdd 형식으로 기재")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청 - 날짜 형식 오류"), @ApiResponse(responseCode = "404", description = "환자를 찾을 수 없음")})
     public ResponseEntity<PageResponseDto<ObservationLogResponseFullDto>> getObservationLogByDate(
+            @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
+            @Parameter(description = "시작 날짜 (yyyyMMdd)", example = "20250805")
             @RequestParam String startDate,
+            @Parameter(description = "종료 날짜 (yyyyMMdd)", example = "20250807")
             @RequestParam String endDate,
             @PageableDefault(size = 10, page = 1) Pageable pageable,
             @Parameter(description = "정렬 기준 필드 (createdAt: 생성일시)", example = "createdAt") @RequestParam(defaultValue = "createdAt") String sortBy,

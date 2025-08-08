@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/ai/video")
 @RequiredArgsConstructor
-@Tag(name = "AI Video API", description = "FastAPI 화상상담 API")
+@Tag(name = "AI Video", description = "FastAPI 화상상담")
 public class AIVideoController {
 
     private final RabbitMQService rabbitMQService;

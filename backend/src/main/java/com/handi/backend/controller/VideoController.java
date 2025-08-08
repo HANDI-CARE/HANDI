@@ -9,6 +9,9 @@ import com.handi.backend.repository.MeetingMatchesRepository;
 import com.handi.backend.service.RabbitMQService;
 import io.livekit.server.*;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.PostConstruct;
 import livekit.LivekitEgress;
@@ -35,7 +38,7 @@ import java.util.UUID;
 @RequestMapping("/api/v1/video")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Video Meeting", description = "LiveKit 화상 상담 API")
+@Tag(name = "Video Meeting", description = "LiveKit 화상 상담")
 public class VideoController {
 
     @Value("${livekit.api.key}")
@@ -61,7 +64,13 @@ public class VideoController {
 
     @PostMapping("/token")
     @Operation(summary = "화상채팅을 위한 Token 발급 API")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "토큰 발급 성공"),
+        @ApiResponse(responseCode = "400", description = "잘못된 요청"),
+        @ApiResponse(responseCode = "404", description = "미팅을 찾을 수 없음")
+    })
     public ResponseEntity<CommonResponseDto<TokenResponseDto>> getToken(
+            @Parameter(description = "토큰 발급 요청 데이터", required = true)
             @RequestBody TokenRequestDto tokenRequestDto) {
 
         MeetingMatches meetingMatches = meetingMatchesRepository.findById(Integer.parseInt(tokenRequestDto.getRoomName()))
@@ -138,7 +147,15 @@ public class VideoController {
 
 
     @PostMapping("/start")
-    public ResponseEntity<?> startRecording(@RequestBody StartRequest req) {
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "녹화 시작 성공"),
+        @ApiResponse(responseCode = "400", description = "잘못된 요청 - roomName 누락"),
+        @ApiResponse(responseCode = "409", description = "이미 녹화가 진행 중"),
+        @ApiResponse(responseCode = "500", description = "서버 오류")
+    })
+    public ResponseEntity<?> startRecording(
+            @Parameter(description = "녹화 시작 요청 데이터", required = true)
+            @RequestBody StartRequest req) {
 
         log.info("녹화 시작!");
 
@@ -206,7 +223,15 @@ public class VideoController {
     }
 
     @PostMapping("/stop")
-    public ResponseEntity<?> stopRecording(@RequestBody StopRequest req) {
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "녹화 중지 성공"),
+        @ApiResponse(responseCode = "400", description = "잘못된 요청 - roomName 누락"),
+        @ApiResponse(responseCode = "409", description = "녹화가 시작되지 않음"),
+        @ApiResponse(responseCode = "500", description = "서버 오류")
+    })
+    public ResponseEntity<?> stopRecording(
+            @Parameter(description = "녹화 중지 요청 데이터", required = true)
+            @RequestBody StopRequest req) {
         log.info("녹화 종료!!!!");
         String roomName = req.getRoomName();
         if (roomName == null || roomName.isBlank()) {

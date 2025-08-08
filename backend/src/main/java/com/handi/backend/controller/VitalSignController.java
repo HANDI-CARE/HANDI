@@ -2,7 +2,7 @@ package com.handi.backend.controller;
 
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.vital.signs.VitalSignsRangeResponseDto;
-import com.handi.backend.dto.vital.signs.VitalSignsResponse;
+import com.handi.backend.dto.vital.signs.VitalSignsResponseDto;
 import com.handi.backend.dto.vital.signs.VitalSignsUpdateRequest;
 import com.handi.backend.service.VitalSignsService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,61 +22,69 @@ import java.time.format.DateTimeFormatter;
 @RequestMapping("/api/v1/vitals")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Vital Sign", description = "환자별 활력징후")
+@Tag(name = "✅ Vital Sign", description = "환자별 활력징후")
 public class VitalSignController {
 
     private final VitalSignsService vitalSignsService;
 
     @GetMapping("seniors/{seniorId}/today")
-    @Operation(summary = "환자 활력징후 조회",
+    @Operation(summary = "✅ 환자 활력징후 조회",
             description = "특정 환자의 오늘 날짜 활력징후를 조회합니다. 오늘 데이터가 없으면 null 값으로 새로 생성합니다.")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공")})
-    public ResponseEntity<CommonResponseDto<VitalSignsResponse>> getVitalInfo(
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "404", description = "환자를 찾을 수 없음")})
+    public ResponseEntity<CommonResponseDto<VitalSignsResponseDto>> getVitalInfo(
             @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId) {
 
         log.info("활력징후 조회 요청: seniorId={}", seniorId);
 
-        VitalSignsResponse vitalSignsResponse = vitalSignsService.getVitalSignsBySeniorId(seniorId);
+        VitalSignsResponseDto vitalSignsResponseDto = vitalSignsService.getVitalSignsBySeniorId(seniorId);
 
         // 활력징후는 매일 하나씩 있어야 하므로 따로 create를 만들지 않고 get으로 요청과 동시에 구현
         // 만약 없었으면 새로 만들었고, 있는거면 조회한다
-        String message = (vitalSignsResponse.getSystolic() == null &&
-                vitalSignsResponse.getDiastolic() == null &&
-                vitalSignsResponse.getBloodGlucose() == null &&
-                vitalSignsResponse.getTemperature() == null &&
-                vitalSignsResponse.getHeight() == null &&
-                vitalSignsResponse.getWeight() == null)
+        String message = (vitalSignsResponseDto.getSystolic() == null &&
+                vitalSignsResponseDto.getDiastolic() == null &&
+                vitalSignsResponseDto.getBloodGlucose() == null &&
+                vitalSignsResponseDto.getTemperature() == null &&
+                vitalSignsResponseDto.getHeight() == null &&
+                vitalSignsResponseDto.getWeight() == null)
                 ? "오늘 측정된 활력징후가 없어 빈 데이터를 생성했습니다."
                 : "활력징후 조회가 완료되었습니다.";
 
-        log.info("활력징후 조회 완료: seniorId={}, Data={}", seniorId, vitalSignsResponse);
+        log.info("활력징후 조회 완료: seniorId={}, Data={}", seniorId, vitalSignsResponseDto);
 
-        return ResponseEntity.ok(CommonResponseDto.success(message, vitalSignsResponse));
+        return ResponseEntity.ok(CommonResponseDto.success(message, vitalSignsResponseDto));
 
 
     }
 
     @PutMapping("seniors/{seniorId}/today")
-    @Operation(summary = "활력징후 수정", description = "오늘 활력징후 수정")
-    public ResponseEntity<CommonResponseDto<VitalSignsResponse>> updateVitalInfo(
-            @PathVariable Integer seniorId, @RequestBody VitalSignsUpdateRequest vitalSignsUpdateRequest) {
+    @Operation(summary = "✅ 활력징후 수정", description = "오늘 활력징후 수정")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "수정 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "환자를 찾을 수 없음")})
+    public ResponseEntity<CommonResponseDto<VitalSignsResponseDto>> updateVitalInfo(
+            @Parameter(description = "시니어 ID", example = "1")
+            @PathVariable Integer seniorId,
+            @Parameter(description = "요청 데이터")
+            @RequestBody VitalSignsUpdateRequest vitalSignsUpdateRequest) {
 
         log.info("활력징후 수정 요청 : seniorId={}", seniorId);
 
-        VitalSignsResponse vitalSignsResponse = vitalSignsService.updateVitalSigns(seniorId, vitalSignsUpdateRequest);
+        VitalSignsResponseDto vitalSignsResponseDto = vitalSignsService.updateVitalSigns(seniorId, vitalSignsUpdateRequest);
 
         log.info("활력징후 수정 성공 : seniorId={}", seniorId);
 
-        return ResponseEntity.ok(CommonResponseDto.success("활력징후 수정 완료", vitalSignsResponse));
+        return ResponseEntity.ok(CommonResponseDto.success("활력징후 수정 완료", vitalSignsResponseDto));
 
     }
 
     @GetMapping("seniors/{seniorId}/range")
-    @Operation(summary = "특정 날짜 활력징후 조회", description = "date = yyyyMMdd 형식으로 기재")
+    @Operation(summary = "✅ 특정 날짜 활력징후 조회", description = "date = yyyyMMdd 형식으로 기재")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청 - 날짜 형식 오류 또는 미래 날짜"), @ApiResponse(responseCode = "404", description = "환자를 찾을 수 없음")})
     public ResponseEntity<CommonResponseDto<VitalSignsRangeResponseDto>> getVitalInfoByDate(
+            @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
+            @Parameter(description = "시작 날짜 (yyyyMMdd)", example = "20250801")
             @RequestParam String startDate,
+            @Parameter(description = "종료 날짜 (yyyyMMdd)", example = "20250807")
             @RequestParam String endDate) {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");

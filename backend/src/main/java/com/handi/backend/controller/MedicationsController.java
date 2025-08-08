@@ -8,6 +8,8 @@ import com.handi.backend.service.MedicationsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -18,15 +20,20 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("api/v1/medications")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Medications API", description = "투약 스케줄 1개에 대한 투약 내역")
+@Tag(name = "✅ Medications", description = "투약 스케줄 1개에 대한 투약 내역")
 public class MedicationsController {
 
     private final MedicationsService medicationsService;
 
     @GetMapping("schedules/{schedulesId}")
-    @Operation(summary = "투약 내역 전체 조회 API", description = "투약 스케줄 Id로 해당 투약 내역 전체 조회")
+    @Operation(summary = "✅ 투약 내역 전체 조회 API", description = "투약 스케줄 Id로 해당 투약 내역 전체 조회")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "조회 성공"),
+        @ApiResponse(responseCode = "400", description = "잘못된 요청"),
+        @ApiResponse(responseCode = "404", description = "투약 스케줄을 찾을 수 없음")
+    })
     public ResponseEntity<CommonResponseDto<MedicationsResponseDto>> getMedications(
-            @PathVariable("schedulesId") Integer schedulesId) {
+            @Parameter(description = "투약 스케줄 ID", example = "1") @PathVariable("schedulesId") Integer schedulesId) {
 
         log.info("투약 내역 전체 조회 : schedulesId = {}", schedulesId);
 
@@ -38,9 +45,16 @@ public class MedicationsController {
 
     // 사진 파일 올리면 MiniO 에 저장 및 투약 이미지 URL 저장
     @PutMapping(consumes = "multipart/form-data", path = "/{id}")
-    @Operation(summary = "특정 투약 내역 사진 업로드", description = "해당 시간에 투약 내역 이미지를 업로드 한다")
+    @Operation(summary = "✅ 특정 투약 내역 사진 업로드", description = "해당 시간에 투약 내역 이미지를 업로드 한다")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "업로드 성공"),
+        @ApiResponse(responseCode = "400", description = "잘못된 요청 - 파일 없음"),
+        @ApiResponse(responseCode = "401", description = "인증 실패"),
+        @ApiResponse(responseCode = "403", description = "권한 없음"),
+        @ApiResponse(responseCode = "404", description = "투약 내역을 찾을 수 없음")
+    })
     public ResponseEntity<CommonResponseDto<?>> uploadMedicationImage(
-            @PathVariable Integer id,
+            @Parameter(description = "투약 내역 ID", example = "1") @PathVariable Integer id,
             @Parameter(description = "업로드할 알약 사진") @ModelAttribute MedicationUploadRequestDto medicationUploadRequestDto) throws Exception{
         log.info("투약 이미지 업로드 요청 : {}", id);
 
@@ -52,9 +66,14 @@ public class MedicationsController {
 
     // 각 투약 내역별 조회
     @GetMapping("/{id}")
-    @Operation(summary = "투약 내역 조회", description = "투약 내역 id로 조회")
+    @Operation(summary = "✅ 투약 내역 조회", description = "투약 내역 id로 조회")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "조회 성공"),
+        @ApiResponse(responseCode = "400", description = "잘못된 요청"),
+        @ApiResponse(responseCode = "404", description = "투약 내역을 찾을 수 없음")
+    })
     public ResponseEntity<CommonResponseDto<MedicationOneResponseDto>> getMedicationById(
-            @PathVariable Integer id){
+            @Parameter(description = "투약 내역 ID", example = "1") @PathVariable Integer id){
 
         log.info("투약 내역 조회 요청 : {}", id);
 
