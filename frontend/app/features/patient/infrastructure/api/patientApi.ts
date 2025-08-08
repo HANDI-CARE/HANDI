@@ -1,3 +1,4 @@
+import type { OffsetPaginatedRequestParams, OffsetPaginatedResponseDto } from '~/shared/infrastructure/api/dto'
 import { httpClient } from '../../../../shared/infrastructure/api/httpClient'
 import type { 
   PatientResponseDto,
@@ -11,7 +12,13 @@ import type {
   PatientDataDto,
   PatientListDto,
   MedicationScheduleDto,
-  TodayMedicationScheduleDto
+  TodayMedicationScheduleDto,
+  GetObservationRecordResponseDto,
+  AddObservationRecordRequestDto,
+  AddObservationRecordResponseDto,
+  UpdateObservationRecordRequestDto,
+  UpdateObservationRecordResponseDto,
+  DeleteObservationRecordResponseDto
 } from '../dto/PatientDto'
 
 interface ApiResponse<T> {
@@ -246,6 +253,75 @@ export const patientApi = {
   }> {
     const response = await httpClient.get(`/patients/${patientId}/health-records/stats`, { params })
     return response.data
+  },
+
+  /**
+   * 환자 관찰 일지 조회 API
+   */
+  async getPatientObservationRecord(
+    patientId: number
+  ): Promise<GetObservationRecordResponseDto> {
+    const response = await httpClient.get<GetObservationRecordResponseDto>(
+      `/significant/${patientId}`
+    );
+    return response.data;
+  },
+
+  /**
+   * 환자 관찰 일지 목록 조회 API
+   */
+  async getPatientObservationRecords(
+    params: {
+      startDate?: string;
+      endDate?: string;
+    },
+    paginationParams: OffsetPaginatedRequestParams
+  ): Promise<OffsetPaginatedResponseDto<GetObservationRecordResponseDto[]>> {
+    const response = await httpClient.get<
+      OffsetPaginatedResponseDto<GetObservationRecordResponseDto[]>
+    >(`/significant`, { params: { ...params, ...paginationParams } });
+    return response.data;
+  },
+
+  /**
+   * 환자 관찰 일지 생성 API
+   */
+  async addPatientObservationRecord(
+    patientId: number,
+    data: AddObservationRecordRequestDto
+  ): Promise<AddObservationRecordResponseDto> {
+    const response = await httpClient.post<AddObservationRecordResponseDto>(
+      `/significant/${patientId}`,
+      data
+    );
+    return response.data;
+  },
+
+  /**
+   * 환자 관찰 일지 수정 API
+   */
+  async updatePatientObservationRecord(
+    recordId: number,
+    data: UpdateObservationRecordRequestDto
+  ): Promise<UpdateObservationRecordResponseDto> {
+    const response = await httpClient.patch<UpdateObservationRecordResponseDto>(
+      `/significant/${recordId}`,
+      data
+    );
+    return response.data;
+  },
+
+  /**
+   * 환자 관찰 일지 삭제 API
+   */
+  async deletePatientObservationRecord(
+    recordId: number
+  ): Promise<DeleteObservationRecordResponseDto> {
+    const response =
+      await httpClient.delete<DeleteObservationRecordResponseDto>(
+        `/significant/${recordId}`
+      );
+    return response.data;
   },
 
   // 상담 일정 관련 API
