@@ -49,7 +49,7 @@ export default function PatientOverviewItem({
 
   return (
     <Card 
-      className="hover:shadow-lg transition-all duration-200 cursor-pointer relative border border-gray-200"
+      className="hover:shadow-lg hover:bg-cyan-50 hover:border-cyan-300 transition-all duration-200 cursor-pointer relative border border-gray-200"
       onClick={handleCardClick}
       bodyStyle={{ padding: '16px', height: '120px' }}
     >

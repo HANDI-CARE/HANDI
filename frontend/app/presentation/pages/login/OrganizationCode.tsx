@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Form, Input, Button, Card, Alert, Typography, Space, Steps } from 'antd';
+import { Form, Input, Button, Card, Alert, Typography, Space } from 'antd';
 import { 
   BuildOutlined, 
   CheckCircleOutlined, 
@@ -7,9 +7,9 @@ import {
   ArrowRightOutlined 
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router';
+import { LoginSteps } from '../../components/atoms/LoginSteps';
 
 const { Title, Text } = Typography;
-const { Step } = Steps;
 
 interface OrganizationCodeForm {
   organizationCode: string;
@@ -75,28 +75,15 @@ export default function OrganizationCode() {
     navigate('/');
   };
 
-  const steps = [
-    {
-      title: '역할 선택',
-      description: '간호사 또는 보호자 선택',
-    },
-    {
-      title: '기관 코드 입력',
-      description: '소속 기관 코드 입력',
-    },
-    {
-      title: '추가 정보 입력',
-      description: '필수 정보 입력',
-    },
-  ];
+
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(to bottom, #ffffff, #b5f5ec)' }}>
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
           <div 
-            className="flex justify-center items-center mb-4 cursor-pointer hover:opacity-80 transition-opacity"
+            className="flex justify-center items-center mb-4 cursor-pointer"
             onClick={handleLogoClick}
           >
             <img 
@@ -112,16 +99,10 @@ export default function OrganizationCode() {
 
         {/* Steps */}
         <div className="mb-8">
-          <Steps current={currentStep === 0 ? 1 : 2} size="small">
-            {steps.map((step, index) => (
-              <Step
-                key={index}
-                title={step.title}
-                description={step.description}
-                icon={index === 1 && isValidCode ? <CheckCircleOutlined /> : undefined}
-              />
-            ))}
-          </Steps>
+          <LoginSteps
+            current={currentStep === 0 ? 1 : 2}
+            size="small"
+          />
         </div>
 
         {/* Main Content */}

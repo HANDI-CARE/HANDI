@@ -55,25 +55,49 @@ export default function Home() {
            
            
            
-           {/* Content Overlay */}
-           <div className="absolute inset-0 flex items-center">
-             <div className="text-left text-white px-12 max-w-6xl mx-auto w-full">
-               <Title level={1} className="text-4xl mb-4 text-white">
-                 <span className="font-noto-sans font-semibold">ᄒᆞᆫ디</span>
-                 <span className="font-pretendard font-extralight">와 함께하는<br /> 스마트한 돌봄</span>
-               </Title>
-               <Paragraph className="text-xl mb-8 text-white">
-                 <span className="font-pretendard font-normal">케어에 몰입할 수 있게, </span>
-                 <span className="font-pretendard font-bold">Handi</span>
-               </Paragraph>
-               <Button 
-                 type="primary" 
-                 size="large" 
-                 onClick={handleStart}
-                 className="px-8 py-3 h-12 text-lg bg-cyan-600 border-cyan-600 hover:bg-cyan-700"
-               >
-                 지금 시작하기
-               </Button>
+                       {/* Content Overlay */}
+            <div className="absolute inset-0 flex items-center">
+              <div className="text-left px-12 max-w-6xl mx-auto w-full">
+                               <Title level={1} className="text-4xl mb-4" style={{ fontSize: '40px', color: '#006d75' }}>
+                  <span className="font-noto-sans font-semibold">ᄒᆞᆫ디</span>
+                  <span className="font-pretendard font-extralight">와 함께하는<br /> 스마트한 돌봄</span>
+                </Title>
+                <Paragraph className="text-xl mb-8" style={{ fontSize: '20px', color: '#006d75' }}>
+                  <span className="font-pretendard font-normal">케어에 몰입할 수 있게, </span>
+                  <span className="font-pretendard font-bold">Handi</span>
+                </Paragraph>
+                               <Button 
+                  type="default" 
+                  size="large" 
+                  onClick={handleStart}
+                  className="bg-white border-white hover:bg-gray-100"
+                  style={{ 
+                    color: '#08979c', 
+                    fontFamily: 'Noto Sans', 
+                    fontWeight: 600, 
+                    fontSize: '20px',
+                    padding: '25px 20px',
+                    height: '25px',
+                    minWidth: '200px',
+                    border: 'none',
+                    outline: 'none',
+                    position: 'fixed',
+                    bottom: '30px',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    zIndex: 1000,
+                    borderRadius: '25px',
+                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)'
+                  }}
+                  onMouseEnter={(e) => {
+                    (e.target as HTMLButtonElement).style.border = '2px solid #13c2c2';
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.target as HTMLButtonElement).style.border = 'none';
+                  }}
+                >
+                  지금 시작하기
+                </Button>
              </div>
            </div>
          </div>

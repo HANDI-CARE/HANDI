@@ -86,10 +86,26 @@ svg.recharts-surface {
 }
 
 .ant-menu-item-selected {
-  background-color: #006d75 !important;
+  background-color: #e6fffb !important;
+  color: #006d75 !important;
 }
 
 .ant-menu-item:hover {
+  color: #006d75 !important;
+}
+
+/* 사이드바 메뉴 선택된 항목 스타일 */
+.custom-sidebar-menu .ant-menu-item-selected {
+  background-color: #e6fffb !important;
+  color: #006d75 !important;
+}
+
+.custom-sidebar-menu .ant-menu-item-selected .anticon {
+  color: #006d75 !important;
+}
+
+.custom-sidebar-menu .ant-menu-item:hover {
+  background-color: #e6fffb !important;
   color: #006d75 !important;
 }
 

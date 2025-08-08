@@ -111,23 +111,23 @@ export default function SocialLogin() {
   };
 
   const socialButtons = [
-    {
-      provider: 'google' as const,
-      icon: <GoogleOutlined />,
-      text: 'Google로 로그인',
-      color: '#4285F4',
-      description: 'Google 계정으로 간편하게 로그인'
-    },
-    {
-      provider: 'naver' as const,
-      icon: <MessageOutlined />,
-      text: 'Naver로 로그인',
-      color: '#03C75A',
-      description: 'Naver 계정으로 간편하게 로그인'
-    },
+          {
+        provider: 'google' as const,
+        icon: <img src="/images/icons/google.png" alt="Google" className="w-5 h-5" />,
+        text: 'Google로 로그인',
+        color: '#4285F4',
+        description: 'Google 계정으로 간편하게 로그인'
+      },
+          {
+        provider: 'naver' as const,
+        icon: <img src="/images/icons/naver.png" alt="Naver" className="w-4.5 h-4.5" />,
+        text: 'Naver로 로그인',
+        color: '#03C75A',
+        description: 'Naver 계정으로 간편하게 로그인'
+      },
     {
       provider: 'kakao' as const,
-      icon: <WechatOutlined />,
+      icon: <img src="/images/icons/kakao.png" alt="Kakao" className="w-5 h-5" />,
       text: 'Kakao로 로그인',
       color: '#FEE500',
       description: 'Kakao 계정으로 간편하게 로그인'
@@ -162,13 +162,13 @@ export default function SocialLogin() {
   ];
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(to bottom, #ffffff, #b5f5ec)' }}>
       <div className="bg-white rounded-lg shadow-lg p-8 w-full max-w-md">
         
         {/* Header */}
         <div className="text-center mb-8">
           <div 
-            className="flex justify-center items-center mb-4 cursor-pointer hover:opacity-80 transition-opacity"
+            className="flex justify-center items-center mb-4 cursor-pointer"
             onClick={handleLogoClick}
           >
             <img 
@@ -189,18 +189,27 @@ export default function SocialLogin() {
               key={button.provider}
               size="large"
               block
-              className="h-14 flex items-center justify-center gap-3 text-base font-medium"
+              className={`h-14 flex items-center border-gray-300 relative ${
+                isLoading === button.provider 
+                  ? 'bg-gray-100 text-gray-500' 
+                  : 'bg-white hover:bg-gray-50 text-gray-700'
+              }`}
               style={{
-                borderColor: button.color,
-                color: button.provider === 'kakao' ? '#000' : '#fff',
-                backgroundColor: button.color,
+                borderColor: '#d9d9d9',
               }}
               onClick={() => handleSocialLogin(button.provider)}
               loading={isLoading === button.provider}
-              disabled={isLoading !== null}
-              icon={isLoading === button.provider ? <LoadingOutlined /> : button.icon}
+              disabled={isLoading === button.provider}
             >
-              {button.text}
+              {/* Icon on the left */}
+              <div className="absolute left-4">
+                {isLoading === button.provider ? <LoadingOutlined /> : button.icon}
+              </div>
+              
+              {/* Text centered */}
+              <div className="flex-1 flex justify-center text-base font-medium">
+                {button.text}
+              </div>
             </Button>
           ))}
         </div>

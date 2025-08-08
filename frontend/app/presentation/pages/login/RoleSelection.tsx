@@ -7,7 +7,6 @@ import {
   Col, 
   Avatar,
   Space,
-  Steps,
   message
 } from 'antd';
 import { 
@@ -17,9 +16,9 @@ import {
   CheckCircleOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router';
+import { LoginSteps } from '../../components/atoms/LoginSteps';
 
 const { Title, Text } = Typography;
-const { Step } = Steps;
 
 export default function RoleSelection() {
   const navigate = useNavigate();
@@ -43,25 +42,12 @@ export default function RoleSelection() {
     navigate('/');
   };
 
-  const steps = [
-    {
-      title: '역할 선택',
-      description: '간호사 또는 보호자 선택',
-    },
-    {
-      title: '기관 코드 입력',
-      description: '소속 기관 코드 입력',
-    },
-    {
-      title: '추가 정보 입력',
-      description: '필수 정보 입력',
-    },
-  ];
+
 
   const roles = [
     {
       key: 'nurse',
-      title: '간호사',
+      title: '근로자',
       icon: <UserOutlined />,
       description: '환자 케어 계획 및 태스크 관리',
       features: [
@@ -88,13 +74,13 @@ export default function RoleSelection() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(to bottom, #ffffff, #b5f5ec)' }}>
       <div className="max-w-4xl w-full px-8">
         
         {/* Header */}
         <div className="text-center mb-8">
           <div 
-            className="flex justify-center items-center mb-4 cursor-pointer hover:opacity-80 transition-opacity"
+            className="flex justify-center items-center mb-4 cursor-pointer"
             onClick={handleLogoClick}
           >
             <img 
@@ -110,15 +96,10 @@ export default function RoleSelection() {
 
         {/* Steps */}
         <div className="mb-8">
-          <Steps current={0} size="small">
-            {steps.map((step, index) => (
-              <Step
-                key={index}
-                title={step.title}
-                description={step.description}
-              />
-            ))}
-          </Steps>
+          <LoginSteps
+            current={0}
+            size="small"
+          />
         </div>
 
         <Row gutter={[24, 24]} className="mb-12">

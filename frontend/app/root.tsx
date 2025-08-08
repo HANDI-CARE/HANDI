@@ -57,7 +57,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content="Handi - 환자 관리 서비스" />
         <Links />
-        <title>Handi - 환자 관리 서비스</title>
+        <title>Handi | 스마트 돌봄 솔루션</title>
       </head>
       <body>
         <QueryClientProvider client={queryClient}>

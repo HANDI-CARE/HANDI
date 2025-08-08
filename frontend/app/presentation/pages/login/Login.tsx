@@ -33,12 +33,12 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(to bottom, #ffffff, #b5f5ec)' }}>
       <div className="bg-white rounded-lg shadow-lg p-8 w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
           <div 
-            className="flex justify-center items-center mb-4 cursor-pointer hover:opacity-80 transition-opacity"
+            className="flex justify-center items-center mb-4 cursor-pointer"
             onClick={handleLogoClick}
           >
             <img 
