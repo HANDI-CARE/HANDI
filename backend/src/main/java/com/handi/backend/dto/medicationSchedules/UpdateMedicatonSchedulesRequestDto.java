@@ -6,7 +6,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.Map;
+
 @Schema(description = "투약 스케줄 수정 요청")
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -15,9 +18,25 @@ public class UpdateMedicatonSchedulesRequestDto {
     @Schema(description = "약물 이름", example = "고혈압 치료제")
     private String medicationName;
 
-    @Schema(description = "복용 설명", example = "식사 후 30분 내에 복용, 물과 함께 복용")
-    private String description;
-
-    @Schema(description = "약물 정보", example = "혈압 조절 및 심혈관질환 예방을 위한 약물")
-    private String medicationInfo;
+    @Schema(
+            description = "복용 설명",
+            example = "{\n" +
+                    "  \"drug_candidates\": [\n" +
+                    "    {\n" +
+                    "      \"image\": \"https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0\",\n" +
+                    "      \"dosage\": \"\",\n" +
+                    "      \"category\": \"소화성궤양용제\",\n" +
+                    "      \"extraInfo\": \"시메티딘\",\n" +
+                    "      \"appearance\": \"이약은연녹색의원형정제이다.\",\n" +
+                    "      \"dosageForm\": \"원형\",\n" +
+                    "      \"productName\": \"타가틴정\",\n" +
+                    "      \"thicknessMm\": \"4.7\",\n" +
+                    "      \"formCodeName\": \"나정\",\n" +
+                    "      \"manufacturer\": \"위더스제약(주)\",\n" +
+                    "      \"similarity_score\": 1\n" +
+                    "    }\n" +
+                    "  ]\n" +
+                    "}"
+    )
+    private Map<String, Object> description;
 }

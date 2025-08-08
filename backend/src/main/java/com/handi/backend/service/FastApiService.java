@@ -6,6 +6,7 @@ import com.handi.backend.dto.ai.document.response.DocumentMaskResponse;
 import com.handi.backend.dto.ai.drug.request.DrugSearchRequest;
 import com.handi.backend.dto.ai.drug.response.DrugDetectByImageResponse;
 import com.handi.backend.dto.ai.drug.response.DrugSearchByNameResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -19,22 +20,39 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class FastApiService {
     private final RestTemplate restTemplate = new RestTemplate();
 
-    private static final String FastApiUrl = "http://localhost:9090/api/v1";
+    private static final String FastApiUrl = "http://localhost:9990/api/v1";
 
     public DrugSearchByNameResponse searchByName(DrugSearchRequest request) {
         String endpoint = FastApiUrl + "/drug/search";
+        
+        log.info("FastAPI 요청 데이터 - query: '{}', limit: {}", request.getQuery(), request.getLimit());
 
-        ResponseEntity<DrugSearchByNameResponse> response = restTemplate.postForEntity(
-                endpoint,
-                request,
-                DrugSearchByNameResponse.class
-        );
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setAccept(List.of(MediaType.APPLICATION_JSON));
 
-        return response.getBody();
+        HttpEntity<DrugSearchRequest> requestEntity = new HttpEntity<>(request, headers);
+
+        try {
+            ResponseEntity<DrugSearchByNameResponse> response = restTemplate.postForEntity(
+                    endpoint,
+                    requestEntity,
+                    DrugSearchByNameResponse.class
+            );
+            log.info("FastAPI 응답 상태: {}", response.getStatusCode());
+            return response.getBody();
+        } catch (org.springframework.web.client.HttpClientErrorException e) {
+            log.error("FastAPI HTTP 에러 - 상태코드: {}, 응답: {}", e.getStatusCode(), e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            log.error("FastAPI 호출 실패: {}", e.getMessage());
+            throw e;
+        }
     }
 
     public DrugDetectByImageResponse detectDrugFromImage(MultipartFile file) throws Exception {

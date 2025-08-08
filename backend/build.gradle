@@ -93,6 +93,9 @@ dependencies {
 	// MultipartFile 변환용
 	implementation 'org.springframework:spring-test'
 
+	// Json 타입 저장용
+	implementation 'com.vladmihalcea:hibernate-types-60:2.21.1'
+
 }
 
 
