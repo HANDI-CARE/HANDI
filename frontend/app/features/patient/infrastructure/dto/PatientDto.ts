@@ -1,134 +1,141 @@
-import type { ObservationRecordLevel } from "../../domain/ObservationRecord"
+import type { ObservationRecordLevel } from "../../domain/ObservationRecord";
 
 // 복약 시간 분류 타입
-export type MedicationTimeCategory = 'BEFORE_BREAKFAST' | 'AFTER_BREAKFAST' | 'BEFORE_LUNCH' | 'AFTER_LUNCH' | 'BEFORE_DINNER' | 'AFTER_DINNER' | 'BEDTIME'
+export type MedicationTimeCategory =
+  | "BEFORE_BREAKFAST"
+  | "AFTER_BREAKFAST"
+  | "BEFORE_LUNCH"
+  | "AFTER_LUNCH"
+  | "BEFORE_DINNER"
+  | "AFTER_DINNER"
+  | "BEDTIME";
 
 // 복약 스케줄 DTO (API 응답)
 export interface MedicationScheduleDto {
-  id: number
-  seniorId: number
-  seniorName: string
-  medicationName: string
-  startDate: string
-  endDate: string
-  description: string
-  medicationInfo: string
+  id: number;
+  seniorId: number;
+  seniorName: string;
+  medicationName: string;
+  startDate: string;
+  endDate: string;
+  description: string;
+  medicationInfo: string;
   // 변경: 시간 분류와 정확한 시간을 함께 저장
-  medicationTimes: MedicationTimeCategory[] // ["BEFORE_BREAKFAST", "AFTER_DINNER"]
-  scheduledTimes: string[] // ["07:30", "19:30"] - 기관별 정확한 시간
+  medicationTimes: MedicationTimeCategory[]; // ["BEFORE_BREAKFAST", "AFTER_DINNER"]
+  scheduledTimes: string[]; // ["07:30", "19:30"] - 기관별 정확한 시간
   // 추가: 복약 완료 상태
-  isCompleted?: boolean
-  completedAt?: string
+  isCompleted?: boolean;
+  completedAt?: string;
 }
 
 // 오늘 복약 내역 API 응답 DTO (새로 추가)
 export interface TodayMedicationScheduleDto {
-  schedulesId: number
-  seniorId: number
-  seniorName: string
-  medicationName: string
-  medicationsId: number
-  medicationPhotoPath: string | null
-  medicatedAt: string | null
-  medicationTime: MedicationTimeCategory // "AFTER_BREAKFAST", "BEFORE_DINNER" 등
-  scheduledTime: string // "08:30", "18:00" 등 - 기관별 정확한 시간
-  medicationDate: string // "2025-08-06"
-  isCompleted?: boolean
-  completedAt?: string
+  schedulesId: number;
+  seniorId: number;
+  seniorName: string;
+  medicationName: string;
+  medicationsId: number;
+  medicationPhotoPath: string | null;
+  medicatedAt: string | null;
+  medicationTime: MedicationTimeCategory; // "AFTER_BREAKFAST", "BEFORE_DINNER" 등
+  scheduledTime: string; // "08:30", "18:00" 등 - 기관별 정확한 시간
+  medicationDate: string; // "2025-08-06"
+  isCompleted?: boolean;
+  completedAt?: string;
 }
 
 // API 응답용 Patient DTO
 export interface PatientResponseDto {
-  id: string
-  name: string
-  age: number
-  gender: 'male' | 'female'
-  phone_number: string
-  address: string
-  nurse_id: string
-  created_at: string
-  updated_at: string
-  emergency_contact?: string
-  medical_history?: string[]
-  allergies?: string[]
+  id: string;
+  name: string;
+  age: number;
+  gender: "male" | "female";
+  phone_number: string;
+  address: string;
+  nurse_id: string;
+  created_at: string;
+  updated_at: string;
+  emergency_contact?: string;
+  medical_history?: string[];
+  allergies?: string[];
 }
 
 // 대시보드용 환자 데이터 DTO
 export interface PatientDataDto {
-  id: string
-  name: string
-  age: number
-  diagnosis: string
-  last_visit: string
-  status: '위험' | '주의' | '양호'
-  note: string
-  medication_schedule?: MedicationScheduleDto[]
+  id: string;
+  name: string;
+  age: number;
+  diagnosis: string;
+  last_visit: string;
+  status: "위험" | "주의" | "양호";
+  note: string;
+  medication_schedule?: MedicationScheduleDto[];
 }
 
 // 대시보드용 병원 일정 DTO
 export interface HospitalScheduleDataDto {
-  id: string
-  patient_name: string
-  hospital: string
-  department: string
-  date_time: string
+  id: string;
+  patient_name: string;
+  hospital: string;
+  department: string;
+  date_time: string;
 }
 
 // 대시보드용 상담 일정 DTO
 export interface ConsultationScheduleDataDto {
-  id: string
-  patient_name: string
-  topic: string
-  guardian: string
-  date_time: string
+  id: string;
+  patient_name: string;
+  topic: string;
+  guardian: string;
+  date_time: string;
 }
 
 // 환자 생성 요청 DTO
 export interface CreatePatientRequestDto {
-  name: string
-  age: number
-  gender: 'male' | 'female'
-  phone_number: string
-  address: string
-  nurse_id: string
-  emergency_contact?: string
-  medical_history?: string[]
-  allergies?: string[]
+  name: string;
+  age: number;
+  gender: "male" | "female";
+  phone_number: string;
+  address: string;
+  nurse_id: string;
+  emergency_contact?: string;
+  medical_history?: string[];
+  allergies?: string[];
 }
 
 // 환자 업데이트 요청 DTO
 export interface UpdatePatientRequestDto {
-  name?: string
-  age?: number
-  phone_number?: string
-  address?: string
-  nurse_id?: string
-  emergency_contact?: string
-  medical_history?: string[]
-  allergies?: string[]
+  name?: string;
+  age?: number;
+  phone_number?: string;
+  address?: string;
+  nurse_id?: string;
+  emergency_contact?: string;
+  medical_history?: string[];
+  allergies?: string[];
 }
 
 // 건강 기록 DTO
 export interface HealthRecordResponseDto {
-  id: string
-  patient_id: string
-  blood_pressure_systolic: number
-  blood_pressure_diastolic: number
-  blood_sugar: number
-  temperature: number
-  recorded_at: string
-  notes?: string
-  recorded_by: string
+  id: string;
+  patient_id: string;
+  blood_pressure_systolic: number;
+  blood_pressure_diastolic: number;
+  blood_sugar: number;
+  temperature: number;
+  recorded_at: string;
+  notes?: string;
+  recorded_by: string;
 }
 
 // 건강 기록 생성 요청 DTO
 export interface CreateHealthRecordRequestDto {
-  patient_id: string
-  blood_pressure_systolic: number
-  blood_pressure_diastolic: number
-  blood_sugar: number
-  temperature: number
-  notes?: string
+  patient_id: string;
+  blood_pressure_systolic: number;
+  blood_pressure_diastolic: number;
+  blood_sugar: number;
+  temperature: number;
+  notes?: string;
 }
 
 /**
@@ -174,29 +181,29 @@ export interface AddObservationRecordRequestDto {
  *  관찰 일지 생성 응답 DTO
  */
 export interface AddObservationRecordResponseDto {
-  significantId: number
+  significantId: number;
   senior: {
-    id: number
-    name: string
-    gender: string
-    note: string
-    age: number
-  }
-  content: string
-  level: string
-  createdAt: string
+    id: number;
+    name: string;
+    gender: string;
+    note: string;
+    age: number;
+  };
+  content: string;
+  level: string;
+  createdAt: string;
   nurse: {
-    id: number
-    name: string
-    email: string
-    phoneNumber: string
-  }
+    id: number;
+    name: string;
+    email: string;
+    phoneNumber: string;
+  };
   guardian: {
-    id: number
-    name: string
-    email: string
-    phoneNumber: string
-  }
+    id: number;
+    name: string;
+    email: string;
+    phoneNumber: string;
+  };
 }
 
 /**
@@ -249,74 +256,72 @@ export interface DeleteObservationRecordResponseDto {
 
 // 상담 일정 DTO
 export interface ConsultationScheduleResponseDto {
-  id: string
-  nurse_id: string
-  date: string
-  time_slot: string
-  is_available: boolean
-  patient_id?: string
-  patient_name?: string
-  consultation_type?: string
-  notes?: string
-  created_at: string
-  updated_at: string
+  id: string;
+  nurse_id: string;
+  date: string;
+  time_slot: string;
+  is_available: boolean;
+  patient_id?: string;
+  patient_name?: string;
+  consultation_type?: string;
+  notes?: string;
+  created_at: string;
+  updated_at: string;
 }
 
 // 상담 일정 생성 요청 DTO
 export interface CreateConsultationScheduleRequestDto {
-  nurse_id: string
-  date: string
-  time_slot: string
-  is_available: boolean
-  patient_id?: string
-  consultation_type?: string
-  notes?: string
+  nurse_id: string;
+  date: string;
+  time_slot: string;
+  is_available: boolean;
+  patient_id?: string;
+  consultation_type?: string;
+  notes?: string;
 }
 
 // 페이지네이션 응답 DTO
 export interface PaginatedResponseDto<T> {
-  data: T[]
-  total: number
-  page: number
-  limit: number
-  total_pages: number
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
 }
 
 // 시니어(환자) DTO
 export interface SeniorDto {
-  id: number
-  name: string
-  gender: 'MALE' | 'FEMALE'
-  note: string
-  age: number
+  id: number;
+  name: string;
+  gender: "MALE" | "FEMALE";
+  note: string;
+  age: number;
 }
 
 // 간호사 DTO
 export interface NurseDto {
-  id: number
-  name: string
-  email: string
-  phoneNumber: string
+  id: number;
+  name: string;
+  email: string;
+  phoneNumber: string;
 }
 
 // 보호자 DTO
 export interface GuardianDto {
-  id: number
-  name: string
-  email: string
-  phoneNumber: string
+  id: number;
+  name: string;
+  email: string;
+  phoneNumber: string;
 }
 
 // 환자 리스트 DTO (Significant)
 export interface PatientListDto {
-  significantId: number
-  senior: SeniorDto
-  content: string
-  level: 'HIGH' | 'MEDIUM' | 'LOW'
-  createdAt: string
-  lastHospitalVisit: string
-  nurse: NurseDto
-  guardian: GuardianDto
+  significantId: number;
+  senior: SeniorDto;
+  content: string;
+  level: "HIGH" | "MEDIUM" | "LOW";
+  createdAt: string;
+  lastHospitalVisit: string;
+  nurse: NurseDto;
+  guardian: GuardianDto;
 }
-
- 

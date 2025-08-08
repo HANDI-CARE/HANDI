@@ -1,13 +1,8 @@
-import {
-  CalendarOutlined,
-  CheckOutlined,
-  FileTextOutlined,
-} from "@ant-design/icons";
+import { FileTextOutlined } from "@ant-design/icons";
 import { Card, Image, Typography } from "antd";
 import React, { useState } from "react";
 
-import { gray, green } from "@ant-design/colors";
-import type { ConsultationRecord } from "~/features/patient/domain/ConsultationRecord";
+import { gray } from "@ant-design/colors";
 import type { DocumentItem } from "~/features/patient/domain/DocumentItem";
 
 const { Text } = Typography;
@@ -77,16 +72,16 @@ const DocumentItemCard: React.FC<DocumentItemCardProps> = ({
             </Text>
           </div>
         </div>
-      {document.imageUrls.length > 0 && (
-        <Image
-          src={document.imageUrls[0]}
-          className="hidden"
-          preview={{
-            visible: isImageModalOpen,
-            onVisibleChange: setIsImageModalOpen,
-          }}
-        />
-      )}
+        {document.imageUrls.length > 0 && (
+          <Image
+            src={document.imageUrls[0]}
+            className="hidden"
+            preview={{
+              visible: isImageModalOpen,
+              onVisibleChange: setIsImageModalOpen,
+            }}
+          />
+        )}
       </Card>
     </>
   );

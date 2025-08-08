@@ -1,10 +1,16 @@
-import { Card } from '../atoms/Card'
-import { Spin } from 'antd'
-import RegisteredPatientItem from '../molecules/RegisteredPatientItem'
-import type { PatientList } from '../../../features/patient/domain/Patient'
-import { Link } from 'react-router';
+import { Spin } from "antd";
+import { Link } from "react-router";
+import type { PatientList } from "../../../features/patient/domain/Patient";
+import { Card } from "../atoms/Card";
+import RegisteredPatientItem from "../molecules/RegisteredPatientItem";
 
-export default function RegisteredPatientsCard({ patients, isLoading = false }: { patients: PatientList[], isLoading?: boolean }) {
+export default function RegisteredPatientsCard({
+  patients,
+  isLoading = false,
+}: {
+  patients: PatientList[];
+  isLoading?: boolean;
+}) {
   return (
     <Card
       title={<span className="text-xl font-semibold">등록된 환자</span>}
@@ -17,7 +23,7 @@ export default function RegisteredPatientsCard({ patients, isLoading = false }: 
         </Link>
       }
       className="h-full shadow-lg"
-      styles={{ body: { padding: '24px' } }}
+      styles={{ body: { padding: "24px" } }}
     >
       {isLoading ? (
         <div className="text-center py-8">
@@ -33,4 +39,4 @@ export default function RegisteredPatientsCard({ patients, isLoading = false }: 
       )}
     </Card>
   );
-} 
+}

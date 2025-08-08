@@ -1,5 +1,5 @@
-import { UserRole, type User } from '../../domain/User'
-import type { UserResponseDto } from '../../infrastructure/dto/UserDto'
+import { UserRole, type User } from "../../domain/User";
+import type { UserResponseDto } from "../../infrastructure/dto/UserDto";
 
 /**
  * UserMapper
@@ -19,8 +19,8 @@ export class UserMapper {
       updatedAt: new Date(dto.updated_at),
       profileImageUrl: dto.profile_image_url,
       phoneNumber: dto.phone_number,
-      department: dto.department
-    }
+      department: dto.department,
+    };
   }
 
   /**
@@ -36,21 +36,21 @@ export class UserMapper {
       updated_at: entity.updatedAt.toISOString(),
       profile_image_url: entity.profileImageUrl,
       phone_number: entity.phoneNumber,
-      department: entity.department
-    }
+      department: entity.department,
+    };
   }
 
   /**
    * UserResponseDto 배열을 User 배열로 변환
    */
   static toEntityList(dtos: UserResponseDto[]): User[] {
-    return dtos.map(this.toEntity)
+    return dtos.map(this.toEntity);
   }
 
   /**
    * User 배열을 UserResponseDto 배열로 변환
    */
   static toDtoList(entities: User[]): UserResponseDto[] {
-    return entities.map(this.toDto)
+    return entities.map(this.toDto);
   }
-} 
+}

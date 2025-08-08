@@ -1,24 +1,26 @@
-import { Card } from '../atoms/Card'
-import { Spin } from 'antd'
-import ConsultationScheduleItem from '../molecules/ConsultationScheduleItem'
-import GuardianConsultationScheduleItem from '../molecules/GuardianConsultationScheduleItem'
-import type { Consultation } from '../../../features/consultation/domain/Consultation'
-import { Link } from 'react-router'
+import { Spin } from "antd";
+import { Link } from "react-router";
+import type { Consultation } from "../../../features/consultation/domain/Consultation";
+import { Card } from "../atoms/Card";
+import ConsultationScheduleItem from "../molecules/ConsultationScheduleItem";
+import GuardianConsultationScheduleItem from "../molecules/GuardianConsultationScheduleItem";
 
 interface ConsultationScheduleCardProps {
-  schedules: Consultation[]
-  isLoading?: boolean
-  linkTo?: string
-  useGuardianItem?: boolean
+  schedules: Consultation[];
+  isLoading?: boolean;
+  linkTo?: string;
+  useGuardianItem?: boolean;
 }
 
-export default function ConsultationScheduleCard({ 
-  schedules, 
-  isLoading = false, 
-  linkTo = '/nurse/consultation-schedules',
-  useGuardianItem = false 
+export default function ConsultationScheduleCard({
+  schedules,
+  isLoading = false,
+  linkTo = "/nurse/consultation-schedules",
+  useGuardianItem = false,
 }: ConsultationScheduleCardProps) {
-  const ScheduleItem = useGuardianItem ? GuardianConsultationScheduleItem : ConsultationScheduleItem
+  const ScheduleItem = useGuardianItem
+    ? GuardianConsultationScheduleItem
+    : ConsultationScheduleItem;
 
   return (
     <Card
@@ -32,7 +34,7 @@ export default function ConsultationScheduleCard({
         </Link>
       }
       className="h-full shadow-lg"
-      styles={{ body: { padding: '24px' } }}
+      styles={{ body: { padding: "24px" } }}
     >
       {isLoading ? (
         <div className="text-center py-8">

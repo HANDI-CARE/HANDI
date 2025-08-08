@@ -92,7 +92,7 @@ export default function ObservationRecordDetail({
         email: "",
         phoneNumber: "",
       },
-    }
+    },
   );
 
   if (mode !== "new" && !initialRecord) {

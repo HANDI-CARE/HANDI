@@ -3,8 +3,8 @@ import { Button, Card, Typography } from "antd";
 import React from "react";
 
 import { gray, green } from "@ant-design/colors";
-import type { ConsultationRecord } from "~/features/patient/domain/ConsultationRecord";
 import { useNavigate } from "react-router";
+import type { ConsultationRecord } from "~/features/patient/domain/ConsultationRecord";
 
 const { Text } = Typography;
 
@@ -19,8 +19,8 @@ const ConsultationRecordCard: React.FC<ConsultationRecordCardProps> = ({
   onClick,
   ellipsis,
 }) => {
-  const navigate = useNavigate()
-  
+  const navigate = useNavigate();
+
   const getCardStyles = () => {
     switch (record.status) {
       case "COMPLETED":
@@ -67,7 +67,7 @@ const ConsultationRecordCard: React.FC<ConsultationRecordCardProps> = ({
   };
 
   const handleClickEnter = () => {
-    navigate(`/video-call/${record.id}`)
+    navigate(`/video-call/${record.id}`);
   };
 
   return (
@@ -94,7 +94,9 @@ const ConsultationRecordCard: React.FC<ConsultationRecordCardProps> = ({
             <Text strong>진료가 예정되어 있습니다.</Text>
           )}
           <Text type="secondary">{record.createdAt.toLocaleDateString()}</Text>
-          <Button className="mt-2"size="small" onClick={handleClickEnter}>통화방 입장하기</Button>
+          <Button className="mt-2" size="small" onClick={handleClickEnter}>
+            통화방 입장하기
+          </Button>
         </div>
       </div>
     </Card>

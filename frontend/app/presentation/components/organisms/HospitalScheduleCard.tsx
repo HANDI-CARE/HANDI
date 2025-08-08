@@ -1,24 +1,26 @@
-import { Card } from '../atoms/Card'
-import { Spin } from 'antd'
-import HospitalScheduleItem from '../molecules/HospitalScheduleItem'
-import GuardianHospitalScheduleItem from '../molecules/GuardianHospitalScheduleItem'
-import type { Hospital } from '../../../features/hospital/domain/Hospital'
-import { Link } from 'react-router'
+import { Spin } from "antd";
+import { Link } from "react-router";
+import type { Hospital } from "../../../features/hospital/domain/Hospital";
+import { Card } from "../atoms/Card";
+import GuardianHospitalScheduleItem from "../molecules/GuardianHospitalScheduleItem";
+import HospitalScheduleItem from "../molecules/HospitalScheduleItem";
 
 interface HospitalScheduleCardProps {
-  schedules: Hospital[]
-  isLoading?: boolean
-  linkTo?: string
-  useGuardianItem?: boolean
+  schedules: Hospital[];
+  isLoading?: boolean;
+  linkTo?: string;
+  useGuardianItem?: boolean;
 }
 
-export default function HospitalScheduleCard({ 
-  schedules, 
-  isLoading = false, 
-  linkTo = '/nurse/hospital-schedules',
-  useGuardianItem = false 
+export default function HospitalScheduleCard({
+  schedules,
+  isLoading = false,
+  linkTo = "/nurse/hospital-schedules",
+  useGuardianItem = false,
 }: HospitalScheduleCardProps) {
-  const ScheduleItem = useGuardianItem ? GuardianHospitalScheduleItem : HospitalScheduleItem
+  const ScheduleItem = useGuardianItem
+    ? GuardianHospitalScheduleItem
+    : HospitalScheduleItem;
 
   return (
     <Card
@@ -32,7 +34,7 @@ export default function HospitalScheduleCard({
         </Link>
       }
       className="h-full shadow-lg"
-      styles={{ body: { padding: '24px' } }}
+      styles={{ body: { padding: "24px" } }}
     >
       {isLoading ? (
         <div className="text-center py-8">

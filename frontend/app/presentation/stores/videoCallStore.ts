@@ -15,5 +15,6 @@ export const useVideoCallStore = create<VideoCallState>((set, get) => ({
   connectionState: null,
   setToken: (token: string) => set({ token }),
   removeToken: () => set({ token: null }),
-  setConnectionState: (connectionState: ConnectionState) => set({ connectionState }),
+  setConnectionState: (connectionState: ConnectionState) =>
+    set({ connectionState }),
 }));

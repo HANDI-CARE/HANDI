@@ -1,45 +1,49 @@
-import { Card, Spin } from 'antd'
-import type { Dayjs } from 'dayjs'
-import DetailItem from '../molecules/DetailItem'
+import { Card, Spin } from "antd";
+import type { Dayjs } from "dayjs";
+import DetailItem from "../molecules/DetailItem";
 
 interface GenericDetailListProps {
-  selectedDate: Dayjs
+  selectedDate: Dayjs;
   items: Array<{
-    id: number
-    patientName: string
-    title?: string
-    guardianName?: string
-    employeeName?: string
-    meetingTime?: string
-    appointmentTime?: string
-    dateTime?: string
-    [key: string]: any
-  }>
-  title: string
-  emptyMessage: string
-  emptyIcon: string
-  isLoading?: boolean
-  renderAdditionalInfo?: (item: any) => React.ReactNode
-  primaryButtonText?: string
-  secondaryButtonText?: string
+    id: number;
+    patientName: string;
+    title?: string;
+    guardianName?: string;
+    employeeName?: string;
+    meetingTime?: string;
+    appointmentTime?: string;
+    dateTime?: string;
+    [key: string]: any;
+  }>;
+  title: string;
+  emptyMessage: string;
+  emptyIcon: string;
+  isLoading?: boolean;
+  renderAdditionalInfo?: (item: any) => React.ReactNode;
+  primaryButtonText?: string;
+  secondaryButtonText?: string;
 }
 
-export default function GenericDetailList({ 
-  selectedDate, 
-  items, 
+export default function GenericDetailList({
+  selectedDate,
+  items,
   title,
   emptyMessage,
   emptyIcon,
   isLoading = false,
   renderAdditionalInfo,
   primaryButtonText = "상세보기",
-  secondaryButtonText = "수정"
+  secondaryButtonText = "수정",
 }: GenericDetailListProps) {
   return (
     <Card
-      title={<span className="text-lg font-semibold">{selectedDate.format('YYYY-MM-DD')} {title}</span>}
+      title={
+        <span className="text-lg font-semibold">
+          {selectedDate.format("YYYY-MM-DD")} {title}
+        </span>
+      }
       className="h-full shadow-lg"
-      styles={{ body: { padding: '16px' } }}
+      styles={{ body: { padding: "16px" } }}
     >
       {isLoading ? (
         <div className="text-center py-8">
@@ -65,5 +69,5 @@ export default function GenericDetailList({
         </div>
       )}
     </Card>
-  )
-} 
+  );
+}

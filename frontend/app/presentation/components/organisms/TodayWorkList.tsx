@@ -1,136 +1,189 @@
-import { Card, Timeline, Tag, Button, Divider, Spin } from 'antd'
-import { ClockCircleOutlined, MedicineBoxOutlined, UserOutlined } from '@ant-design/icons'
-import type { TaskType } from '../../../features/task/domain/Task'
-import type { Hospital } from '../../../features/hospital/domain/Hospital'
-import type { Consultation } from '../../../features/consultation/domain/Consultation'
-import type { PatientList, TodayMedicationSchedule } from '../../../features/patient/domain/Patient'
-import dayjs from 'dayjs'
-import { Link } from 'react-router'
+import { ClockCircleOutlined, MedicineBoxOutlined } from "@ant-design/icons";
+import { Button, Card, Divider, Spin, Timeline } from "antd";
+import dayjs from "dayjs";
+import { Link } from "react-router";
+import type { Consultation } from "../../../features/consultation/domain/Consultation";
+import type { Hospital } from "../../../features/hospital/domain/Hospital";
+import type {
+  PatientList,
+  TodayMedicationSchedule,
+} from "../../../features/patient/domain/Patient";
+import type { TaskType } from "../../../features/task/domain/Task";
 
 interface TodayWorkListCardProps {
-  tasks: TaskType[]
-  hospitalSchedules: Hospital[]
-  consultationSchedules: Consultation[]
-  patients: PatientList[]
-  medicationSchedules: TodayMedicationSchedule[]
-  isLoading?: boolean
+  tasks: TaskType[];
+  hospitalSchedules: Hospital[];
+  consultationSchedules: Consultation[];
+  patients: PatientList[];
+  medicationSchedules: TodayMedicationSchedule[];
+  isLoading?: boolean;
 }
 
 // 시간별 타임라인 생성 (00:00-24:00, 1시간 간격)
 const generateTimeSlots = () => {
-  const slots = []
+  const slots = [];
   for (let hour = 0; hour <= 24; hour++) {
-    slots.push(`${hour.toString().padStart(2, '0')}:00`)
+    slots.push(`${hour.toString().padStart(2, "0")}:00`);
   }
-  return slots
-}
+  return slots;
+};
 
 // 복약 시간 분류 정의 (기관별 시간은 동적으로 계산)
 const medicationTimeCategories = [
-  { category: 'BEFORE_BREAKFAST', icon: '🌅', color: 'orange', label: '아침 전', defaultTime: '07:00' },
-  { category: 'AFTER_BREAKFAST', icon: '☀️', color: 'yellow', label: '아침 후', defaultTime: '08:30' },
-  { category: 'BEFORE_LUNCH', icon: '🌤️', color: 'blue', label: '점심 전', defaultTime: '12:00' },
-  { category: 'AFTER_LUNCH', icon: '🌞', color: 'green', label: '점심 후', defaultTime: '13:30' },
-  { category: 'BEFORE_DINNER', icon: '🌆', color: 'purple', label: '저녁 전', defaultTime: '18:00' },
-  { category: 'AFTER_DINNER', icon: '🌙', color: 'cyan', label: '저녁 후', defaultTime: '19:30' },
-  { category: 'BEDTIME', icon: '🌃', color: 'magenta', label: '취침 전', defaultTime: '21:00' }
-]
+  {
+    category: "BEFORE_BREAKFAST",
+    icon: "🌅",
+    color: "orange",
+    label: "아침 전",
+    defaultTime: "07:00",
+  },
+  {
+    category: "AFTER_BREAKFAST",
+    icon: "☀️",
+    color: "yellow",
+    label: "아침 후",
+    defaultTime: "08:30",
+  },
+  {
+    category: "BEFORE_LUNCH",
+    icon: "🌤️",
+    color: "blue",
+    label: "점심 전",
+    defaultTime: "12:00",
+  },
+  {
+    category: "AFTER_LUNCH",
+    icon: "🌞",
+    color: "green",
+    label: "점심 후",
+    defaultTime: "13:30",
+  },
+  {
+    category: "BEFORE_DINNER",
+    icon: "🌆",
+    color: "purple",
+    label: "저녁 전",
+    defaultTime: "18:00",
+  },
+  {
+    category: "AFTER_DINNER",
+    icon: "🌙",
+    color: "cyan",
+    label: "저녁 후",
+    defaultTime: "19:30",
+  },
+  {
+    category: "BEDTIME",
+    icon: "🌃",
+    color: "magenta",
+    label: "취침 전",
+    defaultTime: "21:00",
+  },
+];
 
 interface ScheduleItem {
-  type: 'hospital' | 'consultation'
-  title: string
-  patient: string
-  time: string
-  doctor?: string
-  guardian?: string
+  type: "hospital" | "consultation";
+  title: string;
+  patient: string;
+  time: string;
+  doctor?: string;
+  guardian?: string;
 }
 
-export default function TodayWorkListCard({ 
-  tasks, 
-  hospitalSchedules, 
-  consultationSchedules, 
-  patients, 
+export default function TodayWorkListCard({
+  tasks,
+  hospitalSchedules,
+  consultationSchedules,
+  patients,
   medicationSchedules,
-  isLoading = false 
+  isLoading = false,
 }: TodayWorkListCardProps) {
-  const timeSlots = generateTimeSlots()
-  const today = dayjs()
+  const timeSlots = generateTimeSlots();
+  const today = dayjs();
 
   // 오늘 일정 필터링
-  const todayHospitalSchedules = hospitalSchedules.filter(schedule => 
-    dayjs(schedule.appointmentTime).format('YYYY-MM-DD') === today.format('YYYY-MM-DD')
-  )
-  
-  const todayConsultationSchedules = consultationSchedules.filter(schedule => 
-    dayjs(schedule.meetingTime).format('YYYY-MM-DD') === today.format('YYYY-MM-DD')
-  )
+  const todayHospitalSchedules = hospitalSchedules.filter(
+    (schedule) =>
+      dayjs(schedule.appointmentTime).format("YYYY-MM-DD") ===
+      today.format("YYYY-MM-DD"),
+  );
+
+  const todayConsultationSchedules = consultationSchedules.filter(
+    (schedule) =>
+      dayjs(schedule.meetingTime).format("YYYY-MM-DD") ===
+      today.format("YYYY-MM-DD"),
+  );
 
   // 시간별 일정 매핑
   const getSchedulesForTime = (timeSlot: string): ScheduleItem[] => {
-    const hour = parseInt(timeSlot.split(':')[0])
-    const schedules: ScheduleItem[] = []
-    
+    const hour = parseInt(timeSlot.split(":")[0]);
+    const schedules: ScheduleItem[] = [];
+
     // 병원 일정
-    todayHospitalSchedules.forEach(schedule => {
-      const scheduleHour = dayjs(schedule.appointmentTime).hour()
+    todayHospitalSchedules.forEach((schedule) => {
+      const scheduleHour = dayjs(schedule.appointmentTime).hour();
       if (scheduleHour === hour) {
         schedules.push({
-          type: 'hospital',
+          type: "hospital",
           title: `${schedule.hospitalName} - ${schedule.department}`,
           patient: schedule.patientName,
-          time: dayjs(schedule.appointmentTime).format('HH:mm'),
-          doctor: schedule.doctorName
-        })
+          time: dayjs(schedule.appointmentTime).format("HH:mm"),
+          doctor: schedule.doctorName,
+        });
       }
-    })
-    
+    });
+
     // 상담 일정
-    todayConsultationSchedules.forEach(schedule => {
-      const scheduleHour = dayjs(schedule.meetingTime).hour()
+    todayConsultationSchedules.forEach((schedule) => {
+      const scheduleHour = dayjs(schedule.meetingTime).hour();
       if (scheduleHour === hour) {
         schedules.push({
-          type: 'consultation',
+          type: "consultation",
           title: schedule.title,
           patient: schedule.patientName,
-          time: dayjs(schedule.meetingTime).format('HH:mm'),
-          guardian: schedule.guardianName
-        })
+          time: dayjs(schedule.meetingTime).format("HH:mm"),
+          guardian: schedule.guardianName,
+        });
       }
-    })
-    
-    return schedules
-  }
+    });
+
+    return schedules;
+  };
 
   // 특정 시간 분류에 복약이 필요한 스케줄들 가져오기
   const getSchedulesForMedicationCategory = (category: string) => {
-    return medicationSchedules.filter(schedule => 
-      schedule.medicationTime === category
-    )
-  }
+    return medicationSchedules.filter(
+      (schedule) => schedule.medicationTime === category,
+    );
+  };
 
   // 기관별 시간 설정을 가져오는 함수 (API에서 받은 scheduledTime 사용)
   const getOrganizationTimeForCategory = (category: string) => {
     // 해당 카테고리의 첫 번째 스케줄에서 scheduledTime 가져오기
-    const scheduleForCategory = medicationSchedules.find(schedule => 
-      schedule.medicationTime === category
-    )
-    return scheduleForCategory?.scheduledTime || '00:00'
-  }
+    const scheduleForCategory = medicationSchedules.find(
+      (schedule) => schedule.medicationTime === category,
+    );
+    return scheduleForCategory?.scheduledTime || "00:00";
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case '위험': return 'red'
-      case '주의': return 'orange'
-      case '양호': return 'green'
-      default: return 'blue'
+      case "위험":
+        return "red";
+      case "주의":
+        return "orange";
+      case "양호":
+        return "green";
+      default:
+        return "blue";
     }
-  }
+  };
 
   return (
     <Card
       title={<span className="text-xl font-semibold">오늘 할 일</span>}
       className="h-full shadow-lg"
-      styles={{ body: { padding: '24px' } }}
+      styles={{ body: { padding: "24px" } }}
     >
       {isLoading ? (
         <div className="text-center py-8">
@@ -145,55 +198,72 @@ export default function TodayWorkListCard({
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <ClockCircleOutlined className="text-blue-600" />
-                <h3 className="text-lg font-semibold text-gray-800">시간별 일정</h3>
+                <h3 className="text-lg font-semibold text-gray-800">
+                  시간별 일정
+                </h3>
               </div>
-              
+
               <div className="max-h-[500px] overflow-y-auto">
-                  <Timeline
-                   mode="left"
-                   items={timeSlots
-                     .map(timeSlot => {
-                       const schedules = getSchedulesForTime(timeSlot)
-                       return { timeSlot, schedules }
-                     })
-                     .filter(({ schedules }) => schedules.length > 0) // 일정이 있는 시간대만 필터링
-                     .map(({ timeSlot, schedules }: { timeSlot: string, schedules: ScheduleItem[] }) => ({
-                       color: 'blue',
-                       children: (
-                         <div className="mb-4">
-                           <div className="flex items-center justify-between mb-3">
-                             <span className="font-semibold text-gray-700 text-base">{timeSlot}</span>
-                           </div>
-                           
+                <Timeline
+                  mode="left"
+                  items={timeSlots
+                    .map((timeSlot) => {
+                      const schedules = getSchedulesForTime(timeSlot);
+                      return { timeSlot, schedules };
+                    })
+                    .filter(({ schedules }) => schedules.length > 0) // 일정이 있는 시간대만 필터링
+                    .map(
+                      ({
+                        timeSlot,
+                        schedules,
+                      }: {
+                        timeSlot: string;
+                        schedules: ScheduleItem[];
+                      }) => ({
+                        color: "blue",
+                        children: (
+                          <div className="mb-4">
+                            <div className="flex items-center justify-between mb-3">
+                              <span className="font-semibold text-gray-700 text-base">
+                                {timeSlot}
+                              </span>
+                            </div>
+
                             <div className="space-y-3">
                               {schedules.map((schedule, index: number) => (
                                 <div
                                   key={index}
                                   className={`relative overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm hover:shadow-lg transition-all duration-200 ${
-                                    schedule.type === 'hospital' 
-                                      ? 'hover:border-blue-200' 
-                                      : 'hover:border-green-200'
+                                    schedule.type === "hospital"
+                                      ? "hover:border-blue-200"
+                                      : "hover:border-green-200"
                                   }`}
                                 >
                                   {/* 그라데이션 배경 */}
-                                  <div className={`absolute inset-0 bg-gradient-to-r ${
-                                    schedule.type === 'hospital' 
-                                      ? 'from-blue-50 to-blue-100/30' 
-                                      : 'from-green-50 to-green-100/30'
-                                  } opacity-50`} />
-                                  
+                                  <div
+                                    className={`absolute inset-0 bg-gradient-to-r ${
+                                      schedule.type === "hospital"
+                                        ? "from-blue-50 to-blue-100/30"
+                                        : "from-green-50 to-green-100/30"
+                                    } opacity-50`}
+                                  />
+
                                   <div className="relative p-4">
                                     <div className="flex items-start justify-between">
                                       <div className="flex-1">
                                         {/* 상단: 아이콘, 제목, 시간 */}
                                         <div className="flex items-center gap-3 mb-3">
-                                          <div className={`flex items-center justify-center w-8 h-8 rounded-full ${
-                                            schedule.type === 'hospital' 
-                                              ? 'bg-blue-100 text-blue-600' 
-                                              : 'bg-green-100 text-green-600'
-                                          }`}>
+                                          <div
+                                            className={`flex items-center justify-center w-8 h-8 rounded-full ${
+                                              schedule.type === "hospital"
+                                                ? "bg-blue-100 text-blue-600"
+                                                : "bg-green-100 text-green-600"
+                                            }`}
+                                          >
                                             <span className="text-sm">
-                                              {schedule.type === 'hospital' ? '🏥' : '📅'}
+                                              {schedule.type === "hospital"
+                                                ? "🏥"
+                                                : "📅"}
                                             </span>
                                           </div>
                                           <div className="flex-1">
@@ -207,7 +277,7 @@ export default function TodayWorkListCard({
                                             </div>
                                           </div>
                                         </div>
-                                        
+
                                         {/* 하단: 환자 정보 */}
                                         <div className="flex items-center gap-3">
                                           <div className="flex items-center gap-2">
@@ -218,7 +288,9 @@ export default function TodayWorkListCard({
                                           </div>
                                           {schedule.doctor && (
                                             <div className="flex items-center gap-1">
-                                              <span className="text-xs text-gray-500">담당의</span>
+                                              <span className="text-xs text-gray-500">
+                                                담당의
+                                              </span>
                                               <span className="text-xs font-medium text-gray-700">
                                                 {schedule.doctor}
                                               </span>
@@ -226,7 +298,9 @@ export default function TodayWorkListCard({
                                           )}
                                           {schedule.guardian && (
                                             <div className="flex items-center gap-1">
-                                              <span className="text-xs text-gray-500">보호자</span>
+                                              <span className="text-xs text-gray-500">
+                                                보호자
+                                              </span>
                                               <span className="text-xs font-medium text-gray-700">
                                                 {schedule.guardian}
                                               </span>
@@ -234,19 +308,25 @@ export default function TodayWorkListCard({
                                           )}
                                         </div>
                                       </div>
-                                      
+
                                       {/* 버튼 */}
                                       <div className="ml-4">
-                                        <Button 
-                                          size="small" 
-                                          type="primary" 
+                                        <Button
+                                          size="small"
+                                          type="primary"
                                           className={`${
-                                            schedule.type === 'hospital' 
-                                              ? 'bg-blue-600 hover:bg-blue-700' 
-                                              : 'bg-green-600 hover:bg-green-700'
+                                            schedule.type === "hospital"
+                                              ? "bg-blue-600 hover:bg-blue-700"
+                                              : "bg-green-600 hover:bg-green-700"
                                           } border-0 shadow-sm`}
                                         >
-                                          <Link to={schedule.type === 'hospital' ? `/nurse/hospital-schedules` : `/nurse/consultation-schedules`}>
+                                          <Link
+                                            to={
+                                              schedule.type === "hospital"
+                                                ? `/nurse/hospital-schedules`
+                                                : `/nurse/consultation-schedules`
+                                            }
+                                          >
                                             일정보기
                                           </Link>
                                         </Button>
@@ -256,41 +336,57 @@ export default function TodayWorkListCard({
                                 </div>
                               ))}
                             </div>
-                         </div>
-                       )
-                     }))}
-                 />
+                          </div>
+                        ),
+                      }),
+                    )}
+                />
               </div>
             </div>
 
-                         {/* 복약 관리 섹션 */}
-             <div>
-               <div className="flex items-center gap-2 mb-4">
-                 <MedicineBoxOutlined className="text-green-600" />
-                 <h3 className="text-lg font-semibold text-gray-800">복약 관리</h3>
-               </div>
-               
-               <div className="max-h-[500px] overflow-y-auto">
-                 <Timeline
-                   mode="left"
-                   items={medicationTimeCategories.map((category, index: number) => {
-                     const schedulesForCategory = getSchedulesForMedicationCategory(category.category)
-                     
-                     return {
-                       color: schedulesForCategory.length > 0 ? category.color as any : 'gray',
-                       children: (
-                         <div className="mb-4">
-                                                       <div className="flex items-center justify-between mb-3">
+            {/* 복약 관리 섹션 */}
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <MedicineBoxOutlined className="text-green-600" />
+                <h3 className="text-lg font-semibold text-gray-800">
+                  복약 관리
+                </h3>
+              </div>
+
+              <div className="max-h-[500px] overflow-y-auto">
+                <Timeline
+                  mode="left"
+                  items={medicationTimeCategories.map(
+                    (category, index: number) => {
+                      const schedulesForCategory =
+                        getSchedulesForMedicationCategory(category.category);
+
+                      return {
+                        color:
+                          schedulesForCategory.length > 0
+                            ? (category.color as any)
+                            : "gray",
+                        children: (
+                          <div className="mb-4">
+                            <div className="flex items-center justify-between mb-3">
                               <div className="flex items-center gap-3">
-                                <span className="text-2xl">{category.icon}</span>
+                                <span className="text-2xl">
+                                  {category.icon}
+                                </span>
                                 <div>
-                                  <span className="font-semibold text-gray-700 text-base">{category.label}</span>
-                                  <div className="text-xs text-gray-500">{getOrganizationTimeForCategory(category.category)}</div>
+                                  <span className="font-semibold text-gray-700 text-base">
+                                    {category.label}
+                                  </span>
+                                  <div className="text-xs text-gray-500">
+                                    {getOrganizationTimeForCategory(
+                                      category.category,
+                                    )}
+                                  </div>
                                 </div>
                               </div>
                             </div>
-                           
-                                                       {schedulesForCategory.length > 0 ? (
+
+                            {schedulesForCategory.length > 0 ? (
                               <div className="space-y-3">
                                 {schedulesForCategory.map((schedule) => (
                                   <div
@@ -299,7 +395,7 @@ export default function TodayWorkListCard({
                                   >
                                     {/* 그라데이션 배경 */}
                                     <div className="absolute inset-0 bg-gradient-to-r from-green-50 to-green-100/30 opacity-50" />
-                                    
+
                                     <div className="relative p-4">
                                       <div className="flex items-start justify-between">
                                         <div className="flex-1">
@@ -309,31 +405,37 @@ export default function TodayWorkListCard({
                                               {schedule.seniorName}
                                             </span>
                                           </div>
-                                          
+
                                           {/* 하단: 복용 상태 */}
                                           <div className="flex items-center gap-3">
                                             <div className="flex items-center gap-2">
                                               <div className="w-2 h-2 bg-gray-400 rounded-full" />
                                               <span className="text-xs text-gray-500">
-                                                {schedule.medicatedAt ? '복용 완료' : '복용 대기'}
+                                                {schedule.medicatedAt
+                                                  ? "복용 완료"
+                                                  : "복용 대기"}
                                               </span>
                                             </div>
                                             {schedule.medicatedAt && (
                                               <div className="flex items-center gap-1">
-                                                <span className="text-xs text-gray-500">복용시간</span>
+                                                <span className="text-xs text-gray-500">
+                                                  복용시간
+                                                </span>
                                                 <span className="text-xs font-medium text-gray-700">
-                                                  {dayjs(schedule.medicatedAt).format('HH:mm')}
+                                                  {dayjs(
+                                                    schedule.medicatedAt,
+                                                  ).format("HH:mm")}
                                                 </span>
                                               </div>
                                             )}
                                           </div>
                                         </div>
-                                        
+
                                         {/* 버튼 */}
                                         <div className="ml-4">
-                                          <Button 
-                                            size="small" 
-                                            type="primary" 
+                                          <Button
+                                            size="small"
+                                            type="primary"
                                             className="bg-green-600 hover:bg-green-700 border-0 shadow-sm"
                                           >
                                             복용등록
@@ -344,26 +446,27 @@ export default function TodayWorkListCard({
                                   </div>
                                 ))}
                               </div>
-                           ) : (
-                             <div className="text-gray-400 text-sm italic text-center py-4 bg-gray-50 rounded-lg">
-                               복약이 필요한 환자가 없습니다
-                             </div>
-                           )}
-                           
-                           {/* 마지막 카테고리가 아니면 divider 추가 */}
-                           {index < medicationTimeCategories.length - 1 && (
-                             <Divider className="my-6" />
-                           )}
-                         </div>
-                       )
-                     }
-                   })}
-                 />
-               </div>
-             </div>
+                            ) : (
+                              <div className="text-gray-400 text-sm italic text-center py-4 bg-gray-50 rounded-lg">
+                                복약이 필요한 환자가 없습니다
+                              </div>
+                            )}
+
+                            {/* 마지막 카테고리가 아니면 divider 추가 */}
+                            {index < medicationTimeCategories.length - 1 && (
+                              <Divider className="my-6" />
+                            )}
+                          </div>
+                        ),
+                      };
+                    },
+                  )}
+                />
+              </div>
+            </div>
           </div>
         </div>
       )}
     </Card>
-  )
+  );
 }

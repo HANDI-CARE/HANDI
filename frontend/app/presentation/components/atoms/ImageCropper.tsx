@@ -100,7 +100,7 @@ const ImageCropper = forwardRef<ImageCropperRef, ImageCropperProps>(
           cropInPixels.x,
           cropInPixels.y,
           cropInPixels.width,
-          cropInPixels.height
+          cropInPixels.height,
         );
         ctx.strokeStyle = "white";
         ctx.setLineDash([5, 5]);
@@ -108,7 +108,7 @@ const ImageCropper = forwardRef<ImageCropperRef, ImageCropperProps>(
           cropInPixels.x,
           cropInPixels.y,
           cropInPixels.width,
-          cropInPixels.height
+          cropInPixels.height,
         );
         ctx.setLineDash([]);
       }
@@ -177,7 +177,7 @@ const ImageCropper = forwardRef<ImageCropperRef, ImageCropperProps>(
           0,
           0,
           canvas.width,
-          canvas.height
+          canvas.height,
         );
 
         return canvas.toDataURL("image/png");
@@ -206,7 +206,7 @@ const ImageCropper = forwardRef<ImageCropperRef, ImageCropperProps>(
         />
       </div>
     );
-  }
+  },
 );
 
 ImageCropper.displayName = "ImageCropper";

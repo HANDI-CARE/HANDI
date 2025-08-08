@@ -4,7 +4,11 @@ interface SubHeaderProps {
   title?: string;
 }
 
-export default function SubHeader({ userName, date, title = "간호사 대시보드" }: SubHeaderProps) {
+export default function SubHeader({
+  userName,
+  date,
+  title = "간호사 대시보드",
+}: SubHeaderProps) {
   return (
     <div className="flex justify-between items-center">
       <div>
@@ -17,4 +21,3 @@ export default function SubHeader({ userName, date, title = "간호사 대시보
     </div>
   );
 }
-  
