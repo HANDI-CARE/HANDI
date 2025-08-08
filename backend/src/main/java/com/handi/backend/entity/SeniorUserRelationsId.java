@@ -1,6 +1,6 @@
 package com.handi.backend.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Embeddable;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -9,8 +9,6 @@ import lombok.Setter;
 import java.io.Serializable;
 import java.util.Objects;
 
-// 시니어-사용자 관계 테이블에 쓰일 복합 키
-// 복합 키 클래스
 @Embeddable
 @Getter
 @Setter
