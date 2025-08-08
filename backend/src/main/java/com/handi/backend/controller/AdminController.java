@@ -6,7 +6,6 @@ import com.handi.backend.dto.admin.CodeSendResponseDto;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.user.*;
-import com.handi.backend.entity.Users;
 import com.handi.backend.enums.SortDirection;
 import com.handi.backend.service.AdminService;
 import com.handi.backend.service.VerificationService;
@@ -24,7 +23,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -49,14 +47,18 @@ public class AdminController {
             @ApiResponse(responseCode = "404", description = "기관을 찾을 수 없음")
     })
     public ResponseEntity<CommonResponseDto<CodeSendResponseDto>> sendCode(
-            @AuthenticationPrincipal Users user,
-            @Parameter(description = "기관 코드 요청 정보") @Valid @RequestBody CodeSendRequestDto requestDto
+            @Parameter(description = "기관 코드 요청 정보")
+            @Valid
+            @RequestBody
+            CodeSendRequestDto requestDto
     ) {
-        log.info("기관 코드 요청: organizationId={}, phoneNumber={}", requestDto.getOrganizationId(), requestDto.getPhoneNumber());
+        log.info("기관 코드 요청: organizationId={}, phoneNumber={}, role={}", requestDto.getOrganizationId(), requestDto.getPhoneNumber(), requestDto.getRole());
 
         CodeSendResponseDto dto = verificationService.sendOrgCode(
                 requestDto.getOrganizationId(),
-                requestDto.getPhoneNumber());
+                requestDto.getPhoneNumber(),
+                requestDto.getRole()
+        );
 
         return ResponseEntity.ok().body(CommonResponseDto.success("기관 코드가 성공적으로 전송되었습니다.", dto));
     }
@@ -145,54 +147,6 @@ public class AdminController {
         return ResponseEntity.ok().body(CommonResponseDto.success("사용자가 성공적으로 삭제되었습니다", id));
     }
 
-    @PutMapping("/users/{id}/approve")
-    @Operation(summary = "사용자 승인 (관리자)", description = "관리자가 기관 소속 사용자를 승인합니다.")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "승인 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "사용자를 찾을 수 없음")})
-    public ResponseEntity<CommonResponseDto<UserResponseDto>> approveUser(
-            @Parameter(description = "ID", example = "1")
-            @PathVariable
-            @Min(value = 1, message = "ID는 1 이상이어야 합니다")
-            Integer id) {
-        log.info("관리자 사용자 승인 요청: id={}", id);
-        UserResponseDto user = adminService.approveUser(id);
-        return ResponseEntity.ok().body(CommonResponseDto.success("사용자가 승인되었습니다", user));
-    }
-
-    @PutMapping("/users/{id}/reject")
-    @Operation(summary = "사용자 승인 거부 (관리자)", description = "관리자가 기관 소속 사용자 승인을 거부합니다.")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "거부 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "사용자를 찾을 수 없음")})
-    public ResponseEntity<CommonResponseDto<UserResponseDto>> rejectUser(
-            @Parameter(description = "ID", example = "1")
-            @PathVariable
-            @Min(value = 1, message = "ID는 1 이상이어야 합니다")
-            Integer id) {
-        log.info("관리자 사용자 승인 거부 요청: id={}", id);
-        UserResponseDto user = adminService.rejectUser(id);
-        return ResponseEntity.ok().body(CommonResponseDto.success("사용자 승인이 거부되었습니다", user));
-    }
-
-    @GetMapping("/users/pending-approval")
-    @Operation(summary = "승인 대기 사용자 목록 (관리자)", description = "관리자가 승인 대기 중인 사용자 목록을 조회합니다.")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음")})
-    public ResponseEntity<PageResponseDto<UserResponseDto>> getPendingApprovalUsers(
-            Pageable pageable,
-            @Parameter(description = "검색 키워드 (사용자명 또는 이메일에 포함된 문자열 검색)", example = "김철수")
-            @RequestParam(required = false)
-            String keyword,
-            @Parameter(description = "정렬 기준 필드 (name: 사용자명, email: 이메일, createdAt: 생성일시)", example = "createdAt")
-            @RequestParam(defaultValue = "createdAt")
-            String sortBy,
-            @Parameter(description = "정렬 방향", example = "desc")
-            @RequestParam(defaultValue = "desc")
-            SortDirection sortDirection
-    ) {
-        log.info("관리자 승인 대기 사용자 목록 조회 요청: pageable={}, keyword={}, sortBy={}, sortDirection={}",
-                pageable, keyword, sortBy, sortDirection);
-
-        Page<UserResponseDto> pendingUsers = adminService.getPendingApprovalUsers(keyword, PageableUtils.addSort(pageable, sortBy, sortDirection));
-
-        return ResponseEntity.ok().body(PageResponseDto.success("승인 대기 사용자 목록이 성공적으로 조회되었습니다", pendingUsers));
-    }
 
     @GetMapping("/users/by-organization/{organizationId}")
     @Operation(summary = "기관별 사용자 목록 조회 (관리자)", description = "관리자가 특정 기관의 사용자 목록을 조회합니다.")

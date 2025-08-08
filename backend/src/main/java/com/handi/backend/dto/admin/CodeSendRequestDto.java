@@ -1,5 +1,6 @@
 package com.handi.backend.dto.admin;
 
+import com.handi.backend.enums.Role;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -19,4 +20,8 @@ public class CodeSendRequestDto {
     @Pattern(regexp = "^01[0-9][0-9]{4}[0-9]{4}$", message = "휴대폰 번호 형식이 올바르지 않습니다 (01012345678)")
     @Schema(description = "휴대폰 번호", example = "01012345678")
     private String phoneNumber;
+
+    @NotBlank(message = "사용자의 역할은 필수입니다")
+    @Schema(description = "역할", example = "EMPLOYEE")
+    private Role role;
 }

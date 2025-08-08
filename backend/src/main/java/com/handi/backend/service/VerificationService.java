@@ -4,6 +4,7 @@ import com.handi.backend.dto.admin.CodeSendRequestDto;
 import com.handi.backend.dto.admin.CodeSendResponseDto;
 import com.handi.backend.dto.user.CodeRequestResponseDto;
 import com.handi.backend.dto.user.CodeVerifyResponseDto;
+import com.handi.backend.enums.Role;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.OrganizationsRepository;
 import lombok.RequiredArgsConstructor;
@@ -92,7 +93,7 @@ public class VerificationService {
      * @param organizationId 소속기관 ID
      * @return CodeRequestResponseDto
      */
-    public CodeSendResponseDto sendOrgCode(int organizationId, String koreanPhoneNumber) {
+    public CodeSendResponseDto sendOrgCode(int organizationId, String koreanPhoneNumber, Role role) {
         // 국제 휴대폰 양식으로 변환 후 사용
         String phoneNumber = normalizeKoreanPhoneNumber(koreanPhoneNumber);
 
@@ -109,7 +110,7 @@ public class VerificationService {
         LocalDateTime expiresAt = LocalDateTime.now().plus(ttl);
 
         // redis에 저장
-        redisService.storeOrgCode(code,phoneNumber, organizationId);
+        redisService.storeOrgCode(code, phoneNumber, organizationId);
 
         try {
             String message = String.format("한디 기관 가입 코드: [%s]\n타인에게 절대 알리지 마세요.", code);
@@ -131,7 +132,7 @@ public class VerificationService {
 
 
     /**
-     * 6자리의 숫자 코드를 생성함
+     * 6자리의 랜덤 숫자 코드를 생성함
      *
      * @return 코드 생성 ex) 789012
      */
