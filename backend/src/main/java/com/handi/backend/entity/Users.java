@@ -40,6 +40,7 @@ public class Users implements UserDetails {
 
     // 소속기관
     @Schema(description = "소속기관", example = "1")
+    @Column(name = "organization_id")
     private Integer organizationId;
 
     // 소속 기관 인가 여부
