@@ -25,8 +25,27 @@ public class CreateMedicationSchedulesRequestDto {
 
     @Schema(description = "종료 날짜 (yyyy-MM-dd)", example = "2025-08-17")
     private String endDate;
-    
-    @Schema(description = "복용 설명", example = "아침 식사 전 1알, 저녁 식사 전 1알 복용")
+
+    @Schema(
+            description = "복용 설명",
+            example = "{\n" +
+                    "  \"drug_candidates\": [\n" +
+                    "    {\n" +
+                    "      \"image\": \"https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0\",\n" +
+                    "      \"dosage\": \"\",\n" +
+                    "      \"category\": \"소화성궤양용제\",\n" +
+                    "      \"extraInfo\": \"시메티딘\",\n" +
+                    "      \"appearance\": \"이약은연녹색의원형정제이다.\",\n" +
+                    "      \"dosageForm\": \"원형\",\n" +
+                    "      \"productName\": \"타가틴정\",\n" +
+                    "      \"thicknessMm\": \"4.7\",\n" +
+                    "      \"formCodeName\": \"나정\",\n" +
+                    "      \"manufacturer\": \"위더스제약(주)\",\n" +
+                    "      \"similarity_score\": 1\n" +
+                    "    }\n" +
+                    "  ]\n" +
+                    "}"
+    )
     private Map<String, Object> description;
 
     @Schema(description = "복용 시간 배열", example = "[\"BEFORE_LUNCH\"]")
