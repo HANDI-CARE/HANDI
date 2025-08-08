@@ -1,5 +1,6 @@
 package com.handi.backend.service;
 
+import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.ai.document.response.DocumentMaskResponse;
 import com.handi.backend.dto.document.library.DocumentResponseDto;
 import com.handi.backend.dto.document.library.DocumentUploadRequestDto;
@@ -26,7 +27,6 @@ import org.springframework.web.multipart.MultipartFile;
 // remove unused imports
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -37,10 +37,10 @@ public class DocumentLibraryService {
     @Value("${minio.bucket}")
     private String bucketName;
 
+    private final DateTimeConverter dateTimeConverter;
     private final SeniorsRepository seniorsRepository;
     private final DocumentLibraryRepository documentLibraryRepository;
     private final MinioUtil minioUtil;
-    private final FastApiService fastApiService;
     private final MinioClient minioClient;
 
     // 전체 문서 조회
@@ -78,7 +78,7 @@ public class DocumentLibraryService {
                                 .build()
                 );
             } catch (Exception e) {
-                throw new RuntimeException(e);
+                throw new RuntimeException("해당 url에 문서가 존재하지 않습니다.");
             }
 
             return new DocumentResponseDto(
@@ -86,15 +86,15 @@ public class DocumentLibraryService {
                     seniorDto,
                     document.getDocumentName(),
                     presignedUrl,
-                    document.getUploadedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
-                    document.getCreatedAt(),
-                    document.getUpdatedAt()
+                    dateTimeConverter.localDateTimeToString(document.getUploadedAt()),
+                    dateTimeConverter.localDateTimeToString(document.getCreatedAt()),
+                    dateTimeConverter.localDateTimeToString(document.getUpdatedAt())
             );
         });
     }
 
     public void deleteDocumentById(Integer id) {
-        DocumentLibrary documentLibrary = documentLibraryRepository.findById(id).orElseThrow(()-> new NotFoundException("해당 문서를 조회할 수 없습니다."));
+        DocumentLibrary documentLibrary = documentLibraryRepository.findById(id).orElseThrow(()-> new NotFoundException("해당 문서가 존재하지 않습니다."));
 
         if(documentLibrary.getIsDeleted()){
             throw new NotFoundException("이미 삭제된 문서입니다");
@@ -146,10 +146,10 @@ public class DocumentLibraryService {
         result.setDocumentId(doc.getId());
         result.setSenior(seniorDto);
         result.setDocumentName(doc.getDocumentName());
-        result.setUploadedAt(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+        result.setUploadedAt(dateTimeConverter.localDateTimeToString(LocalDateTime.now()));
         result.setOriginalPhotoPaths(doc.getOriginalPhotoPaths());
-        result.setCreatedAt(doc.getCreatedAt());
-        result.setUpdatedAt(doc.getUpdatedAt());
+        result.setCreatedAt(dateTimeConverter.localDateTimeToString(doc.getCreatedAt()));
+        result.setUpdatedAt(dateTimeConverter.localDateTimeToString(doc.getUpdatedAt()));
 
         return result;
     }
@@ -183,10 +183,10 @@ public class DocumentLibraryService {
         dto.setDocumentId(documentLibrary.getId());
         dto.setDocumentName(documentLibrary.getDocumentName());
         dto.setSenior(seniorDto);
-        dto.setUploadedAt(documentLibrary.getUploadedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
-        dto.setOriginalPhotoPaths(presignedUrl);
-        dto.setCreatedAt(documentLibrary.getCreatedAt());
-        dto.setUpdatedAt(documentLibrary.getUpdatedAt());
+        dto.setUploadedAt(dateTimeConverter.localDateTimeToString(LocalDateTime.now()));
+        dto.setOriginalPhotoPaths(documentLibrary.getOriginalPhotoPaths());
+        dto.setCreatedAt(dateTimeConverter.localDateTimeToString(documentLibrary.getCreatedAt()));
+        dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(documentLibrary.getUpdatedAt()));
 
         return dto;
     }

@@ -1,5 +1,7 @@
 package com.handi.backend.service;
 
+import com.google.type.DateTime;
+import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.user.UserRequestDto;
 import com.handi.backend.dto.user.UserResponseDto;
 import com.handi.backend.entity.OauthUsers;
@@ -31,6 +33,7 @@ public class UserService {
     private final UserMapper userMapper;
     private final OrganizationsRepository organizationsRepository;
     private final OrganizationMapper organizationMapper;
+    private final DateTimeConverter dateTimeConverter;
 
     /**
      * 사용자 조회 (Oauth User ID로)
@@ -77,7 +80,7 @@ public class UserService {
                 .email(existingOauthUser.getEmail())
                 .phoneNumber(existingOauthUser.getPhoneNumber())
                 .profileImageUrl(existingOauthUser.getProfileImageUrl())
-                .createdAt(existingOauthUser.getCreatedAt())
+                .createdAt(dateTimeConverter.localDateTimeToString(existingOauthUser.getCreatedAt()))
                 .needsAdditionalInfo(true)
                 .build();
     }

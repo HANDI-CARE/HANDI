@@ -21,7 +21,7 @@ public class MeetingUpdateRequestDto {
     private String classification;
 
     @Schema(description = "병원 이름", example = "서울 병원")
-    private String hosipitalName;
+    private String hospitalName;
 
     @Schema(description = "의사 이름", example = "김의사")
     private String doctorName;

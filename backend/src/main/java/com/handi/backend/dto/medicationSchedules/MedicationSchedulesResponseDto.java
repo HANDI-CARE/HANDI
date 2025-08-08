@@ -28,10 +28,10 @@ public class MedicationSchedulesResponseDto {
     @Schema(description = "약물 이름", example = "아스피린")
     private String medicationName;
 
-    @Schema(description = "시작 날짜", example = "2025-08-03")
+    @Schema(description = "시작 날짜", example = "20250803")
     private String startDate;
 
-    @Schema(description = "종료 날짜", example = "2025-08-10")
+    @Schema(description = "종료 날짜", example = "20250810")
     private String endDate;
 
     @Schema(
@@ -71,9 +71,9 @@ public class MedicationSchedulesResponseDto {
     @Schema(description = "복용 시간 배열", example = "[\"AFTER_BREAKFAST\", \"AFTER_DINNER\"]")
     private String[] medicationTimes;
 
-    @Schema(description = "생성일자", example = "2025-08-03T09:00:00")
-    private LocalDateTime createdAt;
+    @Schema(description = "생성일자", example = "20250803090000")
+    private String createdAt;
 
-    @Schema(description = "수정일자", example = "2025-08-03T09:10:00")
-    private LocalDateTime updatedAt;
+    @Schema(description = "수정일자", example = "20250803091000")
+    private String updatedAt;
 }

@@ -1,9 +1,11 @@
 package com.handi.backend.service;
 
+import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.senior.SeniorResponseDto;
 import com.handi.backend.dto.user.UserRequestDto;
 import com.handi.backend.dto.user.UserResponseDto;
+import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.Users;
 import com.handi.backend.enums.Role;
 import com.handi.backend.exception.NotFoundException;
@@ -25,6 +27,7 @@ import java.util.List;
 @Transactional
 public class EmployeeService {
 
+    private final DateTimeConverter dateTimeConverter;
     private final UsersRepository usersRepository;
     private final SeniorsRepository seniorsRepository;
     private final UserMapper userMapper;
@@ -129,20 +132,20 @@ public class EmployeeService {
     /**
      * Senior Entity를 DTO로 변환
      */
-    private SeniorResponseDto convertToSeniorResponseDto(com.handi.backend.entity.Seniors senior) {
+    private SeniorResponseDto convertToSeniorResponseDto(Seniors senior) {
         return SeniorResponseDto.builder()
                 .id(senior.getId())
                 .organizationId(senior.getOrganization() != null ? senior.getOrganization().getId() : null)
                 .organizationName(senior.getOrganization() != null ? senior.getOrganization().getName() : null)
                 .name(senior.getName())
-                .birthDate(senior.getBirthDate())
+                .birthDate(dateTimeConverter.localDateToString(senior.getBirthDate()))
                 .gender(senior.getGender())
-                .admissionDate(senior.getAdmissionDate())
-                .dischargeDate(senior.getDischargeDate())
+                .admissionDate(dateTimeConverter.localDateToString(senior.getAdmissionDate()))
+                .dischargeDate(dateTimeConverter.localDateToString(senior.getDischargeDate()))
                 .note(senior.getNote())
                 .isActive(senior.getIsActive())
-                .createdAt(senior.getCreatedAt())
-                .updatedAt(senior.getUpdatedAt())
+                .createdAt(dateTimeConverter.localDateTimeToString(senior.getCreatedAt()))
+                .updatedAt(dateTimeConverter.localDateTimeToString(senior.getUpdatedAt()))
                 .age(calculateAge(senior.getBirthDate()))
                 .build();
     }
