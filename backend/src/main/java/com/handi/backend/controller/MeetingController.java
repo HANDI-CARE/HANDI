@@ -97,7 +97,7 @@ public class MeetingController {
     }
 
 
-    @GetMapping("/meetingType")
+    @GetMapping("/meeting-type")
     @Operation(summary = "✅ 상담 분류에 따른 상담 조회", description = "병원상담, 간호상담 으로 오늘 이후 모든 데이터를 조회합니다")
     public ResponseEntity<PageResponseDto<MeetingMatchesResponseDto>> getMeetingByMeetingType(
             @Parameter(description = "상담 분류 (withDoctor 또는 withEmployee)", example = "withDoctor") @RequestParam String meetingType,
