@@ -1,13 +1,9 @@
 package com.handi.backend.controller;
 
-import com.handi.backend.dto.common.CommonResponseDto;
-import com.handi.backend.dto.meeting.MeetingCreateRequestDto;
-import com.handi.backend.dto.meeting.MeetingUpdateRequestDto;
-import com.handi.backend.dto.meeting.UpdateClassificationRequestDto;
 import com.handi.backend.entity.MeetingMatches;
 import com.handi.backend.entity.Users;
 import com.handi.backend.entity.Seniors;
-import com.handi.backend.exception.NotFoundException;
+import com.handi.backend.enums.ConsultationStatus;
 import com.handi.backend.repository.MeetingMatchesRepository;
 import com.handi.backend.repository.UsersRepository;
 import com.handi.backend.repository.SeniorsRepository;
@@ -34,18 +30,16 @@ import java.util.Map;
 @RequestMapping("/api/v1/meeting/matches")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "✅ Meeting Matches", description = "미팅 매칭 결과 조회")
+@Tag(name = "Meeting Matches", description = "미팅 매칭 결과 조회 API")
 public class MeetingMatchesController {
 
     private final MeetingMatchesRepository meetingMatchesRepository;
     private final UsersRepository usersRepository;
     private final SeniorsRepository seniorsRepository;
-    private final MeetingMatchingService meetingMatchingService;
-    private final MeetingMatchesService meetingMatchesService;
 
     @GetMapping("/employee/{employeeId}")
     @Operation(
-        summary = "✅ 간호사별 매칭 결과 조회", 
+        summary = "간호사별 매칭 결과 조회", 
         description = "특정 간호사의 모든 매칭 결과를 조회합니다."
     )
     @ApiResponses({
@@ -54,7 +48,7 @@ public class MeetingMatchesController {
         @ApiResponse(responseCode = "500", description = "서버 오류")
     })
     public ResponseEntity<Map<String, Object>> getMatchesByEmployee(
-            @Parameter(description = "간호사 사용자 ID", example = "1") 
+            @Parameter(description = "간호사 사용자 ID") 
             @PathVariable Integer employeeId) {
         
         Map<String, Object> response = new HashMap<>();
@@ -83,16 +77,11 @@ public class MeetingMatchesController {
 
     @GetMapping("/guardian/{guardianId}")
     @Operation(
-        summary = "✅ 보호자별 매칭 결과 조회", 
+        summary = "보호자별 매칭 결과 조회", 
         description = "특정 보호자의 모든 매칭 결과를 조회합니다."
     )
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "조회 성공"),
-        @ApiResponse(responseCode = "404", description = "보호자를 찾을 수 없음"),
-        @ApiResponse(responseCode = "500", description = "서버 오류")
-    })
     public ResponseEntity<Map<String, Object>> getMatchesByGuardian(
-            @Parameter(description = "보호자 사용자 ID", example = "1") 
+            @Parameter(description = "보호자 사용자 ID") 
             @PathVariable Integer guardianId) {
         
         Map<String, Object> response = new HashMap<>();
@@ -121,22 +110,17 @@ public class MeetingMatchesController {
 
     @GetMapping("/senior/{seniorId}")
     @Operation(
-        summary = "✅ 시니어별 매칭 결과 조회", 
+        summary = "시니어별 매칭 결과 조회", 
         description = "특정 시니어의 모든 매칭 결과를 조회합니다."
     )
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "조회 성공"),
-        @ApiResponse(responseCode = "404", description = "시니어를 찾을 수 없음"),
-        @ApiResponse(responseCode = "500", description = "서버 오류")
-    })
     public ResponseEntity<Map<String, Object>> getMatchesBySenior(
-            @Parameter(description = "시니어 ID", example = "1") 
+            @Parameter(description = "시니어 ID") 
             @PathVariable Integer seniorId) {
         
         Map<String, Object> response = new HashMap<>();
         
         try {
-            Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId)
+            Seniors senior = seniorsRepository.findById(seniorId)
                     .orElseThrow(() -> new RuntimeException("시니어를 찾을 수 없습니다: " + seniorId));
             
             List<MeetingMatches> matches = meetingMatchesRepository.findBySenior(senior);
@@ -159,14 +143,9 @@ public class MeetingMatchesController {
 
     @GetMapping("/date-range")
     @Operation(
-        summary = "✅ 날짜 범위별 매칭 결과 조회", 
+        summary = "날짜 범위별 매칭 결과 조회", 
         description = "특정 날짜 범위의 모든 매칭 결과를 조회합니다."
     )
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "조회 성공"),
-        @ApiResponse(responseCode = "400", description = "잘못된 요청"),
-        @ApiResponse(responseCode = "500", description = "서버 오류")
-    })
     public ResponseEntity<Map<String, Object>> getMatchesByDateRange(
             @Parameter(description = "시작 날짜", example = "2025-06-01") 
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -199,17 +178,12 @@ public class MeetingMatchesController {
 
     @GetMapping("/status/{status}")
     @Operation(
-        summary = "✅ 상태별 매칭 결과 조회", 
+        summary = "상태별 매칭 결과 조회", 
         description = "특정 상태의 모든 매칭 결과를 조회합니다."
     )
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "조회 성공"),
-        @ApiResponse(responseCode = "400", description = "잘못된 요청"),
-        @ApiResponse(responseCode = "500", description = "서버 오류")
-    })
     public ResponseEntity<Map<String, Object>> getMatchesByStatus(
             @Parameter(description = "매칭 상태", example = "SCHEDULED") 
-            @PathVariable String status) {
+            @PathVariable ConsultationStatus status) {
         
         Map<String, Object> response = new HashMap<>();
         
@@ -233,14 +207,9 @@ public class MeetingMatchesController {
 
     @GetMapping("/statistics")
     @Operation(
-        summary = "✅ 매칭 통계 조회", 
+        summary = "매칭 통계 조회", 
         description = "날짜별 매칭 통계를 조회합니다."
     )
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "조회 성공"),
-        @ApiResponse(responseCode = "400", description = "잘못된 요청"),
-        @ApiResponse(responseCode = "500", description = "서버 오류")
-    })
     public ResponseEntity<Map<String, Object>> getMatchingStatistics(
             @Parameter(description = "시작 날짜", example = "2025-06-01") 
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -268,99 +237,6 @@ public class MeetingMatchesController {
             response.put("message", "통계 조회 중 오류가 발생했습니다: " + e.getMessage());
             return ResponseEntity.internalServerError().body(response);
         }
-    }
-
-
-    @GetMapping("/{id}")
-    @Operation(summary = "✅ 상담 상세정보 조회", description = "고유 id로 상담 정보 조회")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "조회 성공"),
-        @ApiResponse(responseCode = "404", description = "상담을 찾을 수 없음")
-    })
-    public ResponseEntity<CommonResponseDto<MeetingMatches>> getMatchById(
-            @Parameter(description = "상담 ID", example = "1") @PathVariable Integer id){
-        log.info("상담 상세정보 조회 : id={}", id);
-
-        MeetingMatches meetingMatches = meetingMatchesRepository.findByIdWithDetails(id).orElseThrow(
-                () -> new NotFoundException("해당 상담을 찾을 수 없습니다.")
-        );
-
-        return ResponseEntity.ok().body(CommonResponseDto.success("해당 상세정보가 조회되었습니다.", meetingMatches));
-    }
-
-    @PostMapping("/{id}")
-    @Operation(summary = "✅ 상담 정보 수정", description = "특정 상담 정보 내용 추가 및 수정")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "수정 성공"),
-        @ApiResponse(responseCode = "400", description = "잘못된 요청"),
-        @ApiResponse(responseCode = "404", description = "상담을 찾을 수 없음")
-    })
-    public ResponseEntity<CommonResponseDto<MeetingMatches>> updateMatchById(
-            @Parameter(description = "상담 ID", example = "1") @PathVariable Integer id,
-            @Parameter(description = "요청 데이터") @RequestBody MeetingUpdateRequestDto meetingUpdateRequestDto){
-
-        log.info("상담 정보 추가 및 수정 : id={}", id);
-
-        MeetingMatches meetingMatches = meetingMatchesService.updateById(id, meetingUpdateRequestDto);
-
-        return ResponseEntity.ok().body(CommonResponseDto.success("상담 정보가 수정되었습니다.", meetingMatches));
-    }
-
-
-    @PostMapping("/status/{id}")
-    @Operation(summary = "✅ 매칭 상태 수정", description = "상담 매칭 상태 수정")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "수정 성공"),
-        @ApiResponse(responseCode = "400", description = "잘못된 요청"),
-        @ApiResponse(responseCode = "404", description = "상담을 찾을 수 없음")
-    })
-    public ResponseEntity<CommonResponseDto<MeetingMatches>> updateMatchStatus(
-            @Parameter(description = "상담 ID", example = "1") @PathVariable Integer id,
-            @Parameter(description = "상태 코드", example = "SCHEDULED") @RequestParam String statusCode){
-
-        log.info("상담 상태 수정 id={}", id);
-
-        MeetingMatches meetingMatches = meetingMatchesService.updateStatusById(id, statusCode);
-
-        return ResponseEntity.ok().body(CommonResponseDto.success("상담 상태가 수정되었습니다.", meetingMatches));
-
-    }
-
-    // 상담 직접 생성 ( 의사랑 상담은 직접 만드는 방법으로만 구현 )
-    @PostMapping()
-    @Operation(summary = "✅ 상담 생성", description = "자동 매칭이 아닌 의사와의 상담은 직접 상담 일정 생성")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "생성 성공"),
-        @ApiResponse(responseCode = "400", description = "잘못된 요청")
-    })
-    public ResponseEntity<CommonResponseDto<MeetingMatches>> createMatch(
-        @Parameter(description = "요청 데이터") @RequestBody MeetingCreateRequestDto meetingCreateRequestDto){
-
-        log.info("상담 직접 생성 요청");
-
-        MeetingMatches meetingMatches = meetingMatchesService.createMeetingMatches(meetingCreateRequestDto);
-
-
-        return ResponseEntity.ok().body(CommonResponseDto.success("상담이 생성되었습니다.", meetingMatches));
-    }
-
-
-    @PostMapping("/classification/{id}")
-    @Operation(summary = "✅ 진료 분류 수정 API", description = "진료 분류 수정 API")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "수정 성공"),
-        @ApiResponse(responseCode = "400", description = "잘못된 요청"),
-        @ApiResponse(responseCode = "404", description = "상담을 찾을 수 없음")
-    })
-    public ResponseEntity<CommonResponseDto<MeetingMatches>> updateClassificationById(
-            @Parameter(description = "상담 ID", example = "1") @PathVariable Integer id,
-            @Parameter(description = "요청 데이터") @RequestBody UpdateClassificationRequestDto  updateClassificationRequestDto){
-
-        log.info("진료 분류 수정 요청 id={}", id);
-
-        meetingMatchesService.updateClassificationById(id, updateClassificationRequestDto);
-
-        return ResponseEntity.ok().body(CommonResponseDto.success("진료 분류 수정 성공", null));
     }
 
 

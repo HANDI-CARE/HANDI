@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+
 public interface SeniorsRepository extends JpaRepository<Seniors, Integer> {
 
     /**
@@ -80,6 +82,9 @@ public interface SeniorsRepository extends JpaRepository<Seniors, Integer> {
      */
     @Query("SELECT s FROM Seniors s JOIN s.seniorUserRelations sur WHERE s.isDeleted = false AND sur.isDeleted = false AND sur.user.id = :userId")
     Page<Seniors> findByRelatedUserId(@Param("userId") Integer userId, Pageable pageable);
+
+    @Query("SELECT s FROM Seniors s JOIN s.seniorUserRelations sur WHERE sur.user.id = :userId")
+    List<Seniors> findByRelatedUserId(Integer userId);
 
     /**
      * 특정 사용자와 관련된 활성 시니어 목록 조회 (관계 테이블을 통해)

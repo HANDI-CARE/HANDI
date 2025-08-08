@@ -1,5 +1,7 @@
 package com.handi.backend.service;
 
+import com.handi.backend.converter.DateTimeConverter;
+import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.medication.MedicationOneResponseDto;
 import com.handi.backend.dto.medication.MedicationUploadRequestDto;
 import com.handi.backend.dto.medication.MedicationsDto;
@@ -8,11 +10,13 @@ import com.handi.backend.dto.medicationSchedules.CreateMedicationSchedulesReques
 import com.handi.backend.entity.MedicationSchedules;
 import com.handi.backend.entity.Medications;
 import com.handi.backend.entity.Seniors;
+import com.handi.backend.entity.Users;
 import com.handi.backend.enums.MedicationTime;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.MedicationSchedulesRepository;
 import com.handi.backend.repository.MedicationsRepository;
 import com.handi.backend.repository.SeniorsRepository;
+import com.handi.backend.repository.UsersRepository;
 import com.handi.backend.util.MinioUtil;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
@@ -20,12 +24,16 @@ import io.minio.http.Method;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -34,9 +42,11 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class MedicationsService {
 
+    private final UsersRepository usersRepository;
     @Value("${minio.bucket}")
     private String bucketName;
 
+    private final DateTimeConverter dateTimeConverter;
     private final MedicationsRepository medicationsRepository;
     private final MedicationSchedulesRepository medicationSchedulesRepository;
     private final MinioUtil minioUtil;
@@ -74,22 +84,23 @@ public class MedicationsService {
 
             dto.setMedicationDate(medications.getMedicationDate().format(formatter));
 
-            String presignedUrl;
+            if(medications.getMedicationPhotoPath() != null) {
+                String presignedUrl;
+                try {
+                    presignedUrl = minioClient.getPresignedObjectUrl(
+                            GetPresignedObjectUrlArgs.builder()
+                                    .method(Method.GET)
+                                    .bucket(bucketName)
+                                    .object(medications.getMedicationPhotoPath())
+                                    .expiry(1, TimeUnit.DAYS)
+                                    .build()
+                    );
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
 
-            try {
-                presignedUrl = minioClient.getPresignedObjectUrl(
-                        GetPresignedObjectUrlArgs.builder()
-                                .method(Method.GET)
-                                .bucket(bucketName)
-                                .object(medications.getMedicationPhotoPath())
-                                .expiry(1, TimeUnit.DAYS)
-                                .build()
-                );
-            } catch (Exception e) {
-                throw new RuntimeException(e);
+                dto.setMedicationPhotoPath(presignedUrl);
             }
-
-            dto.setMedicationPhotoPath(presignedUrl);
             dto.setMedicationTime(medications.getMedicationSchedule());
             dto.setCreatedAt(medications.getCreatedAt());
             dto.setUpdatedAt(medications.getUpdatedAt());
@@ -163,28 +174,31 @@ public class MedicationsService {
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-        String presignedUrl;
+        MedicationOneResponseDto dto = new MedicationOneResponseDto();
 
-        try {
-            presignedUrl = minioClient.getPresignedObjectUrl(
-                    GetPresignedObjectUrlArgs.builder()
-                            .method(Method.GET)
-                            .bucket(bucketName)
-                            .object(medications.getMedicationPhotoPath())
-                            .expiry(1, TimeUnit.DAYS)
-                            .build()
-            );
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        if(medications.getMedicationPhotoPath() != null) {
+            String presignedUrl;
+
+            try {
+                presignedUrl = minioClient.getPresignedObjectUrl(
+                        GetPresignedObjectUrlArgs.builder()
+                                .method(Method.GET)
+                                .bucket(bucketName)
+                                .object(medications.getMedicationPhotoPath())
+                                .expiry(1, TimeUnit.DAYS)
+                                .build()
+                );
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+            dto.setMedicationPhotoPath(presignedUrl);
         }
 
-        MedicationOneResponseDto dto = new MedicationOneResponseDto();
         dto.setId(medications.getId());
         dto.setSchedulesId(schedule.getId());
         dto.setMedicationName(schedule.getMedicationName());
         dto.setSeniorId(senior.getId());
         dto.setSeniorName(senior.getName());
-        dto.setMedicationPhotoPath(presignedUrl);
 
         if (medications.getMedicatedAt() != null) {
             dto.setMedicatedAt(medications.getMedicatedAt().format(dateTimeFormatter));
@@ -199,5 +213,81 @@ public class MedicationsService {
         dto.setUpdatedAt(medications.getUpdatedAt());
 
         return dto;
+    }
+
+
+
+    public PageResponseDto<MedicationOneResponseDto> getTodayMedications(Users user, Pageable pageable) {
+        LocalDate today = LocalDate.now();
+
+        // 간호사 담당 환자 조회
+        List<Seniors> seniors = seniorsRepository.findByRelatedUserId(user.getId());
+
+        // 오늘 복약 내역 ( result )
+        List<Medications> TodayMedications = new ArrayList<>();
+
+        // 각 환자마자 스케줄 찾기
+        for (Seniors senior : seniors) {
+            // 환자를 기반으로 스케줄 전체 조회
+            List<MedicationSchedules> schedules = medicationSchedulesRepository.findBySenior(senior);
+
+            // 스케줄마다 복약내역 찾기
+            for(MedicationSchedules schedule : schedules) {
+                // 스케줄 기반으로 복약내역 전체 조회
+                List<Medications> medications = medicationsRepository.findByMedicationSchedules(schedule);
+
+                // 그 복약 내역이 오늘이니
+                for(Medications m : medications) {
+                    if(m.getMedicationDate().isEqual(today)) {
+                        TodayMedications.add(m);
+                    }
+                }
+            }
+        }
+
+        List<MedicationOneResponseDto> result = new ArrayList<>();
+
+        for(Medications med : TodayMedications) {
+            MedicationSchedules schedules = med.getMedicationSchedules();
+            Seniors senior = schedules.getSenior();
+
+            MedicationOneResponseDto dto = new MedicationOneResponseDto();
+            dto.setId(med.getId());
+            dto.setSchedulesId(schedules.getId());
+            dto.setSeniorId(senior.getId());
+            dto.setSeniorName(senior.getName());
+            if(med.getMedicationPhotoPath() != null) {
+                String presignedUrl;
+
+                try {
+                    presignedUrl = minioClient.getPresignedObjectUrl(
+                            GetPresignedObjectUrlArgs.builder()
+                                    .method(Method.GET)
+                                    .bucket(bucketName)
+                                    .object(med.getMedicationPhotoPath())
+                                    .expiry(1, TimeUnit.DAYS)
+                                    .build()
+                    );
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+                dto.setMedicationName(schedules.getMedicationName());
+                dto.setMedicationPhotoPath(presignedUrl);
+                dto.setMedicatedAt(dateTimeConverter.localDateTimeToString(med.getMedicatedAt()));
+            }
+            else {
+                dto.setMedicationPhotoPath(null);
+                dto.setMedicatedAt(null);
+            }
+
+            dto.setMedicationDate(dateTimeConverter.localDateToString(med.getMedicationDate()));
+            dto.setMedicationTime(med.getMedicationSchedule());
+
+            result.add(dto);
+
+        }
+
+        Page<MedicationOneResponseDto> page = new PageImpl<>(result, pageable, result.size());
+        return PageResponseDto.from("오늘 복약 내역 조회 성공", page, result);
     }
 }

@@ -1,9 +1,12 @@
 package com.handi.backend.controller;
 
 import com.handi.backend.dto.common.CommonResponseDto;
+import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.medication.MedicationOneResponseDto;
 import com.handi.backend.dto.medication.MedicationUploadRequestDto;
 import com.handi.backend.dto.medication.MedicationsResponseDto;
+import com.handi.backend.entity.Users;
+import com.handi.backend.enums.SortDirection;
 import com.handi.backend.service.MedicationsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -12,7 +15,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -82,5 +88,17 @@ public class MedicationsController {
         return ResponseEntity.ok().body(CommonResponseDto.success("투약 내역 조회 성공", medications));
     }
 
+    @GetMapping("/today")
+    @Operation(summary = "✅ 담당 환자의 당일 모든 복약 내역 조회", description = "로그인한 사용자 담당의 환자들의 모든 복약 내역을 조회한다.")
+    public ResponseEntity<PageResponseDto<MedicationOneResponseDto>> getTodayMedications(
+            @PageableDefault(size = 10, page = 1) Pageable pageable,
+            @Parameter(description = "정렬 기준 필드 (createdAt: 생성일시)", example = "createdAt") @RequestParam(defaultValue = "createdAt") String sortBy,
+            @Parameter(description = "정렬 방향", example = "asc") @RequestParam(defaultValue = "asc") SortDirection sortDirection,
+            @AuthenticationPrincipal Users user
+    ){
+        PageResponseDto<MedicationOneResponseDto> response = medicationsService.getTodayMedications(user, pageable);
+
+        return ResponseEntity.ok(response);
+    }
 
 }

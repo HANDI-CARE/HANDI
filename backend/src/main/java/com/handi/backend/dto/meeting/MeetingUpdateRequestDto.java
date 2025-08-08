@@ -6,17 +6,24 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Schema(description = "상담 수정 요청 DTO")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class MeetingUpdateRequestDto {
-
-    @Schema(description = "상담 제목", example = "진료 내용 보완")
+    @Schema(description = "상담 제목", example = "정기 상담")
     private String title;
 
-    @Schema(description = "상담 내용", example = "상세 증상 및 복약 지도 내용 추가")
+    @Schema(description = "상담 내용", example = "정기 상담 입니다.")
     private String content;
+
+    @Schema(description = "진료 분류", example = "내과")
+    private String classification;
+
+    @Schema(description = "병원 이름", example = "서울 병원")
+    private String hosipitalName;
+
+    @Schema(description = "의사 이름", example = "김의사")
+    private String doctorName;
 
 }
