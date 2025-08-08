@@ -1060,7 +1060,7 @@ VALUES (1, '규칙적인 산책을 즐기시며, 활기찬 모습을 보임.', '
 INSERT INTO public.meeting_matches (
     employee_id, guardian_id, senior_id, meeting_time,
     matched_at, status, algorithm_info, title, meeting_type,
-    content, code, minio_url, classification, hosipital_name,
+    content, code, minio_url, classification, hospital_name,
     started_at, ended_at
 ) VALUES
       (2, 3, 1, '2024-04-10 10:00:00', NOW(), 'PENDING', '기본 규칙 매칭', '정기 미팅', 'withEmployee',

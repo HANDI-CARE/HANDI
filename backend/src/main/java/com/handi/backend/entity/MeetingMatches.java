@@ -97,8 +97,8 @@ public class MeetingMatches {
     private String classification;
 
     @Schema(description = "병원 이름", example = "서울 병원")
-    @Column(name = "hosipital_name")
-    private String hosipitalName;
+    @Column(name = "hospital_name")
+    private String hospitalName;
 
     @Schema(description = "의사 이름", example = "김의사")
     @Column(name = "doctor_name")

@@ -73,7 +73,7 @@ public class MeetingMatchesService {
         dto.setMeetingType(meetingMatches.getMeetingType());
         dto.setContent(meetingMatches.getContent());
         dto.setClassification(meetingMatches.getClassification());
-        dto.setHosipitalName(meetingMatches.getHosipitalName());
+        dto.setHospitalName(meetingMatches.getHospitalName());
         dto.setDoctorName(meetingMatches.getDoctorName());
 
         return dto;
@@ -86,7 +86,7 @@ public class MeetingMatchesService {
         if(requestDto.getTitle() != null ) meetingMatches.setTitle(requestDto.getTitle());
         if(requestDto.getContent() != null ) meetingMatches.setContent(requestDto.getContent());
         if(requestDto.getClassification() != null ) meetingMatches.setClassification(requestDto.getClassification());
-        if(requestDto.getHosipitalName() != null ) meetingMatches.setHosipitalName(requestDto.getHosipitalName());
+        if(requestDto.getHospitalName() != null ) meetingMatches.setHospitalName(requestDto.getHospitalName());
         if(requestDto.getDoctorName() != null ) meetingMatches.setDoctorName(requestDto.getDoctorName());
 
         meetingMatches.setUpdatedAt(LocalDateTime.now());
@@ -167,7 +167,7 @@ public class MeetingMatchesService {
         dto.setMeetingType(meetingMatches.getMeetingType());
         dto.setContent(meetingMatches.getContent());
         dto.setClassification(meetingMatches.getClassification());
-        dto.setHosipitalName(meetingMatches.getHosipitalName());
+        dto.setHospitalName(meetingMatches.getHospitalName());
         dto.setDoctorName(meetingMatches.getDoctorName());
 
         return dto;
@@ -177,7 +177,7 @@ public class MeetingMatchesService {
         MeetingMatches meetingMatches = meetingMatchesRepository.findById(id).orElseThrow(
                 ()->new NotFoundException("해당 상담이 존재하지 않습니다."));
         meetingMatches.setClassification(requestDto.getClassification());
-        meetingMatches.setHosipitalName(requestDto.getHosipitalName());
+        meetingMatches.setHospitalName(requestDto.getHosipitalName());
         meetingMatches.setDoctorName(requestDto.getDoctorName());
         meetingMatchesRepository.save(meetingMatches);
     }
@@ -221,7 +221,7 @@ public class MeetingMatchesService {
             dto.setMeetingType(meetingMatches.getMeetingType());
             dto.setContent(meetingMatches.getContent());
             dto.setClassification(meetingMatches.getClassification());
-            dto.setHosipitalName(meetingMatches.getHosipitalName());
+            dto.setHospitalName(meetingMatches.getHospitalName());
             dto.setDoctorName(meetingMatches.getDoctorName());
 
             return dto;
