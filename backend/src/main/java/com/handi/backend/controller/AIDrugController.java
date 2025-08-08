@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -47,7 +48,7 @@ public class AIDrugController {
     @PostMapping("/searchByName")
     @Operation(summary = "이름으로 약물 검색", description = "기본 약품을 FastAPI로 검색합니다.")
     public ResponseEntity<DrugSearchByNameResponse> searchByName(
-            @RequestBody DrugSearchRequest request){
+            @RequestBody @Valid DrugSearchRequest request){
         try{
             DrugSearchByNameResponse response = fastApiService.searchByName(request);
             return ResponseEntity.ok(response);

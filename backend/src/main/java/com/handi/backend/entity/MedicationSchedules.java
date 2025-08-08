@@ -2,6 +2,7 @@ package com.handi.backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.handi.backend.util.StringArrayConverter;
+import com.vladmihalcea.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -9,9 +10,13 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import jakarta.persistence.Convert;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.Type;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Entity
 @Table(name = "medication_schedules")
@@ -48,11 +53,13 @@ public class MedicationSchedules {
     private LocalDateTime createdAt;
 
     // 주의사항
-    private String description;
+    @Type(JsonType.class) // 핵심 매핑
+    @Column(columnDefinition = "jsonb")
+    private Map<String, Object> description;
 
     // 약품정보
-    @Column(name = "medication_info")
-    private String medicationInfo;
+//    @Column(name = "medication_info")
+//    private String medicationInfo;
 
     // 해당 약을 먹어야하는 시간
     @Convert(converter = StringArrayConverter.class)

@@ -7,6 +7,6 @@ import java.util.List;
 
 @Data
 public class DrugSummaryRequest {
-    private int pk;
+    private int id;
     private List<DrugInfoSimple> drug_summary;
 }

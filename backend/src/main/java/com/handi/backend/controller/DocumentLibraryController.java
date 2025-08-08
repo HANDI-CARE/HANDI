@@ -79,9 +79,9 @@ public class DocumentLibraryController {
     @Operation(summary = "문서 업로드", description = "환자 문서 업로드 API")
     public ResponseEntity<CommonResponseDto<DocumentResponseDto>> uploadDocumentBySeniorId (
             @Parameter(description = "환자 ID", example = "1", required = true) @PathVariable Integer seniorId,
-            @Parameter(description = "업로드할 파일", required = true) @RequestParam("file") MultipartFile file,
-            @Parameter(description = "파일명", required = true) @RequestParam("fileName") String fileName,
-            @Parameter(description = "워드 박스 JSON", required = true) @RequestParam("word_boxes") String wordBoxes ) throws Exception {
+            @Parameter(description = "업로드할 파일", required = true) @RequestPart("file") MultipartFile file,
+            @Parameter(description = "파일명", required = true) @RequestPart("fileName") String fileName,
+            @Parameter(description = "워드 박스 JSON", required = true) @RequestPart("word_boxes") String wordBoxes ) throws Exception {
 
         log.info("문서 업로드 요청, fileName={}, Type={}", fileName, file.getSize());
 

@@ -54,7 +54,6 @@ public class MeetingMatches {
     @Column(name = "algorithm_info")
     private String algorithmInfo;
 
-
     @Schema(description = "상담 제목")
     @Column(name = "title")
     private String title;
@@ -64,7 +63,7 @@ public class MeetingMatches {
     private String meetingType;
 
     @Schema(description = "상담 내용")
-    @Column(name = "content")
+    @Column(name = "content", columnDefinition = "TEXT")
     private String content;
 
     @Schema(description = "수정 시각")

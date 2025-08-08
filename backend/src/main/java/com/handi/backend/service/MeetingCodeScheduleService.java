@@ -34,7 +34,7 @@ public class MeetingCodeScheduleService {
 
 
     // 알림 서비스
-    @Scheduled(fixedRate = 300000)  // 5분마다 확인
+    // @Scheduled(fixedRate = 300000)  // 5분마다 확인
     public void checkAndCreateMeetingCodes(){
         LocalDateTime now = LocalDateTime.now();
         LocalDate today = LocalDate.now();

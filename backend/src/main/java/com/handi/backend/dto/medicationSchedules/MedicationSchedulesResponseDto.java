@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
+import java.util.Map;
 
 @Getter
 @Setter
@@ -24,9 +25,7 @@ public class MedicationSchedulesResponseDto {
 
     private String endDate;
 
-    private String description;
-
-    private String medicationInfo;
+    private Map<String, Object> description;
 
     private String[] medicationTimes;
 }
