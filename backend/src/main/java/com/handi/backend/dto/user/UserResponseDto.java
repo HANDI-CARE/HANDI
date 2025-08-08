@@ -46,10 +46,8 @@ public class UserResponseDto {
     @Schema(description = "FCM Token", example = "fcm_token_example")
     private String fcmToken;
 
-
     @Schema(description = "생성일자", example = "20250806123456")
     private String createdAt;
-
 
     @Schema(description = "수정일자", example = "20250806123456")
     private String updatedAt;
