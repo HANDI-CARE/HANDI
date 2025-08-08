@@ -42,6 +42,8 @@ public class EmployeeController {
     @Operation(summary = "동료 직원 목록 조회", description = "같은 기관의 다른 직원들을 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청"),
+            @ApiResponse(responseCode = "401", description = "인증 실패"),
             @ApiResponse(responseCode = "403", description = "권한 없음 - 승인된 직원만 접근 가능"),
             @ApiResponse(responseCode = "404", description = "사용자를 찾을 수 없음")
     })
@@ -74,11 +76,13 @@ public class EmployeeController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청 - 같은 기관 직원이 아님"),
+            @ApiResponse(responseCode = "401", description = "인증 실패"),
             @ApiResponse(responseCode = "403", description = "권한 없음"),
             @ApiResponse(responseCode = "404", description = "직원을 찾을 수 없음")
     })
     public ResponseEntity<CommonResponseDto<UserResponseDto>> getColleague(
             @AuthenticationPrincipal Users user,
+            @Parameter(description = "ID", example = "1")
             @PathVariable
             @Min(value = 1, message = "ID는 1 이상이어야 합니다")
             Integer id) {
@@ -91,6 +95,8 @@ public class EmployeeController {
     @Operation(summary = "담당 환자 목록 조회", description = "담당하고 있는 환자들의 목록을 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청"),
+            @ApiResponse(responseCode = "401", description = "인증 실패"),
             @ApiResponse(responseCode = "403", description = "권한 없음 - 승인된 직원만 접근 가능"),
             @ApiResponse(responseCode = "404", description = "사용자를 찾을 수 없음")
     })
@@ -124,6 +130,8 @@ public class EmployeeController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청 - 소속 기관이 설정되지 않음"),
+            @ApiResponse(responseCode = "401", description = "인증 실패"),
+            @ApiResponse(responseCode = "403", description = "권한 없음"),
             @ApiResponse(responseCode = "404", description = "사용자 또는 기관을 찾을 수 없음")
     })
     public ResponseEntity<CommonResponseDto<OrganizationResponseDto>> getOrganizationInfo(@AuthenticationPrincipal Users user) {

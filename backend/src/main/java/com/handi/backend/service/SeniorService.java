@@ -54,6 +54,9 @@ public class SeniorService {
         senior.setAdmissionDate(request.getAdmissionDate());
         senior.setNote(request.getNote());
 
+        // 기본 상태 설정
+        senior.setIsActive(true);
+        senior.setIsDeleted(false);
         Seniors savedSenior = seniorsRepository.save(senior);
         log.info("시니어 생성 완료: ID={}, 이름={}", savedSenior.getId(), savedSenior.getName());
 
@@ -67,7 +70,7 @@ public class SeniorService {
     public SeniorResponseDto updateSenior(Integer seniorId, SeniorUpdateRequestDto request) {
         log.info("시니어 수정 요청: ID={}", seniorId);
 
-        Seniors senior = seniorsRepository.findById(seniorId)
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId)
                 .orElseThrow(() -> new NotFoundException("시니어를 찾을 수 없습니다."));
 
         // 수정 가능한 필드들 업데이트
@@ -86,7 +89,7 @@ public class SeniorService {
      * 시니어 조회
      */
     public SeniorResponseDto getSenior(Integer seniorId) {
-        Seniors senior = seniorsRepository.findById(seniorId)
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId)
                 .orElseThrow(() -> new NotFoundException("시니어를 찾을 수 없습니다."));
 
         return convertToResponseDto(senior);
@@ -96,10 +99,10 @@ public class SeniorService {
      * 시니어 상세 조회 (관계 정보 포함)
      */
     public SeniorDetailResponseDto getSeniorDetail(Integer seniorId) {
-        Seniors senior = seniorsRepository.findById(seniorId)
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId)
                 .orElseThrow(() -> new NotFoundException("시니어를 찾을 수 없습니다."));
 
-        List<SeniorUserRelations> relations = seniorUserRelationsRepository.findBySeniorId(seniorId);
+        List<SeniorUserRelations> relations = seniorUserRelationsRepository.findBySeniorIdAndIsDeletedFalse(seniorId);
 
         return convertToDetailResponseDto(senior, relations);
     }
@@ -108,10 +111,10 @@ public class SeniorService {
      * 시니어 상세 조회 (특정 역할의 관계 정보만 포함)
      */
     public SeniorDetailResponseDto getSeniorDetailByRole(Integer seniorId, com.handi.backend.enums.Role role) {
-        Seniors senior = seniorsRepository.findById(seniorId)
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId)
                 .orElseThrow(() -> new NotFoundException("시니어를 찾을 수 없습니다."));
 
-        List<SeniorUserRelations> relations = seniorUserRelationsRepository.findBySeniorIdAndRole(seniorId, role);
+        List<SeniorUserRelations> relations = seniorUserRelationsRepository.findBySeniorIdAndRoleAndIsDeletedFalse(seniorId, role);
 
         return convertToDetailResponseDto(senior, relations);
     }
@@ -120,7 +123,7 @@ public class SeniorService {
      * 시니어 목록 조회 (기관별)
      */
     public PageResponseDto<SeniorResponseDto> getSeniorsByOrganization(Integer organizationId, Pageable pageable) {
-        Page<Seniors> seniorPage = seniorsRepository.findByOrganizationIdAndIsActiveTrue(organizationId, pageable);
+        Page<Seniors> seniorPage = seniorsRepository.findByOrganizationIdAndIsActiveTrueAndIsDeletedFalse(organizationId, pageable);
         
         List<SeniorResponseDto> seniors = seniorPage.getContent().stream()
                 .map(this::convertToResponseDto)
@@ -163,11 +166,12 @@ public class SeniorService {
     public void deleteSenior(Integer seniorId) {
         log.info("시니어 삭제 요청: ID={}", seniorId);
 
-        Seniors senior = seniorsRepository.findById(seniorId)
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId)
                 .orElseThrow(() -> new NotFoundException("시니어를 찾을 수 없습니다."));
 
         senior.setIsActive(false);
         senior.setDischargeDate(LocalDate.now());
+        senior.setIsDeleted(true);
         seniorsRepository.save(senior);
 
         log.info("시니어 삭제 완료: ID={}", seniorId);
@@ -210,7 +214,7 @@ public class SeniorService {
                     .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + userId));
 
             // 이미 관계가 있는지 확인
-            if (seniorUserRelationsRepository.existsByUserIdAndSeniorId(userId, seniorId)) {
+            if (seniorUserRelationsRepository.existsByUserIdAndSeniorIdAndIsDeletedFalse(userId, seniorId)) {
                 log.warn("이미 관계가 존재합니다: seniorId={}, userId={}, role={}", seniorId, userId, role);
                 continue; // 이미 있는 관계는 스킵
             }
@@ -230,10 +234,10 @@ public class SeniorService {
     public void deleteSeniorUserRelation(Integer seniorId, Integer userId) {
         log.info("시니어-사용자 관계 삭제: seniorId={}, userId={}", seniorId, userId);
 
-        SeniorUserRelations relation = seniorUserRelationsRepository.findByUserIdAndSeniorId(userId, seniorId)
+        SeniorUserRelations relation = seniorUserRelationsRepository.findByUserIdAndSeniorIdAndIsDeletedFalse(userId, seniorId)
                 .orElseThrow(() -> new NotFoundException("관계를 찾을 수 없습니다."));
-
-        seniorUserRelationsRepository.delete(relation);
+        relation.setIsDeleted(true);
+        seniorUserRelationsRepository.save(relation);
         log.info("시니어-사용자 관계 삭제 완료: seniorId={}, userId={}", seniorId, userId);
     }
 
@@ -294,7 +298,7 @@ public class SeniorService {
 
 
     public SeniorMemoDto getSeniorMemoById(Integer seniorId) {
-        Seniors senior = seniorsRepository.findById(seniorId).orElseThrow(() -> new NotFoundException("해당 시니어를 찾을 수 없습니다."));
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(() -> new NotFoundException("해당 시니어를 찾을 수 없습니다."));
         SeniorMemoDto result = new SeniorMemoDto();
         result.setSeniorId(senior.getId());
         result.setNote(senior.getNote());
@@ -303,7 +307,7 @@ public class SeniorService {
 
 
     public SeniorMemoDto updateSeniorMemoById(Integer seniorId, SeniorMemoDto seniorMemoDto) {
-        Seniors senior = seniorsRepository.findById(seniorId).orElseThrow(() -> new NotFoundException("해당 시니어를 찾을 수 없습니다."));
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(() -> new NotFoundException("해당 시니어를 찾을 수 없습니다."));
         senior.setNote(seniorMemoDto.getNote());
         seniorsRepository.save(senior);
 

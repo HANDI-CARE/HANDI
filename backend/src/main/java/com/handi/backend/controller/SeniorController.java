@@ -21,19 +21,22 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/seniors")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Senior", description = "시니어 관리 API")
+@Tag(name = "✅ Senior", description = "시니어 관리")
 public class SeniorController {
 
     private final SeniorService seniorService;
 
     @PostMapping
-    @Operation(summary = "시니어 생성", description = "새로운 시니어를 생성합니다.")
+    @Operation(summary = "✅ 시니어 생성", description = "새로운 시니어를 생성합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "시니어 생성 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청"),
+            @ApiResponse(responseCode = "401", description = "인증 실패"),
+            @ApiResponse(responseCode = "403", description = "권한 없음"),
             @ApiResponse(responseCode = "404", description = "소속기관을 찾을 수 없음")
     })
     public ResponseEntity<CommonResponseDto<SeniorResponseDto>> createSenior(
+            @Parameter(description = "요청 데이터")
             @Valid @RequestBody SeniorCreateRequestDto request) {
 
         log.info("시니어 생성 요청: {}", request.getName());
@@ -44,15 +47,18 @@ public class SeniorController {
     }
 
     @PutMapping("/{seniorId}")
-    @Operation(summary = "시니어 수정", description = "시니어 정보를 수정합니다.")
+    @Operation(summary = "✅ 시니어 수정", description = "시니어 정보를 수정합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "시니어 수정 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청"),
+            @ApiResponse(responseCode = "401", description = "인증 실패"),
+            @ApiResponse(responseCode = "403", description = "권한 없음"),
             @ApiResponse(responseCode = "404", description = "시니어를 찾을 수 없음")
     })
     public ResponseEntity<CommonResponseDto<SeniorResponseDto>> updateSenior(
             @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
+            @Parameter(description = "요청 데이터")
             @Valid @RequestBody SeniorUpdateRequestDto request) {
 
         log.info("시니어 수정 요청: ID={}", seniorId);
@@ -62,9 +68,10 @@ public class SeniorController {
     }
 
     @GetMapping("/{seniorId}")
-    @Operation(summary = "시니어 조회", description = "시니어 기본 정보를 조회합니다.")
+    @Operation(summary = "✅ 시니어 조회", description = "시니어 기본 정보를 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "시니어 조회 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청"),
             @ApiResponse(responseCode = "404", description = "시니어를 찾을 수 없음")
     })
     public ResponseEntity<CommonResponseDto<SeniorResponseDto>> getSenior(
@@ -77,9 +84,10 @@ public class SeniorController {
     }
 
     @GetMapping("/{seniorId}/detail/all")
-    @Operation(summary = "시니어 상세 조회 (모든 관련 사용자)", description = "시니어 상세 정보와 모든 관련 사용자 정보를 조회합니다.")
+    @Operation(summary = "✅ 시니어 상세 조회 (모든 관련 사용자)", description = "시니어 상세 정보와 모든 관련 사용자 정보를 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "시니어 상세 조회 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청"),
             @ApiResponse(responseCode = "404", description = "시니어를 찾을 수 없음")
     })
     public ResponseEntity<CommonResponseDto<SeniorDetailResponseDto>> getSeniorDetailAll(
@@ -92,9 +100,10 @@ public class SeniorController {
     }
 
     @GetMapping("/{seniorId}/detail/employees")
-    @Operation(summary = "시니어 상세 조회 (직원만)", description = "시니어 상세 정보와 관련 직원 정보를 조회합니다.")
+    @Operation(summary = "✅ 시니어 상세 조회 (직원만)", description = "시니어 상세 정보와 관련 직원 정보를 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "시니어 상세 조회 (직원) 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청"),
             @ApiResponse(responseCode = "404", description = "시니어를 찾을 수 없음")
     })
     public ResponseEntity<CommonResponseDto<SeniorDetailResponseDto>> getSeniorDetailEmployees(
@@ -107,9 +116,10 @@ public class SeniorController {
     }
 
     @GetMapping("/{seniorId}/detail/guardians")
-    @Operation(summary = "시니어 상세 조회 (보호자만)", description = "시니어 상세 정보와 관련 보호자 정보를 조회합니다.")
+    @Operation(summary = "✅ 시니어 상세 조회 (보호자만)", description = "시니어 상세 정보와 관련 보호자 정보를 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "시니어 상세 조회 (보호자) 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청"),
             @ApiResponse(responseCode = "404", description = "시니어를 찾을 수 없음")
     })
     public ResponseEntity<CommonResponseDto<SeniorDetailResponseDto>> getSeniorDetailGuardians(
@@ -122,9 +132,11 @@ public class SeniorController {
     }
 
     @GetMapping("/search")
-    @Operation(summary = "시니어 검색", description = "조건에 따라 시니어를 검색합니다.")
+    @Operation(summary = "✅ 시니어 검색", description = "조건에 따라 시니어를 검색합니다.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "시니어 검색 성공")
+            @ApiResponse(responseCode = "200", description = "시니어 검색 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청"),
+            @ApiResponse(responseCode = "404", description = "기관을 찾을 수 없음")
     })
     public ResponseEntity<CommonResponseDto<PageResponseDto<SeniorResponseDto>>> searchSeniors(
             @Parameter(description = "기관 ID", example = "1")
@@ -141,9 +153,12 @@ public class SeniorController {
     }
 
     @DeleteMapping("/{seniorId}")
-    @Operation(summary = "시니어 삭제", description = "시니어를 삭제합니다. (소프트 삭제)")
+    @Operation(summary = "✅ 시니어 삭제", description = "시니어를 삭제합니다. (소프트 삭제)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "시니어 삭제 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청"),
+            @ApiResponse(responseCode = "401", description = "인증 실패"),
+            @ApiResponse(responseCode = "403", description = "권한 없음"),
             @ApiResponse(responseCode = "404", description = "시니어를 찾을 수 없음")
     })
     public ResponseEntity<CommonResponseDto<Void>> deleteSenior(
@@ -157,8 +172,14 @@ public class SeniorController {
     }
 
     @GetMapping("/note/{seniorId}")
-    @Operation(summary = "시니어 메모 수정", description = "시니어 메모를 조회합니다.")
+    @Operation(summary = "✅ 시니어 메모 조회", description = "시니어 메모를 조회합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "조회 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청"),
+            @ApiResponse(responseCode = "404", description = "시니어를 찾을 수 없음")
+    })
     public ResponseEntity<CommonResponseDto<SeniorMemoDto>> getSeniorMemo(
+            @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId
     ){
         log.info("시니어 메모 조회 요청 : {}", seniorId);
@@ -169,9 +190,18 @@ public class SeniorController {
     }
 
     @PutMapping("/note/{seniorId}")
-    @Operation(summary = "시니어 메모 수정", description = "시니어 메모를 조회합니다.")
+    @Operation(summary = "✅ 시니어 메모 수정", description = "시니어 메모를 수정합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "수정 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청"),
+            @ApiResponse(responseCode = "401", description = "인증 실패"),
+            @ApiResponse(responseCode = "403", description = "권한 없음"),
+            @ApiResponse(responseCode = "404", description = "시니어를 찾을 수 없음")
+    })
     public ResponseEntity<CommonResponseDto<SeniorMemoDto>> updateSeniorMemo(
+            @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
+            @Parameter(description = "요청 데이터")
             @RequestBody SeniorMemoDto seniorMemoDto
     ){
         log.info("시니어 메모 수정 요청 : {}", seniorId);

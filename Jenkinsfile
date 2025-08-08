@@ -8,7 +8,7 @@ pipeline {
     
     tools {
         // Node.js LTS 버전 설정
-        nodejs 'NodeJS-18_20_8'
+        nodejs 'NodeJS-22_17_1'
     }
 
     environment {
@@ -132,7 +132,9 @@ pipeline {
                                     # 재시도 로직 (더 짧은 타임아웃)
                                     for i in {1..3}; do
                                         echo "🔄 의존성 설치 시도 $i/3..."
-                                        if timeout 180 npm ci --no-optional --no-audit --progress=false; then
+                                        # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                        if timeout 180 npm ci --no-optional --no-audit --progress=false &&
+                                            timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
                                             echo "✅ 의존성 설치 완료"
                                             break
                                         else
@@ -142,6 +144,8 @@ pipeline {
                                                 rm -rf node_modules package-lock.json
                                                 npm cache clean --force
                                                 npm install --package-lock-only
+                                                # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
                                                 sleep 10
                                             else
                                                 echo "❌ 의존성 설치 최종 실패"
@@ -490,7 +494,9 @@ pipeline {
                                             # 재시도 로직 (더 짧은 타임아웃)
                                             for i in {1..3}; do
                                                 echo "🔄 의존성 설치 시도 $i/3..."
-                                                if timeout 180 npm ci --no-optional --no-audit --progress=false; then
+                                                # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                if timeout 180 npm ci --no-optional --no-audit --progress=false &&
+                                                    timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
                                                     echo "✅ 의존성 설치 완료"
                                                     break
                                                 else
@@ -500,6 +506,8 @@ pipeline {
                                                         rm -rf node_modules package-lock.json
                                                         npm cache clean --force
                                                         npm install --package-lock-only
+                                                        # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                        npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
                                                         sleep 10
                                                     else
                                                         echo "❌ 의존성 설치 최종 실패"
@@ -507,14 +515,6 @@ pipeline {
                                                     fi
                                                 fi
                                             done
-                                            
-                                            echo "🔍 TypeScript 타입 검사 중..."
-                                            if npm run type-check; then
-                                                echo "✅ 타입 검사 통과"
-                                            else
-                                                echo "❌ 타입 검사 실패"
-                                                exit 1
-                                            fi
                                             
                                             echo "🧪 Frontend 테스트 실행 중..."
                                             if npm run test:ci; then

@@ -19,7 +19,7 @@ import java.util.Map;
 @RequestMapping("/api/v1/meeting/redis")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Redis Meeting Management", description = "Redis 기반 미팅 데이터 관리 API")
+@Tag(name = "Redis Meeting Management", description = "Redis 기반 미팅 데이터 관리")
 public class RedisMeetingController {
 
     private final RedisMeetingService redisMeetingService;
@@ -35,6 +35,7 @@ public class RedisMeetingController {
         @ApiResponse(responseCode = "500", description = "서버 오류")
     })
     public ResponseEntity<Map<String, Object>> insertMeetingSchedule(
+            @Parameter(description = "미팅 스케줄 등록 요청 데이터", required = true)
             @RequestBody MeetingScheduleRequestDto requestDto) {
         
         Map<String, Object> response = new HashMap<>();
@@ -81,6 +82,10 @@ public class RedisMeetingController {
         summary = "스케줄 데이터 조회", 
         description = "Redis에 저장된 특정 키의 스케줄 데이터를 조회합니다."
     )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "조회 성공"),
+        @ApiResponse(responseCode = "500", description = "서버 오류")
+    })
     public ResponseEntity<Map<String, Object>> getScheduleData(
             @Parameter(description = "조회할 Redis 키", example = "employee:schedule:1")
             @PathVariable String key) {
@@ -116,8 +121,13 @@ public class RedisMeetingController {
         summary = "시니어별 보호자 요청 조회", 
         description = "특정 시니어에 대한 보호자의 미팅 요청을 조회합니다."
     )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "조회 성공"),
+        @ApiResponse(responseCode = "404", description = "요청 없음"),
+        @ApiResponse(responseCode = "500", description = "서버 오류")
+    })
     public ResponseEntity<Map<String, Object>> getGuardianRequestBySenior(
-            @Parameter(description = "시니어 ID")
+            @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId) {
         
         Map<String, Object> response = new HashMap<>();
@@ -151,6 +161,10 @@ public class RedisMeetingController {
         summary = "Redis 헬스체크", 
         description = "Redis 연결 상태를 확인합니다."
     )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "정상"),
+        @ApiResponse(responseCode = "500", description = "서버 오류")
+    })
     public ResponseEntity<Map<String, Object>> checkRedisHealth() {
         Map<String, Object> response = new HashMap<>();
         

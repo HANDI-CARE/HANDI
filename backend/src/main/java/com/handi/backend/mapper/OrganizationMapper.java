@@ -15,7 +15,9 @@ public class OrganizationMapper {
                 organization.getBreakfastTime(),
                 organization.getLunchTime(),
                 organization.getDinnerTime(),
-                organization.getSleepTime()
+                organization.getSleepTime(),
+                organization.getCreatedAt(),
+                organization.getUpdatedAt()
         );
     }
 

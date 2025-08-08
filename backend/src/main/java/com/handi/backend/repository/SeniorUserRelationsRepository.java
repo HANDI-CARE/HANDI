@@ -18,7 +18,7 @@ public interface SeniorUserRelationsRepository extends JpaRepository<SeniorUserR
      * @param userId 사용자 ID
      * @return 시니어 ID 목록
      */
-    @Query("SELECT sur.senior.id FROM SeniorUserRelations sur WHERE sur.user.id = :userId")
+    @Query("SELECT sur.senior.id FROM SeniorUserRelations sur WHERE sur.isDeleted = false AND sur.user.id = :userId")
     List<Integer> findSeniorIdsByUserId(@Param("userId") Integer userId);
 
     /**
@@ -27,7 +27,7 @@ public interface SeniorUserRelationsRepository extends JpaRepository<SeniorUserR
      * @param seniorId 시니어 ID
      * @return 관계 목록
      */
-    List<SeniorUserRelations> findBySeniorId(Integer seniorId);
+    List<SeniorUserRelations> findBySeniorIdAndIsDeletedFalse(Integer seniorId);
 
     /**
      * 시니어 ID와 역할로 관계 목록 조회
@@ -36,7 +36,7 @@ public interface SeniorUserRelationsRepository extends JpaRepository<SeniorUserR
      * @param role     역할
      * @return 관계 목록
      */
-    List<SeniorUserRelations> findBySeniorIdAndRole(Integer seniorId, Role role);
+    List<SeniorUserRelations> findBySeniorIdAndRoleAndIsDeletedFalse(Integer seniorId, Role role);
 
     /**
      * 특정 관계 존재 여부 확인
@@ -45,7 +45,7 @@ public interface SeniorUserRelationsRepository extends JpaRepository<SeniorUserR
      * @param seniorId 시니어 ID
      * @return 존재 여부
      */
-    boolean existsByUserIdAndSeniorId(Integer userId, Integer seniorId);
+    boolean existsByUserIdAndSeniorIdAndIsDeletedFalse(Integer userId, Integer seniorId);
 
     /**
      * 복합키로 관계 조회
@@ -54,5 +54,5 @@ public interface SeniorUserRelationsRepository extends JpaRepository<SeniorUserR
      * @param seniorId 시니어 ID
      * @return 관계 Optional
      */
-    Optional<SeniorUserRelations> findByUserIdAndSeniorId(Integer userId, Integer seniorId);
+    Optional<SeniorUserRelations> findByUserIdAndSeniorIdAndIsDeletedFalse(Integer userId, Integer seniorId);
 }

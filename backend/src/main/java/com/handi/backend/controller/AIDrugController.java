@@ -20,7 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/v1/ai/drug")
 @RequiredArgsConstructor
-@Tag(name = "AI Drug API", description = "FastAPI 의약정보 API")
+@Tag(name = "AI Drug", description = "FastAPI 의약정보")
 public class AIDrugController {
 
     private final RabbitMQService rabbitMQService;
@@ -46,7 +46,13 @@ public class AIDrugController {
 
     @PostMapping("/searchByName")
     @Operation(summary = "이름으로 약물 검색", description = "기본 약품을 FastAPI로 검색합니다.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "검색 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청"),
+            @ApiResponse(responseCode = "500", description = "서버 오류")
+    })
     public ResponseEntity<DrugSearchByNameResponse> searchByName(
+            @Parameter(description = "검색 요청", required = true)
             @RequestBody DrugSearchRequest request){
         try{
             DrugSearchByNameResponse response = fastApiService.searchByName(request);
@@ -58,7 +64,13 @@ public class AIDrugController {
 
     @PostMapping(value = "/detectByImage",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "이미지에서 약물 탐지", description = "FastAPI를 통해 이미지에서 약품을 탐지합니다.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "탐지 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청 - 파일 누락"),
+            @ApiResponse(responseCode = "500", description = "서버 오류")
+    })
     public ResponseEntity<DrugDetectByImageResponse> detectByImage(
+            @Parameter(description = "업로드할 이미지 파일", required = true)
             @RequestParam("file") MultipartFile file) throws Exception {
         try{
             DrugDetectByImageResponse response = fastApiService.detectDrugFromImage(file);

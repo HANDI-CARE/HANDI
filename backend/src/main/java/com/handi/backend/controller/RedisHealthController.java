@@ -1,6 +1,8 @@
 package com.handi.backend.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import com.handi.backend.service.RedisService;
@@ -16,13 +18,17 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/redis")
 @RequiredArgsConstructor
-@Tag(name = "Redis Health", description = "Redis connection health check API")
+@Tag(name = "Redis Health", description = "Redis connection health check")
 public class RedisHealthController {
 
     private final RedisService redisService;
 
     @GetMapping("/health")
     @Operation(summary = "Redis Health Check", description = "Check Redis connection status")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Redis 연결 정상"),
+        @ApiResponse(responseCode = "503", description = "서비스 불가")
+    })
     public ResponseEntity<Map<String, Object>> checkRedisHealth() {
         Map<String, Object> response = new HashMap<>();
 
@@ -48,6 +54,10 @@ public class RedisHealthController {
 
     @GetMapping("/ping")
     @Operation(summary = "Redis Ping", description = "Simple Redis ping test")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "PONG"),
+        @ApiResponse(responseCode = "503", description = "서비스 불가")
+    })
     public ResponseEntity<Map<String, Object>> pingRedis() {
         Map<String, Object> response = new HashMap<>();
 

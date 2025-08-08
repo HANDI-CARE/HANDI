@@ -30,9 +30,17 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
     public void onAuthenticationSuccess(HttpServletRequest request,
                                         HttpServletResponse response,
                                         Authentication authentication) throws ServletException, IOException {
-        // 프론트엔드 URL
-        String frontendUrl = "http://localhost:3000";
-        frontendUrl = "http://localhost:8080/swagger-ui/index.html";
+        // 실제 접속한 호스트 정보 추출 (ngrok 등을 위해)
+        String scheme = request.getScheme(); // http 또는 https
+        String host = request.getHeader("Host"); // 실제 접속한 도메인:포트
+
+        String frontendUrl = scheme + "://" + host;
+
+        // localhost나 127.0.0.1인 경우 스웨거로, 그 외에는 정적 페이지로 리다이렉트
+        if (host.contains("localhost") || host.contains("127.0.0.1")) {
+            frontendUrl += "/swagger-ui/index.html";
+        }
+
         String targetUrl = UriComponentsBuilder
                 .fromUriString(frontendUrl)
                 .build().toUriString();
@@ -71,18 +79,18 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
             // accessToken
             String accessToken = Jwts.builder()
-                    .subject(email)                   // subject : JWT 토큰이 누구것인지 확인
-                    .claim("type", "access")
-                    .claim("oauthUserId", oauthUserId)
-                    .claim("userId", userId)
-                    .claim("name", name)
-                    .claim("phoneNumber", phoneNumber)
-                    .claim("profileImageUrl", profileImageUrl)
-                    .claim("needsAdditionalInfo", needsAdditionalInfo)
-                    .issuedAt(now)
-                    .expiration(expiration)
-                    .signWith(jwtTokenProvider.getSecretKey())
-                    .compact();
+                                     .subject(email)                   // subject : JWT 토큰이 누구것인지 확인
+                                     .claim("type", "access")
+                                     .claim("oauthUserId", oauthUserId)
+                                     .claim("userId", userId)
+                                     .claim("name", name)
+                                     .claim("phoneNumber", phoneNumber)
+                                     .claim("profileImageUrl", profileImageUrl)
+                                     .claim("needsAdditionalInfo", needsAdditionalInfo)
+                                     .issuedAt(now)
+                                     .expiration(expiration)
+                                     .signWith(jwtTokenProvider.getSecretKey())
+                                     .compact();
             String refreshToken = jwtTokenProvider.generateRefreshToken(oauthUserId);
 
             // redis에 저장

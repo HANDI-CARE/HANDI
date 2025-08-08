@@ -2,7 +2,7 @@ package com.handi.backend.service;
 
 import com.handi.backend.dto.vital.signs.VitalSignsDto;
 import com.handi.backend.dto.vital.signs.VitalSignsRangeResponseDto;
-import com.handi.backend.dto.vital.signs.VitalSignsResponse;
+import com.handi.backend.dto.vital.signs.VitalSignsResponseDto;
 import com.handi.backend.dto.vital.signs.VitalSignsUpdateRequest;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.VitalSigns;
@@ -27,10 +27,10 @@ public class VitalSignsService {
     private final SeniorsRepository seniorsRepository;
 
 
-    public VitalSignsResponse getVitalSignsBySeniorId(Integer seniorId) {
+    public VitalSignsResponseDto getVitalSignsBySeniorId(Integer seniorId) {
 
         // 1. 시니어 존재 확인
-        Seniors senior = seniorsRepository.findById(seniorId).orElseThrow(
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(
                 ()-> new NotFoundException("환자를 찾을 수 없습니다."));
 
         LocalDate today = LocalDate.now();
@@ -47,7 +47,7 @@ public class VitalSignsService {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-        VitalSignsResponse result = new VitalSignsResponse();
+        VitalSignsResponseDto result = new VitalSignsResponseDto();
         result.setId(existingVitalSigns.getId());
         result.setSeniorId(senior.getId());
         result.setSeniorName(senior.getName());
@@ -58,6 +58,8 @@ public class VitalSignsService {
         result.setHeight(existingVitalSigns.getHeight());
         result.setWeight(existingVitalSigns.getWeight());
         result.setUpdateAt(LocalDateTime.now().format(formatter));
+        result.setCreatedAt(existingVitalSigns.getCreatedAt());
+        result.setUpdatedAt(existingVitalSigns.getUpdatedAt());
 
 
         return result;
@@ -86,7 +88,7 @@ public class VitalSignsService {
     public VitalSignsRangeResponseDto getVitalSignsByDate(Integer seniorId, LocalDate startDate, LocalDate endDate) {
 
         // 1. 시니어 존재 확인
-        Seniors senior = seniorsRepository.findById(seniorId)
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId)
                 .orElseThrow(() -> new NotFoundException("환자를 찾을 수 없습니다"));
 
         // 2. startDate-endDate 의 활력징후 데이터 조회
@@ -115,9 +117,9 @@ public class VitalSignsService {
         return result;
     }
 
-    public VitalSignsResponse updateVitalSigns(Integer seniorId, VitalSignsUpdateRequest vitalSignsUpdateRequest) {
+    public VitalSignsResponseDto updateVitalSigns(Integer seniorId, VitalSignsUpdateRequest vitalSignsUpdateRequest) {
 
-        Seniors senior = seniorsRepository.findById(seniorId)
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId)
                 .orElseThrow(() -> new NotFoundException("환자를 찾을 수 없습니다"));
 
         VitalSigns vitalSigns = vitalSignsRepository.findBySeniorIdAndMeasuredDate(seniorId, LocalDate.now());
@@ -136,7 +138,7 @@ public class VitalSignsService {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-        VitalSignsResponse result = new VitalSignsResponse();
+        VitalSignsResponseDto result = new VitalSignsResponseDto();
         result.setId(existingVitalSigns.getId());
         result.setSeniorId(senior.getId());
         result.setSeniorName(senior.getName());
@@ -147,6 +149,8 @@ public class VitalSignsService {
         result.setHeight(existingVitalSigns.getHeight());
         result.setWeight(existingVitalSigns.getWeight());
         result.setUpdateAt(LocalDateTime.now().format(formatter));
+        result.setCreatedAt(existingVitalSigns.getCreatedAt());
+        result.setUpdatedAt(existingVitalSigns.getUpdatedAt());
 
 
         return result;

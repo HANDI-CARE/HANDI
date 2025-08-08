@@ -20,7 +20,7 @@ import java.util.Map;
 @RequestMapping("/api/v1/meeting/matching")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Meeting Matching", description = "간호사-보호자 미팅 매칭 시스템 API")
+@Tag(name = "Meeting Matching", description = "간호사-보호자 미팅 매칭 시스템")
 public class MeetingMatchingController {
 
     private final MeetingMatchingService meetingMatchingService;
@@ -85,6 +85,10 @@ public class MeetingMatchingController {
         summary = "매칭 시스템 상태 조회", 
         description = "현재 Redis에 저장된 매칭 대기 데이터의 상태를 조회합니다."
     )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "상태 조회 성공"),
+        @ApiResponse(responseCode = "500", description = "서버 오류")
+    })
     public ResponseEntity<Map<String, Object>> getMatchingStatus() {
         Map<String, Object> response = new HashMap<>();
         

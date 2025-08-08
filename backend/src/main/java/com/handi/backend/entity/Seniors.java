@@ -1,6 +1,5 @@
 package com.handi.backend.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.handi.backend.enums.Gender;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -17,15 +16,15 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Schema(description = "시니어 환자")
+
 @Entity
 @Table(name = "seniors")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @EntityListeners(AuditingEntityListener.class)
+@Schema(description = "환자 (시니어)")
 public class Seniors {
     @Schema(description = "PK")
     @Id
@@ -39,52 +38,57 @@ public class Seniors {
     private Organizations organization;
 
     // 환자이름
-    @Schema(description = "환자 이름", example = "김시니어")
+    @Schema(description = "환자 이름", example = "김할머니")
     @Column(nullable = false)
     private String name;
 
     // 생년월일
-    @Schema(description = "생년월일")
+    @Schema(description = "생년월일", example = "2024-01-15")
     @Column(name = "birth_date", nullable = false)
     private LocalDate birthDate;
 
     // 성별
-    @Schema(description = "성별")
+    @Schema(description = "성별", example = "FEMALE")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Gender gender;
 
     // 입소일자
-    @Schema(description = "입소일자")
+    @Schema(description = "입소일자", example = "2024-02-01")
     @Column(name = "admission_date")
     private LocalDate admissionDate;
 
     // 퇴소일자
-    @Schema(description = "퇴소일자")
+    @Schema(description = "퇴소일자", example = "2024-03-01")
     @Column(name = "discharge_date")
     private LocalDate dischargeDate;
 
     // 환자 메모
     @Schema(description = "기타 메모")
-    @Column(length= 10000)
+    @Column(length = 10000)
     private String note;
 
     // 활성 상태 (퇴소 여부)
-    @Schema(description = "활성 상태 (false: 퇴소)")
+    @Schema(description = "활성 상태 (false: 퇴소)", example = "true")
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 
-    // 생성일자
-    @Schema(description = "생성일자")
+    // 생성 시각
+    @Schema(description = "생성 시각", example = "2024-01-15T10:00:00")
     @CreatedDate
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    // 수정일자
-    @Schema(description = "수정일자")
+    // 수정 시각
+    @Schema(description = "수정 시각", example = "2024-01-15T10:30:00")
     @LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    // 삭제 여부
+    @Schema(description = "삭제 여부", example = "false")
+    @Column(name = "is_deleted")
+    private Boolean isDeleted;
 
     // SeniorUserRelations와의 양방향 관계
     @JsonManagedReference
@@ -94,11 +98,19 @@ public class Seniors {
     // 입소일 default
     @PrePersist
     protected void onCreate() {
-        if (admissionDate == null) {
-            admissionDate = LocalDate.now();
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
         }
         if (isActive == null) {
-            isActive = true;
+            isActive = false;
         }
+        if (isDeleted == null) {
+            isDeleted = false;
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 }

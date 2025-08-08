@@ -58,7 +58,7 @@ public class MedicationsService {
         MedicationSchedules med = medicationSchedulesRepository.findById(schedulesId).orElseThrow(
                 () -> new NotFoundException("해당 투약 스케줄이 없습니다."));
 
-        Seniors senior = seniorsRepository.findById(med.getSenior().getId()).orElseThrow(
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(med.getSenior().getId()).orElseThrow(
                 () -> new NotFoundException("해당 환자가 없습니다.")
         );
 
@@ -102,6 +102,8 @@ public class MedicationsService {
                 dto.setMedicationPhotoPath(presignedUrl);
             }
             dto.setMedicationTime(medications.getMedicationSchedule());
+            dto.setCreatedAt(medications.getCreatedAt());
+            dto.setUpdatedAt(medications.getUpdatedAt());
             result.getMedications().add(dto);
         }
 
@@ -146,7 +148,7 @@ public class MedicationsService {
         Medications medications = medicationsRepository.findById(id).orElseThrow(
                 () -> new NotFoundException("해당 투약 스케줄이 없습니다."));
 
-        Seniors seniors = seniorsRepository.findById(requestDto.getSeniorId()).orElseThrow(
+        Seniors seniors = seniorsRepository.findByIdAndIsDeletedFalse(requestDto.getSeniorId()).orElseThrow(
                 () -> new NotFoundException("해당 환자를 찾을 수 없습니다."));
 
         if(requestDto.getMultipartFile().isEmpty() || requestDto.getMultipartFile() == null){
@@ -207,6 +209,8 @@ public class MedicationsService {
         }
 
         dto.setMedicationTime(medications.getMedicationSchedule());
+        dto.setCreatedAt(medications.getCreatedAt());
+        dto.setUpdatedAt(medications.getUpdatedAt());
 
         return dto;
     }

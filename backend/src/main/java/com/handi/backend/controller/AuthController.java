@@ -2,6 +2,8 @@ package com.handi.backend.controller;
 
 import com.handi.backend.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -19,12 +21,17 @@ import java.util.Map;
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Auth Controller", description = "jwt 인증 API")
+@Tag(name = "Auth Controller", description = "jwt 인증")
 public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/refresh")
     @Operation(summary = "Access Token 갱신", description = "Refresh Token을 사용하여 새로운 Access Token 발급")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "갱신 성공"),
+        @ApiResponse(responseCode = "401", description = "인증 실패"),
+        @ApiResponse(responseCode = "500", description = "서버 오류")
+    })
     public ResponseEntity<Map<String, Object>> refreshToken(HttpServletRequest request, HttpServletResponse response) {
         Map<String, Object> result = new HashMap<>();
 
@@ -51,6 +58,10 @@ public class AuthController {
 
     @PostMapping("/logout")
     @Operation(summary = "로그아웃", description = "사용자를 로그아웃하고 모든 토큰을 무효화합니다.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "로그아웃 성공"),
+        @ApiResponse(responseCode = "500", description = "서버 오류")
+    })
     public ResponseEntity<Map<String, Object>> logout(
             HttpServletRequest request,
             HttpServletResponse response) {

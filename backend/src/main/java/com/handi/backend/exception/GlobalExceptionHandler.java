@@ -146,16 +146,19 @@ public class GlobalExceptionHandler {
      * No Resource Found 핸들러
      */
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<?> handleNoResourceFound(NoResourceFoundException ex, HttpServletRequest request) {
+    public ResponseEntity<?> handleNoResourceFound(NoResourceFoundException e, HttpServletRequest request) {
         if (request.getRequestURI().startsWith("/.well-known/")) {
             return ResponseEntity.notFound().build(); // or just return nothing
         }
 
-        log.info("요청 정보 request={}", request);
+        String errorMessage = getErrorMessage(e.getMessage(), "요청한 Resource가 없습니다.");
 
         // 나머지 로깅은 유지
-        log.error("[NoResourceFoundException] {}", ex.getMessage(), ex);
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Resource not found");
+        log.error("[NoResourceFoundException] 요청 정보(requestURI={})에 대한 Resource가 없음 : {}",
+                request.getRequestURI(),
+                e.getMessage(),
+                e);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(CommonResponseDto.error(errorMessage));
     }
 
     /**
