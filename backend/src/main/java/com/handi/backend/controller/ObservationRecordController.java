@@ -1,11 +1,11 @@
 package com.handi.backend.controller;
 
-import com.handi.backend.dto.observation.log.*;
+import com.handi.backend.dto.observation.record.*;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
-import com.handi.backend.entity.ObservationLogs;
+import com.handi.backend.entity.ObservationRecords;
 import com.handi.backend.enums.SortDirection;
-import com.handi.backend.service.ObservationLogService;
+import com.handi.backend.service.ObservationRecordService;
 import com.handi.backend.util.PageableUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -24,19 +24,19 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("/api/v1/observation-logs")
+@RequestMapping("/api/v1/observation-records")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "✅ Observation Log", description = "관찰일지")
-public class ObservationLogController {
+@Tag(name = "✅ Observation Record", description = "관찰일지")
+public class ObservationRecordController {
 
-    private final ObservationLogService observationLogService;
+    private final ObservationRecordService observationRecordService;
 
     // 전체 관찰일지 조회
     @GetMapping("/seniors/{seniorId}")
     @Operation(summary = "✅ 시니어의 관찰일지 전체조회", description = "특정 환자의 모든 관찰일지 조회")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "404", description = "환자를 찾을 수 없음")})
-    public ResponseEntity<PageResponseDto<ObservationLogResponseFullDto>> getSeniorObservationLogs(
+    public ResponseEntity<PageResponseDto<ObservationRecordResponseFullDto>> getSeniorObservationRecords(
             @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
             @PageableDefault(size = 10, page = 1) Pageable pageable,
@@ -45,7 +45,7 @@ public class ObservationLogController {
 
         log.info("환자 관찰일지 전체 목록 조회 요청: pageable={}, sortBy={}, sortDirection={}", pageable, sortBy, sortDirection);
 
-        PageResponseDto<ObservationLogResponseFullDto> response = observationLogService.getList(seniorId, PageableUtils.addSort(pageable, sortBy, sortDirection));
+        PageResponseDto<ObservationRecordResponseFullDto> response = observationRecordService.getList(seniorId, PageableUtils.addSort(pageable, sortBy, sortDirection));
 
         return ResponseEntity.ok().body(response);
     }
@@ -54,32 +54,32 @@ public class ObservationLogController {
     @PostMapping("/seniors/{seniorId}")
     @Operation(summary = "✅ 시니어의 관찰일지 생성", description = "시니어의 당일 관찰일지 생성")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "생성 완료"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "환자를 찾을 수 없음")})
-    public ResponseEntity<CommonResponseDto<ObservationLogResponseFullDto>> createSeniorObservationLog(
+    public ResponseEntity<CommonResponseDto<ObservationRecordResponseFullDto>> createSeniorObservationRecord(
             @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
             @Parameter(description = "요청 데이터")
-            @RequestBody ObservationLogRequestDto createSeniorObservationLogRequest) {
+            @RequestBody ObservationRecordRequestDto createSeniorObservationRecordRequest) {
 
-        log.info("관찰일지 생성 요청 {}", createSeniorObservationLogRequest);
+        log.info("관찰일지 생성 요청 {}", createSeniorObservationRecordRequest);
 
-        ObservationLogResponseFullDto savedSeniorObservationLog = observationLogService.createOne(seniorId, createSeniorObservationLogRequest);
+        ObservationRecordResponseFullDto savedSeniorObservationRecord = observationRecordService.createOne(seniorId, createSeniorObservationRecordRequest);
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("관찰일지이 생성되었습니다.", savedSeniorObservationLog));
+        return ResponseEntity.ok().body(CommonResponseDto.success("관찰일지가 생성되었습니다.", savedSeniorObservationRecord));
     }
 
     // 조회
     @GetMapping("/{id}")
     @Operation(summary = "✅ 관찰일지 조회", description = "관찰일지 조회")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "404", description = "관찰일지를 찾을 수 없음")})
-    public ResponseEntity<CommonResponseDto<ObservationLogResponseFullDto>> getObservationLog(
+    public ResponseEntity<CommonResponseDto<ObservationRecordResponseFullDto>> getObservationRecord(
             @Parameter(description = "ID", example = "1")
             @PathVariable Integer id) {
 
         log.info("관찰일지 수정 요청. id={}", id);
 
-        ObservationLogResponseFullDto result = observationLogService.getOne(id);
+        ObservationRecordResponseFullDto result = observationRecordService.getOne(id);
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("관찰일지이 수정되었습니다.", result));
+        return ResponseEntity.ok().body(CommonResponseDto.success("관찰일지가 수정되었습니다.", result));
     }
 
 
@@ -87,39 +87,39 @@ public class ObservationLogController {
     @PutMapping("/{id}")
     @Operation(summary = "✅ 관찰일지 수정", description = "관찰일지 수정")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "수정 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "관찰일지를 찾을 수 없음")})
-    public ResponseEntity<CommonResponseDto<ObservationLogResponseSimpleDto>> updateObservationLog(
+    public ResponseEntity<CommonResponseDto<ObservationRecordResponseSimpleDto>> updateObservationRecord(
             @Parameter(description = "요청 데이터")
-            @RequestBody ObservationLogRequestDto observationLogUpdateRequestDto,
+            @RequestBody ObservationRecordRequestDto observationRecordUpdateRequestDto,
             @Parameter(description = "ID", example = "1")
             @PathVariable Integer id) {
 
-        log.info("관찰일지 수정 요청. id={} , {}", id, observationLogUpdateRequestDto);
+        log.info("관찰일지 수정 요청. id={} , {}", id, observationRecordUpdateRequestDto);
 
-        ObservationLogResponseSimpleDto result = observationLogService.updateOne(id, observationLogUpdateRequestDto);
+        ObservationRecordResponseSimpleDto result = observationRecordService.updateOne(id, observationRecordUpdateRequestDto);
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("관찰일지이 수정되었습니다.", result));
+        return ResponseEntity.ok().body(CommonResponseDto.success("관찰일지가 수정되었습니다.", result));
     }
 
     // 삭제
     @DeleteMapping("/{id}")
     @Operation(summary = "✅ 관찰일지 삭제", description = "관찰일지 삭제")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "삭제 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "관찰일지를 찾을 수 없음")})
-    public ResponseEntity<CommonResponseDto<ObservationLogs>> deleteObservationLog(
+    public ResponseEntity<CommonResponseDto<ObservationRecords>> deleteObservationRecord(
             @Parameter(description = "ID", example = "1")
             @PathVariable Integer id) {
 
         log.info("관찰일지 삭제 요청. id={}", id);
 
-        observationLogService.deleteOne(id);
+        observationRecordService.deleteOne(id);
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("관찰일지이 삭제되었습니다.", null));
+        return ResponseEntity.ok().body(CommonResponseDto.success("관찰일지가 삭제되었습니다.", null));
     }
 
 
     @GetMapping("/recent")
     @Operation(summary = "✅ 최근 7일 위험 관찰일지 조회", description = "현재 간호사 담당 환자의 관찰일지 중 최근 7일의 관찰일지 중 가장 위험한 1개의 관찰일지을 조회한다.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "401", description = "인증 실패 - 로그인 필요"), @ApiResponse(responseCode = "403", description = "권한 없음")})
-    public ResponseEntity<CommonResponseDto<List<RecentObservationLogResponseDto>>> getRecentObservationLog(HttpServletRequest request) {
+    public ResponseEntity<CommonResponseDto<List<RecentObservationRecordResponseDto>>> getRecentObservationRecord(HttpServletRequest request) {
         Integer userId = (Integer) request.getAttribute("userId");
 
         if (userId == null) {
@@ -129,16 +129,16 @@ public class ObservationLogController {
 
         log.info("자신 담당 환자의 최근 7일 중 위험 관찰일지 1개씩 조회 : userId={}", userId);
 
-        List<RecentObservationLogResponseDto> recentObservationLog = observationLogService.getRecentList(userId);
+        List<RecentObservationRecordResponseDto> recentObservationRecord = observationRecordService.getRecentList(userId);
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("최근 환자별 관찰일지 조회 완료", recentObservationLog));
+        return ResponseEntity.ok().body(CommonResponseDto.success("최근 환자별 관찰일지 조회 완료", recentObservationRecord));
     }
 
 
     @GetMapping("/seniors/{seniorId}/range")
     @Operation(summary = "✅ 특정 날짜 관찰일지 조회", description = "date = yyyyMMdd 형식으로 기재")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청 - 날짜 형식 오류"), @ApiResponse(responseCode = "404", description = "환자를 찾을 수 없음")})
-    public ResponseEntity<PageResponseDto<ObservationLogResponseFullDto>> getObservationLogByDate(
+    public ResponseEntity<PageResponseDto<ObservationRecordResponseFullDto>> getObservationRecordByDate(
             @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
             @Parameter(description = "시작 날짜 (yyyyMMdd)", example = "20250805")
@@ -151,7 +151,7 @@ public class ObservationLogController {
 
         log.info("환자 관찰일지 특정날짜 목록 조회 요청: pageable={}, sortBy={}, sortDirection={}", pageable, sortBy, sortDirection);
 
-        PageResponseDto<ObservationLogResponseFullDto> response = observationLogService.getListByDate(seniorId, startDate, endDate, PageableUtils.addSort(pageable, sortBy, sortDirection));
+        PageResponseDto<ObservationRecordResponseFullDto> response = observationRecordService.getListByDate(seniorId, startDate, endDate, PageableUtils.addSort(pageable, sortBy, sortDirection));
 
         return ResponseEntity.ok().body(response);
 

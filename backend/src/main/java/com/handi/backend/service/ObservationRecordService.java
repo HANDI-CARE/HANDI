@@ -1,12 +1,12 @@
 package com.handi.backend.service;
 
 import com.handi.backend.dto.common.PageResponseDto;
-import com.handi.backend.dto.observation.log.*;
+import com.handi.backend.dto.observation.record.*;
 import com.handi.backend.entity.*;
 import com.handi.backend.enums.Role;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.MeetingMatchesRepository;
-import com.handi.backend.repository.ObservationLogsRepository;
+import com.handi.backend.repository.ObservationRecordsRepository;
 import com.handi.backend.repository.SeniorUserRelationsRepository;
 import com.handi.backend.repository.SeniorsRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,25 +24,25 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class ObservationLogService {
-    private final ObservationLogsRepository observationLogsRepository;
+public class ObservationRecordService {
+    private final ObservationRecordsRepository observationRecordsRepository;
     private final SeniorsRepository seniorsRepository;
     private final SeniorUserRelationsRepository seniorUserRelationsRepository;
     private final MeetingMatchesRepository meetingMatchesRepository;
 
-    public ObservationLogResponseFullDto createOne(Integer seniorId, ObservationLogRequestDto requestDto) {
+    public ObservationRecordResponseFullDto createOne(Integer seniorId, ObservationRecordRequestDto requestDto) {
         // 환자 정보를 찾을 수 없는 경우
         Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(() ->
                 new NotFoundException("환자를 찾을 수 없습니다."));
 
         //환자 정보가 있는 경우 추가
-        ObservationLogs observationLogs = new ObservationLogs();
-        observationLogs.setSenior(senior);
-        observationLogs.setContent(requestDto.getContent());
-        observationLogs.setLevel(requestDto.getLevel());
-        observationLogs.setIsDeleted(false);
+        ObservationRecords observationRecords = new ObservationRecords();
+        observationRecords.setSenior(senior);
+        observationRecords.setContent(requestDto.getContent());
+        observationRecords.setLevel(requestDto.getLevel());
+        observationRecords.setIsDeleted(false);
 
-        ObservationLogs observationLog = observationLogsRepository.save(observationLogs);
+        ObservationRecords observationLog = observationRecordsRepository.save(observationRecords);
 
 
         Senior nowSenior = new Senior();
@@ -53,7 +53,7 @@ public class ObservationLogService {
         nowSenior.setAge(LocalDate.now().getYear() - senior.getBirthDate().getYear() + 1);
 
 
-        ObservationLogResponseFullDto dto = new ObservationLogResponseFullDto();
+        ObservationRecordResponseFullDto dto = new ObservationRecordResponseFullDto();
         dto.setId(observationLog.getId());
         dto.setSenior(nowSenior);
         dto.setContent(observationLog.getContent());
@@ -81,24 +81,24 @@ public class ObservationLogService {
     }
 
 
-    public ObservationLogResponseSimpleDto updateOne(Integer id, ObservationLogRequestDto requestDto) {
-        ObservationLogs observationLogs = observationLogsRepository.findById(id).orElseThrow(() ->
+    public ObservationRecordResponseSimpleDto updateOne(Integer id, ObservationRecordRequestDto requestDto) {
+        ObservationRecords observationRecords = observationRecordsRepository.findById(id).orElseThrow(() ->
                 new NotFoundException("해당 관찰일지을 찾을 수 없습니다."));
 
         // 삭제되었는지 확인
-        if (observationLogs.getIsDeleted()) {
+        if (observationRecords.getIsDeleted()) {
             throw new NotFoundException("삭제된 관찰일지 입니다.");
         }
 
-        observationLogs.setLevel(requestDto.getLevel());
+        observationRecords.setLevel(requestDto.getLevel());
 
         if (requestDto.getContent() != null)
-            observationLogs.setContent(requestDto.getContent());
+            observationRecords.setContent(requestDto.getContent());
 
-        ObservationLogs now = observationLogsRepository.save(observationLogs);
+        ObservationRecords now = observationRecordsRepository.save(observationRecords);
 
 
-        ObservationLogResponseSimpleDto result = new ObservationLogResponseSimpleDto();
+        ObservationRecordResponseSimpleDto result = new ObservationRecordResponseSimpleDto();
         result.setId(now.getId());
         result.setLevel(now.getLevel());
         result.setContent(now.getContent());
@@ -108,16 +108,16 @@ public class ObservationLogService {
     }
 
     public void deleteOne(Integer id) {
-        ObservationLogs observationLogs = observationLogsRepository.findById(id).orElseThrow(() ->
+        ObservationRecords observationRecords = observationRecordsRepository.findById(id).orElseThrow(() ->
                 new NotFoundException("해당 관찰일지을 찾을 수 없습니다."));
 
-        observationLogs.setIsDeleted(true);
-        observationLogsRepository.save(observationLogs);
+        observationRecords.setIsDeleted(true);
+        observationRecordsRepository.save(observationRecords);
     }
 
 
-    public ObservationLogResponseFullDto getOne(Integer id) {
-        ObservationLogs observation = observationLogsRepository.findById(id).orElseThrow(() ->
+    public ObservationRecordResponseFullDto getOne(Integer id) {
+        ObservationRecords observation = observationRecordsRepository.findById(id).orElseThrow(() ->
                 new NotFoundException("해당 관찰일지을 찾을 수 없습니다."));
 
         Seniors seniors = seniorsRepository.findByIdAndIsDeletedFalse(observation.getSenior().getId()).orElseThrow(
@@ -130,7 +130,7 @@ public class ObservationLogService {
         nowSenior.setNote(seniors.getNote());
         nowSenior.setAge(LocalDate.now().getYear() - seniors.getBirthDate().getYear() + 1);
 
-        ObservationLogResponseFullDto dto = new ObservationLogResponseFullDto();
+        ObservationRecordResponseFullDto dto = new ObservationRecordResponseFullDto();
         dto.setId(observation.getId());
         dto.setSenior(nowSenior);
         dto.setContent(observation.getContent());
@@ -158,8 +158,8 @@ public class ObservationLogService {
     }
 
 
-    public PageResponseDto<ObservationLogResponseFullDto> getList(Integer seniorId, Pageable pageable) {
-        Page<ObservationLogs> page = observationLogsRepository.findBySeniorIdAndIsDeletedFalse(seniorId, pageable);
+    public PageResponseDto<ObservationRecordResponseFullDto> getList(Integer seniorId, Pageable pageable) {
+        Page<ObservationRecords> page = observationRecordsRepository.findBySeniorIdAndIsDeletedFalse(seniorId, pageable);
 
         Seniors seniors = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(() -> new NotFoundException("해당 환자가 존재하지 않습니다."));
 
@@ -171,8 +171,8 @@ public class ObservationLogService {
         nowSenior.setAge(LocalDate.now().getYear() - seniors.getBirthDate().getYear() + 1);
 
 
-        List<ObservationLogResponseFullDto> convertList = page.getContent().stream().map(observationLog -> {
-            ObservationLogResponseFullDto dto = new ObservationLogResponseFullDto();
+        List<ObservationRecordResponseFullDto> convertList = page.getContent().stream().map(observationLog -> {
+            ObservationRecordResponseFullDto dto = new ObservationRecordResponseFullDto();
             dto.setId(observationLog.getId());
             dto.setSenior(nowSenior);
             dto.setContent(observationLog.getContent());
@@ -213,7 +213,7 @@ public class ObservationLogService {
 
 
     // 7일 조회
-    public List<RecentObservationLogResponseDto> getRecentList(Integer userId) {
+    public List<RecentObservationRecordResponseDto> getRecentList(Integer userId) {
         List<Integer> seniorIds = seniorUserRelationsRepository.findSeniorIdsByUserId(userId);
 
         if (seniorIds.isEmpty()) {
@@ -229,15 +229,15 @@ public class ObservationLogService {
 
         log.info("조회 기간 : {} ~ {}", startDate, endDate);
 
-        List<ObservationLogs> observationLogs = observationLogsRepository.findBySeniorIdInAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(seniorIds, startDate, endDate);
+        List<ObservationRecords> observationRecords = observationRecordsRepository.findBySeniorIdInAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(seniorIds, startDate, endDate);
 
-        log.info("조회된 관찰일지 수 : {}", observationLogs.size());
+        log.info("조회된 관찰일지 수 : {}", observationRecords.size());
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-        List<RecentObservationLogResponseDto> result = new ArrayList<>();
+        List<RecentObservationRecordResponseDto> result = new ArrayList<>();
 
-        for (ObservationLogs ol : observationLogs) {
+        for (ObservationRecords ol : observationRecords) {
             Seniors senior = ol.getSenior();
 
             Senior nowSenior = new Senior();
@@ -250,7 +250,7 @@ public class ObservationLogService {
 
             MeetingMatches recentMatch = meetingMatchesRepository.findTopBySeniorAndMeetingTypeOrderByMeetingTimeDesc(senior, "withDoctor");
 
-            RecentObservationLogResponseDto dto = new RecentObservationLogResponseDto();
+            RecentObservationRecordResponseDto dto = new RecentObservationRecordResponseDto();
             dto.setId(ol.getId());
             dto.setSenior(nowSenior);
             dto.setContent(ol.getContent());
@@ -285,7 +285,7 @@ public class ObservationLogService {
     }
 
     // startDate - endDate 조회
-    public PageResponseDto<ObservationLogResponseFullDto> getListByDate(Integer seniorId, String startDate, String endDate, Pageable pageable) {
+    public PageResponseDto<ObservationRecordResponseFullDto> getListByDate(Integer seniorId, String startDate, String endDate, Pageable pageable) {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
 
@@ -295,7 +295,7 @@ public class ObservationLogService {
         LocalDateTime startDateTime = start.atStartOfDay();
         LocalDateTime endDateTime = end.atTime(23, 59, 59);
 
-        Page<ObservationLogs> page = observationLogsRepository.findBySeniorIdAndCreatedAtBetweenAndIsDeletedFalse(seniorId, startDateTime, endDateTime, pageable);
+        Page<ObservationRecords> page = observationRecordsRepository.findBySeniorIdAndCreatedAtBetweenAndIsDeletedFalse(seniorId, startDateTime, endDateTime, pageable);
 
         Seniors seniors = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(
                 () -> new NotFoundException("해당 환자가 존재하지 않습니다."));
@@ -307,8 +307,8 @@ public class ObservationLogService {
         nowSenior.setNote(seniors.getNote());
         nowSenior.setAge(LocalDate.now().getYear() - seniors.getBirthDate().getYear() + 1);
 
-        List<ObservationLogResponseFullDto> result = page.getContent().stream().map(observation -> {
-            ObservationLogResponseFullDto dto = new ObservationLogResponseFullDto();
+        List<ObservationRecordResponseFullDto> result = page.getContent().stream().map(observation -> {
+            ObservationRecordResponseFullDto dto = new ObservationRecordResponseFullDto();
             dto.setId(observation.getId());
             dto.setSenior(nowSenior);
             dto.setContent(observation.getContent());

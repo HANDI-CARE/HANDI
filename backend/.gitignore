@@ -134,9 +134,6 @@ log/
 *.log.*
 *.gz
 
-# 예외: observation/log/, observation/log/ 디렉토리는 무시하지 않음
-*/observation/log/
-!*/observation/log/
 
 ### Database ###
 *.db

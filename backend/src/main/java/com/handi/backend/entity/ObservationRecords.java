@@ -14,14 +14,14 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "observation_logs")
+@Table(name = "observation_records")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
 @Schema(description = "관찰일지")
-public class ObservationLogs {
+public class ObservationRecords {
     // PK
     @Schema(description = "관찰일지 ID", example = "1")
     @Id
