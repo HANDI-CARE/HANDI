@@ -54,7 +54,6 @@ public class MedicationSchedulesService {
             dto.setStartDate(med.getMedicationStartdate().format(formatter));
             dto.setEndDate(med.getMedicationEnddate().format(formatter));
             dto.setDescription(med.getDescription());
-            dto.setMedicationInfo(med.getMedicationInfo());
             dto.setMedicationTimes(med.getMedicationTime());
             dto.setCreatedAt(med.getCreatedAt());
             dto.setUpdatedAt(med.getUpdatedAt());
@@ -82,7 +81,6 @@ public class MedicationSchedulesService {
         medicationSchedules.setMedicationEnddate(endDate);
         medicationSchedules.setCreatedAt(LocalDateTime.now());
         medicationSchedules.setDescription(requestDto.getDescription());
-        medicationSchedules.setMedicationInfo(requestDto.getMedicationInfo());
         medicationSchedules.setMedicationTime(requestDto.getMedicationTime());
         MedicationSchedules med = medicationSchedulesRepository.save(medicationSchedules);
 
@@ -99,7 +97,6 @@ public class MedicationSchedulesService {
         dto.setStartDate(med.getMedicationStartdate().format(formatter));
         dto.setEndDate(med.getMedicationEnddate().format(formatter));
         dto.setDescription(med.getDescription());
-        dto.setMedicationInfo(med.getMedicationInfo());
         dto.setMedicationTimes(med.getMedicationTime());
         dto.setCreatedAt(med.getCreatedAt());
         dto.setUpdatedAt(med.getUpdatedAt());
@@ -107,7 +104,7 @@ public class MedicationSchedulesService {
 
         // AI 한테 보내기
         DrugSummaryRequest drugInfoList = new DrugSummaryRequest();
-        drugInfoList.setPk(med.getId());
+        drugInfoList.setId(med.getId());
         drugInfoList.setDrug_summary(requestDto.getDrug_summary());
         rabbitMQService.sendDrugSummaryRequest(drugInfoList);
 
@@ -129,9 +126,6 @@ public class MedicationSchedulesService {
         if (requestDto.getDescription() != null) {
             med.setDescription(requestDto.getDescription());
         }
-        if (requestDto.getMedicationInfo() != null) {
-            med.setMedicationInfo(requestDto.getMedicationInfo());
-        }
 
         medicationSchedulesRepository.save(med);
 
@@ -145,7 +139,6 @@ public class MedicationSchedulesService {
         dto.setStartDate(med.getMedicationStartdate().format(formatter));
         dto.setEndDate(med.getMedicationEnddate().format(formatter));
         dto.setDescription(med.getDescription());
-        dto.setMedicationInfo(med.getMedicationInfo());
         dto.setMedicationTimes(med.getMedicationTime());
         dto.setCreatedAt(med.getCreatedAt());
         dto.setUpdatedAt(med.getUpdatedAt());
@@ -172,7 +165,6 @@ public class MedicationSchedulesService {
         dto.setStartDate(med.getMedicationStartdate().format(formatter));
         dto.setEndDate(med.getMedicationEnddate().format(formatter));
         dto.setDescription(med.getDescription());
-        dto.setMedicationInfo(med.getMedicationInfo());
         dto.setMedicationTimes(med.getMedicationTime());
 
         return dto;
@@ -198,7 +190,6 @@ public class MedicationSchedulesService {
             dto.setStartDate(schedule.getMedicationStartdate().format(formatter));
             dto.setEndDate(schedule.getMedicationEnddate().format(formatter));
             dto.setDescription(schedule.getDescription());
-            dto.setMedicationInfo(schedule.getMedicationInfo());
             dto.setMedicationTimes(schedule.getMedicationTime()); // 배열 그대로 반환
             dto.setCreatedAt(schedule.getCreatedAt());
             dto.setUpdatedAt(schedule.getUpdatedAt());

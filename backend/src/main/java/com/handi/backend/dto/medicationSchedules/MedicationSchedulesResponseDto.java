@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+import java.util.Map;
 import java.time.LocalDateTime;
 
 @Schema(description = "투약 스케줄 응답")
@@ -33,10 +35,7 @@ public class MedicationSchedulesResponseDto {
     private String endDate;
 
     @Schema(description = "복용 설명", example = "식후 30분에 복용")
-    private String description;
-
-    @Schema(description = "약물 정보", example = "혈압 조절을 위한 약물")
-    private String medicationInfo;
+    private Map<String, Object>  description;
 
     @Schema(description = "복용 시간 배열", example = "[\"AFTER_BREAKFAST\", \"AFTER_DINNER\"]")
     private String[] medicationTimes;

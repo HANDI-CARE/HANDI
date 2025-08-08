@@ -90,9 +90,9 @@ public class DocumentLibraryController {
     @ApiResponses({@ApiResponse(responseCode = "200", description = "업로드 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청 - 파일 없음"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "환자를 찾을 수 없음")})
     public ResponseEntity<CommonResponseDto<DocumentResponseDto>> uploadDocumentBySeniorId (
             @Parameter(description = "시니어 ID", example = "1", required = true) @PathVariable Integer seniorId,
-            @Parameter(description = "업로드할 파일", required = true) @RequestParam("file") MultipartFile file,
-            @Parameter(description = "파일명", required = true) @RequestParam("fileName") String fileName,
-            @Parameter(description = "워드 박스 JSON", required = true) @RequestParam("word_boxes") String wordBoxes ) throws Exception {
+            @Parameter(description = "업로드할 파일", required = true) @RequestPart("file") MultipartFile file,
+            @Parameter(description = "파일명", required = true) @RequestPart("fileName") String fileName,
+            @Parameter(description = "워드 박스 JSON", required = true) @RequestPart("word_boxes") String wordBoxes ) throws Exception {
 
         log.info("문서 업로드 요청, fileName={}, Type={}", fileName, file.getSize());
 

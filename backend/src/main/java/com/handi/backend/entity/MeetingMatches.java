@@ -69,7 +69,7 @@ public class MeetingMatches {
     private String meetingType;
 
     @Schema(description = "상담 내용", example = "정기 상담 입니다.")
-    @Column(name = "content")
+    @Column(name = "content", columnDefinition = "TEXT")
     private String content;
 
     @Schema(description = "수정 시각", example = "20250101121212")

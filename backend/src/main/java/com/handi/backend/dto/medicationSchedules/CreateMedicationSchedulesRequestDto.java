@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
+import java.util.Map;
 
 @Schema(description = "투약 스케줄 생성 요청")
 @Getter
@@ -26,10 +27,7 @@ public class CreateMedicationSchedulesRequestDto {
     private String endDate;
     
     @Schema(description = "복용 설명", example = "아침 식사 전 1알, 저녁 식사 전 1알 복용")
-    private String description;
-
-    @Schema(description = "약물 정보", example = "비타민 및 미네랄 보충제, 면역력 강화")
-    private String medicationInfo;
+    private Map<String, Object> description;
 
     @Schema(description = "복용 시간 배열", example = "[\"BEFORE_LUNCH\"]")
     private String[] medicationTime;

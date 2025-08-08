@@ -10,7 +10,8 @@ import java.util.List;
 @Data
 public class DrugSummaryRequest {
     @Schema(description = "요약할 항목 PK", example = "1")
-    private int pk;
+    private int id;
+
     @Schema(description = "약물 요약 정보 목록")
     private List<DrugInfoSimple> drug_summary;
 }

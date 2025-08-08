@@ -6,7 +6,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.Map;
+
 @Schema(description = "투약 스케줄 수정 요청")
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -16,8 +19,5 @@ public class UpdateMedicatonSchedulesRequestDto {
     private String medicationName;
 
     @Schema(description = "복용 설명", example = "식사 후 30분 내에 복용, 물과 함께 복용")
-    private String description;
-
-    @Schema(description = "약물 정보", example = "혈압 조절 및 심혈관질환 예방을 위한 약물")
-    private String medicationInfo;
+    private Map<String, Object> description;
 }
