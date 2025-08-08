@@ -38,7 +38,7 @@ import java.util.UUID;
 @RequestMapping("/api/v1/video")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "✅ LiveKit API", description = "LiveKit 화상 상담")
+@Tag(name = "✅ Video", description = "LiveKit 화상 상담")
 public class VideoController {
 
     @Value("${livekit.api.key}")

@@ -26,14 +26,14 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @Slf4j
 @Validated
-@Tag(name = "Users", description = "공통 사용자 기능")
+@Tag(name = "✅ Users", description = "공통 사용자 기능")
 public class UserController {
 
     private final UserService userService;
     private final VerificationService verificationService;
 
     @GetMapping("/me")
-    @Operation(summary = "내 정보 조회", description = "현재 로그인한 사용자의 정보를 조회합니다.")
+    @Operation(summary = "✅ 내 정보 조회", description = "현재 로그인한 사용자의 정보를 조회합니다.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "조회 성공"),
         @ApiResponse(responseCode = "401", description = "인증 실패"),
@@ -47,7 +47,7 @@ public class UserController {
     }
 
     @PostMapping("/me")
-    @Operation(summary = "내 정보 초기 설정", description = "현재 로그인한 사용자의 정보를 초기 설정합니다.")
+    @Operation(summary = "✅ 내 정보 초기 설정", description = "현재 로그인한 사용자의 정보를 초기 설정합니다.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "생성 성공"),
         @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
@@ -64,7 +64,7 @@ public class UserController {
     }
 
     @PutMapping("/me")
-    @Operation(summary = "내 정보 수정", description = "현재 로그인한 사용자의 정보를 수정합니다.")
+    @Operation(summary = "✅ 내 정보 수정", description = "현재 로그인한 사용자의 정보를 수정합니다.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "수정 성공"),
         @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
@@ -82,7 +82,7 @@ public class UserController {
     }
 
     @PostMapping("/code/verify")
-    @Operation(summary = "인증 코드 확인 요청", description = "사용자의 소속기관과 휴대폰 번호를 입력하면 인증 번호가 SMS로 전송됩니다.")
+    @Operation(summary = "✅ 인증 코드 확인 요청", description = "사용자의 소속기관과 휴대폰 번호를 입력하면 인증 번호가 SMS로 전송됩니다.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "인증 코드 확인 성공"),
         @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
@@ -104,7 +104,7 @@ public class UserController {
     }
 
     @GetMapping("/organization/info")
-    @Operation(summary = "소속 기관 정보 조회", description = "현재 소속된 기관의 정보를 조회합니다. (직원, 보호자 공용)")
+    @Operation(summary = "✅ 소속 기관 정보 조회", description = "현재 소속된 기관의 정보를 조회합니다. (직원, 보호자 공용)")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "조회 성공"), 
         @ApiResponse(responseCode = "401", description = "인증 실패"),

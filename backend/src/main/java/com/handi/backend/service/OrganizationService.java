@@ -1,5 +1,6 @@
 package com.handi.backend.service;
 
+import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.organization.OrganizationRequestDto;
 import com.handi.backend.dto.organization.OrganizationResponseDto;
 import com.handi.backend.entity.Organizations;
@@ -25,6 +26,7 @@ import java.time.LocalTime;
 @Transactional
 public class OrganizationService {
 
+    private final DateTimeConverter dateTimeConverter;
     private final OrganizationsRepository organizationsRepository;
     private final UsersRepository usersRepository;
     private final SeniorsRepository seniorsRepository;
@@ -45,13 +47,13 @@ public class OrganizationService {
 
         // 시간 유효성 검증
         if (requestDto.getBreakfastTime() != null) {
-            validateMealTimeRange(requestDto.getBreakfastTime());
+            validateMealTimeRange(dateTimeConverter.stringToLocalTime(requestDto.getBreakfastTime()));
         }
         if (requestDto.getLunchTime() != null) {
-            validateMealTimeRange(requestDto.getLunchTime());
+            validateMealTimeRange(dateTimeConverter.stringToLocalTime(requestDto.getLunchTime()));
         }
         if (requestDto.getDinnerTime() != null) {
-            validateMealTimeRange(requestDto.getDinnerTime());
+            validateMealTimeRange(dateTimeConverter.stringToLocalTime(requestDto.getDinnerTime()));
         }
 
         // DTO → Entity 변환
@@ -102,13 +104,13 @@ public class OrganizationService {
 
         // 3. 시간 유효성 검증
         if (requestDto.getBreakfastTime() != null) {
-            validateMealTimeRange(requestDto.getBreakfastTime());
+            validateMealTimeRange(dateTimeConverter.stringToLocalTime(requestDto.getBreakfastTime()));
         }
         if (requestDto.getLunchTime() != null) {
-            validateMealTimeRange(requestDto.getLunchTime());
+            validateMealTimeRange(dateTimeConverter.stringToLocalTime(requestDto.getLunchTime()));
         }
         if (requestDto.getDinnerTime() != null) {
-            validateMealTimeRange(requestDto.getDinnerTime());
+            validateMealTimeRange(dateTimeConverter.stringToLocalTime(requestDto.getDinnerTime()));
         }
 
         // 4. 엔티티 업데이트
