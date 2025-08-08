@@ -1,7 +1,36 @@
 package com.handi.backend.repository;
 
 import com.handi.backend.entity.MedicationSchedules;
+import com.handi.backend.entity.Seniors;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface MedicationSchedulesRepository extends JpaRepository<MedicationSchedules, Long> {
+import java.time.LocalDate;
+import java.util.List;
+
+public interface MedicationSchedulesRepository extends JpaRepository<MedicationSchedules, Integer> {
+    List<MedicationSchedules> findBySenior(Seniors seniors);
+    Page<MedicationSchedules> findBySeniorIdAndMedicationEnddateGreaterThanEqualAndMedicationStartdateLessThanEqual(Integer seniorId, LocalDate startDate, LocalDate endDate, Pageable pageable);
+
+    /**
+     * 삭제되지 않은 투약 스케줄 조회
+     */
+    List<MedicationSchedules> findBySeniorAndIsDeletedFalse(Seniors seniors);
+
+    /**
+     * 특정 시니어의 삭제되지 않은 투약 스케줄 조회 (날짜 범위)
+     */
+    Page<MedicationSchedules> findBySeniorIdAndMedicationEnddateGreaterThanEqualAndMedicationStartdateLessThanEqualAndIsDeletedFalse(
+            Integer seniorId, LocalDate startDate, LocalDate endDate, Pageable pageable);
+
+    /**
+     * 삭제되지 않은 투약 스케줄 페이징 조회
+     */
+    Page<MedicationSchedules> findBySeniorAndIsDeletedFalse(Seniors senior, Pageable pageable);
+
+    /**
+     * 특정 시니어의 약물명으로 삭제되지 않은 투약 스케줄 검색
+     */
+    Page<MedicationSchedules> findBySeniorAndMedicationNameContainingAndIsDeletedFalse(Seniors senior, String medicationName, Pageable pageable);
 }

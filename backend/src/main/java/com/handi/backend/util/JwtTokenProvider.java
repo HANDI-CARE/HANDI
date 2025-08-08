@@ -2,6 +2,7 @@ package com.handi.backend.util;
 
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -13,37 +14,39 @@ import java.util.Date;
 
 @Slf4j
 @Component
+@Getter
 public class JwtTokenProvider {
 
     private final SecretKey secretKey;
     private final long accessTokenExpiration = 1000 * 60 * 30;  // 30분
     private final long refreshTokenExpiration = 1000 * 60 * 60 * 24 * 7; // 7일
 
-    public JwtTokenProvider(@Value("${JWT_SECRET}") String secret) {
+    public JwtTokenProvider(
+            @Value("${JWT_SECRET}") String secret) {
         this.secretKey = Keys.hmacShaKeyFor(secret.getBytes());
     }
 
-
     // Access Token 생성
-    public String generateAccessToken(String email, String name, Integer userId) {
+    public String generateAccessToken(Integer oauthUserId, Integer userId, String name, String email) {
         Date now = new Date();
-        Date expiration = new Date(now.getTime() + accessTokenExpiration);
+        Date expiration = new Date(now.getTime() + getAccessTokenExpiration());
 
         return Jwts.builder()
                 .subject(email)                   // subject : JWT 토큰이 누구것인지 확인
                 .claim("type", "access")
-                .claim("name", name)
+                .claim("oauthUserId", oauthUserId)
                 .claim("userId", userId)
+                .claim("name", name)
                 .issuedAt(now)
                 .expiration(expiration)
-                .signWith(secretKey)
+                .signWith(getSecretKey())
                 .compact();
     }
 
     // Refresh Token 생성 (사용자 정보 포함 X , 랜덤 문자열)
-    public String generateRefreshToken(Integer userId) {
+    public String generateRefreshToken(Integer oauthUserId) {
         Date now = new Date();
-        Date expiration = new Date(now.getTime() + refreshTokenExpiration);
+        Date expiration = new Date(now.getTime() + getRefreshTokenExpiration());
 
         // 랜덤 ID 생성 (개인정보 대신 랜덤값 사용)
         byte[] randomBytes = new byte[32];
@@ -53,11 +56,11 @@ public class JwtTokenProvider {
         return Jwts.builder()
                 .subject("refresh")           // 고정값 (개인정보 아님)
                 .claim("type", "refresh")     // 토큰 타입
-                .claim("userId", userId)
+                .claim("oauthUserId", oauthUserId)
                 .claim("refreshId", tokenId)        // JWT ID (랜덤값)
                 .issuedAt(now)               // 발급 시간
                 .expiration(expiration)       // 만료 시간
-                .signWith(secretKey)         // 서명
+                .signWith(getSecretKey())         // 서명
                 .compact();
     }
 
@@ -65,13 +68,13 @@ public class JwtTokenProvider {
     public String getRefreshIdFromToken(String token) {
         try {
             Claims claims = Jwts.parser()
-                    .verifyWith(secretKey)
+                    .verifyWith(getSecretKey())
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
             return claims.get("refreshId", String.class);
         } catch (Exception e) {
-            log.error("토큰에서 RefreshId 추출 실패: {}", e.getMessage());
+            log.error("토큰에서 refreshId 추출 실패: {}", e.getMessage());
             return null;
         }
     }
@@ -81,7 +84,7 @@ public class JwtTokenProvider {
     public String getEmailFromToken(String token) {
         try {
             Claims claims = Jwts.parser()
-                    .verifyWith(secretKey)
+                    .verifyWith(getSecretKey())
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
@@ -96,7 +99,7 @@ public class JwtTokenProvider {
     public String getNameFromToken(String token) {
         try {
             Claims claims = Jwts.parser()
-                    .verifyWith(secretKey)
+                    .verifyWith(getSecretKey())
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
@@ -107,18 +110,17 @@ public class JwtTokenProvider {
         }
     }
 
-
-    // 토큰에서 사용자 ID 추출
-    public Integer getUserIdFromToken(String token) {
+    // 토큰에서 OAuth User ID 추출
+    public Integer getOauthUserIdFromToken(String token) {
         try {
             Claims claims = Jwts.parser()
-                    .verifyWith(secretKey)
+                    .verifyWith(getSecretKey())
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
-            return claims.get("userId", Integer.class);
+            return claims.get("oauthUserId", Integer.class);
         } catch (Exception e) {
-            log.error("토큰에서 사용자 ID 추출 실패: {}", e.getMessage());
+            log.error("토큰에서 OAuth User ID 추출 실패: {}", e.getMessage());
             return null;
         }
     }
@@ -127,7 +129,7 @@ public class JwtTokenProvider {
     public String getTokenType(String token) {
         try {
             Claims claims = Jwts.parser()
-                    .verifyWith(secretKey)
+                    .verifyWith(getSecretKey())
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
@@ -142,7 +144,7 @@ public class JwtTokenProvider {
     public boolean validateToken(String token) {
         try {
             Jwts.parser()
-                    .verifyWith(secretKey)
+                    .verifyWith(getSecretKey())
                     .build()
                     .parseSignedClaims(token);
             return true;
@@ -190,7 +192,7 @@ public class JwtTokenProvider {
     public boolean isTokenExpired(String token) {
         try {
             Claims claims = Jwts.parser()
-                    .verifyWith(secretKey)
+                    .verifyWith(getSecretKey())
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
