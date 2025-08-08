@@ -1,10 +1,14 @@
 package com.handi.backend.service;
 
+import com.handi.backend.dto.organization.OrganizationResponseSimpleDto;
 import com.handi.backend.dto.user.UserRequestDto;
 import com.handi.backend.dto.user.UserResponseDto;
+import com.handi.backend.dto.admin.AdminOrganizationResponseDto;
+import com.handi.backend.entity.Organizations;
 import com.handi.backend.entity.Users;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.mapper.UserMapper;
+import com.handi.backend.repository.OrganizationsRepository;
 import com.handi.backend.repository.UsersRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,6 +16,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +27,7 @@ public class AdminService {
 
     private final UsersRepository usersRepository;
     private final UserMapper userMapper;
+    private final OrganizationsRepository organizationsRepository;
 
     /**
      * 관리자가 사용자를 생성
@@ -60,8 +67,8 @@ public class AdminService {
     /**
      * 관리자가 전체 사용자 목록 조회 (삭제된 사용자 포함 가능)
      *
-     * @param keyword       검색 키워드
-     * @param pageable      페이지 정보
+     * @param keyword        검색 키워드
+     * @param pageable       페이지 정보
      * @param includeDeleted 삭제된 사용자 포함 여부
      * @return 사용자 목록
      */
@@ -260,5 +267,15 @@ public class AdminService {
         log.info("관리자 사용자 복구 완료: ID={}, 이메일={}", savedUser.getId(), savedUser.getEmail());
 
         return userMapper.toResponseDto(savedUser);
+    }
+
+    public AdminOrganizationResponseDto getOrganizations() {
+        List<Organizations> organizations = organizationsRepository.findAll();
+        List<OrganizationResponseSimpleDto> simpleOrgs = organizations.stream()
+                .map(org -> new OrganizationResponseSimpleDto(org.getId(), org.getName(), org.getCreatedAt(), org.getUpdatedAt()))
+                .toList();
+        AdminOrganizationResponseDto dto = new AdminOrganizationResponseDto();
+        dto.setOrganizations(simpleOrgs);
+        return dto;
     }
 }

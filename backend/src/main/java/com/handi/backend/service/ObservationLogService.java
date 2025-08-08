@@ -32,7 +32,7 @@ public class ObservationLogService {
 
     public ObservationLogResponseFullDto createOne(Integer seniorId, ObservationLogRequestDto requestDto) {
         // 환자 정보를 찾을 수 없는 경우
-        Seniors senior = seniorsRepository.findById(seniorId).orElseThrow(() ->
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(() ->
                 new NotFoundException("환자를 찾을 수 없습니다."));
 
         //환자 정보가 있는 경우 추가
@@ -120,7 +120,7 @@ public class ObservationLogService {
         ObservationLogs observation = observationLogsRepository.findById(id).orElseThrow(() ->
                 new NotFoundException("해당 관찰일지을 찾을 수 없습니다."));
 
-        Seniors seniors = seniorsRepository.findById(observation.getSenior().getId()).orElseThrow(
+        Seniors seniors = seniorsRepository.findByIdAndIsDeletedFalse(observation.getSenior().getId()).orElseThrow(
                 () -> new NotFoundException("해당 환자가 존재하지 않습니다."));
 
         Senior nowSenior = new Senior();
@@ -161,7 +161,7 @@ public class ObservationLogService {
     public PageResponseDto<ObservationLogResponseFullDto> getList(Integer seniorId, Pageable pageable) {
         Page<ObservationLogs> page = observationLogsRepository.findBySeniorIdAndIsDeletedFalse(seniorId, pageable);
 
-        Seniors seniors = seniorsRepository.findById(seniorId).orElseThrow(() -> new NotFoundException("해당 환자가 존재하지 않습니다."));
+        Seniors seniors = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(() -> new NotFoundException("해당 환자가 존재하지 않습니다."));
 
         Senior nowSenior = new Senior();
         nowSenior.setId(seniorId);
@@ -297,7 +297,7 @@ public class ObservationLogService {
 
         Page<ObservationLogs> page = observationLogsRepository.findBySeniorIdAndCreatedAtBetweenAndIsDeletedFalse(seniorId, startDateTime, endDateTime, pageable);
 
-        Seniors seniors = seniorsRepository.findById(seniorId).orElseThrow(
+        Seniors seniors = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(
                 () -> new NotFoundException("해당 환자가 존재하지 않습니다."));
 
         Senior nowSenior = new Senior();

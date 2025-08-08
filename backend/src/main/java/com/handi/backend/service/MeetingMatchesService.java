@@ -67,7 +67,7 @@ public class MeetingMatchesService {
         Users guardian = usersRepository.findById(meetingCreateRequestDto.getGuardianId()).orElseThrow(
                 () -> new NotFoundException("해당 보호자가 존재하지 않습니다."));
 
-        Seniors senior = seniorsRepository.findById(meetingCreateRequestDto.getSeniorId()).orElseThrow(
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(meetingCreateRequestDto.getSeniorId()).orElseThrow(
                 () -> new NotFoundException("해당 환자가 존재하지 않습니다."));
 
         MeetingMatches meetingMatches = new MeetingMatches();

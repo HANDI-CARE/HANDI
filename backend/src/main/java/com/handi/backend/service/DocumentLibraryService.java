@@ -1,6 +1,5 @@
 package com.handi.backend.service;
 
-import com.handi.backend.dto.ai.document.request.DocumentMaskRequest;
 import com.handi.backend.dto.ai.document.response.DocumentMaskResponse;
 import com.handi.backend.dto.document.library.DocumentResponseDto;
 import com.handi.backend.dto.document.library.DocumentUploadRequestDto;
@@ -14,7 +13,7 @@ import com.handi.backend.util.MinioUtil;
 import com.handi.backend.util.FastAPIUtil;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
-import io.minio.errors.*;
+// import io.minio.errors.*; // removed unused wildcard import
 import io.minio.http.Method;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,13 +23,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
+// remove unused imports
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -49,7 +45,7 @@ public class DocumentLibraryService {
 
     // 전체 문서 조회
     public Page<DocumentResponseDto> getDocumentList(Integer seniorId, String keyword, Pageable pageable) {
-        Seniors senior = seniorsRepository.findById(seniorId)
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId)
                 .orElseThrow(()->new NotFoundException("해당 환자가 없습니다."));
 
         Page<DocumentLibrary> page;
@@ -90,7 +86,9 @@ public class DocumentLibraryService {
                     seniorDto,
                     document.getDocumentName(),
                     presignedUrl,
-                    document.getUploadedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                    document.getUploadedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+                    document.getCreatedAt(),
+                    document.getUpdatedAt()
             );
         });
     }
@@ -113,7 +111,7 @@ public class DocumentLibraryService {
             Integer seniorId,
             DocumentUploadRequestDto documentUploadRequestDto,
             DocumentMaskResponse maskedDocument) throws Exception{
-        Seniors senior = seniorsRepository.findById(seniorId).orElseThrow(
+        Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(
                 ()-> new NotFoundException("환자가 없습니다."));
 
 
@@ -150,6 +148,8 @@ public class DocumentLibraryService {
         result.setDocumentName(doc.getDocumentName());
         result.setUploadedAt(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
         result.setOriginalPhotoPaths(doc.getOriginalPhotoPaths());
+        result.setCreatedAt(doc.getCreatedAt());
+        result.setUpdatedAt(doc.getUpdatedAt());
 
         return result;
     }
@@ -159,7 +159,7 @@ public class DocumentLibraryService {
         DocumentLibrary documentLibrary = documentLibraryRepository.findById(id).orElseThrow(
                 () -> new NotFoundException("해당 문서가 없습니다"));
 
-        Seniors seniors = seniorsRepository.findById(documentLibrary.getSenior().getId()).orElseThrow(
+        Seniors seniors = seniorsRepository.findByIdAndIsDeletedFalse(documentLibrary.getSenior().getId()).orElseThrow(
                 () -> new NotFoundException("해당 환자가 없습니다.")
         );
 
@@ -183,8 +183,10 @@ public class DocumentLibraryService {
         dto.setDocumentId(documentLibrary.getId());
         dto.setDocumentName(documentLibrary.getDocumentName());
         dto.setSenior(seniorDto);
-        dto.setUploadedAt(documentLibrary.getDocumentName());
+        dto.setUploadedAt(documentLibrary.getUploadedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
         dto.setOriginalPhotoPaths(presignedUrl);
+        dto.setCreatedAt(documentLibrary.getCreatedAt());
+        dto.setUpdatedAt(documentLibrary.getUpdatedAt());
 
         return dto;
     }
