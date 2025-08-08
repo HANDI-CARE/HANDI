@@ -1,7 +1,7 @@
 import { Layout } from "antd";
+import { useAuthStore } from "../../stores/authStore";
 import { Header } from "./components/Header";
 import { Sidebar } from "./components/Sidebar";
-import { useAuthStore } from "../../stores/authStore";
 
 const { Content } = Layout;
 

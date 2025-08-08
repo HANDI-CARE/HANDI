@@ -30,7 +30,7 @@ export default function ObservationRecordHistory({
       startDate: new Date(1990, 0, 1),
       endDate: new Date(2100, 0, 0),
     }),
-    [pageInfo]
+    [pageInfo],
   );
 
   const { data, isLoading, isFetching } = usePatientObservationRecords(filters);

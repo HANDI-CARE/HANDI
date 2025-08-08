@@ -1,26 +1,28 @@
-import { useState } from 'react'
-import { Row, Col, Card, Input, Button } from 'antd'
-import { AppLayout } from '../../components/templates/AppLayout'
-import { useAuthStore } from '../../stores/authStore'
-import { usePatientsForGuardian } from '../../../features/patient/application/hooks/usePatients'
-import RegisteredPatientsCard from '../../components/organisms/RegisteredPatientsCard'
-import SubHeader from '../../components/templates/components/SubHeader'
-import BackToDashboardButton from './components/BackToDashboardButton'
+import { Col, Input, Row } from "antd";
+import { useState } from "react";
+import { usePatientsForGuardian } from "../../../features/patient/application/hooks/usePatients";
+import RegisteredPatientsCard from "../../components/organisms/RegisteredPatientsCard";
+import { AppLayout } from "../../components/templates/AppLayout";
+import { useAuthStore } from "../../stores/authStore";
+import BackToDashboardButton from "./components/BackToDashboardButton";
 
-const { Search } = Input
+const { Search } = Input;
 
 export default function GuardianPatients() {
-  const { user } = useAuthStore()
-  const [searchTerm, setSearchTerm] = useState('')
-  const { data: patientsData, isLoading } = usePatientsForGuardian(user?.id || 'mock-guardian-id')
+  const { user } = useAuthStore();
+  const [searchTerm, setSearchTerm] = useState("");
+  const { data: patientsData, isLoading } = usePatientsForGuardian(
+    user?.id || "mock-guardian-id",
+  );
 
-  const filteredPatients = patientsData?.filter(patient =>
-    patient.name.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || []
+  const filteredPatients =
+    patientsData?.filter((patient) =>
+      patient.name.toLowerCase().includes(searchTerm.toLowerCase()),
+    ) || [];
 
   const handleSearch = (value: string) => {
-    setSearchTerm(value)
-  }
+    setSearchTerm(value);
+  };
 
   return (
     <AppLayout>
@@ -29,8 +31,12 @@ export default function GuardianPatients() {
         <div className="mb-8">
           <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-1">등록된 환자 목록</h1>
-              <p className="text-base text-gray-600">고보호자님의 등록된 환자들</p>
+              <h1 className="text-2xl font-bold text-gray-900 mb-1">
+                등록된 환자 목록
+              </h1>
+              <p className="text-base text-gray-600">
+                고보호자님의 등록된 환자들
+              </p>
             </div>
             <BackToDashboardButton />
           </div>
@@ -45,7 +51,7 @@ export default function GuardianPatients() {
                 allowClear
                 onSearch={handleSearch}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                style={{ width: '400px' }}
+                style={{ width: "400px" }}
               />
             </Col>
             <Col xs={24} md={8}>
@@ -59,10 +65,13 @@ export default function GuardianPatients() {
         {/* 환자 목록 */}
         <Row gutter={[24, 24]}>
           <Col xs={24}>
-            <RegisteredPatientsCard patients={filteredPatients} isLoading={isLoading} />
+            <RegisteredPatientsCard
+              patients={filteredPatients}
+              isLoading={isLoading}
+            />
           </Col>
         </Row>
       </div>
     </AppLayout>
-  )
-} 
+  );
+}

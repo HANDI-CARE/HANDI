@@ -1,11 +1,10 @@
 import { geekblue, lime, orange, volcano } from "@ant-design/colors";
-import { CameraOutlined, CheckOutlined } from "@ant-design/icons";
 import BedtimeIcon from "@mui/icons-material/Bedtime";
 import HotelIcon from "@mui/icons-material/Hotel";
 import SunnyIcon from "@mui/icons-material/Sunny";
 import WbTwilightIcon from "@mui/icons-material/WbTwilight";
-import { Button, Card, Space, Typography } from "antd";
-import React, { useCallback, useState } from "react";
+import { Card, Space, Typography } from "antd";
+import React, { useCallback } from "react";
 import type { MedicationScheduleTime } from "~/features/patient/domain/MedicationItem";
 
 const { Text } = Typography;
@@ -113,7 +112,7 @@ const MedicationCheckTag: React.FC<MedicationCheckTagProps> = ({
 
       return displayText;
     },
-    [getTimingConfig]
+    [getTimingConfig],
   );
 
   const config = getTimingConfig(timing);

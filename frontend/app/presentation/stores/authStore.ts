@@ -1,17 +1,19 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import { UserRole } from '../../features/user/domain/User'
-import { UserService } from '../../features/user/application/services/UserService'
-import type { User, LoginCredentials, AuthState } from '../../features/user/domain/User'
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import { UserService } from "../../features/user/application/services/UserService";
+import type {
+  AuthState,
+  LoginCredentials,
+} from "../../features/user/domain/User";
 
 interface AuthStore extends AuthState {
-  login: (credentials: LoginCredentials) => Promise<void>
-  logout: () => void
-  setLoading: (loading: boolean) => void
-  refreshUserInfo: () => Promise<void>
+  login: (credentials: LoginCredentials) => Promise<void>;
+  logout: () => void;
+  setLoading: (loading: boolean) => void;
+  refreshUserInfo: () => Promise<void>;
 }
 
-const userService = UserService.getInstance()
+const userService = UserService.getInstance();
 
 export const useAuthStore = create<AuthStore>()(
   persist(
@@ -19,74 +21,74 @@ export const useAuthStore = create<AuthStore>()(
       user: null,
       isAuthenticated: false,
       isLoading: false,
-      
+
       login: async (credentials: LoginCredentials) => {
-        set({ isLoading: true })
-        
+        set({ isLoading: true });
+
         try {
           // UserService를 통한 실제 로그인 호출
           const result = await userService.login(
             credentials.email,
             credentials.password,
-            credentials.role
-          )
-          
+            credentials.role,
+          );
+
           set({
             user: result.user,
             isAuthenticated: true,
-            isLoading: false
-          })
+            isLoading: false,
+          });
         } catch (error) {
-          set({ isLoading: false })
-          throw error
+          set({ isLoading: false });
+          throw error;
         }
       },
-      
+
       logout: async () => {
-        set({ isLoading: true })
-        
+        set({ isLoading: true });
+
         try {
           // UserService를 통한 로그아웃 호출
-          await userService.logout()
+          await userService.logout();
         } catch (error) {
-          console.warn('Logout service failed:', error)
+          console.warn("Logout service failed:", error);
         } finally {
           set({
             user: null,
             isAuthenticated: false,
-            isLoading: false
-          })
+            isLoading: false,
+          });
         }
       },
-      
+
       setLoading: (loading: boolean) => {
-        set({ isLoading: loading })
+        set({ isLoading: loading });
       },
 
       refreshUserInfo: async () => {
-        const { isAuthenticated } = get()
-        if (!isAuthenticated) return
+        const { isAuthenticated } = get();
+        if (!isAuthenticated) return;
 
         try {
-          const updatedUser = await userService.getCurrentUser()
-          set({ user: updatedUser })
+          const updatedUser = await userService.getCurrentUser();
+          set({ user: updatedUser });
         } catch (error) {
-          console.error('Failed to refresh user info:', error)
+          console.error("Failed to refresh user info:", error);
           // 토큰이 만료된 경우 로그아웃 처리
           set({
             user: null,
             isAuthenticated: false,
-            isLoading: false
-          })
+            isLoading: false,
+          });
         }
-      }
+      },
     }),
     {
-      name: 'auth-storage',
+      name: "auth-storage",
       partialize: (state) => ({
         user: state.user,
-        isAuthenticated: state.isAuthenticated
-      })
-    }
-  )
-) 
+        isAuthenticated: state.isAuthenticated,
+      }),
+    },
+  ),
+);

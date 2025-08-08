@@ -1,18 +1,18 @@
-import { Layout, Dropdown, Avatar, Badge, List, Segmented } from "antd";
 import {
-  UserOutlined,
-  LogoutOutlined,
-  SettingOutlined,
   BellOutlined,
-  VideoCameraOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
   FileTextOutlined,
+  LogoutOutlined,
+  SettingOutlined,
+  UserOutlined,
+  VideoCameraOutlined,
 } from "@ant-design/icons";
 import type { MenuProps } from "antd";
-import { Button } from "../../atoms";
-import { useAuthStore } from "../../../stores/authStore";
+import { Avatar, Badge, Dropdown, Layout, List, Segmented } from "antd";
 import { useNavigate } from "react-router";
+import { useAuthStore } from "../../../stores/authStore";
+import { Button } from "../../atoms";
 
 const { Header: AntHeader } = Layout;
 

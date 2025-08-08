@@ -1,9 +1,9 @@
 import React, {
-  useState,
-  useRef,
-  useImperativeHandle,
   forwardRef,
   useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
 } from "react";
 import styles from "./ImageMasker.module.css";
 
@@ -44,17 +44,19 @@ const ImageMasker = forwardRef<ImageMaskerRef, ImageMaskerProps>(
       onMaskHover,
       highlightedMaskId,
     },
-    ref
+    ref,
   ) => {
     const [isDrawing, setIsDrawing] = useState(false);
     const [startPos, setStartPos] = useState({ x: 0, y: 0 });
     const [drawingMask, setDrawingMask] = useState<Omit<Mask, "id"> | null>(
-      null
+      null,
     );
     const imageRef = useRef<HTMLImageElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const didDrag = useRef(false); // Ref to track if a drag occurred
-    const [adjustedPredefinedMasks, setAdjustedPredefinedMasks] = useState<PredefinedMask[]>([]);
+    const [adjustedPredefinedMasks, setAdjustedPredefinedMasks] = useState<
+      PredefinedMask[]
+    >([]);
 
     useImperativeHandle(ref, () => ({
       getMaskedImage: async () => {
@@ -112,7 +114,7 @@ const ImageMasker = forwardRef<ImageMaskerRef, ImageMaskerProps>(
       const ratio = {
         scaleX: rect.width / image.naturalWidth,
         scaleY: rect.height / image.naturalHeight,
-      }
+      };
       return ratio;
     };
 
@@ -145,7 +147,7 @@ const ImageMasker = forwardRef<ImageMaskerRef, ImageMaskerProps>(
       const handleImageLoad = () => {
         if (imageRef.current && predefinedMasks.length > 0) {
           const { scaleX, scaleY } = getScaleRatio();
-          const adjusted = predefinedMasks.map(mask => ({
+          const adjusted = predefinedMasks.map((mask) => ({
             ...mask,
             x: mask.x * scaleX,
             y: mask.y * scaleY,
@@ -160,16 +162,16 @@ const ImageMasker = forwardRef<ImageMaskerRef, ImageMaskerProps>(
         if (imageRef.current.complete) {
           handleImageLoad();
         } else {
-          imageRef.current.addEventListener('load', handleImageLoad);
+          imageRef.current.addEventListener("load", handleImageLoad);
           return () => {
-            imageRef.current?.removeEventListener('load', handleImageLoad);
+            imageRef.current?.removeEventListener("load", handleImageLoad);
           };
         }
       }
     }, [predefinedMasks]);
 
     const handleMouseDown = (
-      e: React.MouseEvent<HTMLDivElement, MouseEvent>
+      e: React.MouseEvent<HTMLDivElement, MouseEvent>,
     ) => {
       didDrag.current = false; // Reset drag flag
       setIsDrawing(true);
@@ -179,7 +181,7 @@ const ImageMasker = forwardRef<ImageMaskerRef, ImageMaskerProps>(
     };
 
     const handleMouseMove = (
-      e: React.MouseEvent<HTMLDivElement, MouseEvent>
+      e: React.MouseEvent<HTMLDivElement, MouseEvent>,
     ) => {
       if (!isDrawing) {
         return;
@@ -211,7 +213,7 @@ const ImageMasker = forwardRef<ImageMaskerRef, ImageMaskerProps>(
           width: Math.abs(startPos.x - endPos.x),
           height: Math.abs(startPos.y - endPos.y),
         };
-        
+
         if (screenMask.width > 5 && screenMask.height > 5) {
           // 화면 좌표를 원본 좌표로 변환
           const originalMask = transformScreenToOriginal(screenMask);
@@ -228,7 +230,7 @@ const ImageMasker = forwardRef<ImageMaskerRef, ImageMaskerProps>(
     const handlePredefinedMaskClick = (mask: PredefinedMask) => {
       if (didDrag.current) return; // Don't fire on drag end
       const updatedMasks = predefinedMasks.map((m) =>
-        m.id === mask.id ? { ...m, active: !m.active } : m
+        m.id === mask.id ? { ...m, active: !m.active } : m,
       );
       onPredefinedMasksChange?.(updatedMasks);
     };
@@ -310,7 +312,7 @@ const ImageMasker = forwardRef<ImageMaskerRef, ImageMaskerProps>(
         <canvas ref={canvasRef} style={{ display: "none" }} />
       </div>
     );
-  }
+  },
 );
 
 export default ImageMasker;

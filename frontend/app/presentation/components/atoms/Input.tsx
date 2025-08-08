@@ -1,16 +1,16 @@
-import { Input as AntInput } from 'antd'
-import type { InputProps as AntInputProps } from 'antd'
+import type { InputProps as AntInputProps } from "antd";
+import { Input as AntInput } from "antd";
 
 export interface InputProps extends AntInputProps {
-  label?: string
-  error?: string
+  label?: string;
+  error?: string;
 }
 
-export const Input: React.FC<InputProps> = ({ 
-  label, 
-  error, 
-  className = '',
-  ...props 
+export const Input: React.FC<InputProps> = ({
+  label,
+  error,
+  className = "",
+  ...props
 }) => {
   return (
     <div className="w-full">
@@ -19,15 +19,13 @@ export const Input: React.FC<InputProps> = ({
           {label}
         </label>
       )}
-      <AntInput 
-        className={`${className} ${error ? 'border-red-500' : ''}`}
-        {...props} 
+      <AntInput
+        className={`${className} ${error ? "border-red-500" : ""}`}
+        {...props}
       />
-      {error && (
-        <p className="mt-1 text-sm text-red-500">{error}</p>
-      )}
+      {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
     </div>
-  )
-}
+  );
+};
 
-export default Input 
+export default Input;

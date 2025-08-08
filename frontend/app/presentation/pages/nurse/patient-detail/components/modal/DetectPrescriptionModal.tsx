@@ -79,7 +79,7 @@ function DetectPrescriptionContent({
         {
           baseURL: DRUG_AI_URL,
           timeout: 500, // TODO: 테스트용, 타임아웃 시간 조정
-        }
+        },
       );
       detectResult = response.data;
     } catch (error) {

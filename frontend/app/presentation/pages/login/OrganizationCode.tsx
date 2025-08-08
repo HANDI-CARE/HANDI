@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
-import { Form, Input, Button, Card, Alert, Typography, Space } from 'antd';
-import { 
-  BuildOutlined, 
-  CheckCircleOutlined, 
+import {
+  ArrowRightOutlined,
+  BuildOutlined,
+  CheckCircleOutlined,
   ExclamationCircleOutlined,
-  ArrowRightOutlined 
-} from '@ant-design/icons';
-import { useNavigate } from 'react-router';
-import { LoginSteps } from '../../components/atoms/LoginSteps';
+} from "@ant-design/icons";
+import { Alert, Button, Card, Form, Input, Space, Typography } from "antd";
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { LoginSteps } from "../../components/atoms/LoginSteps";
 
 const { Title, Text } = Typography;
 
@@ -26,83 +26,87 @@ export default function OrganizationCode() {
   const handleSubmit = async (values: OrganizationCodeForm) => {
     setIsLoading(true);
     setError(null);
-    
+
     try {
-      console.log('Submitting organization code:', values.organizationCode);
-      
+      console.log("Submitting organization code:", values.organizationCode);
+
       // 직접 기관코드 검증 로직 구현
-      await new Promise(resolve => setTimeout(resolve, 1000)); // 1초 지연
-      
+      await new Promise((resolve) => setTimeout(resolve, 1000)); // 1초 지연
+
       // 테스트용 기관코드: "TEST123", "HOSPITAL456"
-      if (values.organizationCode === 'TEST123' || values.organizationCode === 'HOSPITAL456') {
-        console.log('Code is valid, proceeding to next step');
-        
+      if (
+        values.organizationCode === "TEST123" ||
+        values.organizationCode === "HOSPITAL456"
+      ) {
+        console.log("Code is valid, proceeding to next step");
+
         // 기관 정보 생성
         const organizationInfo = {
-          id: '1',
-          name: '테스트 병원',
+          id: "1",
+          name: "테스트 병원",
           code: values.organizationCode,
-          type: 'hospital',
-          address: '서울시 강남구 테스트로 123',
-          phone: '02-1234-5678'
+          type: "hospital",
+          address: "서울시 강남구 테스트로 123",
+          phone: "02-1234-5678",
         };
-        
+
         // 기관코드와 기관 정보를 로컬 스토리지에 저장
-        localStorage.setItem('organizationCode', values.organizationCode);
-        localStorage.setItem('organizationInfo', JSON.stringify(organizationInfo));
-        
+        localStorage.setItem("organizationCode", values.organizationCode);
+        localStorage.setItem(
+          "organizationInfo",
+          JSON.stringify(organizationInfo),
+        );
+
         // 바로 추가 정보 페이지로 이동
-        navigate('/additional-info');
+        navigate("/additional-info");
       } else {
-        console.log('Code is invalid');
+        console.log("Code is invalid");
         setIsValidCode(false);
-        setError('유효하지 않은 기관코드입니다. 테스트용 코드: TEST123 또는 HOSPITAL456');
+        setError(
+          "유효하지 않은 기관코드입니다. 테스트용 코드: TEST123 또는 HOSPITAL456",
+        );
       }
     } catch (error) {
-      console.error('Error during verification:', error);
+      console.error("Error during verification:", error);
       setIsValidCode(false);
-      setError('기관코드 검증 중 오류가 발생했습니다.');
+      setError("기관코드 검증 중 오류가 발생했습니다.");
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleContinue = () => {
-    navigate('/home/additional-info');
+    navigate("/home/additional-info");
   };
 
   const handleLogoClick = () => {
-    navigate('/');
+    navigate("/");
   };
 
-
-
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(to bottom, #ffffff, #b5f5ec)' }}>
+    <div
+      className="min-h-screen flex items-center justify-center p-4"
+      style={{ background: "linear-gradient(to bottom, #ffffff, #b5f5ec)" }}
+    >
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <div 
+          <div
             className="flex justify-center items-center mb-4 cursor-pointer"
             onClick={handleLogoClick}
           >
-            <img 
-              src="/images/handi-logo.png" 
-              alt="Handi Logo" 
+            <img
+              src="/images/handi-logo.png"
+              alt="Handi Logo"
               className="h-12 w-auto"
             />
           </div>
-          <Text type="secondary">
-            소속 기관을 확인하여 서비스를 시작하세요
-          </Text>
+          <Text type="secondary">소속 기관을 확인하여 서비스를 시작하세요</Text>
         </div>
 
         {/* Steps */}
         <div className="mb-8">
-          <LoginSteps
-            current={currentStep === 0 ? 1 : 2}
-            size="small"
-          />
+          <LoginSteps current={currentStep === 0 ? 1 : 2} size="small" />
         </div>
 
         {/* Main Content */}
@@ -131,8 +135,8 @@ export default function OrganizationCode() {
                   name="organizationCode"
                   label="기관코드"
                   rules={[
-                    { required: true, message: '기관코드를 입력해주세요' },
-                    { min: 3, message: '기관코드는 3자리 이상이어야 합니다' }
+                    { required: true, message: "기관코드를 입력해주세요" },
+                    { min: 3, message: "기관코드는 3자리 이상이어야 합니다" },
                   ]}
                 >
                   <Input
@@ -146,7 +150,9 @@ export default function OrganizationCode() {
                 {(isValidCode === false || error) && (
                   <Alert
                     message="잘못된 기관코드"
-                    description={error || "입력하신 기관코드를 다시 확인해주세요."}
+                    description={
+                      error || "입력하신 기관코드를 다시 확인해주세요."
+                    }
                     type="error"
                     showIcon
                     icon={<ExclamationCircleOutlined />}
@@ -170,7 +176,7 @@ export default function OrganizationCode() {
 
               <div className="mt-6 text-center">
                 <Text type="secondary" className="text-sm">
-                  기관코드가 없으신가요?{' '}
+                  기관코드가 없으신가요?{" "}
                   <a href="#" className="text-blue-600 hover:text-blue-800">
                     기관 관리자에게 문의
                   </a>
@@ -224,4 +230,4 @@ export default function OrganizationCode() {
       </div>
     </div>
   );
-} 
+}

@@ -1,6 +1,5 @@
-import React from 'react';
-import { Steps } from 'antd';
-import type { StepsProps } from 'antd/es/steps';
+import { Steps } from "antd";
+import React from "react";
 
 const { Step } = Steps;
 
@@ -13,8 +12,8 @@ interface StepItem {
 interface LoginStepsProps {
   steps?: StepItem[];
   current: number;
-  size?: 'default' | 'small';
-  direction?: 'horizontal' | 'vertical';
+  size?: "default" | "small";
+  direction?: "horizontal" | "vertical";
   className?: string;
   onChange?: (current: number) => void;
 }
@@ -22,16 +21,16 @@ interface LoginStepsProps {
 // 기본 로그인 스텝 문구들
 const defaultLoginSteps: StepItem[] = [
   {
-    title: '역할 선택',
-    description: '역할(근로자 / 보호자)을 선택해주세요.',
+    title: "역할 선택",
+    description: "역할(근로자 / 보호자)을 선택해주세요.",
   },
   {
-    title: '기관코드',
-    description: '원하시는 기관 코드를 입력하세요',
+    title: "기관코드",
+    description: "원하시는 기관 코드를 입력하세요",
   },
   {
-    title: '추가 정보',
-    description: '필수 개인 정보를 입력해주세요.',
+    title: "추가 정보",
+    description: "필수 개인 정보를 입력해주세요.",
   },
   // {
   //   title: '프로필 설정',
@@ -42,10 +41,10 @@ const defaultLoginSteps: StepItem[] = [
 export const LoginSteps: React.FC<LoginStepsProps> = ({
   steps = defaultLoginSteps,
   current,
-  size = 'default',
-  direction = 'horizontal',
+  size = "default",
+  direction = "horizontal",
   className,
-  onChange
+  onChange,
 }) => {
   return (
     <Steps

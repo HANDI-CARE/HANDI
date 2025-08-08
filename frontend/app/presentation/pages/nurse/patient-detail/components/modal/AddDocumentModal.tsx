@@ -1,7 +1,4 @@
-import {
-  BulbOutlined,
-  PictureOutlined
-} from "@ant-design/icons";
+import { BulbOutlined, PictureOutlined } from "@ant-design/icons";
 import {
   Alert,
   Button,
@@ -10,7 +7,7 @@ import {
   Modal,
   Spin,
   Typography,
-  Upload
+  Upload,
 } from "antd";
 import type { UploadFile, UploadProps } from "antd/es/upload/interface";
 import { useEffect, useRef, useState } from "react";
@@ -87,7 +84,7 @@ function AddDocumentContent({
       },
       {
         baseURL: DRUG_AI_URL,
-      }
+      },
     );
     onClose();
   };
@@ -159,7 +156,7 @@ function SelectDocumentContent({
         },
         {
           baseURL: DRUG_AI_URL,
-        }
+        },
       );
 
       setUploading(false);
@@ -292,7 +289,7 @@ function MaskDocumentModalContent({
       width: wordBox.bounding_box.x2 - wordBox.bounding_box.x1,
       height: wordBox.bounding_box.y2 - wordBox.bounding_box.y1,
       active: true,
-    }))
+    })),
   );
 
   const [customMasks, setCustomMasks] = useState<Mask[]>([]);

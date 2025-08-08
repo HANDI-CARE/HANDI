@@ -55,7 +55,7 @@ export interface MediaDeviceSelectProps
  * @public
  */
 export const CustomMediaDeviceSelect: (
-  props: MediaDeviceSelectProps & React.RefAttributes<HTMLDivElement>
+  props: MediaDeviceSelectProps & React.RefAttributes<HTMLDivElement>,
 ) => React.ReactNode = /* @__PURE__ */ React.forwardRef<
   HTMLDivElement,
   MediaDeviceSelectProps
@@ -72,7 +72,7 @@ export const CustomMediaDeviceSelect: (
     onError,
     ...props
   }: MediaDeviceSelectProps,
-  ref
+  ref,
 ) {
   const room = useMaybeRoomContext();
   const previousActiveDeviceId = React.useRef<string>("default");
@@ -84,7 +84,7 @@ export const CustomMediaDeviceSelect: (
       }
       onError?.(e);
     },
-    [room, onError]
+    [room, onError],
   );
   const { devices, activeDeviceId, setActiveMediaDevice, className } =
     useMediaDeviceSelect({
@@ -128,11 +128,11 @@ export const CustomMediaDeviceSelect: (
   // Merge Props
   const mergedProps = React.useMemo(
     () => mergeProps(props, { className }, { className: "lk-list" }),
-    [className, props]
+    [className, props],
   );
 
   const hasDefault = !!devices.find((info) =>
-    info.label.toLowerCase().startsWith("default")
+    info.label.toLowerCase().startsWith("default"),
   );
 
   function isActive(deviceId: string, activeDeviceId: string, index: number) {
@@ -150,7 +150,7 @@ export const CustomMediaDeviceSelect: (
         value: device.deviceId,
         disabled: false,
       })),
-    [devices]
+    [devices],
   );
 
   return (

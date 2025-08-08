@@ -1,19 +1,32 @@
-import type { ObservationRecord, ObservationRecordLevel } from '../../domain/ObservationRecord'
-import type { Patient, HealthRecord, ConsultationSchedule, Senior, Nurse, Guardian, PatientList, MedicationSchedule, TodayMedicationSchedule } from '../../domain/Patient'
-import type { 
-  PatientResponseDto, 
-  HealthRecordResponseDto, 
-  ConsultationScheduleResponseDto,
-  SeniorDto,
-  NurseDto,
-  GuardianDto,
-  PatientListDto,
-  MedicationScheduleDto,
-  TodayMedicationScheduleDto,
-  GetObservationRecordResponseDto,
+import type {
+  ObservationRecord,
+  ObservationRecordLevel,
+} from "../../domain/ObservationRecord";
+import type {
+  ConsultationSchedule,
+  Guardian,
+  HealthRecord,
+  MedicationSchedule,
+  Nurse,
+  Patient,
+  PatientList,
+  Senior,
+  TodayMedicationSchedule,
+} from "../../domain/Patient";
+import type {
   AddObservationRecordRequestDto,
-  UpdateObservationRecordRequestDto
-} from '../../infrastructure/dto/PatientDto'
+  ConsultationScheduleResponseDto,
+  GetObservationRecordResponseDto,
+  GuardianDto,
+  HealthRecordResponseDto,
+  MedicationScheduleDto,
+  NurseDto,
+  PatientListDto,
+  PatientResponseDto,
+  SeniorDto,
+  TodayMedicationScheduleDto,
+  UpdateObservationRecordRequestDto,
+} from "../../infrastructure/dto/PatientDto";
 
 /**
  * PatientMapper
@@ -36,8 +49,8 @@ export class PatientMapper {
       updatedAt: new Date(dto.updated_at),
       emergencyContact: dto.emergency_contact,
       medicalHistory: dto.medical_history,
-      allergies: dto.allergies
-    }
+      allergies: dto.allergies,
+    };
   }
 
   /**
@@ -56,8 +69,8 @@ export class PatientMapper {
       updated_at: entity.updatedAt.toISOString(),
       emergency_contact: entity.emergencyContact,
       medical_history: entity.medicalHistory,
-      allergies: entity.allergies
-    }
+      allergies: entity.allergies,
+    };
   }
 
   /**
@@ -69,14 +82,14 @@ export class PatientMapper {
       patientId: dto.patient_id,
       bloodPressure: {
         systolic: dto.blood_pressure_systolic,
-        diastolic: dto.blood_pressure_diastolic
+        diastolic: dto.blood_pressure_diastolic,
       },
       bloodSugar: dto.blood_sugar,
       temperature: dto.temperature,
       recordedAt: new Date(dto.recorded_at),
       recordedBy: dto.recorded_by,
-      notes: dto.notes
-    }
+      notes: dto.notes,
+    };
   }
 
   /**
@@ -92,15 +105,15 @@ export class PatientMapper {
       temperature: entity.temperature,
       recorded_at: entity.recordedAt.toISOString(),
       recorded_by: entity.recordedBy,
-      notes: entity.notes
-    }
+      notes: entity.notes,
+    };
   }
 
   /**
    * ObservationRecordResponseDto를 ObservationRecord로 변환
    */
   static observationRecordDtoToEntity(
-    dto: GetObservationRecordResponseDto
+    dto: GetObservationRecordResponseDto,
   ): ObservationRecord {
     return { ...dto, createdAt: new Date(dto.createdAt) };
   }
@@ -109,7 +122,7 @@ export class PatientMapper {
    * ObservationRecord를 ObservationRecordResponseDto로 변환
    */
   static observationRecordToDto(
-    entity: ObservationRecord
+    entity: ObservationRecord,
   ): GetObservationRecordResponseDto {
     return { ...entity, createdAt: entity.createdAt.toISOString() };
   }
@@ -118,7 +131,7 @@ export class PatientMapper {
    * ObservationRecord를 AddObservationRecordRequestDto로 변환
    */
   static observationRecordToAddRequestDto(
-    entity: ObservationRecord
+    entity: ObservationRecord,
   ): AddObservationRecordRequestDto {
     return {
       content: entity.content,
@@ -130,7 +143,7 @@ export class PatientMapper {
    * ObservationRecord를 UpdateObservationRecordRequestDto로 변환
    */
   static observationRecordToUpdateRequestDto(
-    entity: ObservationRecord
+    entity: ObservationRecord,
   ): UpdateObservationRecordRequestDto {
     return {
       content: entity.content,
@@ -141,7 +154,9 @@ export class PatientMapper {
   /**
    * ConsultationScheduleResponseDto를 ConsultationSchedule로 변환
    */
-  static scheduleToEntity(dto: ConsultationScheduleResponseDto): ConsultationSchedule {
+  static scheduleToEntity(
+    dto: ConsultationScheduleResponseDto,
+  ): ConsultationSchedule {
     return {
       id: dto.id,
       nurseId: dto.nurse_id,
@@ -153,18 +168,20 @@ export class PatientMapper {
       patientId: dto.patient_id,
       patientName: dto.patient_name,
       consultationType: dto.consultation_type,
-      notes: dto.notes
-    }
+      notes: dto.notes,
+    };
   }
 
   /**
    * ConsultationSchedule를 ConsultationScheduleResponseDto로 변환
    */
-  static scheduleToDto(entity: ConsultationSchedule): ConsultationScheduleResponseDto {
+  static scheduleToDto(
+    entity: ConsultationSchedule,
+  ): ConsultationScheduleResponseDto {
     return {
       id: entity.id,
       nurse_id: entity.nurseId,
-      date: entity.date.toISOString().split('T')[0], // YYYY-MM-DD
+      date: entity.date.toISOString().split("T")[0], // YYYY-MM-DD
       time_slot: entity.timeSlot,
       is_available: entity.isAvailable,
       patient_id: entity.patientId,
@@ -172,8 +189,8 @@ export class PatientMapper {
       consultation_type: entity.consultationType,
       notes: entity.notes,
       created_at: entity.createdAt.toISOString(),
-      updated_at: entity.updatedAt.toISOString()
-    }
+      updated_at: entity.updatedAt.toISOString(),
+    };
   }
 
   /**
@@ -185,8 +202,8 @@ export class PatientMapper {
       name: dto.name,
       gender: dto.gender,
       note: dto.note,
-      age: dto.age
-    }
+      age: dto.age,
+    };
   }
 
   /**
@@ -197,8 +214,8 @@ export class PatientMapper {
       id: dto.id,
       name: dto.name,
       email: dto.email,
-      phoneNumber: dto.phoneNumber
-    }
+      phoneNumber: dto.phoneNumber,
+    };
   }
 
   /**
@@ -209,45 +226,47 @@ export class PatientMapper {
       id: dto.id,
       name: dto.name,
       email: dto.email,
-      phoneNumber: dto.phoneNumber
-    }
+      phoneNumber: dto.phoneNumber,
+    };
   }
 
-    /**
+  /**
    * PatientListDto를 PatientList로 변환
    */
   static patientListToEntity(dto: PatientListDto): PatientList {
     // level을 levelText로 변환
     const levelTextMap = {
-      'HIGH': '위험' as const,
-      'MEDIUM': '주의' as const,
-      'LOW': '양호' as const
-    }
+      HIGH: "위험" as const,
+      MEDIUM: "주의" as const,
+      LOW: "양호" as const,
+    };
 
     return {
       significantId: dto.significantId,
       senior: PatientMapper.seniorToEntity(dto.senior),
       content: dto.content,
-      level: dto.level === 'HIGH' ? 3 : dto.level === 'MEDIUM' ? 2 : 1,
+      level: dto.level === "HIGH" ? 3 : dto.level === "MEDIUM" ? 2 : 1,
       levelText: levelTextMap[dto.level],
       createdAt: dto.createdAt,
       lastHospitalVisit: dto.lastHospitalVisit,
       nurse: PatientMapper.nurseToEntity(dto.nurse),
-      guardian: PatientMapper.guardianToEntity(dto.guardian)
-    }
+      guardian: PatientMapper.guardianToEntity(dto.guardian),
+    };
   }
 
   /**
    * PatientListDto 배열을 PatientList 배열로 변환
    */
   static patientListToEntityList(dtos: PatientListDto[]): PatientList[] {
-    return dtos.map(dto => PatientMapper.patientListToEntity(dto))
+    return dtos.map((dto) => PatientMapper.patientListToEntity(dto));
   }
 
   /**
    * MedicationScheduleDto를 MedicationSchedule로 변환
    */
-  static medicationScheduleToEntity(dto: MedicationScheduleDto): MedicationSchedule {
+  static medicationScheduleToEntity(
+    dto: MedicationScheduleDto,
+  ): MedicationSchedule {
     return {
       id: dto.id,
       seniorId: dto.seniorId,
@@ -260,21 +279,25 @@ export class PatientMapper {
       medicationTimes: dto.medicationTimes || [],
       scheduledTimes: dto.scheduledTimes || [],
       isCompleted: dto.isCompleted || false,
-      completedAt: dto.completedAt || undefined
-    }
+      completedAt: dto.completedAt || undefined,
+    };
   }
 
   /**
    * MedicationScheduleDto 배열을 MedicationSchedule 배열로 변환
    */
-  static medicationScheduleToEntityList(dtos: MedicationScheduleDto[]): MedicationSchedule[] {
-    return dtos.map(dto => PatientMapper.medicationScheduleToEntity(dto))
+  static medicationScheduleToEntityList(
+    dtos: MedicationScheduleDto[],
+  ): MedicationSchedule[] {
+    return dtos.map((dto) => PatientMapper.medicationScheduleToEntity(dto));
   }
 
   /**
    * TodayMedicationScheduleDto를 TodayMedicationSchedule로 변환
    */
-  static todayMedicationScheduleToEntity(dto: TodayMedicationScheduleDto): TodayMedicationSchedule {
+  static todayMedicationScheduleToEntity(
+    dto: TodayMedicationScheduleDto,
+  ): TodayMedicationSchedule {
     return {
       schedulesId: dto.schedulesId,
       seniorId: dto.seniorId,
@@ -285,14 +308,18 @@ export class PatientMapper {
       medicatedAt: dto.medicatedAt,
       medicationTime: dto.medicationTime,
       scheduledTime: dto.scheduledTime,
-      medicationDate: dto.medicationDate
-    }
+      medicationDate: dto.medicationDate,
+    };
   }
 
   /**
    * TodayMedicationScheduleDto 배열을 TodayMedicationSchedule 배열로 변환
    */
-  static todayMedicationScheduleToEntityList(dtos: TodayMedicationScheduleDto[]): TodayMedicationSchedule[] {
-    return dtos.map(dto => PatientMapper.todayMedicationScheduleToEntity(dto))
+  static todayMedicationScheduleToEntityList(
+    dtos: TodayMedicationScheduleDto[],
+  ): TodayMedicationSchedule[] {
+    return dtos.map((dto) =>
+      PatientMapper.todayMedicationScheduleToEntity(dto),
+    );
   }
-} 
+}

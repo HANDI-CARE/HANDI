@@ -26,7 +26,7 @@ export interface DisconnectButtonProps
  * @public
  */
 export const CustomDisconnectButton: (
-  props: DisconnectButtonProps & React.RefAttributes<HTMLButtonElement>
+  props: DisconnectButtonProps & React.RefAttributes<HTMLButtonElement>,
 ) => React.ReactNode = /* @__PURE__ */ React.forwardRef<
   HTMLButtonElement,
   DisconnectButtonProps

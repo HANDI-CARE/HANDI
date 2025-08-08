@@ -1,17 +1,17 @@
-import { useState } from "react";
-import { Layout, Menu } from "antd";
-import { Link, useLocation } from "react-router";
 import {
-  DashboardOutlined,
-  UserOutlined,
   CalendarOutlined,
-  VideoCameraOutlined,
-  TeamOutlined,
+  DashboardOutlined,
   SettingOutlined,
+  TeamOutlined,
+  UserOutlined,
+  VideoCameraOutlined,
 } from "@ant-design/icons";
 import type { MenuProps } from "antd";
-import { useAuthStore } from "../../../stores/authStore";
+import { Layout, Menu } from "antd";
+import { useState } from "react";
+import { Link, useLocation } from "react-router";
 import { UserRole } from "../../../../features/user/domain/User";
+import { useAuthStore } from "../../../stores/authStore";
 
 const { Sider } = Layout;
 
@@ -82,8 +82,8 @@ export const Sidebar: React.FC = () => {
     !isAuthenticated || !user
       ? guestMenuItems
       : user.role === UserRole.NURSE
-      ? nurseMenuItems
-      : adminMenuItems;
+        ? nurseMenuItems
+        : adminMenuItems;
 
   return (
     <Sider
@@ -104,8 +104,8 @@ export const Sidebar: React.FC = () => {
             {!isAuthenticated || !user
               ? "게스트 모드"
               : user.role === UserRole.NURSE
-              ? "간호사 모드"
-              : "관리자 모드"}
+                ? "간호사 모드"
+                : "관리자 모드"}
           </div>
           {!collapsed && isAuthenticated && user && (
             <div className="text-xs text-gray-500 mt-1">{user.name}</div>

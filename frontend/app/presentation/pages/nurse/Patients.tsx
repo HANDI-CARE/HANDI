@@ -1,51 +1,55 @@
-import { useState } from 'react'
-import { Row, Col, Input as AntInput, Table, Spin, Alert, Pagination } from 'antd'
-import { SearchOutlined, UserOutlined } from '@ant-design/icons'
-import { AppLayout } from '../../components/templates/AppLayout'
-import { Card } from '../../components/atoms'
-import PatientCard from '../../components/molecules/PatientCard'
-import { getPatientTableColumns } from '../../components/molecules/PatientTableColumns'
-import { usePatientsForDashboard } from '../../../features/patient/application/hooks/usePatients'
-import { useAuthStore } from '../../stores/authStore'
-import type { PatientData } from '../../../features/patient/domain/Patient'
-import BackToDashboardButton from './components/BackToDashboardButton'
-import { useNavigate } from 'react-router'
+import { SearchOutlined, UserOutlined } from "@ant-design/icons";
+import { Alert, Input as AntInput, Col, Row, Spin, Table } from "antd";
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { usePatientsForDashboard } from "../../../features/patient/application/hooks/usePatients";
+import type { PatientData } from "../../../features/patient/domain/Patient";
+import { Card } from "../../components/atoms";
+import { getPatientTableColumns } from "../../components/molecules/PatientTableColumns";
+import { AppLayout } from "../../components/templates/AppLayout";
+import { useAuthStore } from "../../stores/authStore";
+import BackToDashboardButton from "./components/BackToDashboardButton";
 
-const { Search } = AntInput
+const { Search } = AntInput;
 
 export default function Patients() {
-  const [searchText, setSearchText] = useState('')
-  const [viewMode, setViewMode] = useState<'card' | 'table'>('card')
-  const [currentPage, setCurrentPage] = useState(1)
-  const { user } = useAuthStore()
-  
-  // 대시보드용 환자 데이터 가져오기
-  const { data: patientsData, isLoading, error } = usePatientsForDashboard(user?.id)
-  
-  const patients = patientsData || []
+  const [searchText, setSearchText] = useState("");
+  const [viewMode, setViewMode] = useState<"card" | "table">("card");
+  const [currentPage, setCurrentPage] = useState(1);
+  const { user } = useAuthStore();
 
-  const tableColumns = getPatientTableColumns()
+  // 대시보드용 환자 데이터 가져오기
+  const {
+    data: patientsData,
+    isLoading,
+    error,
+  } = usePatientsForDashboard(user?.id);
+
+  const patients = patientsData || [];
+
+  const tableColumns = getPatientTableColumns();
 
   // 검색어가 변경되면 페이지를 1로 리셋
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchText(e.target.value)
-    setCurrentPage(1)
-  }
+    setSearchText(e.target.value);
+    setCurrentPage(1);
+  };
 
   // 뷰 모드가 변경되면 페이지를 1로 리셋
-  const handleViewModeChange = (mode: 'card' | 'table') => {
-    setViewMode(mode)
-    setCurrentPage(1)
-  }
+  const handleViewModeChange = (mode: "card" | "table") => {
+    setViewMode(mode);
+    setCurrentPage(1);
+  };
 
   // 필터링된 환자 데이터
   const filteredPatients = patients.filter((patient: PatientData) => {
-    const matchesSearch = patient.name.toLowerCase().includes(searchText.toLowerCase()) ||
-                         patient.diagnosis.toLowerCase().includes(searchText.toLowerCase())
-    return matchesSearch
-  })
+    const matchesSearch =
+      patient.name.toLowerCase().includes(searchText.toLowerCase()) ||
+      patient.diagnosis.toLowerCase().includes(searchText.toLowerCase());
+    return matchesSearch;
+  });
 
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   // 카드 뷰용 환자 카드 컴포넌트 (PatientData 타입용)
   const DashboardPatientCard = ({ patient }: { patient: PatientData }) => (
@@ -72,11 +76,15 @@ export default function Patients() {
         </div>
         <div className="flex items-center gap-2 text-sm">
           <span className="font-medium">상태:</span>
-          <span className={`px-2 py-1 rounded text-xs ${
-            patient.status === '위험' ? 'bg-red-100 text-red-800' :
-            patient.status === '주의' ? 'bg-yellow-100 text-yellow-800' :
-            'bg-green-100 text-green-800'
-          }`}>
+          <span
+            className={`px-2 py-1 rounded text-xs ${
+              patient.status === "위험"
+                ? "bg-red-100 text-red-800"
+                : patient.status === "주의"
+                  ? "bg-yellow-100 text-yellow-800"
+                  : "bg-green-100 text-green-800"
+            }`}
+          >
             {patient.status}
           </span>
         </div>
@@ -85,7 +93,7 @@ export default function Patients() {
         </div>
       </div>
     </Card>
-  )
+  );
 
   return (
     <AppLayout>
@@ -107,35 +115,35 @@ export default function Patients() {
         <Card className="mb-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-                <AntInput
-                  placeholder="환자 이름, 진단명으로 검색"
-                  prefix={<SearchOutlined />}
-                  value={searchText}
-                  onChange={handleSearchChange}
-                  style={{ width: '250px' }}
-                  size="large"
-                />
+              <AntInput
+                placeholder="환자 이름, 진단명으로 검색"
+                prefix={<SearchOutlined />}
+                value={searchText}
+                onChange={handleSearchChange}
+                style={{ width: "250px" }}
+                size="large"
+              />
               <div className="text-sm text-gray-500 whitespace-nowrap">
                 총 {filteredPatients.length}명
               </div>
             </div>
             <div className="flex gap-2">
               <button
-                onClick={() => handleViewModeChange('card')}
+                onClick={() => handleViewModeChange("card")}
                 className={`px-3 py-1 rounded ${
-                  viewMode === 'card' 
-                    ? 'bg-blue-100 text-blue-600' 
-                    : 'bg-gray-100 text-gray-600'
+                  viewMode === "card"
+                    ? "bg-blue-100 text-blue-600"
+                    : "bg-gray-100 text-gray-600"
                 }`}
               >
                 카드뷰
               </button>
               <button
-                onClick={() => handleViewModeChange('table')}
+                onClick={() => handleViewModeChange("table")}
                 className={`px-3 py-1 rounded ${
-                  viewMode === 'table' 
-                    ? 'bg-blue-100 text-blue-600' 
-                    : 'bg-gray-100 text-gray-600'
+                  viewMode === "table"
+                    ? "bg-blue-100 text-blue-600"
+                    : "bg-gray-100 text-gray-600"
                 }`}
               >
                 테이블뷰
@@ -167,7 +175,7 @@ export default function Patients() {
         {/* 환자 목록 */}
         {!isLoading && !error && (
           <div className="mt-8">
-            {viewMode === 'card' ? (
+            {viewMode === "card" ? (
               <Card className="shadow-lg">
                 <Row gutter={[24, 24]}>
                   {filteredPatients.map((patient: PatientData) => (
@@ -179,12 +187,12 @@ export default function Patients() {
               </Card>
             ) : (
               <Card className="shadow-lg">
-                  <Table
-                    columns={tableColumns}
-                    dataSource={filteredPatients}
-                    rowKey="id"
-                    pagination={{ pageSize: 10 }}
-                  />
+                <Table
+                  columns={tableColumns}
+                  dataSource={filteredPatients}
+                  rowKey="id"
+                  pagination={{ pageSize: 10 }}
+                />
               </Card>
             )}
           </div>
@@ -197,13 +205,11 @@ export default function Patients() {
               <h3 className="text-lg font-medium text-gray-500 mb-2">
                 검색 결과가 없습니다
               </h3>
-              <p className="text-gray-400">
-                다른 검색어로 다시 시도해보세요
-              </p>
+              <p className="text-gray-400">다른 검색어로 다시 시도해보세요</p>
             </div>
           </Card>
         )}
       </div>
     </AppLayout>
-  )
-} 
+  );
+}

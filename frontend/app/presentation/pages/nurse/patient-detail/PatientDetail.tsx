@@ -10,13 +10,13 @@ import {
   Space,
   Spin,
   Typography,
-  message,
 } from "antd";
 import { useState } from "react";
 import { useParams } from "react-router";
 import type { ConsultationRecord } from "~/features/patient/domain/ConsultationRecord";
 import type { DocumentItem } from "~/features/patient/domain/DocumentItem";
 import type { MedicationItem } from "~/features/patient/domain/MedicationItem";
+import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
 import { getThisWeekEnd, getThisWeekStart } from "~/shared/utils/weekUtils";
 import {
   usePatient,
@@ -31,11 +31,10 @@ import ObservationRecordCard from "./components/ObservationRecordCard";
 import VitalSignCard, {
   type VitalSignRecord,
 } from "./components/VitalSignCard";
-import ObservationRecordHistory from "./components/modal/ObservationRecordHistory";
-import ObservationRecordDetail from "./components/modal/ObservationRecordDetail";
-import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
-import AddPrescriptionModal from "./components/modal/AddPrescriptionModal";
 import AddDocumentModal from "./components/modal/AddDocumentModal";
+import AddPrescriptionModal from "./components/modal/AddPrescriptionModal";
+import ObservationRecordDetail from "./components/modal/ObservationRecordDetail";
+import ObservationRecordHistory from "./components/modal/ObservationRecordHistory";
 
 const { Title, Text, Link: TypographyLink } = Typography;
 const { TextArea } = Input;
@@ -43,7 +42,7 @@ const { TextArea } = Input;
 export default function PatientDetail() {
   const { patientId: patientIdStr } = useParams();
   const [memoText, setMemoText] = useState(
-    "이빨이 약하시니 식사에 조심해야 함"
+    "이빨이 약하시니 식사에 조심해야 함",
   );
 
   if (patientIdStr === undefined) {
@@ -351,7 +350,9 @@ export default function PatientDetail() {
           title="문서보관함"
           extra={
             <div className="flex flex-row gap-4">
-              <TypographyLink onClick={showAddDocumentModal}>추가</TypographyLink>
+              <TypographyLink onClick={showAddDocumentModal}>
+                추가
+              </TypographyLink>
               <TypographyLink>더보기</TypographyLink>
             </div>
           }

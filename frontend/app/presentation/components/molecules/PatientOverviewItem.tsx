@@ -1,17 +1,15 @@
-import React from 'react'
-import { Card, Tag, Button } from 'antd'
-import { UserOutlined, InfoCircleOutlined } from '@ant-design/icons'
-import type { PatientData } from '../../../features/patient/domain/Patient'
-import { Link, useNavigate } from 'react-router'
+import { InfoCircleOutlined, UserOutlined } from "@ant-design/icons";
+import { Button, Card, Tag } from "antd";
+import { Link, useNavigate } from "react-router";
 
 interface PatientOverviewItemProps {
-  patientId: string
-  name: string
-  age: number
-  diagnosis: string
-  lastVisit: string
-  status: '위험' | '주의' | '양호'
-  onStatusClick: () => void
+  patientId: string;
+  name: string;
+  age: number;
+  diagnosis: string;
+  lastVisit: string;
+  status: "위험" | "주의" | "양호";
+  onStatusClick: () => void;
 }
 
 export default function PatientOverviewItem({
@@ -21,37 +19,45 @@ export default function PatientOverviewItem({
   diagnosis,
   lastVisit,
   status,
-  onStatusClick
+  onStatusClick,
 }: PatientOverviewItemProps) {
-  const navigate = useNavigate()
-  
+  const navigate = useNavigate();
+
   const getStatusColor = (status: string) => {
     switch (status) {
-      case '위험': return 'red'
-      case '주의': return 'orange'
-      case '양호': return 'green'
-      default: return 'blue'
+      case "위험":
+        return "red";
+      case "주의":
+        return "orange";
+      case "양호":
+        return "green";
+      default:
+        return "blue";
     }
-  }
+  };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case '위험': return '🔴'
-      case '주의': return '🟡'
-      case '양호': return '🟢'
-      default: return '🔵'
+      case "위험":
+        return "🔴";
+      case "주의":
+        return "🟡";
+      case "양호":
+        return "🟢";
+      default:
+        return "🔵";
     }
-  }
+  };
 
   const handleCardClick = () => {
     navigate(`/nurse/patients/${patientId}/`);
-  }
+  };
 
   return (
-    <Card 
+    <Card
       className="hover:shadow-lg hover:bg-cyan-50 hover:border-cyan-300 transition-all duration-200 cursor-pointer relative border border-gray-200"
       onClick={handleCardClick}
-      bodyStyle={{ padding: '16px', height: '120px' }}
+      bodyStyle={{ padding: "16px", height: "120px" }}
     >
       {/* 상세보기 링크 - 더 우측 상단으로 */}
       <Link
@@ -73,12 +79,16 @@ export default function PatientOverviewItem({
               <UserOutlined className="text-blue-600 text-lg" />
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="font-semibold text-gray-900 text-base mb-1">{name}</h3>
-              <p className="text-sm text-gray-600 mb-1">{age}세 • {diagnosis}</p>
+              <h3 className="font-semibold text-gray-900 text-base mb-1">
+                {name}
+              </h3>
+              <p className="text-sm text-gray-600 mb-1">
+                {age}세 • {diagnosis}
+              </p>
               <p className="text-xs text-gray-500">최근 진료: {lastVisit}</p>
             </div>
           </div>
-          
+
           {/* 상태 정보 - 우측 가운데 */}
           <div className="flex items-center flex-shrink-0">
             <Button
@@ -91,7 +101,7 @@ export default function PatientOverviewItem({
                 onStatusClick();
               }}
             >
-              <Tag 
+              <Tag
                 color={getStatusColor(status)}
                 className="font-medium text-sm px-3 py-1"
               >
@@ -102,5 +112,5 @@ export default function PatientOverviewItem({
         </div>
       </div>
     </Card>
-  )
+  );
 }

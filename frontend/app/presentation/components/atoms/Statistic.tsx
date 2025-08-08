@@ -1,19 +1,19 @@
-import { Statistic as AntStatistic } from 'antd'
-import type { StatisticProps } from 'antd'
+import type { StatisticProps } from "antd";
+import { Statistic as AntStatistic } from "antd";
 
 interface CustomStatisticProps extends StatisticProps {
-  title?: React.ReactNode
-  value?: number | string
-  valueStyle?: React.CSSProperties
-  className?: string
+  title?: React.ReactNode;
+  value?: number | string;
+  valueStyle?: React.CSSProperties;
+  className?: string;
 }
 
-export default function Statistic({ 
+export default function Statistic({
   title,
   value,
   valueStyle,
-  className = '',
-  ...props 
+  className = "",
+  ...props
 }: CustomStatisticProps) {
   return (
     <AntStatistic
@@ -23,5 +23,5 @@ export default function Statistic({
       className={className}
       {...props}
     />
-  )
-} 
+  );
+}

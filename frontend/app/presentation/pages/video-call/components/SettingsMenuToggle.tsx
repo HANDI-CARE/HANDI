@@ -18,7 +18,7 @@ export interface SettingsMenuToggleProps
  * @alpha
  */
 export const SettingsMenuToggle: (
-  props: SettingsMenuToggleProps & React.RefAttributes<HTMLButtonElement>
+  props: SettingsMenuToggleProps & React.RefAttributes<HTMLButtonElement>,
 ) => React.ReactNode = /* @__PURE__ */ React.forwardRef<
   HTMLButtonElement,
   SettingsMenuToggleProps

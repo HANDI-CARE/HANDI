@@ -1,6 +1,6 @@
-import dayjs from 'dayjs';
-import weekOfYear from 'dayjs/plugin/weekOfYear';
-import isoWeek from 'dayjs/plugin/isoWeek';
+import dayjs from "dayjs";
+import isoWeek from "dayjs/plugin/isoWeek";
+import weekOfYear from "dayjs/plugin/weekOfYear";
 
 // dayjs 플러그인 확장
 dayjs.extend(weekOfYear);
@@ -11,7 +11,7 @@ dayjs.extend(isoWeek);
  * @returns 이번주 시작날짜 (Date 객체)
  */
 export const getThisWeekStart = (): Date => {
-  return dayjs().startOf('week').toDate();
+  return dayjs().startOf("week").toDate();
 };
 
 /**
@@ -19,7 +19,7 @@ export const getThisWeekStart = (): Date => {
  * @returns 이번주 마지막날짜 (Date 객체)
  */
 export const getThisWeekEnd = (): Date => {
-  return dayjs().endOf('week').toDate();
+  return dayjs().endOf("week").toDate();
 };
 
 /**
@@ -29,7 +29,7 @@ export const getThisWeekEnd = (): Date => {
 export const getThisWeekRange = (): { start: Date; end: Date } => {
   return {
     start: getThisWeekStart(),
-    end: getThisWeekEnd()
+    end: getThisWeekEnd(),
   };
 };
 
@@ -39,7 +39,7 @@ export const getThisWeekRange = (): { start: Date; end: Date } => {
  * @returns 해당 주의 시작날짜 (Date 객체)
  */
 export const getWeekStart = (date: Date): Date => {
-  return dayjs(date).startOf('week').toDate();
+  return dayjs(date).startOf("week").toDate();
 };
 
 /**
@@ -48,7 +48,7 @@ export const getWeekStart = (date: Date): Date => {
  * @returns 해당 주의 마지막날짜 (Date 객체)
  */
 export const getWeekEnd = (date: Date): Date => {
-  return dayjs(date).endOf('week').toDate();
+  return dayjs(date).endOf("week").toDate();
 };
 
 /**
@@ -59,6 +59,6 @@ export const getWeekEnd = (date: Date): Date => {
 export const getWeekRange = (date: Date): { start: Date; end: Date } => {
   return {
     start: getWeekStart(date),
-    end: getWeekEnd(date)
+    end: getWeekEnd(date),
   };
-}; 
+};
