@@ -1,6 +1,6 @@
 -- TRUNCATE all tables in reverse foreign key order to ensure a clean slate
 -- This ensures that IDENTITY sequences are reset and foreign key constraints are handled correctly.
-TRUNCATE TABLE public.observation_logs RESTART IDENTITY CASCADE;
+TRUNCATE TABLE public.observation_records RESTART IDENTITY CASCADE;
 TRUNCATE TABLE public.medications RESTART IDENTITY CASCADE;
 TRUNCATE TABLE public.medication_schedules RESTART IDENTITY CASCADE;
 TRUNCATE TABLE public.document_library RESTART IDENTITY CASCADE;
@@ -803,7 +803,7 @@ VALUES (1, '정기 상담', 'C001', '어르신 건강 상태 양호함.', 'CONDU
 --        (64, FALSE, '새로운 어르신 4 문서', 'path/to/doc65.pdf'),
 --        (65, FALSE, '새로운 어르신 5 문서', 'path/to/doc66.pdf');
 
-INSERT INTO public.observation_logs (senior_id, content, is_deleted, level)
+INSERT INTO public.observation_records (senior_id, content, is_deleted, level)
 VALUES (1, '규칙적인 산책을 즐기시며, 활기찬 모습을 보임.', FALSE, 'MEDIUM'),
        (1, '아침 식사 후 혈당이 다소 높게 측정되어 주의 필요.', FALSE, 'MEDIUM'),
        (2, '손주 방문 시 매우 기뻐하시며, 정서적으로 안정된 모습.', FALSE, 'LOW'),
