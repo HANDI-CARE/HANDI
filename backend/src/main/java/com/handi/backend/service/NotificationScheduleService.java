@@ -3,7 +3,7 @@ package com.handi.backend.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.handi.backend.entity.*;
 import com.handi.backend.enums.ConsultationStatus;
-import com.handi.backend.enums.MedicationTime;
+import com.handi.backend.enums.MedicationSchedule;
 import com.handi.backend.enums.Role;
 import com.handi.backend.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -67,7 +67,7 @@ public class NotificationScheduleService {
             // 해당 환자의 투약 일정 조회
             List<MedicationSchedules> activeSchedules = medicationSchedulesRepository.findAll().stream()
                     .filter(schedule -> schedule.getSenior().getId().equals(seniorId))  // id가 같고
-                    .filter(schedule -> isDateInRange(today, schedule.getMedicationStartdate().toString(), schedule.getMedicationEnddate().toString()))  // 날짜 안에 속하고
+                    .filter(schedule -> isDateInRange(today, schedule.getMedicationStartdate(), schedule.getMedicationEnddate()))  // 날짜 안에 속하고
                     .toList();
 
 
@@ -155,7 +155,7 @@ public class NotificationScheduleService {
 
             } catch (Exception e) {
                 System.err.println(String.format("FCM 상담 알림 전송 실패 (%s): %s - %s",
-                        userType, user.getUsername(), e.getMessage()));
+                        userType, user.getName(), e.getMessage()));
             }
         }
     }
@@ -164,34 +164,33 @@ public class NotificationScheduleService {
     // 투약 알림 시간 찾기
     private void checkMedicationTimings(Users employee, Seniors senior, MedicationSchedules schedule, LocalTime now, LocalDate today) {
         // 해당 환자의 소속 기관 정보 조회 ( 식사 시간 맞추기 )
-        if (employee.getOrganizationId() == null) return;
-        Organizations organization = organizationsRepository.findById(employee.getOrganizationId()).orElse(null);
+        Organizations organization = organizationsRepository.findById(Integer.parseInt(employee.getOrganizationId())).orElse(null);
         if (organization == null) return;
 
         // 각 투약 시간대별로 확인
-        checkSpecificMedicationTiming(employee, senior, schedule, MedicationTime.BEFORE_BREAKFAST,
+        checkSpecificMedicationTiming(employee, senior, schedule, MedicationSchedule.BEFORE_BREAKFAST,
                 organization.getBreakfastTime(), "아침 식전", now, today, -30);
 
-        checkSpecificMedicationTiming(employee, senior, schedule, MedicationTime.AFTER_BREAKFAST,
+        checkSpecificMedicationTiming(employee, senior, schedule, MedicationSchedule.AFTER_BREAKFAST,
                 organization.getBreakfastTime(), "아침 식후", now, today, 30);
 
-        checkSpecificMedicationTiming(employee, senior, schedule, MedicationTime.BEFORE_LUNCH,
+        checkSpecificMedicationTiming(employee, senior, schedule, MedicationSchedule.BEFORE_LUNCH,
                 organization.getLunchTime(), "점심 식전", now, today, -30);
 
-        checkSpecificMedicationTiming(employee, senior, schedule, MedicationTime.AFTER_LUNCH,
+        checkSpecificMedicationTiming(employee, senior, schedule, MedicationSchedule.AFTER_LUNCH,
                 organization.getLunchTime(), "점심 식후", now, today, 30);
 
-        checkSpecificMedicationTiming(employee, senior, schedule, MedicationTime.BEFORE_DINNER,
+        checkSpecificMedicationTiming(employee, senior, schedule, MedicationSchedule.BEFORE_DINNER,
                 organization.getDinnerTime(), "저녁 식전", now, today, -30);
 
-        checkSpecificMedicationTiming(employee, senior, schedule, MedicationTime.AFTER_DINNER,
+        checkSpecificMedicationTiming(employee, senior, schedule, MedicationSchedule.AFTER_DINNER,
                 organization.getDinnerTime(), "저녁 식후", now, today, 30);
 
-        checkSpecificMedicationTiming(employee, senior, schedule, MedicationTime.BEDTIME,
+        checkSpecificMedicationTiming(employee, senior, schedule, MedicationSchedule.BEDTIME,
                 organization.getSleepTime(), "취침 전", now, today, -30);
     }
 
-    private void checkSpecificMedicationTiming(Users employee, Seniors senior, MedicationSchedules schedule, MedicationTime medicationSchedule,
+    private void checkSpecificMedicationTiming(Users employee, Seniors senior, MedicationSchedules schedule, MedicationSchedule medicationSchedule,
                                                LocalTime mealTime, String timingDescription, LocalTime now, LocalDate today, int minuteOffset) {
 
         if (mealTime == null) return;
@@ -216,13 +215,13 @@ public class NotificationScheduleService {
 
             try {
                 sendFcmNotification(employee.getFcmToken(), title, message, senior);
-                System.out.println("투약 알림 전송 성공: " + employee.getUsername() + " -> " + message);
+                System.out.println("투약 알림 전송 성공: " + employee.getName() + " -> " + message);
 
                 // 중복 방지를 위해 기록
                 sentNotifications.add(notificationKey);
 
             } catch (Exception e) {
-                System.err.println("FCM 알림 전송 실패: " + employee.getUsername() + " - " + e.getMessage());
+                System.err.println("FCM 알림 전송 실패: " + employee.getName() + " - " + e.getMessage());
             }
         }
     }
