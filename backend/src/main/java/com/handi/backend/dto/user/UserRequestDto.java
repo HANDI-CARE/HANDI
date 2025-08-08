@@ -16,7 +16,7 @@ public class UserRequestDto {
 
     @NotBlank(message = "이름은 필수입니다")
     @Size(min = 2, max = 50, message = "이름은 2자 이상 50자 이하여야 합니다")
-    @Schema(description = "이름", example = "김철수")
+    @Schema(description = "이름", example = "최요양사")
     private String name;
 
     @NotBlank(message = "휴대폰 번호는 필수입니다")
