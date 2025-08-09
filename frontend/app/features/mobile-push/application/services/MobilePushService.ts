@@ -10,6 +10,7 @@ import type {
   Token,
 } from "@capacitor/push-notifications";
 import type { PushData } from "../../domain/PushData";
+import { pushApi } from "../../infrastructure/api/pushApi";
 import { useDeepLinkStore } from "../../stores/deepLinkStore";
 import { useFcmTokenStore } from "../../stores/fcmTokenStore";
 
@@ -128,9 +129,7 @@ export class MobilePushService {
   }
 
   private async registerTokenToServer(fcmToken: string): Promise<void> {
-    await httpClient.post("/api/v1/users/me/token", {
-      token: fcmToken,
-    });
+    await pushApi.registerTokenToServer(fcmToken);
   }
 
   private async ensureDefaultChannel(): Promise<void> {
