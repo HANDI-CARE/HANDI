@@ -1,5 +1,6 @@
 package com.handi.backend.controller;
 
+import com.handi.backend.entity.Users;
 import com.handi.backend.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -10,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -64,8 +66,9 @@ public class AuthController {
     })
     public ResponseEntity<Map<String, Object>> logout(
             HttpServletRequest request,
-            HttpServletResponse response) {
-
+            HttpServletResponse response,
+            @AuthenticationPrincipal Users user) {
+        
         Map<String, Object> result = new HashMap<>();
 
         try {
@@ -73,6 +76,7 @@ public class AuthController {
             Integer oauthUserId = (Integer) request.getAttribute("oauthUserId");
 
             if (oauthUserId != null) {
+                user.setFcmToken(null);  // 로그아웃시 FCM 토큰 제거
                 authService.logout(oauthUserId, request, response);
                 result.put("success", true);
                 result.put("message", "성공적으로 로그아웃되었습니다.");
