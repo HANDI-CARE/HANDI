@@ -129,5 +129,13 @@ public class UserController {
         return ResponseEntity.ok().body(CommonResponseDto.success("토큰이 성공적으로 추가 되었습니다.", response));
     }
 
-
+    @DeleteMapping("/me/token")
+    @Operation(summary = "✅ 내 FCM 토큰 삭제 ", description = "현재 로그인된 사용자의 FCM 토큰을 삭제합니다.")
+    public ResponseEntity<CommonResponseDto<?>> deleteUserFcmToken(
+            @AuthenticationPrincipal Users user
+    ){
+        log.info("내 FCM 토큰 삭제: email={}", user.getEmail());
+        userService.deleteFcmToken(user);
+        return ResponseEntity.ok().body(CommonResponseDto.success("토큰이 성공적으로 삭제되었습니다."));
+    }
 }
