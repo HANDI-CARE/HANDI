@@ -15,6 +15,9 @@
   "dependencies": {
     "@ant-design/colors": "^7.2.1",
     "@ant-design/icons": "^5.6.1",
+    "@capacitor-firebase/messaging": "^7.3.0",
+    "@capacitor/android": "^7.4.2",
+    "@capacitor/core": "^7.4.2",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@livekit/components-core": "^0.12.9",
@@ -29,6 +32,7 @@
     "antd": "^5.26.6",
     "axios": "^1.11.0",
     "dayjs": "^1.11.13",
+    "firebase": "^11.10.0",
     "isbot": "^5.1.27",
     "livekit-client": "^2.15.4",
     "react": "^19.1.0",
@@ -40,6 +44,7 @@
     "zustand": "^5.0.6"
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.4.2",
     "@react-router/dev": "^7.7.0",
     "@tailwindcss/vite": "^4.1.4",
     "@types/node": "^20",
