@@ -119,7 +119,7 @@ const MedicationCheckTag: React.FC<MedicationCheckTagProps> = ({
 
       return displayText;
     },
-    [getTimingConfig]
+    [getTimingConfig],
   );
 
   const config = getTimingConfig(timing);

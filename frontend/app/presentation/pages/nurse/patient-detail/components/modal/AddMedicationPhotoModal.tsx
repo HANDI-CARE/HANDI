@@ -1,19 +1,10 @@
-import {
-  CloseOutlined,
-  PictureOutlined,
-  SearchOutlined,
-  UploadOutlined,
-} from "@ant-design/icons";
+import { PictureOutlined } from "@ant-design/icons";
 import {
   Button,
-  Card,
   ConfigProvider,
   DatePicker,
-  Divider,
-  Empty,
   Form,
   Input,
-  List,
   Modal,
   Spin,
   Typography,
@@ -21,15 +12,7 @@ import {
   type UploadFile,
   type UploadProps,
 } from "antd";
-import dayjs, { type Dayjs } from "dayjs";
-import { useEffect, useMemo, useState } from "react";
-import type { DrugInfo } from "~/features/drug/application/domain/DrugInfo";
-import type { MedicationScheduleTime } from "~/features/patient/domain/MedicationItem";
-import { DRUG_AI_URL } from "~/shared/constants/url";
-import { httpClient } from "~/shared/infrastructure/api/httpClient";
-import MedicationTimingTag from "../MedicationTimingTag";
-import DetectPrescriptionModal from "./DetectPrescriptionModal";
-import type { DrugSearchResult } from "./AddPrescriptionModal";
+import { useMemo, useState } from "react";
 
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
@@ -64,10 +47,7 @@ export default function AddMedicationPhotoModal({
         width={800}
         className="max-h-[90vh] overflow-auto"
       >
-        <AddMedicationPhotoModalContent
-          onClose={onClose}
-          onSaved={onSaved}
-        />
+        <AddMedicationPhotoModalContent onClose={onClose} onSaved={onSaved} />
       </Modal>
     </ConfigProvider>
   );

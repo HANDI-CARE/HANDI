@@ -73,7 +73,7 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
   const [form] = Form.useForm();
   const [prescriptionTitle, setPrescriptionTitle] = useState("");
   const [selectedTimes, setSelectedTimes] = useState<MedicationScheduleTime[]>(
-    []
+    [],
   );
   const [dateRange, setDateRange] = useState<RangeValue>([
     dayjs(),
@@ -85,7 +85,7 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
   >([]);
   const [drugSearchQuery, setDrugSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<DrugSearchResult | null>(
-    null
+    null,
   );
 
   // 약물 정보를 모두 추가한 후 저장 중 상태
@@ -108,7 +108,7 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
         {
           baseURL: DRUG_AI_URL,
           timeout: 1500, // TODO: 테스트용, 타임아웃 시간 조정
-        }
+        },
       );
       searchResult = response.data;
     } catch (error) {

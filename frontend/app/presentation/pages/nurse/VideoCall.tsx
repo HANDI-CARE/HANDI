@@ -1,31 +1,43 @@
-import { useState } from 'react'
-import { Button as AntButton, Card as AntCard, Row, Col, Avatar, Tag } from 'antd'
-import { VideoCameraOutlined, AudioOutlined, PhoneOutlined, UserOutlined } from '@ant-design/icons'
-import { AppLayout } from '../../components/templates/AppLayout'
-import { Card } from '../../components/atoms'
+import {
+  AudioOutlined,
+  PhoneOutlined,
+  UserOutlined,
+  VideoCameraOutlined,
+} from "@ant-design/icons";
+import {
+  Button as AntButton,
+  Card as AntCard,
+  Avatar,
+  Col,
+  Row,
+  Tag,
+} from "antd";
+import { useState } from "react";
+import { Card } from "../../components/atoms";
+import { AppLayout } from "../../components/templates/AppLayout";
 
 export default function VideoCall() {
-  const [isCallActive, setIsCallActive] = useState(false)
-  const [isMuted, setIsMuted] = useState(false)
-  const [isVideoOff, setIsVideoOff] = useState(false)
+  const [isCallActive, setIsCallActive] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [isVideoOff, setIsVideoOff] = useState(false);
 
   const startCall = () => {
-    setIsCallActive(true)
-  }
+    setIsCallActive(true);
+  };
 
   const endCall = () => {
-    setIsCallActive(false)
-    setIsMuted(false)
-    setIsVideoOff(false)
-  }
+    setIsCallActive(false);
+    setIsMuted(false);
+    setIsVideoOff(false);
+  };
 
   const toggleMute = () => {
-    setIsMuted(!isMuted)
-  }
+    setIsMuted(!isMuted);
+  };
 
   const toggleVideo = () => {
-    setIsVideoOff(!isVideoOff)
-  }
+    setIsVideoOff(!isVideoOff);
+  };
 
   if (isCallActive) {
     return (
@@ -37,7 +49,11 @@ export default function VideoCall() {
               {isVideoOff ? (
                 <div className="w-full h-full flex items-center justify-center">
                   <div className="text-center text-white">
-                    <Avatar size={120} icon={<UserOutlined />} className="mb-4" />
+                    <Avatar
+                      size={120}
+                      icon={<UserOutlined />}
+                      className="mb-4"
+                    />
                     <h3 className="text-xl">김환자</h3>
                     <p className="text-gray-300">비디오가 꺼져있습니다</p>
                   </div>
@@ -50,7 +66,7 @@ export default function VideoCall() {
                   </div>
                 </div>
               )}
-              
+
               {/* 작은 내 화면 */}
               <div className="absolute top-4 right-4 w-32 h-24 bg-gray-700 rounded-lg">
                 <div className="w-full h-full bg-gradient-to-br from-green-400 to-blue-500 rounded-lg flex items-center justify-center">
@@ -61,8 +77,12 @@ export default function VideoCall() {
               {/* 상담 정보 */}
               <div className="absolute top-4 left-4 bg-black bg-opacity-50 text-white p-3 rounded-lg">
                 <div className="text-sm">환자: 김환자 (65세, 남성)</div>
-                <div className="text-xs text-gray-300">상담 시간: 10:30 - 11:00</div>
-                <Tag color="green" className="mt-1">정기 상담</Tag>
+                <div className="text-xs text-gray-300">
+                  상담 시간: 10:30 - 11:00
+                </div>
+                <Tag color="green" className="mt-1">
+                  정기 상담
+                </Tag>
               </div>
             </div>
           </div>
@@ -75,16 +95,24 @@ export default function VideoCall() {
                 size="large"
                 icon={<AudioOutlined />}
                 onClick={toggleMute}
-                className={isMuted ? 'bg-red-500 border-red-500' : 'bg-gray-600 border-gray-600'}
-                style={{ color: 'white' }}
+                className={
+                  isMuted
+                    ? "bg-red-500 border-red-500"
+                    : "bg-gray-600 border-gray-600"
+                }
+                style={{ color: "white" }}
               />
               <AntButton
                 shape="circle"
                 size="large"
                 icon={<VideoCameraOutlined />}
                 onClick={toggleVideo}
-                className={isVideoOff ? 'bg-red-500 border-red-500' : 'bg-gray-600 border-gray-600'}
-                style={{ color: 'white' }}
+                className={
+                  isVideoOff
+                    ? "bg-red-500 border-red-500"
+                    : "bg-gray-600 border-gray-600"
+                }
+                style={{ color: "white" }}
               />
               <AntButton
                 shape="circle"
@@ -92,13 +120,13 @@ export default function VideoCall() {
                 icon={<PhoneOutlined />}
                 onClick={endCall}
                 className="bg-red-500 border-red-500"
-                style={{ color: 'white' }}
+                style={{ color: "white" }}
               />
             </div>
           </div>
         </div>
       </AppLayout>
-    )
+    );
   }
 
   return (
@@ -117,10 +145,7 @@ export default function VideoCall() {
         <Card title="오늘의 화상 상담 일정">
           <Row gutter={[16, 16]}>
             <Col xs={24} md={12} lg={8}>
-              <AntCard
-                hoverable
-                className="border-l-4 border-l-blue-500"
-              >
+              <AntCard hoverable className="border-l-4 border-l-blue-500">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
                     <Avatar icon={<UserOutlined />} size="large" />
@@ -158,10 +183,7 @@ export default function VideoCall() {
             </Col>
 
             <Col xs={24} md={12} lg={8}>
-              <AntCard
-                hoverable
-                className="border-l-4 border-l-green-500"
-              >
+              <AntCard hoverable className="border-l-4 border-l-green-500">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
                     <Avatar icon={<UserOutlined />} size="large" />
@@ -186,21 +208,14 @@ export default function VideoCall() {
                     <span className="text-green-600">상담 완료</span>
                   </div>
                 </div>
-                <AntButton
-                  block
-                  className="mt-4"
-                  disabled
-                >
+                <AntButton block className="mt-4" disabled>
                   상담 완료됨
                 </AntButton>
               </AntCard>
             </Col>
 
             <Col xs={24} md={12} lg={8}>
-              <AntCard
-                hoverable
-                className="border-l-4 border-l-orange-500"
-              >
+              <AntCard hoverable className="border-l-4 border-l-orange-500">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
                     <Avatar icon={<UserOutlined />} size="large" />
@@ -225,11 +240,7 @@ export default function VideoCall() {
                     <span>010-5555-1234</span>
                   </div>
                 </div>
-                <AntButton
-                  block
-                  className="mt-4"
-                  disabled
-                >
+                <AntButton block className="mt-4" disabled>
                   시간 대기 중
                 </AntButton>
               </AntCard>
@@ -280,5 +291,5 @@ export default function VideoCall() {
         </Card>
       </div>
     </AppLayout>
-  )
-} 
+  );
+}

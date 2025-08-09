@@ -1,22 +1,14 @@
-import React, { useState } from 'react';
-import { 
-  Form, 
-  Input, 
-  Button, 
-  Card, 
-  Typography, 
-  Space, 
-  message
-} from 'antd';
-import { 
-  UserOutlined, 
-  PhoneOutlined,
-  HomeOutlined,
+import {
   ArrowRightOutlined,
-  CheckCircleOutlined
-} from '@ant-design/icons';
-import { useNavigate } from 'react-router';
-import { LoginSteps } from '../../components/atoms/LoginSteps';
+  CheckCircleOutlined,
+  HomeOutlined,
+  PhoneOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
+import { Button, Card, Form, Input, Space, Typography, message } from "antd";
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { LoginSteps } from "../../components/atoms/LoginSteps";
 
 const { Title, Text } = Typography;
 
@@ -34,75 +26,73 @@ export default function AdditionalInfo() {
 
   const handleSubmit = async (values: AdditionalInfoForm) => {
     setIsLoading(true);
-    
+
     try {
-      const organizationCode = localStorage.getItem('organizationCode');
-      const selectedRole = localStorage.getItem('selectedRole') || 'nurse';
-      
+      const organizationCode = localStorage.getItem("organizationCode");
+      const selectedRole = localStorage.getItem("selectedRole") || "nurse";
+
       // 로컬 스토리지에 추가 정보 저장
-      localStorage.setItem('additionalInfo', JSON.stringify({
-        ...values,
-        role: selectedRole,
-        organizationCode: organizationCode || undefined,
-        completedAt: new Date().toISOString()
-      }));
-      
-      message.success('정보가 성공적으로 저장되었습니다!');
-      
-      console.log('Navigating to nurse dashboard...');
+      localStorage.setItem(
+        "additionalInfo",
+        JSON.stringify({
+          ...values,
+          role: selectedRole,
+          organizationCode: organizationCode || undefined,
+          completedAt: new Date().toISOString(),
+        }),
+      );
+
+      message.success("정보가 성공적으로 저장되었습니다!");
+
+      console.log("Navigating to nurse dashboard...");
       // 바로 근로자 대시보드로 이동
-      navigate('/nurse/dashboard');
-      
+      navigate("/nurse/dashboard");
     } catch (error) {
-      console.error('Error saving additional info:', error);
-      message.error('정보 저장 중 오류가 발생했습니다.');
+      console.error("Error saving additional info:", error);
+      message.error("정보 저장 중 오류가 발생했습니다.");
       // 에러가 발생해도 대시보드로 이동
-      navigate('/nurse/dashboard');
+      navigate("/nurse/dashboard");
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleComplete = () => {
-    navigate('/nurse/dashboard');
+    navigate("/nurse/dashboard");
   };
 
   const handleGuardianDashboard = () => {
-    navigate('/guardian/dashboard');
+    navigate("/guardian/dashboard");
   };
 
   const handleLogoClick = () => {
-    navigate('/');
+    navigate("/");
   };
 
-
-
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(to bottom, #ffffff, #b5f5ec)' }}>
+    <div
+      className="min-h-screen flex items-center justify-center p-4"
+      style={{ background: "linear-gradient(to bottom, #ffffff, #b5f5ec)" }}
+    >
       <div className="w-full max-w-2xl">
         {/* Header */}
         <div className="text-center mb-8">
-          <div 
+          <div
             className="flex justify-center items-center mb-4 cursor-pointer"
             onClick={handleLogoClick}
           >
-            <img 
-              src="/images/handi-logo.png" 
-              alt="Handi Logo" 
+            <img
+              src="/images/handi-logo.png"
+              alt="Handi Logo"
               className="h-12 w-auto"
             />
           </div>
-          <Text type="secondary">
-            추가 정보를 입력하여 서비스를 완료하세요
-          </Text>
+          <Text type="secondary">추가 정보를 입력하여 서비스를 완료하세요</Text>
         </div>
 
         {/* Steps */}
         <div className="mb-8">
-          <LoginSteps
-            current={currentStep === 0 ? 2 : 3}
-            size="small"
-          />
+          <LoginSteps current={currentStep === 0 ? 2 : 3} size="small" />
         </div>
 
         {/* Main Content */}
@@ -127,22 +117,22 @@ export default function AdditionalInfo() {
                     name="name"
                     label="이름 *"
                     rules={[
-                      { required: true, message: '이름을 입력해주세요' },
-                      { min: 2, message: '이름은 2자리 이상이어야 합니다' }
+                      { required: true, message: "이름을 입력해주세요" },
+                      { min: 2, message: "이름은 2자리 이상이어야 합니다" },
                     ]}
                   >
-                    <Input
-                      placeholder="홍길동"
-                      prefix={<UserOutlined />}
-                    />
+                    <Input placeholder="홍길동" prefix={<UserOutlined />} />
                   </Form.Item>
 
                   <Form.Item
                     name="phone"
                     label="핸드폰 번호 *"
                     rules={[
-                      { required: true, message: '핸드폰 번호를 입력해주세요' },
-                      { pattern: /^[0-9-]+$/, message: '올바른 핸드폰 번호를 입력해주세요' }
+                      { required: true, message: "핸드폰 번호를 입력해주세요" },
+                      {
+                        pattern: /^[0-9-]+$/,
+                        message: "올바른 핸드폰 번호를 입력해주세요",
+                      },
                     ]}
                   >
                     <Input
@@ -152,10 +142,7 @@ export default function AdditionalInfo() {
                   </Form.Item>
                 </div>
 
-                <Form.Item
-                  name="address"
-                  label="주소 (선택)"
-                >
+                <Form.Item name="address" label="주소 (선택)">
                   <Input
                     placeholder="서울시 강남구 테헤란로 123"
                     prefix={<HomeOutlined />}
@@ -184,7 +171,8 @@ export default function AdditionalInfo() {
                   정보 입력 완료!
                 </Title>
                 <Text type="secondary">
-                  모든 정보가 성공적으로 저장되었습니다. 이제 Handi 서비스를 이용하실 수 있습니다.
+                  모든 정보가 성공적으로 저장되었습니다. 이제 Handi 서비스를
+                  이용하실 수 있습니다.
                 </Text>
               </div>
 
@@ -231,4 +219,4 @@ export default function AdditionalInfo() {
       </div>
     </div>
   );
-} 
+}

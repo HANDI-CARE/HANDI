@@ -4,7 +4,6 @@
  */
 
 import {
-  ConnectionState,
   GridLayout,
   ParticipantTile,
   RoomAudioRenderer,
@@ -14,21 +13,13 @@ import {
   useTracks,
 } from "@livekit/components-react";
 import "@livekit/components-styles";
-import {
-  Button,
-  Card,
-  ConfigProvider,
-  Form,
-  Input,
-  theme,
-  Typography,
-} from "antd";
+import { Button, Card, ConfigProvider, Form, Input, Typography } from "antd";
 import {
   ConnectionState as LiveKitConnectionState,
   RoomEvent,
   Track,
 } from "livekit-client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useParams } from "react-router";
 import { AppLayout } from "~/presentation/components/templates/AppLayout";
 import { useVideoCallStore } from "~/presentation/stores/videoCallStore";
@@ -41,7 +32,7 @@ export default function VideoCall() {
   const room = useRoomContext();
 
   const [participantName, setParticipantName] = useState(
-    "Participant" + Math.floor(Math.random() * 100)
+    "Participant" + Math.floor(Math.random() * 100),
   );
   const { roomName } = useParams<{ roomName?: string }>();
 
@@ -65,7 +56,7 @@ export default function VideoCall() {
     } catch (error) {
       console.log(
         "There was an error connecting to the room:",
-        (error as Error).message
+        (error as Error).message,
       );
       room.removeAllListeners();
       await room.disconnect(true);
@@ -94,7 +85,7 @@ export default function VideoCall() {
       const data = await response.json();
       return data.result.token;
     },
-    []
+    [],
   );
 
   const startRecording = useCallback(async (roomName: string) => {

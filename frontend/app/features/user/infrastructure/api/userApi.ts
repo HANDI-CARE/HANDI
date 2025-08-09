@@ -1,11 +1,11 @@
-import { httpClient } from '../../../../shared/infrastructure/api/httpClient'
-import type { 
-  UserResponseDto,
+import { httpClient } from "../../../../shared/infrastructure/api/httpClient";
+import type {
+  CreateUserRequestDto,
   LoginRequestDto,
   LoginResponseDto,
-  CreateUserRequestDto,
-  UpdateUserRequestDto
-} from '../dto/UserDto'
+  UpdateUserRequestDto,
+  UserResponseDto,
+} from "../dto/UserDto";
 
 /**
  * 사용자 관련 API 호출 함수들
@@ -16,8 +16,11 @@ export const userApi = {
    * POST /auth/login
    */
   async login(loginData: LoginRequestDto): Promise<LoginResponseDto> {
-    const response = await httpClient.post<LoginResponseDto>('/auth/login', loginData)
-    return response.data
+    const response = await httpClient.post<LoginResponseDto>(
+      "/auth/login",
+      loginData,
+    );
+    return response.data;
   },
 
   /**
@@ -25,7 +28,7 @@ export const userApi = {
    * POST /auth/logout
    */
   async logout(): Promise<void> {
-    await httpClient.post('/auth/logout')
+    await httpClient.post("/auth/logout");
   },
 
   /**
@@ -33,8 +36,8 @@ export const userApi = {
    * GET /auth/me
    */
   async getCurrentUser(): Promise<UserResponseDto> {
-    const response = await httpClient.get<UserResponseDto>('/auth/me')
-    return response.data
+    const response = await httpClient.get<UserResponseDto>("/auth/me");
+    return response.data;
   },
 
   /**
@@ -42,14 +45,14 @@ export const userApi = {
    * POST /auth/refresh
    */
   async refreshToken(refreshToken: string): Promise<{
-    access_token: string
-    refresh_token: string
-    expires_in: number
+    access_token: string;
+    refresh_token: string;
+    expires_in: number;
   }> {
-    const response = await httpClient.post('/auth/refresh', {
-      refresh_token: refreshToken
-    })
-    return response.data
+    const response = await httpClient.post("/auth/refresh", {
+      refresh_token: refreshToken,
+    });
+    return response.data;
   },
 
   /**
@@ -57,19 +60,19 @@ export const userApi = {
    * GET /users
    */
   async getUsers(params?: {
-    role?: 'nurse' | 'guardian' | 'admin'
-    page?: number
-    limit?: number
-    search?: string
+    role?: "nurse" | "guardian" | "admin";
+    page?: number;
+    limit?: number;
+    search?: string;
   }): Promise<{
-    data: UserResponseDto[]
-    total: number
-    page: number
-    limit: number
-    total_pages: number
+    data: UserResponseDto[];
+    total: number;
+    page: number;
+    limit: number;
+    total_pages: number;
   }> {
-    const response = await httpClient.get('/users', { params })
-    return response.data
+    const response = await httpClient.get("/users", { params });
+    return response.data;
   },
 
   /**
@@ -77,8 +80,8 @@ export const userApi = {
    * GET /users/:id
    */
   async getUser(userId: string): Promise<UserResponseDto> {
-    const response = await httpClient.get<UserResponseDto>(`/users/${userId}`)
-    return response.data
+    const response = await httpClient.get<UserResponseDto>(`/users/${userId}`);
+    return response.data;
   },
 
   /**
@@ -86,17 +89,23 @@ export const userApi = {
    * POST /users
    */
   async createUser(userData: CreateUserRequestDto): Promise<UserResponseDto> {
-    const response = await httpClient.post<UserResponseDto>('/users', userData)
-    return response.data
+    const response = await httpClient.post<UserResponseDto>("/users", userData);
+    return response.data;
   },
 
   /**
    * 사용자 정보 업데이트 API
    * PUT /users/:id
    */
-  async updateUser(userId: string, userData: UpdateUserRequestDto): Promise<UserResponseDto> {
-    const response = await httpClient.put<UserResponseDto>(`/users/${userId}`, userData)
-    return response.data
+  async updateUser(
+    userId: string,
+    userData: UpdateUserRequestDto,
+  ): Promise<UserResponseDto> {
+    const response = await httpClient.put<UserResponseDto>(
+      `/users/${userId}`,
+      userData,
+    );
+    return response.data;
   },
 
   /**
@@ -104,70 +113,85 @@ export const userApi = {
    * DELETE /users/:id
    */
   async deleteUser(userId: string): Promise<void> {
-    await httpClient.delete(`/users/${userId}`)
+    await httpClient.delete(`/users/${userId}`);
   },
 
   /**
    * 비밀번호 변경 API
    * POST /users/:id/change-password
    */
-  async changePassword(userId: string, passwordData: {
-    current_password: string
-    new_password: string
-  }): Promise<void> {
-    await httpClient.post(`/users/${userId}/change-password`, passwordData)
+  async changePassword(
+    userId: string,
+    passwordData: {
+      current_password: string;
+      new_password: string;
+    },
+  ): Promise<void> {
+    await httpClient.post(`/users/${userId}/change-password`, passwordData);
   },
 
   /**
    * 프로필 이미지 업로드 API
    * POST /users/:id/profile-image
    */
-  async uploadProfileImage(userId: string, imageFile: File): Promise<{
-    profile_image_url: string
+  async uploadProfileImage(
+    userId: string,
+    imageFile: File,
+  ): Promise<{
+    profile_image_url: string;
   }> {
-    const formData = new FormData()
-    formData.append('image', imageFile)
+    const formData = new FormData();
+    formData.append("image", imageFile);
 
-    const response = await httpClient.post(`/users/${userId}/profile-image`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
-      }
-    })
-    return response.data
+    const response = await httpClient.post(
+      `/users/${userId}/profile-image`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      },
+    );
+    return response.data;
   },
 
   /**
    * 사용자 활동 로그 조회 API
    * GET /users/:id/activity-logs
    */
-  async getUserActivityLogs(userId: string, params?: {
-    page?: number
-    limit?: number
-    from_date?: string
-    to_date?: string
-  }): Promise<{
+  async getUserActivityLogs(
+    userId: string,
+    params?: {
+      page?: number;
+      limit?: number;
+      from_date?: string;
+      to_date?: string;
+    },
+  ): Promise<{
     data: Array<{
-      id: string
-      user_id: string
-      action: string
-      resource: string
-      details: Record<string, any>
-      ip_address: string
-      user_agent: string
-      created_at: string
-    }>
-    total: number
-    page: number
-    total_pages: number
+      id: string;
+      user_id: string;
+      action: string;
+      resource: string;
+      details: Record<string, any>;
+      ip_address: string;
+      user_agent: string;
+      created_at: string;
+    }>;
+    total: number;
+    page: number;
+    total_pages: number;
   }> {
-    const response = await httpClient.get(`/users/${userId}/activity-logs`, { params })
-    return response.data
-  }
-}
+    const response = await httpClient.get(`/users/${userId}/activity-logs`, {
+      params,
+    });
+    return response.data;
+  },
+};
 
 /**
  * API 응답 예시:
- * 
+ *
  * Login Response:
  * {
  *   "user": {
@@ -184,7 +208,7 @@ export const userApi = {
  *   "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
  *   "expires_in": 3600
  * }
- * 
+ *
  * Users List Response:
  * {
  *   "data": [
@@ -203,4 +227,4 @@ export const userApi = {
  *   "limit": 10,
  *   "total_pages": 1
  * }
- */ 
+ */

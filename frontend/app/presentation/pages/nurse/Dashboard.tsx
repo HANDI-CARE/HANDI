@@ -1,40 +1,57 @@
-import { Row, Col } from 'antd'
-import { AppLayout } from '../../components/templates/AppLayout'
-import { useAuthStore } from '../../stores/authStore'
-import { useTodayTasksForDashboard } from '../../../features/task/application/hooks/useTasks'
-import { useRecentSignificant, useTodayMedicationSchedulesNew } from '../../../features/patient/application/hooks/usePatients'
-import { useHospitals } from '../../../features/hospital/application/hooks/useHospitals'
-import { useConsultations } from '../../../features/consultation/application/hooks/useConsultations'
-import TodayWorkListCard from '../../components/organisms/TodayWorkList'
-import SubHeader from '../../components/templates/components/SubHeader'
-import PatientListCard from '../../components/organisms/PatientListCard'
-import HospitalScheduleCard from '../../components/organisms/HospitalScheduleCard'
-import ConsultationScheduleCard from '../../components/organisms/ConsultationScheduleCard'
+import { Col, Row } from "antd";
+import { useConsultations } from "../../../features/consultation/application/hooks/useConsultations";
+import { useHospitals } from "../../../features/hospital/application/hooks/useHospitals";
+import {
+  useRecentSignificant,
+  useTodayMedicationSchedulesNew,
+} from "../../../features/patient/application/hooks/usePatients";
+import { useTodayTasksForDashboard } from "../../../features/task/application/hooks/useTasks";
+import ConsultationScheduleCard from "../../components/organisms/ConsultationScheduleCard";
+import HospitalScheduleCard from "../../components/organisms/HospitalScheduleCard";
+import PatientListCard from "../../components/organisms/PatientListCard";
+import TodayWorkListCard from "../../components/organisms/TodayWorkList";
+import { AppLayout } from "../../components/templates/AppLayout";
+import SubHeader from "../../components/templates/components/SubHeader";
+import { useAuthStore } from "../../stores/authStore";
 
 export default function NurseDashboard() {
-  const { user } = useAuthStore()
-  
+  const { user } = useAuthStore();
+
   // 훅을 사용하여 모든 데이터 가져오기
-  const { data: tasksData, isLoading: tasksLoading } = useTodayTasksForDashboard(user?.id || 'mock-nurse-id')
-  const { data: patientsData, isLoading: patientsLoading } = useRecentSignificant()
-  const { data: medicationSchedulesData, isLoading: medicationSchedulesLoading } = useTodayMedicationSchedulesNew()
-  const { data: hospitalSchedulesData, isLoading: hospitalSchedulesLoading } = useHospitals()
-  const { data: consultationSchedulesData, isLoading: consultationSchedulesLoading } = useConsultations()
-  
-  const tasks = tasksData || []
-  const patients = patientsData || []
-  const medicationSchedules = medicationSchedulesData || []
-  const hospitalSchedules = hospitalSchedulesData || []
-  const consultationSchedules = consultationSchedulesData || []
+  const { data: tasksData, isLoading: tasksLoading } =
+    useTodayTasksForDashboard(user?.id || "mock-nurse-id");
+  const { data: patientsData, isLoading: patientsLoading } =
+    useRecentSignificant();
+  const {
+    data: medicationSchedulesData,
+    isLoading: medicationSchedulesLoading,
+  } = useTodayMedicationSchedulesNew();
+  const { data: hospitalSchedulesData, isLoading: hospitalSchedulesLoading } =
+    useHospitals();
+  const {
+    data: consultationSchedulesData,
+    isLoading: consultationSchedulesLoading,
+  } = useConsultations();
+
+  const tasks = tasksData || [];
+  const patients = patientsData || [];
+  const medicationSchedules = medicationSchedulesData || [];
+  const hospitalSchedules = hospitalSchedulesData || [];
+  const consultationSchedules = consultationSchedulesData || [];
 
   return (
     <AppLayout>
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* 헤더 */}
         <div className="mb-8">
-          <SubHeader 
-            userName={user?.name || '박간호사'}
-            date={new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })} 
+          <SubHeader
+            userName={user?.name || "박간호사"}
+            date={new Date().toLocaleDateString("ko-KR", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+              weekday: "long",
+            })}
           />
         </div>
 
@@ -42,17 +59,23 @@ export default function NurseDashboard() {
           {/* 오늘 할 일 - 전체 너비 */}
           <Col xs={24}>
             <div className="min-h-[600px]">
-              <TodayWorkListCard 
-                tasks={tasks} 
+              <TodayWorkListCard
+                tasks={tasks}
                 hospitalSchedules={hospitalSchedules}
                 consultationSchedules={consultationSchedules}
                 patients={patients}
                 medicationSchedules={medicationSchedules}
-                isLoading={tasksLoading || hospitalSchedulesLoading || consultationSchedulesLoading || patientsLoading || medicationSchedulesLoading} 
+                isLoading={
+                  tasksLoading ||
+                  hospitalSchedulesLoading ||
+                  consultationSchedulesLoading ||
+                  patientsLoading ||
+                  medicationSchedulesLoading
+                }
               />
             </div>
           </Col>
-          
+
           {/* 내 환자 목록 - 아래쪽 전체 너비 */}
           <Col xs={24}>
             <PatientListCard patients={patients} isLoading={patientsLoading} />
@@ -60,15 +83,21 @@ export default function NurseDashboard() {
 
           {/* 병원 일정 */}
           <Col xs={24} lg={12}>
-            <HospitalScheduleCard schedules={hospitalSchedules} isLoading={hospitalSchedulesLoading} />
+            <HospitalScheduleCard
+              schedules={hospitalSchedules}
+              isLoading={hospitalSchedulesLoading}
+            />
           </Col>
 
           {/* 상담 일정 */}
           <Col xs={24} lg={12}>
-            <ConsultationScheduleCard schedules={consultationSchedules} isLoading={consultationSchedulesLoading} />
+            <ConsultationScheduleCard
+              schedules={consultationSchedules}
+              isLoading={consultationSchedulesLoading}
+            />
           </Col>
         </Row>
       </div>
     </AppLayout>
-  )
-} 
+  );
+}

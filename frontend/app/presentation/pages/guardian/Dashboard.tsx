@@ -1,53 +1,68 @@
-import { Row, Col, Radio, Card, Descriptions, Tag } from 'antd'
-import { AppLayout } from '../../components/templates/AppLayout'
-import { useAuthStore } from '../../stores/authStore'
-import { usePatientsForGuardian } from '../../../features/patient/application/hooks/usePatients'
-import { useHospitals } from '../../../features/hospital/application/hooks/useHospitals'
-import { useConsultations } from '../../../features/consultation/application/hooks/useConsultations'
-import PatientListCard from '../../components/organisms/PatientListCard'
-import SubHeader from '../../components/templates/components/SubHeader'
-import HospitalScheduleCard from '../../components/organisms/HospitalScheduleCard'
-import ConsultationScheduleCard from '../../components/organisms/ConsultationScheduleCard'
-import { useState } from 'react'
-import type { PatientData } from '../../../features/patient/domain/Patient'
-import { Link, useNavigate } from 'react-router'
-import { Button, Avatar } from 'antd'
-import { BellOutlined, UserOutlined } from '@ant-design/icons'
+import { BellOutlined, UserOutlined } from "@ant-design/icons";
+import { Avatar, Button, Card, Col, Descriptions, Radio, Row, Tag } from "antd";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { useConsultations } from "../../../features/consultation/application/hooks/useConsultations";
+import { useHospitals } from "../../../features/hospital/application/hooks/useHospitals";
+import { usePatientsForGuardian } from "../../../features/patient/application/hooks/usePatients";
+import ConsultationScheduleCard from "../../components/organisms/ConsultationScheduleCard";
+import HospitalScheduleCard from "../../components/organisms/HospitalScheduleCard";
+import PatientListCard from "../../components/organisms/PatientListCard";
+import { AppLayout } from "../../components/templates/AppLayout";
+import { useAuthStore } from "../../stores/authStore";
 
 export default function GuardianDashboard() {
-  const { user } = useAuthStore()
-  const navigate = useNavigate()
-  const [selectedPatientId, setSelectedPatientId] = useState<string>('all')
-  
+  const { user } = useAuthStore();
+  const navigate = useNavigate();
+  const [selectedPatientId, setSelectedPatientId] = useState<string>("all");
+
   // 훅을 사용하여 모든 데이터 가져오기
-  const { data: patientsData, isLoading: patientsLoading } = usePatientsForGuardian(user?.id || 'mock-guardian-id')
-  const { data: hospitalSchedulesData, isLoading: hospitalSchedulesLoading } = useHospitals()
-  const { data: consultationSchedulesData, isLoading: consultationSchedulesLoading } = useConsultations()
-  
-  const patients = patientsData || []
-  const hospitalSchedules = hospitalSchedulesData || []
-  const consultationSchedules = consultationSchedulesData || []
+  const { data: patientsData, isLoading: patientsLoading } =
+    usePatientsForGuardian(user?.id || "mock-guardian-id");
+  const { data: hospitalSchedulesData, isLoading: hospitalSchedulesLoading } =
+    useHospitals();
+  const {
+    data: consultationSchedulesData,
+    isLoading: consultationSchedulesLoading,
+  } = useConsultations();
+
+  const patients = patientsData || [];
+  const hospitalSchedules = hospitalSchedulesData || [];
+  const consultationSchedules = consultationSchedulesData || [];
 
   // 선택된 환자 정보
-  const selectedPatient = selectedPatientId === 'all' ? null : patients.find(p => p.id === selectedPatientId)
+  const selectedPatient =
+    selectedPatientId === "all"
+      ? null
+      : patients.find((p) => p.id === selectedPatientId);
 
   // 선택된 환자에 대한 일정 필터링
-  const filteredHospitalSchedules = selectedPatientId === 'all' 
-    ? hospitalSchedules 
-    : hospitalSchedules.filter(schedule => schedule.patientName === selectedPatient?.name)
+  const filteredHospitalSchedules =
+    selectedPatientId === "all"
+      ? hospitalSchedules
+      : hospitalSchedules.filter(
+          (schedule) => schedule.patientName === selectedPatient?.name,
+        );
 
-  const filteredConsultationSchedules = selectedPatientId === 'all'
-    ? consultationSchedules
-    : consultationSchedules.filter(schedule => schedule.patientName === selectedPatient?.name)
+  const filteredConsultationSchedules =
+    selectedPatientId === "all"
+      ? consultationSchedules
+      : consultationSchedules.filter(
+          (schedule) => schedule.patientName === selectedPatient?.name,
+        );
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case '위험': return 'red'
-      case '주의': return 'orange'
-      case '양호': return 'green'
-      default: return 'blue'
+      case "위험":
+        return "red";
+      case "주의":
+        return "orange";
+      case "양호":
+        return "green";
+      default:
+        return "blue";
     }
-  }
+  };
 
   return (
     <AppLayout>
@@ -55,25 +70,27 @@ export default function GuardianDashboard() {
         {/* Header */}
         <header className="bg-white shadow-sm px-6 py-4">
           <div className="flex justify-between items-center">
-            <div className="flex items-center space-x-3 cursor-pointer" onClick={() => navigate('/')}>
+            <div
+              className="flex items-center space-x-3 cursor-pointer"
+              onClick={() => navigate("/")}
+            >
               <div className="w-8 h-8 bg-teal-500 rounded-lg flex items-center justify-center">
                 <i className="fas fa-heartbeat text-white text-lg"></i>
               </div>
               <span className="text-xl font-semibold text-gray-900">Handi</span>
             </div>
             <div className="flex items-center space-x-4">
-              <Button 
-                type="text" 
+              <Button
+                type="text"
                 icon={<BellOutlined />}
-                onClick={() => navigate('/guardian/notifications')}
+                onClick={() => navigate("/guardian/notifications")}
               >
                 알림
               </Button>
-              <Avatar 
-                icon={<UserOutlined />} 
-                className="bg-teal-500"
-              />
-              <span className="text-sm text-gray-600">{user?.name || '보호자'}</span>
+              <Avatar icon={<UserOutlined />} className="bg-teal-500" />
+              <span className="text-sm text-gray-600">
+                {user?.name || "보호자"}
+              </span>
             </div>
           </div>
         </header>
@@ -81,8 +98,8 @@ export default function GuardianDashboard() {
         {/* 환자 선택 라디오 버튼 */}
         <div className="mb-6">
           <div className="flex items-center gap-4">
-            <Radio.Group 
-              value={selectedPatientId} 
+            <Radio.Group
+              value={selectedPatientId}
               onChange={(e) => setSelectedPatientId(e.target.value)}
               className="flex gap-4"
             >
@@ -99,25 +116,33 @@ export default function GuardianDashboard() {
         {/* 선택된 환자 요약 정보 */}
         {selectedPatient && (
           <div className="mb-6">
-            <Card 
+            <Card
               title={
                 <div className="flex items-center justify-between">
                   <span>환자 요약 정보</span>
-                  <Link 
+                  <Link
                     to={`/nurse/patients/${selectedPatient.id}`}
                     className="text-blue-600 hover:text-blue-800 hover:underline text-sm"
                   >
                     환자 상세 보기 →
                   </Link>
                 </div>
-              } 
+              }
               className="shadow-md"
             >
               <Descriptions column={2} bordered>
-                <Descriptions.Item label="이름">{selectedPatient.name}</Descriptions.Item>
-                <Descriptions.Item label="나이">{selectedPatient.age}세</Descriptions.Item>
-                <Descriptions.Item label="진단">{selectedPatient.diagnosis}</Descriptions.Item>
-                <Descriptions.Item label="최근 진료일">{selectedPatient.lastVisit}</Descriptions.Item>
+                <Descriptions.Item label="이름">
+                  {selectedPatient.name}
+                </Descriptions.Item>
+                <Descriptions.Item label="나이">
+                  {selectedPatient.age}세
+                </Descriptions.Item>
+                <Descriptions.Item label="진단">
+                  {selectedPatient.diagnosis}
+                </Descriptions.Item>
+                <Descriptions.Item label="최근 진료일">
+                  {selectedPatient.lastVisit}
+                </Descriptions.Item>
                 <Descriptions.Item label="상태">
                   <Tag color={getStatusColor(selectedPatient.status)}>
                     {selectedPatient.status}
@@ -133,36 +158,41 @@ export default function GuardianDashboard() {
 
         <Row gutter={[32, 32]}>
           {/* 등록된 환자 목록 - 전체 선택시에만 표시 */}
-          {selectedPatientId === 'all' && (
+          {selectedPatientId === "all" && (
             <Col xs={24}>
-              <PatientListCard 
-                patients={patients.map(patient => ({
+              <PatientListCard
+                patients={patients.map((patient) => ({
                   significantId: parseInt(patient.id),
                   senior: {
                     id: parseInt(patient.id),
                     name: patient.name,
-                    gender: 'MALE' as const,
+                    gender: "MALE" as const,
                     note: patient.note,
-                    age: patient.age
+                    age: patient.age,
                   },
                   content: patient.diagnosis,
-                  level: patient.status === '위험' ? 3 : patient.status === '주의' ? 2 : 1,
+                  level:
+                    patient.status === "위험"
+                      ? 3
+                      : patient.status === "주의"
+                        ? 2
+                        : 1,
                   levelText: patient.status,
                   createdAt: new Date().toISOString(),
                   lastHospitalVisit: patient.lastVisit,
                   nurse: {
                     id: 1,
-                    name: '담당간호사',
-                    email: 'nurse@hospital.com',
-                    phoneNumber: '010-0000-0000'
+                    name: "담당간호사",
+                    email: "nurse@hospital.com",
+                    phoneNumber: "010-0000-0000",
                   },
                   guardian: {
                     id: 1,
-                    name: '보호자',
-                    email: 'guardian@email.com',
-                    phoneNumber: '010-0000-0000'
-                  }
-                }))} 
+                    name: "보호자",
+                    email: "guardian@email.com",
+                    phoneNumber: "010-0000-0000",
+                  },
+                }))}
                 isLoading={patientsLoading}
                 title="등록된 환자"
                 linkTo="/guardian/patients"
@@ -171,11 +201,11 @@ export default function GuardianDashboard() {
               />
             </Col>
           )}
-          
+
           {/* 병원 일정 */}
-          <Col xs={24} lg={selectedPatientId === 'all' ? 12 : 24}>
-            <HospitalScheduleCard 
-              schedules={filteredHospitalSchedules} 
+          <Col xs={24} lg={selectedPatientId === "all" ? 12 : 24}>
+            <HospitalScheduleCard
+              schedules={filteredHospitalSchedules}
               isLoading={hospitalSchedulesLoading}
               linkTo="/guardian/hospital-schedules"
               useGuardianItem={false}
@@ -183,9 +213,9 @@ export default function GuardianDashboard() {
           </Col>
 
           {/* 상담 일정 */}
-          <Col xs={24} lg={selectedPatientId === 'all' ? 12 : 24}>
-            <ConsultationScheduleCard 
-              schedules={filteredConsultationSchedules} 
+          <Col xs={24} lg={selectedPatientId === "all" ? 12 : 24}>
+            <ConsultationScheduleCard
+              schedules={filteredConsultationSchedules}
               isLoading={consultationSchedulesLoading}
               linkTo="/guardian/consultation-schedules"
               useGuardianItem={false}
@@ -194,5 +224,5 @@ export default function GuardianDashboard() {
         </Row>
       </div>
     </AppLayout>
-  )
-} 
+  );
+}
