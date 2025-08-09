@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface MedicationsRepository extends JpaRepository<Medications, Integer> {
@@ -14,4 +15,6 @@ public interface MedicationsRepository extends JpaRepository<Medications, Intege
     List<Medications> findBySeniorIdAndSchedule(@Param("seniorId") Integer seniorId, @Param("schedule") MedicationTime schedule);
 
     List<Medications> findByMedicationSchedules(MedicationSchedules medicationSchedules);
+
+    List<Medications> findByMedicationSchedulesAndMedicationDate(MedicationSchedules schedule, LocalDate today);
 }

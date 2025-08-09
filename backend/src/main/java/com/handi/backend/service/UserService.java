@@ -281,4 +281,9 @@ public class UserService {
 
         return userMapper.toResponseDto(savedUser);
     }
+
+    public void deleteFcmToken(Users user) {
+        user.setFcmToken(null);
+        usersRepository.save(user);
+    }
 }
