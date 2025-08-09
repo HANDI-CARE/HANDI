@@ -195,6 +195,26 @@ pipeline {
                                       chmod +x ./gradlew
                                     fi
 
+                                    # JDK 21 확보 및 사용 (Capacitor v7 빌드에 필요)
+                                    if ! java -version 2>&1 | head -n 1 | grep -q 'version "21'; then
+                                      JDK_DIR="$WORKSPACE/.jdk-21"
+                                      if [ ! -x "$JDK_DIR/bin/java" ]; then
+                                        JDK_URL="https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse?project=jdk"
+                                        TMP_DIR=$(mktemp -d)
+                                        echo "⬇️ JDK21 다운로드: $JDK_URL"
+                                        curl -L --retry 3 --fail -o "$TMP_DIR/jdk21.tar.gz" "$JDK_URL"
+                                        mkdir -p "$TMP_DIR/extract"
+                                        tar -xzf "$TMP_DIR/jdk21.tar.gz" -C "$TMP_DIR/extract"
+                                        EXTRACTED=$(find "$TMP_DIR/extract" -maxdepth 1 -type d -name 'jdk-*' -print -quit)
+                                        if [ -z "$EXTRACTED" ]; then echo "❌ JDK 압축 해제 실패"; exit 1; fi
+                                        rm -rf "$JDK_DIR"
+                                        mv "$EXTRACTED" "$JDK_DIR"
+                                        rm -rf "$TMP_DIR"
+                                      fi
+                                      export JAVA_HOME="$JDK_DIR"
+                                      export PATH="$JAVA_HOME/bin:$PATH"
+                                    fi
+
                                     echo "📋 Java 버전: $(java -version 2>&1 | head -n 1)"
                                     ./gradlew --version || true
 
