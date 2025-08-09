@@ -12,7 +12,6 @@ import { useAuthStore } from "../../stores/authStore";
 import BackToDashboardButton from "./components/BackToDashboardButton";
 
 export default function HospitalSchedules() {
-<<<<<<< HEAD
   const { user } = useAuthStore()
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs('2024-01-23'))
   const { data: hospitals, isLoading } = useHospitals()
@@ -24,26 +23,6 @@ export default function HospitalSchedules() {
   const currentMonthHospitals = hospitals?.filter(h =>
     dayjs(h.appointmentTime).format('YYYY-MM') === selectedDate.format('YYYY-MM')
   ) || []
-=======
-  const { user } = useAuthStore();
-  const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs("2024-01-23"));
-  const { data: hospitals, isLoading } = useHospitals(
-    user?.id || "mock-nurse-id",
-  );
-
-  const selectedDateHospitals =
-    hospitals?.filter(
-      (h) =>
-        dayjs(h.dateTime).format("YYYY-MM-DD") ===
-        selectedDate.format("YYYY-MM-DD"),
-    ) || [];
-
-  const currentMonthHospitals =
-    hospitals?.filter(
-      (h) =>
-        dayjs(h.dateTime).format("YYYY-MM") === selectedDate.format("YYYY-MM"),
-    ) || [];
->>>>>>> origin/fe-dev
 
   const handleDateSelect = (date: Dayjs) => {
     setSelectedDate(date);
