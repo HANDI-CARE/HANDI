@@ -33,4 +33,7 @@ public interface MedicationSchedulesRepository extends JpaRepository<MedicationS
      * 특정 시니어의 약물명으로 삭제되지 않은 투약 스케줄 검색
      */
     Page<MedicationSchedules> findBySeniorAndMedicationNameContainingAndIsDeletedFalse(Seniors senior, String medicationName, Pageable pageable);
+
+    // 삭제되지 않은 것 중 오늘것들만
+    List<MedicationSchedules> findBySeniorAndIsDeletedFalseAndMedicationStartdateLessThanEqualAndMedicationEnddateGreaterThanEqual(Seniors senior, LocalDate today1, LocalDate today2);
 }
