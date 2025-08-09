@@ -120,12 +120,17 @@ public class UserController {
 
     @PostMapping("/me/token")
     @Operation(summary = "✅ 내 FCM 토큰 추가 ", description = "현재 로그인된 사용자의 FCM 토큰을 추가합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "추가 성공"),
+            @ApiResponse(responseCode = "400", description = "FCM Token이 없음"),
+            @ApiResponse(responseCode = "401", description = "인증 실패")
+    })
     public ResponseEntity<CommonResponseDto<UserResponseDto>> updateUserFcmToken(
             @RequestBody UserTokenRequestDto userTokenRequestDto,
             @AuthenticationPrincipal Users user
     ){
         log.info("내 FCM 토큰 수정 요청: email={}, requestDto={}", user.getEmail(), userTokenRequestDto);
-        UserResponseDto response = userService.updateFcmToken(user);
+        UserResponseDto response = userService.updateFcmToken(user, userTokenRequestDto);
         return ResponseEntity.ok().body(CommonResponseDto.success("토큰이 성공적으로 추가 되었습니다.", response));
     }
 

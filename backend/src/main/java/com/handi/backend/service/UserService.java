@@ -4,6 +4,7 @@ import com.google.type.DateTime;
 import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.user.UserRequestDto;
 import com.handi.backend.dto.user.UserResponseDto;
+import com.handi.backend.dto.user.UserTokenRequestDto;
 import com.handi.backend.entity.OauthUsers;
 import com.handi.backend.entity.Users;
 import com.handi.backend.exception.NotFoundException;
@@ -274,8 +275,11 @@ public class UserService {
         }
     }
 
-    public UserResponseDto updateFcmToken(Users user) {
-        user.setFcmToken(user.getFcmToken());
+    public UserResponseDto updateFcmToken(Users user, UserTokenRequestDto requestDto) {
+        if(requestDto.getToken() == null || requestDto.getToken().trim().isEmpty()) {
+            throw new IllegalArgumentException("FCM Token 이 없습니다.");
+        }
+        user.setFcmToken(requestDto.getToken());
         user.setUpdatedAt(LocalDateTime.now());
         Users savedUser = usersRepository.save(user);
 
