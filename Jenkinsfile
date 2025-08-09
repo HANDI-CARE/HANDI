@@ -286,7 +286,7 @@ pipeline {
                                     # origin/ 또는 refs/heads/ 접두사 제거 후, 안전한 문자열로 변환
                                     BRANCH_SAFE=$(echo "$BRANCH_RAW" | sed -E 's#^origin/##; s#^refs/heads/##' | tr '[:upper:]' '[:lower:]' | sed -E 's#[^a-z0-9._-]+#-#g')
                                     TS=$(date +%Y%m%d-%H%M%S)
-                                    TARGET_APK="$APK_DIR/handi-${BUILD_TYPE}-${BRANCH_SAFE}-${TS}.apk"
+                                    TARGET_APK="$APK_DIR/handi-${BUILD_TYPE}-${TS}-${BRANCH_SAFE}.apk"
 
                                     echo "📦 APK 리네이밍: $(basename "$SOURCE_APK") -> $(basename "$TARGET_APK")"
                                     cp "$SOURCE_APK" "$TARGET_APK"
@@ -299,16 +299,31 @@ pipeline {
                             // 3) Jenkins 아티팩트 업로드 (규칙 파일만)
                             archiveArtifacts artifacts: 'frontend/android/app/build/outputs/apk/debug/handi-*.apk', fingerprint: true, allowEmptyArchive: false
 
-                            // 4) Mattermost 알림 전송 (APK 다운로드 링크 포함) - Jenkins Mattermost Plugin 사용
+                            // 4) Mattermost 알림 전송
                             def apkPath = sh(script: 'ls -1 frontend/android/app/build/outputs/apk/debug/handi-*.apk | head -1', returnStdout: true).trim()
                             if (apkPath) {
-                                def apkName = sh(script: """basename "${apkPath}""" , returnStdout: true).trim()
+                                def apkName = sh(script: "basename \"${apkPath}\"", returnStdout: true).trim()
                                 def branchRaw = env.GIT_BRANCH ?: env.BRANCH_NAME
                                 def branch = branchRaw?.replaceFirst(/^origin\//, '')?.replaceFirst(/^refs\/heads\//, '')
                                 def artifactUrl = "${env.BUILD_URL}artifact/${apkPath}"
                                 def buildType = 'debug'
-                                def mmMessage = """📦 Android ${buildType} APK 빌드 완료\n- 브랜치: ${branch}\n- APK: ${apkName}\n- 다운로드: ${artifactUrl}"""
-                                // endpoint: 시스템 전역 설정에 웹훅이 등록되어 있다면 생략 가능. 여기서는 명시적으로 전달
+
+                                // 커밋 URL/해시 계산 (Jenkins env → git 명령 순으로 보완)
+                                def repoUrl = env.GIT_URL
+                                if (!repoUrl) {
+                                    repoUrl = sh(script: 'git config --get remote.origin.url || true', returnStdout: true).trim()
+                                }
+                                if (repoUrl) {
+                                    repoUrl = repoUrl.replaceFirst(/\\.git$/, '')
+                                }
+                                def gitCommit = env.GIT_COMMIT
+                                if (!gitCommit) {
+                                    gitCommit = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+                                }
+                                def shortCommit = gitCommit ? gitCommit.take(7) : 'unknown'
+                                def commitUrl = (repoUrl && gitCommit) ? "${repoUrl}/commit/${gitCommit}" : ''
+
+                                def mmMessage = """📦 Android ${buildType} APK 빌드 완료\n- 브랜치: ${branch}\n- 커밋: [${shortCommit}](${commitUrl})\n- APK: [${apkName}](${artifactUrl})"""
                                 mattermostSend message: mmMessage, color: '#2EB886'
                             } else {
                                 echo '⚠️ Mattermost 알림 건너뜀: APK 경로를 찾을 수 없습니다.'
