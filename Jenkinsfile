@@ -207,20 +207,6 @@ pipeline {
                                     if ! command -v sdkmanager >/dev/null 2>&1; then
                                       echo "🔽 Android cmdline-tools 설치 (Ubuntu) ..."
 
-                                      # 필수 도구 설치 시도 (curl, unzip)
-                                      if ! command -v curl >/dev/null 2>&1 || ! command -v unzip >/dev/null 2>&1; then
-                                        if command -v apt-get >/dev/null 2>&1; then
-                                          export DEBIAN_FRONTEND=noninteractive
-                                          if command -v sudo >/dev/null 2>&1; then
-                                            sudo -n apt-get update || true
-                                            sudo -n apt-get install -y curl unzip || true
-                                          else
-                                            apt-get update || true
-                                            apt-get install -y curl unzip || true
-                                          fi
-                                        fi
-                                      fi
-
                                       CT_URL="https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip"
 
                                       TMP_DIR=$(mktemp -d)
@@ -233,7 +219,7 @@ pipeline {
                                         echo "❌ curl 또는 wget 이 필요합니다"
                                         exit 1
                                       fi
-                                      unzip -q "$TMP_DIR/ct.zip" -d "$TMP_DIR"
+                                      busybox unzip -q "$TMP_DIR/ct.zip" -d "$TMP_DIR"
                                       mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
                                       rm -rf "$ANDROID_SDK_ROOT/cmdline-tools/latest"
                                       if [ -d "$TMP_DIR/cmdline-tools" ]; then
