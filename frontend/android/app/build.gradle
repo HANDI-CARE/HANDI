@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "com.handi.kykint"
+    namespace "com.kykint.handi"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.handi.kykint"
+        applicationId "com.kykint.handi"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

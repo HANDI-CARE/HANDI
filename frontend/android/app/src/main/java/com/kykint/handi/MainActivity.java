@@ -1,4 +1,4 @@
-package com.handi.kykint;
+package com.kykint.handi;
 
 import com.getcapacitor.BridgeActivity;
 
