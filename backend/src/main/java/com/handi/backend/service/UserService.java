@@ -22,6 +22,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -270,5 +272,13 @@ public class UserService {
         if (usersRepository.existsByPhoneNumber(phoneNumber)) {
             throw new IllegalArgumentException("이미 존재하는 휴대폰 번호입니다: " + phoneNumber);
         }
+    }
+
+    public UserResponseDto updateFcmToken(Users user) {
+        user.setFcmToken(user.getFcmToken());
+        user.setUpdatedAt(LocalDateTime.now());
+        Users savedUser = usersRepository.save(user);
+
+        return userMapper.toResponseDto(savedUser);
     }
 }
