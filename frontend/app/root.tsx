@@ -20,6 +20,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Draggable from "react-draggable";
 import type { Route } from "./+types/root";
 import "./app.css";
+import { useDeepLinkStore } from "./features/mobile-push/stores/deepLinkStore";
 import { UserRole } from "./features/user/domain/User";
 import DevSettings from "./presentation/components/organisms/DevSettings";
 import MiniVideoCall from "./presentation/pages/video-call/MiniVideoCall";
@@ -91,6 +92,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
       listener?.remove();
     };
   }, [navigate, location.pathname]);
+
+  // 딥링크 처리
+  const { currentDeepLink } = useDeepLinkStore();
+  useEffect(() => {
+    if (!currentDeepLink) {
+      return;
+    }
+
+    const { path } = currentDeepLink;
+    navigate(path);
+  }, [navigate, currentDeepLink]);
 
   return (
     <html lang="ko">

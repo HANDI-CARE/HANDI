@@ -2,8 +2,15 @@ import { Capacitor } from "@capacitor/core";
 import { PushNotifications } from "@capacitor/push-notifications";
 
 import { App } from "@capacitor/app";
-import type { Channel, Importance, Token } from "@capacitor/push-notifications";
-import { httpClient } from "~/shared/infrastructure/api/httpClient";
+import type {
+  ActionPerformed,
+  Channel,
+  Importance,
+  PushNotificationSchema,
+  Token,
+} from "@capacitor/push-notifications";
+import type { PushData } from "../../domain/PushData";
+import { useDeepLinkStore } from "../../stores/deepLinkStore";
 import { useFcmTokenStore } from "../../stores/fcmTokenStore";
 
 export class MobilePushService {
@@ -70,14 +77,38 @@ export class MobilePushService {
         setTokenRegistered(false);
       });
 
+      // 포그라운드에서 수신되는 알림에 대한 콜백
       await PushNotifications.addListener(
         "pushNotificationReceived",
-        (notification: any) => {}
+        (notification: PushNotificationSchema) => {}
       );
 
       await PushNotifications.addListener(
         "pushNotificationActionPerformed",
-        (notification: any) => {}
+        (action: ActionPerformed) => {
+          const payload = JSON.parse(action.notification.data.data) as PushData;
+          const { type, data } = payload || {};
+
+          const { setDeepLink } = useDeepLinkStore.getState();
+
+          if (type === "meeting") {
+            const meetingId = data.meetingId;
+            if (meetingId === undefined || meetingId === null) {
+              throw new Error("Meeting ID is expected");
+            }
+            setDeepLink({
+              path: `/video-call/${meetingId}`,
+            });
+          } else if (type === "medicine") {
+            const seniorId = data.seniorId;
+            if (seniorId === undefined || seniorId === null) {
+              throw new Error("Senior ID is expected");
+            }
+            setDeepLink({
+              path: `/nurse/patients/${seniorId}`,
+            });
+          }
+        }
       );
 
       // 앱이 포그라운드 상태로 전환될 때 토큰 서버에 저장
