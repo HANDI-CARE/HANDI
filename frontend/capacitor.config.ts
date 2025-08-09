@@ -1,4 +1,6 @@
 /// <reference types="@capacitor/push-notifications" />
+/// <reference types="@capacitor/status-bar" />
+/// <reference types="@capawesome/capacitor-android-edge-to-edge-support" />
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
@@ -11,6 +13,11 @@ const config: CapacitorConfig = {
   plugins: {
     PushNotifications: {
       presentationOptions: ["sound", "alert"],
+    },
+    StatusBar: {
+      overlaysWebView: false,
+      style: "LIGHT",
+      backgroundColor: "#ffffffff",
     },
   },
 };
