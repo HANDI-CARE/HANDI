@@ -12,5 +12,7 @@ ext {
     junitVersion = '4.13.2'
     androidxJunitVersion = '1.2.1'
     androidxEspressoCoreVersion = '3.6.1'
-    cordovaAndroidVersion = '10.1.1'
+    // cordovaAndroidVersion removed; Cordova not used
+    // Capacitor Push Notifications plugin variable (optional override)
+    firebaseMessagingVersion = '24.1.0'
 }
