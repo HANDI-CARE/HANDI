@@ -14,14 +14,14 @@ import BackToDashboardButton from './components/BackToDashboardButton'
 export default function HospitalSchedules() {
   const { user } = useAuthStore()
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs('2024-01-23'))
-  const { data: hospitals, isLoading } = useHospitals(user?.id || 'mock-nurse-id')
+  const { data: hospitals, isLoading } = useHospitals()
 
   const selectedDateHospitals = hospitals?.filter(h =>
-    dayjs(h.dateTime).format('YYYY-MM-DD') === selectedDate.format('YYYY-MM-DD')
+    dayjs(h.appointmentTime).format('YYYY-MM-DD') === selectedDate.format('YYYY-MM-DD')
   ) || []
 
   const currentMonthHospitals = hospitals?.filter(h =>
-    dayjs(h.dateTime).format('YYYY-MM') === selectedDate.format('YYYY-MM')
+    dayjs(h.appointmentTime).format('YYYY-MM') === selectedDate.format('YYYY-MM')
   ) || []
 
   const handleDateSelect = (date: Dayjs) => {
@@ -31,9 +31,9 @@ export default function HospitalSchedules() {
   // 병원 추가 정보 렌더링 함수
   const renderHospitalInfo = (hospital: Hospital) => (
     <>
-      <p className="text-gray-700 text-sm mb-1">{hospital.hospital}</p>
+      <p className="text-gray-700 text-sm mb-1">{hospital.hospitalName}</p>
       <p className="text-gray-600 text-sm mb-1">{hospital.department}</p>
-      <p className="text-gray-500 text-xs">담당의: {hospital.doctor}</p>
+      <p className="text-gray-500 text-xs">담당의: {hospital.doctorName}</p>
     </>
   )
 
