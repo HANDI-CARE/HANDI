@@ -1,3 +1,4 @@
+import { App as CapacitorApp } from "@capacitor/app";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ConfigProvider } from "antd";
 import koKR from "antd/locale/ko_KR";
@@ -12,6 +13,7 @@ import {
   useNavigate,
 } from "react-router";
 
+import type { PluginListenerHandle } from "@capacitor/core";
 import { LiveKitRoom, RoomContext } from "@livekit/components-react";
 import { Room } from "livekit-client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -58,10 +60,37 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   // 화상 통화 관련
   const [room] = useState(() => new Room());
   const miniVideoCallRef = useRef<HTMLDivElement>(null);
   const { token } = useVideoCallStore();
+
+  // Capacitor 관련 설정
+  // 안드로이드에서 뒤로가기 누르면 React에서 뒤로가기 처리
+  useEffect(() => {
+    let listener: PluginListenerHandle | null = null;
+
+    const addListener = async () => {
+      listener = await CapacitorApp.addListener(
+        "backButton",
+        ({ canGoBack }) => {
+          if (location.pathname !== "/" && canGoBack) {
+            navigate(-1);
+          } else {
+            CapacitorApp.exitApp();
+          }
+        }
+      );
+    };
+    addListener();
+
+    return () => {
+      listener?.remove();
+    };
+  }, [navigate, location.pathname]);
 
   return (
     <html lang="ko">
