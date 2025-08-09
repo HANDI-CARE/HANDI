@@ -118,4 +118,16 @@ public class UserController {
         return ResponseEntity.ok(CommonResponseDto.success("소속 기관 정보가 성공적으로 조회되었습니다", organizationInfo));
     }
 
+    @PostMapping("/me/token")
+    @Operation(summary = "✅ 내 FCM 토큰 추가 ", description = "현재 로그인된 사용자의 FCM 토큰을 추가합니다.")
+    public ResponseEntity<CommonResponseDto<UserResponseDto>> updateUserFcmToken(
+            @RequestBody UserTokenRequestDto userTokenRequestDto,
+            @AuthenticationPrincipal Users user
+    ){
+        log.info("내 FCM 토큰 수정 요청: email={}, requestDto={}", user.getEmail(), userTokenRequestDto);
+        UserResponseDto response = userService.updateFcmToken(user);
+        return ResponseEntity.ok().body(CommonResponseDto.success("토큰이 성공적으로 추가 되었습니다.", response));
+    }
+
+
 }
