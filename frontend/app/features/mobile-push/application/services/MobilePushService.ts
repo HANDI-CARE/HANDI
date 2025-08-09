@@ -87,27 +87,32 @@ export class MobilePushService {
       await PushNotifications.addListener(
         "pushNotificationActionPerformed",
         (action: ActionPerformed) => {
-          const payload = JSON.parse(action.notification.data.data) as PushData;
-          const { type, data } = payload || {};
+          // 알림 클릭 시 딥링크 처리
+          if (action.actionId === "tap") {
+            const payload = JSON.parse(
+              action.notification.data.data
+            ) as PushData;
+            const { type, data } = payload || {};
 
-          const { setDeepLink } = useDeepLinkStore.getState();
+            const { setDeepLink } = useDeepLinkStore.getState();
 
-          if (type === "meeting") {
-            const meetingId = data.meetingId;
-            if (meetingId === undefined || meetingId === null) {
-              throw new Error("Meeting ID is expected");
+            if (type === "meeting") {
+              const meetingId = data.meetingId;
+              if (meetingId === undefined || meetingId === null) {
+                throw new Error("Meeting ID is expected");
+              }
+              setDeepLink({
+                path: `/video-call/${meetingId}`,
+              });
+            } else if (type === "medicine") {
+              const seniorId = data.seniorId;
+              if (seniorId === undefined || seniorId === null) {
+                throw new Error("Senior ID is expected");
+              }
+              setDeepLink({
+                path: `/nurse/patients/${seniorId}`,
+              });
             }
-            setDeepLink({
-              path: `/video-call/${meetingId}`,
-            });
-          } else if (type === "medicine") {
-            const seniorId = data.seniorId;
-            if (seniorId === undefined || seniorId === null) {
-              throw new Error("Senior ID is expected");
-            }
-            setDeepLink({
-              path: `/nurse/patients/${seniorId}`,
-            });
           }
         }
       );
