@@ -2,10 +2,10 @@ import { SearchOutlined, UserOutlined } from "@ant-design/icons";
 import { Alert, Input as AntInput, Col, Row, Spin, Table } from "antd";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { usePatientsForDashboard } from "../../../features/patient/application/hooks/usePatients";
-import type { PatientData } from "../../../features/patient/domain/Patient";
+import { useSeniorEmployeesWithObservationRecords } from "../../../features/patient/application/hooks/usePatients";
+import type { SeniorEmployeeWithObservationRecord } from "../../../features/patient/domain/Patient";
 import { Card } from "../../components/atoms";
-import { getPatientTableColumns } from "../../components/molecules/PatientTableColumns";
+import { getSeniorEmployeeTableColumns } from "../../components/molecules/SeniorEmployeeTableColumns";
 import { AppLayout } from "../../components/templates/AppLayout";
 import { useAuthStore } from "../../stores/authStore";
 import BackToDashboardButton from "./components/BackToDashboardButton";
@@ -18,16 +18,16 @@ export default function Patients() {
   const [currentPage, setCurrentPage] = useState(1);
   const { user } = useAuthStore();
 
-  // 대시보드용 환자 데이터 가져오기
+  // 간호사의 모든 환자와 관찰일지를 조회
   const {
     data: patientsData,
     isLoading,
     error,
-  } = usePatientsForDashboard(user?.id);
+  } = useSeniorEmployeesWithObservationRecords();
 
-  const patients = patientsData || [];
+  const patients = patientsData?.patients || [];
 
-  const tableColumns = getPatientTableColumns();
+  const tableColumns = getSeniorEmployeeTableColumns();
 
   // 검색어가 변경되면 페이지를 1로 리셋
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -42,58 +42,90 @@ export default function Patients() {
   };
 
   // 필터링된 환자 데이터
-  const filteredPatients = patients.filter((patient: PatientData) => {
+  const filteredPatients = patients.filter((patient: SeniorEmployeeWithObservationRecord) => {
     const matchesSearch =
       patient.name.toLowerCase().includes(searchText.toLowerCase()) ||
-      patient.diagnosis.toLowerCase().includes(searchText.toLowerCase());
+      patient.note.toLowerCase().includes(searchText.toLowerCase()) ||
+      (patient.observationRecord?.content || "").toLowerCase().includes(searchText.toLowerCase());
     return matchesSearch;
   });
 
   const navigate = useNavigate();
 
-  // 카드 뷰용 환자 카드 컴포넌트 (PatientData 타입용)
-  const DashboardPatientCard = ({ patient }: { patient: PatientData }) => (
-    <Card
-      hoverable
-      onClick={() => navigate(`/nurse/patients/${patient.id}`)}
-      className="cursor-pointer"
-      title={
-        <div className="flex items-center gap-2">
-          <UserOutlined />
-          <span className="font-semibold">{patient.name}</span>
-          <span className="text-sm text-gray-500">({patient.age}세)</span>
-        </div>
+  // 카드 뷰용 환자 카드 컴포넌트 (SeniorEmployeeWithObservationRecord 타입용)
+  const DashboardPatientCard = ({ patient }: { patient: SeniorEmployeeWithObservationRecord }) => {
+    // 관찰일지 레벨에 따른 상태 표시
+    const getStatusDisplay = (level?: string) => {
+      if (!level) return { text: "정보 없음", className: "bg-gray-100 text-gray-800" };
+      
+      switch (level) {
+        case "HIGH":
+          return { text: "위험", className: "bg-red-100 text-red-800" };
+        case "MEDIUM":
+          return { text: "주의", className: "bg-yellow-100 text-yellow-800" };
+        case "LOW":
+          return { text: "양호", className: "bg-green-100 text-green-800" };
+        default:
+          return { text: "정보 없음", className: "bg-gray-100 text-gray-800" };
       }
-    >
-      <div className="space-y-2">
-        <div className="flex items-center gap-2 text-sm">
-          <span className="font-medium">진단:</span>
-          <span>{patient.diagnosis}</span>
+    };
+
+    const status = getStatusDisplay(patient.observationRecord?.level);
+
+    return (
+      <Card
+        hoverable
+        onClick={() => navigate(`/nurse/patients/${patient.id}`)}
+        className="cursor-pointer"
+        title={
+          <div className="flex items-center gap-2">
+            <UserOutlined />
+            <span className="font-semibold">{patient.name}</span>
+            <span className="text-sm text-gray-500">({patient.age}세)</span>
+          </div>
+        }
+      >
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-sm">
+            <span className="font-medium">성별:</span>
+            <span>{patient.gender === "MALE" ? "남성" : "여성"}</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm">
+            <span className="font-medium">입원일:</span>
+            <span>{patient.admissionDate.toLocaleDateString("ko-KR")}</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm">
+            <span className="font-medium">상태:</span>
+            <span className={`px-2 py-1 rounded text-xs ${status.className}`}>
+              {status.text}
+            </span>
+          </div>
+          {patient.observationRecord && (
+            <>
+              <div className="flex items-center gap-2 text-sm">
+                <span className="font-medium">최근 관찰:</span>
+                <span className="text-xs text-gray-600">
+                  {patient.observationRecord.createdAt.toLocaleDateString("ko-KR")}
+                </span>
+              </div>
+              <div className="text-xs text-gray-600 mt-2" style={{ 
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis'
+              }}>
+                {patient.observationRecord.content}
+              </div>
+            </>
+          )}
+          <div className="text-xs text-gray-400 mt-2">
+            참고사항: {patient.note}
+          </div>
         </div>
-        <div className="flex items-center gap-2 text-sm">
-          <span className="font-medium">최근 진료:</span>
-          <span>{patient.lastVisit}</span>
-        </div>
-        <div className="flex items-center gap-2 text-sm">
-          <span className="font-medium">상태:</span>
-          <span
-            className={`px-2 py-1 rounded text-xs ${
-              patient.status === "위험"
-                ? "bg-red-100 text-red-800"
-                : patient.status === "주의"
-                  ? "bg-yellow-100 text-yellow-800"
-                  : "bg-green-100 text-green-800"
-            }`}
-          >
-            {patient.status}
-          </span>
-        </div>
-        <div className="text-xs text-gray-400 mt-2">
-          참고사항: {patient.note}
-        </div>
-      </div>
-    </Card>
-  );
+      </Card>
+    );
+  };
 
   return (
     <AppLayout>
@@ -178,7 +210,7 @@ export default function Patients() {
             {viewMode === "card" ? (
               <Card className="shadow-lg">
                 <Row gutter={[24, 24]}>
-                  {filteredPatients.map((patient: PatientData) => (
+                  {filteredPatients.map((patient: SeniorEmployeeWithObservationRecord) => (
                     <Col xs={24} sm={12} lg={8} xl={6} key={patient.id}>
                       <DashboardPatientCard patient={patient} />
                     </Col>
@@ -192,6 +224,7 @@ export default function Patients() {
                   dataSource={filteredPatients}
                   rowKey="id"
                   pagination={{ pageSize: 10 }}
+                  scroll={{ x: 800 }}
                 />
               </Card>
             )}

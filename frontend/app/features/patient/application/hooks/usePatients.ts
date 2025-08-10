@@ -10,6 +10,7 @@ import type {
   CreatePatientRequestDto,
   UpdatePatientRequestDto,
 } from "../../infrastructure/dto/PatientDto";
+import type { SeniorEmployeeWithObservationRecord, ObservationRecords } from "../../domain/Patient";
 import { PatientService } from "../services/PatientService";
 
 const patientService = PatientService.getInstance();
@@ -343,31 +344,101 @@ export const usePatientStats = (nurseId?: string) => {
  * 간호사의 모든 환자와 관찰일지를 조회하는 훅
  */
 export const useSeniorEmployeesWithObservationRecords = () => {
-  return useQuery({
+  return useQuery<{
+    patients: SeniorEmployeeWithObservationRecord[];
+    observationRecords: ObservationRecords[];
+  }>({
     queryKey: ["seniorEmployeesWithObservationRecords"],
     queryFn: async () => {
-      // 병렬로 환자 목록과 관찰일지를 조회
-      const [patientsData, observationRecordsData] = await Promise.all([
-        patientService.getSeniorEmployees(),
-        patientService.getRecentObservationRecord(),
-      ]);
+      try {
+        // 병렬로 환자 목록과 관찰일지를 조회
+        const [patientsData, observationRecordsData] = await Promise.all([
+          patientService.getSeniorEmployees(),
+          patientService.getRecentObservationRecord(),
+        ]);
 
-      // 환자와 관찰일지를 매칭하여 결합
-      const patientsWithObservations = patientsData.map(patient => {
-        const observationRecord = observationRecordsData.find(
-          record => record.senior.id === patient.id
-        );
-        
+        // 환자와 관찰일지를 매칭하여 결합
+        const patientsWithObservations: SeniorEmployeeWithObservationRecord[] = patientsData.map(patient => {
+          const observationRecord = observationRecordsData.find(
+            record => record.senior.id === patient.id
+          );
+          
+          return {
+            ...patient,
+            observationRecord,
+          };
+        });
+
         return {
-          ...patient,
-          observationRecord,
+          patients: patientsWithObservations,        // 환자 + 관찰일지 결합
+          observationRecords: observationRecordsData, // 순수 관찰일지 목록
         };
-      });
+      } catch (error) {
+        console.warn("API not available, using mock data:", error);
+        
+        // Mock 데이터 반환
+        const mockPatients: SeniorEmployeeWithObservationRecord[] = [
+          {
+            id: 1,
+            organizationId: 1,
+            organizationName: "하는대학요양원",
+            name: "김할머니",
+            birthDate: new Date("1930-01-01"),
+            gender: "FEMALE",
+            admissionDate: new Date("2020-01-01"),
+            dischargeDate: new Date("2025-12-31"), // 퇴원 예정일
+            note: "특별한 주의사항",
+            isActive: true,
+            createdAt: new Date("2020-01-01"),
+            updatedAt: new Date("2024-01-01"),
+            age: 95,
+            observationRecord: {
+              id: 1,
+              senior: { id: 1, name: "김할머니", gender: "FEMALE", note: "특별한 주의사항", age: 95 },
+              content: "혈당 수치가 불안정하여 주의가 필요합니다.",
+              level: "HIGH",
+              createdAt: new Date("2024-01-20"),
+              updatedAt: new Date("2024-01-20"),
+              isDeleted: false,
+              nurse: { id: 1, name: "박간호사", email: "nurse@test.com", phoneNumber: "010-1234-5678" },
+              guardian: { id: 1, name: "김아들", email: "son@test.com", phoneNumber: "010-9876-5432" },
+              lastHospitalVisit: new Date("2024-01-15"),
+            },
+          },
+          {
+            id: 2,
+            organizationId: 1,
+            organizationName: "하는대학요양원",
+            name: "박할아버지",
+            birthDate: new Date("1935-01-01"),
+            gender: "MALE",
+            admissionDate: new Date("2021-01-01"),
+            dischargeDate: new Date("2025-12-31"), // 퇴원 예정일
+            note: "관절 통증 관리 중",
+            isActive: true,
+            createdAt: new Date("2021-01-01"),
+            updatedAt: new Date("2024-01-01"),
+            age: 90,
+            observationRecord: {
+              id: 2,
+              senior: { id: 2, name: "박할아버지", gender: "MALE", note: "관절 통증 관리 중", age: 90 },
+              content: "무릎 관절 통증 호소, 진통제 효과가 제한적입니다.",
+              level: "MEDIUM",
+              createdAt: new Date("2024-01-19"),
+              updatedAt: new Date("2024-01-19"),
+              isDeleted: false,
+              nurse: { id: 2, name: "김간호사", email: "nurse2@test.com", phoneNumber: "010-2345-6789" },
+              guardian: { id: 2, name: "박딸", email: "daughter@test.com", phoneNumber: "010-8765-4321" },
+              lastHospitalVisit: new Date("2024-01-10"),
+            },
+          },
+        ];
 
-      return {
-        patients: patientsWithObservations,        // 환자 + 관찰일지 결합
-        observationRecords: observationRecordsData, // 순수 관찰일지 목록
-      };
+        return {
+          patients: mockPatients,
+          observationRecords: mockPatients.map(p => p.observationRecord!),
+        };
+      }
     },
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분

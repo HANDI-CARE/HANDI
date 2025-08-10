@@ -12,6 +12,7 @@ import type {
   PatientList,
   Senior,
   SeniorEmployee,
+  SeniorEmployeeWithObservationRecord,
   TodayMedicationSchedule,
   ObservationRecords,
 } from "../../domain/Patient";
@@ -413,6 +414,54 @@ export class PatientMapper {
         phoneNumber: entity.guardian.phoneNumber,
       },
       lastHospitalVisit: formatDate(entity.lastHospitalVisit),
+    };
+  }
+
+  /**
+   * SeniorEmployeeWithObservationRecord를 PatientList로 변환
+   */
+  static seniorEmployeeWithObservationToPatientList(
+    entity: SeniorEmployeeWithObservationRecord,
+  ): PatientList {
+    // level을 levelText로 변환
+    const levelTextMap = {
+      HIGH: "위험" as const,
+      MEDIUM: "주의" as const,
+      LOW: "양호" as const,
+    };
+
+    const level = entity.observationRecord?.level === "HIGH" ? 3 : 
+                  entity.observationRecord?.level === "MEDIUM" ? 2 : 1;
+    
+    const levelText = entity.observationRecord?.level === "HIGH" ? "위험" : 
+                      entity.observationRecord?.level === "MEDIUM" ? "주의" : "양호";
+
+    return {
+      significantId: entity.observationRecord?.id || 0,
+      senior: {
+        id: entity.id,
+        name: entity.name,
+        gender: entity.gender,
+        note: entity.note,
+        age: entity.age,
+      },
+      content: entity.observationRecord?.content || "관찰일지 없음",
+      level,
+      levelText,
+      createdAt: entity.observationRecord?.createdAt.toISOString() || new Date().toISOString(),
+      lastHospitalVisit: entity.observationRecord?.lastHospitalVisit.toISOString() || "정보 없음",
+      nurse: entity.observationRecord?.nurse || {
+        id: 0,
+        name: "정보 없음",
+        email: "",
+        phoneNumber: "",
+      },
+      guardian: entity.observationRecord?.guardian || {
+        id: 0,
+        name: "정보 없음",
+        email: "",
+        phoneNumber: "",
+      },
     };
   }
 }

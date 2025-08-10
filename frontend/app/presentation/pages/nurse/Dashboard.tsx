@@ -2,9 +2,10 @@ import { Col, Row } from "antd";
 import { useConsultations } from "../../../features/consultation/application/hooks/useConsultations";
 import { useHospitals } from "../../../features/hospital/application/hooks/useHospitals";
 import {
-  useRecentSignificant,
+  useSeniorEmployeesWithObservationRecords,
   useTodayMedicationSchedulesNew,
 } from "../../../features/patient/application/hooks/usePatients";
+import { PatientMapper } from "../../../features/patient/application/mappers/PatientMapper";
 import { useTodayTasksForDashboard } from "../../../features/task/application/hooks/useTasks";
 import ConsultationScheduleCard from "../../components/organisms/ConsultationScheduleCard";
 import HospitalScheduleCard from "../../components/organisms/HospitalScheduleCard";
@@ -21,7 +22,7 @@ export default function NurseDashboard() {
   const { data: tasksData, isLoading: tasksLoading } =
     useTodayTasksForDashboard(user?.id || "mock-nurse-id");
   const { data: patientsData, isLoading: patientsLoading } =
-    useRecentSignificant();
+    useSeniorEmployeesWithObservationRecords();
   const {
     data: medicationSchedulesData,
     isLoading: medicationSchedulesLoading,
@@ -34,7 +35,9 @@ export default function NurseDashboard() {
   } = useConsultations();
 
   const tasks = tasksData || [];
-  const patients = patientsData || [];
+  const patients = patientsData?.patients?.map(patient => 
+    PatientMapper.seniorEmployeeWithObservationToPatientList(patient)
+  ) || [];
   const medicationSchedules = medicationSchedulesData || [];
   const hospitalSchedules = hospitalSchedulesData || [];
   const consultationSchedules = consultationSchedulesData || [];
