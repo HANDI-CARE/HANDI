@@ -19,6 +19,7 @@ import Draggable from "react-draggable";
 import type { Route } from "./+types/root";
 import "./app.css";
 import { UserRole } from "./features/user/domain/User";
+import DevSettings from "./presentation/components/organisms/DevSettings";
 import MiniVideoCall from "./presentation/pages/video-call/MiniVideoCall";
 import { useUserStore } from "./presentation/stores/userStore";
 import { useVideoCallStore } from "./presentation/stores/videoCallStore";
@@ -84,6 +85,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <MiniVideoCall />
                   </div>
                 </Draggable>
+                <DevSettings />
               </LiveKitRoom>
             </RoomContext.Provider>
           </ConfigProvider>
