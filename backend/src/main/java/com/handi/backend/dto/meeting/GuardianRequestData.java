@@ -15,13 +15,10 @@ public class GuardianRequestData {
     @Schema(description = "보호자 사용자 ID")
     private Integer userId;
     
-    @Schema(description = "요청 가능한 시간 목록", example = "[\"2025-06-05T10:00:00\", \"2025-06-05T11:00:00\"]")
+    @Schema(description = "요청 가능한 시간 목록", example = "[ 20250605090000, 20250605100000 ]")
     private List<String> availableTime;
-    
-    @Schema(description = "긴급도", allowableValues = {"HIGH", "MEDIUM", "LOW"})
-    private String urgency;
-    
-    @Schema(description = "요청 생성 시각")
+
+    @Schema(description = "요청 생성 시각", example = "[ 20250605090000, 20250605100000 ]")
     private String requestedAt;
     
     @Schema(description = "요청 상태", allowableValues = {"WAITING", "MATCHED", "EXPIRED"})
