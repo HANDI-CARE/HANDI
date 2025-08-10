@@ -4,13 +4,13 @@ import { usePatientsForGuardian, useRecentObservationRecord } from "../../../fea
 import type { PatientList } from "../../../features/patient/domain/Patient";
 import RegisteredPatientsCard from "../../components/organisms/RegisteredPatientsCard";
 import { AppLayout } from "../../components/templates/AppLayout";
-import { useAuthStore } from "../../stores/authStore";
+import { useUserStore } from "../../stores/userStore";
 import BackToDashboardButton from "./components/BackToDashboardButton";
 
 const { Search } = Input;
 
 export default function GuardianPatients() {
-  const { user } = useAuthStore();
+  const { user } = useUserStore();
   const [searchTerm, setSearchTerm] = useState("");
   const { data: patientsData, isLoading } = useRecentObservationRecord();
 

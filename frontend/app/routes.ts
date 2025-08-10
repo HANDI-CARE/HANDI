@@ -1,6 +1,7 @@
 import { type RouteConfig, index, route } from "@react-router/dev/routes";
 
-export default [
+// 공용 라우트
+export const commonRoutes = [
   index("presentation/pages/home/Home.tsx"),
   route("login", "presentation/pages/login/Login.tsx"),
   route("social-login", "presentation/pages/login/SocialLogin.tsx"),
@@ -11,7 +12,12 @@ export default [
   route("additional-info", "presentation/pages/login/AdditionalInfo.tsx"),
   route("profile", "presentation/pages/login/Profile.tsx"),
 
-  // 간호사 모드 라우트
+  // 화상 통화
+  route("video-call/:roomName", "presentation/pages/video-call/VideoCall.tsx"),
+] satisfies RouteConfig;
+
+// 간호사 모드 라우트
+export const nurseRoutes = [
   route("nurse/dashboard", "presentation/pages/nurse/Dashboard.tsx"),
   route("nurse/consultation", "presentation/pages/nurse/Consultation.tsx"),
   route(
@@ -40,18 +46,10 @@ export default [
     "presentation/pages/nurse/DocumentArchive.tsx"
   ),
   route("nurse/video-call", "presentation/pages/nurse/VideoCall.tsx"),
+] satisfies RouteConfig;
 
-  // 관리자 모드 라우트
-  route("admin/hospital", "presentation/pages/admin/Hospital.tsx"),
-  route("admin/settings", "presentation/pages/admin/Settings.tsx"),
-  route("admin/users", "presentation/pages/admin/users/Users.tsx"),
-  route("admin/seniors", "presentation/pages/admin/seniors/Seniors.tsx"),
-  route(
-    "admin/organization",
-    "presentation/pages/admin/organizations/Organization.tsx"
-  ),
-
-  // 보호자 모드 라우트
+// 보호자 모드 라우트
+export const guardianRoutes = [
   route("guardian/dashboard", "presentation/pages/guardian/Dashboard.tsx"),
   route("guardian/patients", "presentation/pages/guardian/Patients.tsx"),
   route(
@@ -62,7 +60,23 @@ export default [
     "guardian/consultation",
     "presentation/pages/guardian/Consultation.tsx"
   ),
+] satisfies RouteConfig;
 
-  // 화상 통화
-  route("video-call/:roomName", "presentation/pages/video-call/VideoCall.tsx"),
+// 관리자 모드 라우트
+export const adminRoutes = [
+  route("admin/hospital", "presentation/pages/admin/Hospital.tsx"),
+  route("admin/settings", "presentation/pages/admin/Settings.tsx"),
+  route("admin/users", "presentation/pages/admin/users/Users.tsx"),
+  route("admin/seniors", "presentation/pages/admin/seniors/Seniors.tsx"),
+  route(
+    "admin/organization",
+    "presentation/pages/admin/organizations/Organization.tsx"
+  ),
+] satisfies RouteConfig;
+
+export default [
+  ...commonRoutes,
+  ...nurseRoutes,
+  ...guardianRoutes,
+  ...adminRoutes,
 ] satisfies RouteConfig;

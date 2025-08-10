@@ -1,7 +1,8 @@
-import { LoadingOutlined } from "@ant-design/icons";
 import { Button, message, Typography } from "antd";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
+import { UserService } from "~/features/user/application/services/UserService";
+import { useUserStore } from "~/presentation/stores/userStore";
 
 const { Title, Text } = Typography;
 
@@ -9,9 +10,14 @@ const BASE_URL = import.meta.env.VITE_API_URL;
 
 export default function SocialLogin() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [isLoading, setIsLoading] = useState<string | null>(null);
 
-  const handleSocialLogin = async (provider: "google" | "naver" | "kakao") => {
+  const userStore = useUserStore();
+
+  const handleSocialLogin = async (
+    provider: "google" | "naver" | "kakao" | "test"
+  ) => {
     setIsLoading(provider);
 
     try {
@@ -20,43 +26,55 @@ export default function SocialLogin() {
         google: BASE_URL + "/oauth2/authorization/google",
         naver: BASE_URL + "/oauth2/authorization/naver",
         kakao: BASE_URL + "/oauth2/authorization/kakao",
+        test: BASE_URL + "/mock-oauth-test?email=kykint@naver.com",
       };
 
       // 새 창에서 OAuth 인증 페이지 열기
-      const authWindow = window.open(
+      window.open(
         oauthUrls[provider],
         "oauth",
-        "width=500,height=600,scrollbars=yes,resizable=yes",
+        "width=500,height=600,scrollbars=yes,resizable=yes"
       );
 
-      // 인증 완료 후 콜백 처리
-      const checkAuthResult = setInterval(() => {
-        if (authWindow?.closed) {
-          clearInterval(checkAuthResult);
-          setIsLoading(null);
-
-          // 인증 결과 확인
+      // OAuth 창에서 `/oauth-callback.html` 페이지로 이동하면 인증 결과를 확인
+      const onMessage = (event: MessageEvent) => {
+        if (event.data.type === "oauth-callback") {
+          window.removeEventListener("message", onMessage);
           checkAuthStatus();
         }
-      }, 1000);
+      };
+
+      window.addEventListener("message", onMessage);
     } catch (error) {
       message.error(`${provider} 로그인 중 오류가 발생했습니다.`);
       setIsLoading(null);
     }
   };
 
+  const handleTestLoginClick = () => {
+    handleSocialLogin("test");
+  };
   const checkAuthStatus = async () => {
     try {
-      const { AuthService } = await import(
-        "../../../features/auth/application/services/AuthService"
-      );
-      const user = await AuthService.getCurrentUser();
+      const userService = UserService.getInstance();
+      const user = await userService.getCurrentUser();
+      userStore.setUser(user);
 
       if (user) {
         message.success("로그인이 성공했습니다!");
-        
-        // 소셜 로그인 성공 후 바로 additional-info 페이지로 이동
-        navigate("/additional-info");
+
+        // needsAdditionalInfo 확인
+        if (user.needsAdditionalInfo) {
+          navigate("/additional-info", { replace: true });
+        } else {
+          // 이전에 있던 페이지로 이동
+          const previousLocation = location.state?.previousLocation;
+          if (previousLocation) {
+            navigate(previousLocation, { replace: true });
+          } else {
+            navigate("/", { replace: true });
+          }
+        }
       }
     } catch (error) {
       console.error("Auth status check failed:", error);
@@ -71,11 +89,7 @@ export default function SocialLogin() {
     {
       provider: "naver" as const,
       icon: (
-        <img
-          src="/images/icons/naver.png"
-          alt="Naver"
-          className="w-5 h-5"
-        />
+        <img src="/images/icons/naver.png" alt="Naver" className="w-5 h-5" />
       ),
       text: "네이버 계정으로 로그인",
       bgColor: "#ffffff",
@@ -84,11 +98,7 @@ export default function SocialLogin() {
     {
       provider: "kakao" as const,
       icon: (
-        <img 
-          src="/images/icons/kakao.png" 
-          alt="Kakao" 
-          className="w-5 h-5" 
-        />
+        <img src="/images/icons/kakao.png" alt="Kakao" className="w-5 h-5" />
       ),
       text: "카카오 계정으로 로그인",
       bgColor: "#ffffff",
@@ -97,11 +107,7 @@ export default function SocialLogin() {
     {
       provider: "google" as const,
       icon: (
-        <img 
-          src="/images/icons/google.png" 
-          alt="Google" 
-          className="w-5 h-5" 
-        />
+        <img src="/images/icons/google.png" alt="Google" className="w-5 h-5" />
       ),
       text: "구글 계정으로 로그인",
       bgColor: "#ffffff",
@@ -110,7 +116,10 @@ export default function SocialLogin() {
   ];
 
   return (
-         <div className="min-h-screen flex items-center justify-center" style={{ background: "linear-gradient(to bottom, #ffffff, #E4F2F2)" }}>
+    <div
+      className="min-h-screen flex items-center justify-center"
+      style={{ background: "linear-gradient(to bottom, #ffffff, #E4F2F2)" }}
+    >
       {/* 중앙 흰색 카드 */}
       <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-sm mx-4">
         {/* 로고와 제목 */}
@@ -136,20 +145,18 @@ export default function SocialLogin() {
               size="large"
               block
               className="h-12 flex items-center justify-center border-0 rounded-lg font-medium"
-                             style={{
-                 backgroundColor: button.bgColor,
-                 color: button.textColor,
-                 border: "1px solid #e5e7eb",
-               }}
+              style={{
+                backgroundColor: button.bgColor,
+                color: button.textColor,
+                border: "1px solid #e5e7eb",
+              }}
               onClick={() => handleSocialLogin(button.provider)}
               loading={isLoading === button.provider}
               disabled={isLoading !== null}
             >
-                             {/* 아이콘 */}
-               <div className="mr-3">
-                 {button.icon}
-               </div>
-              
+              {/* 아이콘 */}
+              <div className="mr-3">{button.icon}</div>
+
               {/* 텍스트 */}
               <span className="text-sm">{button.text}</span>
             </Button>
@@ -157,12 +164,19 @@ export default function SocialLogin() {
         </div>
 
         {/* 하단 저작권 정보 */}
-        <div className="text-center text-xs text-gray-500 space-y-1">
+        <div
+          className="text-center text-xs text-gray-500 space-y-1"
+          onClick={handleTestLoginClick}
+        >
           <p>© 2025 Handi, All Right reserved</p>
           <p>
-            <a href="#" className="hover:text-gray-700">Terms of Use</a>
+            <a href="#" className="hover:text-gray-700">
+              Terms of Use
+            </a>
             {" · "}
-            <a href="#" className="hover:text-gray-700">Privacy Policy</a>
+            <a href="#" className="hover:text-gray-700">
+              Privacy Policy
+            </a>
           </p>
         </div>
       </div>

@@ -7,7 +7,7 @@ import type { ObservationRecords } from "../../../features/patient/domain/Patien
 import { Card } from "../../components/atoms";
 import { getSeniorEmployeeTableColumns } from "../../components/molecules/SeniorEmployeeTableColumns";
 import { AppLayout } from "../../components/templates/AppLayout";
-import { useAuthStore } from "../../stores/authStore";
+import { useUserStore } from "../../stores/userStore";
 import BackToDashboardButton from "./components/BackToDashboardButton";
 import dayjs from "dayjs";
 import type { ColumnsType } from "antd/es/table";
@@ -18,7 +18,7 @@ export default function Patients() {
   const [searchText, setSearchText] = useState("");
   const [viewMode, setViewMode] = useState<"card" | "table">("card");
   const [currentPage, setCurrentPage] = useState(1);
-  const { user } = useAuthStore();
+  const { user } = useUserStore();
 
   // 간호사의 모든 환자와 관찰일지를 조회
   const {

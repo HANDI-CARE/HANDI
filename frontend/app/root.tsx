@@ -4,19 +4,25 @@ import koKR from "antd/locale/ko_KR";
 import {
   isRouteErrorResponse,
   Links,
+  matchPath,
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
+  useNavigate,
 } from "react-router";
 
 import { LiveKitRoom, RoomContext } from "@livekit/components-react";
 import { Room } from "livekit-client";
-import { useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Draggable from "react-draggable";
 import type { Route } from "./+types/root";
 import "./app.css";
+import { UserRole } from "./features/user/domain/User";
 import MiniVideoCall from "./presentation/pages/video-call/MiniVideoCall";
+import { useUserStore } from "./presentation/stores/userStore";
 import { useVideoCallStore } from "./presentation/stores/videoCallStore";
+import { adminRoutes, guardianRoutes, nurseRoutes } from "./routes";
 import { LIVEKIT_URL } from "./shared/constants/url";
 
 // QueryClient 인스턴스 생성
@@ -90,6 +96,91 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const location = useLocation();
+  const authStore = useUserStore();
+  const navigate = useNavigate();
+
+  // 최초 앱 실행 시 사용자 정보 로드
+  useEffect(() => {
+    authStore.loadUser();
+  }, []);
+
+  // 역할 기반 라우트 보호
+  useLayoutEffect(() => {
+    if (
+      location.pathname === "/" &&
+      authStore.isAuthenticated &&
+      authStore.user?.isApproved &&
+      !authStore.user?.needsAdditionalInfo
+    ) {
+      // 로그인 되어 있고 정보 입력도 다 되어 있는데 온보딩 페이지로 올 경우 대시보드로 이동
+      const role = authStore.user?.role;
+      if (role === UserRole.NURSE) {
+        window.location.href = "/nurse/dashboard";
+      } else if (role === UserRole.GUARDIAN) {
+        window.location.href = "/guardian/dashboard";
+      } else if (role === UserRole.ADMIN) {
+        window.location.href = "/admin/hospital";
+      }
+    } else if (
+      authStore.isAuthenticated &&
+      authStore.user?.isApproved &&
+      !authStore.user?.needsAdditionalInfo
+    ) {
+      // 로그인 되어 있고 정보 입력도 다 되어 있는데 다른 역할의 페이지에 접근하려 한 경우
+      const role = authStore.user?.role;
+      const currentPath = location.pathname;
+
+      const isNurseRoute = nurseRoutes.some(
+        (route) => route.path && matchPath(route.path, currentPath)
+      );
+      const isGuardianRoute = guardianRoutes.some(
+        (route) => route.path && matchPath(route.path, currentPath)
+      );
+      const isAdminRoute = adminRoutes.some(
+        (route) => route.path && matchPath(route.path, currentPath)
+      );
+
+      if (role === UserRole.NURSE) {
+        // 간호사는 보호자나 관리자 페이지에 접근 불가
+        if (isGuardianRoute || isAdminRoute) {
+          window.location.href = "/nurse/dashboard";
+        }
+      } else if (role === UserRole.GUARDIAN) {
+        // 보호자는 간호사나 관리자 페이지에 접근 불가
+        if (isNurseRoute || isAdminRoute) {
+          window.location.href = "/guardian/dashboard";
+        }
+      } else if (role === UserRole.ADMIN) {
+        // 관리자는 간호사나 보호자 페이지에 접근 불가
+        if (isNurseRoute || isGuardianRoute) {
+          window.location.href = "/admin/hospital";
+        }
+      }
+    } else if (authStore.isAuthenticated && !authStore.user?.isApproved) {
+      // 로그인 되어 있는데 승인이 아직 안 돼서 코드를 입력해야 할 경우
+      if (location.pathname !== "/organization-code") {
+        window.location.href = "/organization-code";
+      }
+    } else if (
+      authStore.isAuthenticated &&
+      authStore.user?.isApproved &&
+      authStore.user?.needsAdditionalInfo
+    ) {
+      // 로그인 되어 있고 승인도 됐는데 추가정보 입력이 안 됐을 경우
+      if (location.pathname !== "/additional-info") {
+        window.location.href = "/additional-info";
+      }
+    }
+  }, [
+    location.pathname,
+    authStore.isAuthenticated,
+    authStore.user?.isApproved,
+    authStore.user?.needsAdditionalInfo,
+    authStore.user?.role,
+    navigate,
+  ]);
+
   return <Outlet />;
 }
 

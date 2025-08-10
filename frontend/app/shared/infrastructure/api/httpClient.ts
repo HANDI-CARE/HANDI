@@ -1,4 +1,6 @@
-import axios from "axios";
+import axios, { HttpStatusCode } from "axios";
+import { UserService } from "~/features/user/application/services/UserService";
+import { useUserStore } from "~/presentation/stores/userStore";
 
 // 공통 API 응답 타입
 export interface ApiResponse<T> {
@@ -24,16 +26,7 @@ export const httpClient = axios.create({
 // 요청 인터셉터
 httpClient.interceptors.request.use(
   (config) => {
-    // 쿠키에서 accessToken 가져오기
-    const cookies = document.cookie.split(";");
-    const accessTokenCookie = cookies.find((cookie) =>
-      cookie.trim().startsWith("accessToken=")
-    );
-
-    if (accessTokenCookie) {
-      const accessToken = accessTokenCookie.split("=")[1];
-      config.headers.Authorization = `Bearer ${accessToken}`;
-    }
+    config.headers["ngrok-skip-browser-warning"] = "true";
 
     return config;
   },
@@ -47,14 +40,46 @@ httpClient.interceptors.response.use(
   (response) => {
     return response;
   },
-  (error) => {
-    // 401 에러 시 로그인 페이지로 리다이렉트
-    if (error.response?.status === 401) {
-      // 쿠키 삭제
-      document.cookie =
-        "accessToken=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;";
-      window.location.href = "/social-login";
+  async (error) => {
+    const originalRequest = error.config;
+
+    // 401 에러이고, 재시도하지 않은 요청인 경우
+    if (
+      error.response?.status === HttpStatusCode.Unauthorized &&
+      !originalRequest._retry
+    ) {
+      originalRequest._retry = true;
+
+      const userStore = useUserStore.getState();
+
+      try {
+        if (userStore.user && userStore.isAuthenticated) {
+          // UserService를 통해 토큰 갱신 시도
+          const userService = UserService.getInstance();
+          const refreshSuccess = await userService.refreshToken();
+
+          if (refreshSuccess) {
+            // 토큰 갱신 성공 시 원래 요청 재시도
+            return httpClient(originalRequest);
+          } else {
+            // Refresh Token도 만료된 경우 사용자 정보 삭제하고 로그인 페이지로 이동
+            userStore.removeUser();
+            window.location.href = "/login";
+            return Promise.reject(new Error("Refresh token expired"));
+          }
+        } else {
+          // 사용자 정보가 없는 경우 로그인 페이지로 이동
+          window.location.href = "/login";
+          return Promise.reject(new Error("User not authenticated"));
+        }
+      } catch (refreshError) {
+        // 토큰 갱신 중 오류 발생 시 사용자 정보 삭제하고 로그인 페이지로 이동
+        userStore.removeUser();
+        window.location.href = "/login";
+        return Promise.reject(refreshError);
+      }
     }
+
     return Promise.reject(error);
   }
 );

@@ -9,12 +9,11 @@ import ConsultationScheduleCard from "../../components/organisms/ConsultationSch
 import HospitalScheduleCard from "../../components/organisms/HospitalScheduleCard";
 import PatientListCard from "../../components/organisms/PatientListCard";
 import { AppLayout } from "../../components/templates/AppLayout";
-import { useAuthStore } from "../../stores/authStore";
-import dayjs from "dayjs";
+import { useUserStore } from "../../stores/userStore";
 
 
 export default function GuardianDashboard() {
-  const { user } = useAuthStore();
+  const { user } = useUserStore();
   const navigate = useNavigate();
   const [selectedPatientId, setSelectedPatientId] = useState<string>("all");
 

@@ -1,23 +1,18 @@
 import {
-  CalendarOutlined,
+  AppstoreOutlined,
   ClockCircleOutlined,
   DashboardOutlined,
   EditOutlined,
-  FileTextOutlined,
-  MedicineBoxOutlined,
-  SettingOutlined,
+  MenuOutlined,
   TeamOutlined,
   UserOutlined,
-  VideoCameraOutlined,
-  AppstoreOutlined,
-  MenuOutlined,
 } from "@ant-design/icons";
 import type { MenuProps } from "antd";
 import { Layout, Menu } from "antd";
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { UserRole } from "../../../../features/user/domain/User";
-import { useAuthStore } from "../../../stores/authStore";
+import { useUserStore } from "../../../stores/userStore";
 
 const { Sider } = Layout;
 
@@ -25,7 +20,7 @@ type MenuItem = Required<MenuProps>["items"][number];
 
 export const Sidebar: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
-  const { user, isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated } = useUserStore();
   const location = useLocation();
 
   const nurseMenuItems: MenuItem[] = [
@@ -144,9 +139,16 @@ export const Sidebar: React.FC = () => {
       label: <Link to="/">홈</Link>,
     },
     {
-      key: "/login",
+      key: "/social-login",
       icon: <UserOutlined />,
-      label: <Link to="/login">로그인</Link>,
+      label: (
+        <Link
+          to="/social-login"
+          state={{ previousLocation: location.pathname }}
+        >
+          로그인
+        </Link>
+      ),
     },
   ];
 
