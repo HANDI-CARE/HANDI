@@ -19,7 +19,7 @@ warnings.filterwarnings("ignore", category=UserWarning, module="transformers")
 from app.core.config.config import PROJECT_NAME, VERSION, DESCRIPTION
 from app.core.config.middleware.timing import RequestTimingMiddleware
 from app.services.chromadb_service import init_chromadb
-from app.services.senior_danger_service import get_korean_embedding_function
+from app.services.korean_embedding_service import get_korean_embedding_function
 from app.router.medicine_total_router import router as medicine_total_router
 from app.router.drug_detect_router import router as drug_detect_router
 from app.router.senior_danger_router import router as senior_danger_router
@@ -59,10 +59,10 @@ async def lifespan(app: FastAPI):
         init_chromadb()
         
         
-        # 한국어 임베딩 모델 미리 로드
-        logger.info("한국어 임베딩 모델 로드 중...")
+        # 한국어 임베딩 모델 미리 로드 (싱글톤)
+        logger.info("한국어 임베딩 모델 초기화 중...")
         get_korean_embedding_function()
-        logger.info("✅ 한국어 임베딩 모델 로드 완료")
+        logger.info("한국어 임베딩 모델 초기화 완료")
         
         # 서비스 준비 완료
         logger.info("✅ 통합 서비스 준비 완료 - http://0.0.0.0:9090")
