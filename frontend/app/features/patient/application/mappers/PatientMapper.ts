@@ -11,7 +11,9 @@ import type {
   Patient,
   PatientList,
   Senior,
+  SeniorEmployee,
   TodayMedicationSchedule,
+  ObservationRecords,
 } from "../../domain/Patient";
 import type {
   AddObservationRecordRequestDto,
@@ -21,9 +23,11 @@ import type {
   HealthRecordResponseDto,
   MedicationScheduleDto,
   NurseDto,
+  ObservationRecordsDto,
   PatientListDto,
   PatientResponseDto,
   SeniorDto,
+  SeniorEmployeeResponseDto,
   TodayMedicationScheduleDto,
   UpdateObservationRecordRequestDto,
 } from "../../infrastructure/dto/PatientDto";
@@ -321,5 +325,93 @@ export class PatientMapper {
     return dtos.map((dto) =>
       PatientMapper.todayMedicationScheduleToEntity(dto),
     );
+  }
+
+  static seniorEmployeeToEntity(dto: SeniorEmployeeResponseDto): SeniorEmployee {
+    return {
+      id: dto.id,
+      organizationId: dto.organizationId,
+      organizationName: dto.organizationName,
+      name: dto.name,
+      birthDate: new Date(dto.birthDate),
+      admissionDate: new Date(dto.admissionDate),
+      dischargeDate: new Date(dto.dischargeDate),
+      gender: dto.gender,
+      note: dto.note,
+      isActive: dto.isActive,
+      createdAt: new Date(dto.createdAt),
+      updatedAt: new Date(dto.updatedAt),
+      age: dto.age,
+    };
+  }
+
+  static seniorEmployeeToDto(entity: SeniorEmployee): SeniorEmployeeResponseDto {
+    return {
+      id: entity.id,
+      organizationId: entity.organizationId,
+      organizationName: entity.organizationName,
+      name: entity.name,
+      birthDate: entity.birthDate.toISOString(),
+      admissionDate: entity.admissionDate.toISOString(),
+      dischargeDate: entity.dischargeDate.toISOString(),
+      gender: entity.gender,
+      note: entity.note,
+      isActive: entity.isActive,
+      createdAt: entity.createdAt.toISOString(),
+      updatedAt: entity.updatedAt.toISOString(),
+      age: entity.age,
+    };
+  }
+
+  static observationRecordsToEntity(dto: ObservationRecordsDto): ObservationRecords {
+    return {
+      id: dto.id,
+      senior: {
+        id: dto.senior.id,
+        name: dto.senior.name,
+        gender: dto.senior.gender as "MALE" | "FEMALE",
+        note: dto.senior.note,
+        age: dto.senior.age,
+      },
+      content: dto.content,
+      level: dto.level,
+      createdAt: new Date(dto.createdAt),
+      updatedAt: new Date(dto.updatedAt),
+      isDeleted: dto.isDeleted,
+      nurse: PatientMapper.nurseToEntity(dto.nurse),
+      guardian: PatientMapper.guardianToEntity(dto.guardian),
+      lastHospitalVisit: new Date(dto.lastHospitalVisit),
+    };
+  }
+
+  static observationRecordsToDto(entity: ObservationRecords): ObservationRecordsDto {
+    return {
+      id: entity.id,
+      senior: {
+        id: entity.senior.id,
+        name: entity.senior.name,
+        gender: entity.senior.gender as "MALE" | "FEMALE",
+        note: entity.senior.note,
+        age: entity.senior.age,
+      },
+      content: entity.content,
+      level: entity.level,
+      createdAt: entity.createdAt.toISOString(),
+      updatedAt: entity.updatedAt.toISOString(),
+      isDeleted: entity.isDeleted,
+      nurse: {
+        id: entity.nurse.id,
+        name: entity.nurse.name,
+        email: entity.nurse.email,
+        phoneNumber: entity.nurse.phoneNumber,
+      },
+      guardian: {
+        id: entity.guardian.id,
+        name: entity.guardian.name,
+        email: entity.guardian.email,
+        phoneNumber: entity.guardian.phoneNumber,
+      },
+      lastHospitalVisit: entity.lastHospitalVisit.toISOString(),
+    };
   }
 }

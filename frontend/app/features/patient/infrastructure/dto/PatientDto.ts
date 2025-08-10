@@ -325,3 +325,53 @@ export interface PatientListDto {
   nurse: NurseDto;
   guardian: GuardianDto;
 }
+
+export interface SeniorEmployeeResponseDto {
+  id: number;
+  organizationId: number;
+  organizationName: string;
+  name: string;
+  birthDate: string;
+  admissionDate: string;
+  dischargeDate: string;
+  gender: "MALE" | "FEMALE";
+  note: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  age: number;
+}
+
+
+export interface ObservationRecordsDto {
+  id: number;
+  senior: {
+    id: number;
+    name: string;
+    gender: string;
+    note: string;
+    age: number;
+  };
+  content: string;
+  level: string;
+  createdAt: string;
+  updatedAt: string;
+  isDeleted: boolean;
+  nurse: {
+    id: number;
+    name: string;
+    email: string;
+    phoneNumber: string;
+  };
+  guardian: {
+    id: number;
+    name: string;
+    email: string;
+    phoneNumber: string;
+  };
+  lastHospitalVisit: string;
+}
+
+export interface ObservationRecordResponseDto {
+  observationRecords: ObservationRecordsDto[];
+}

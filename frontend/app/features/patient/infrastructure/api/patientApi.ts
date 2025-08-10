@@ -22,6 +22,9 @@ import type {
   UpdateObservationRecordRequestDto,
   UpdateObservationRecordResponseDto,
   UpdatePatientRequestDto,
+  SeniorEmployeeResponseDto,
+  ObservationRecordsDto,
+  ObservationRecordResponseDto,
 } from "../dto/PatientDto";
 
 interface ApiResponse<T> {
@@ -481,52 +484,33 @@ export const patientApi = {
     });
     return response.data;
   },
+
+  /**
+   * 간호사 담당 환자 목록 조회 API
+   * GET /api/v1/employees/seniors
+   */
+  async getSeniorEmployees(
+    paginationParams: OffsetPaginatedRequestParams,
+    searchParams?: {
+      keyword?: string;
+    }
+  ): Promise<OffsetPaginatedResponseDto<SeniorEmployeeResponseDto[]>> {
+    const response = await httpClient.get<OffsetPaginatedResponseDto<SeniorEmployeeResponseDto[]>>(
+      "/api/v1/employees/seniors",
+      { params: { ...searchParams, ...paginationParams } }
+    );
+    return response.data;
+  },
+
+  /**
+   * 모든 환자의 최근 관찰 기록 조회 API
+   * GET /api/v1/observation-records/recent
+   */
+  async getRecentObservationRecord(): Promise<ObservationRecordResponseDto> {
+    const response = await httpClient.get(
+      `/api/v1/observation-records/recent`
+    );
+    return response.data.result;
+  },
 };
 
-/**
- * API 응답 예시:
- *
- * Patient Response:
- * {
- *   "id": "patient-123",
- *   "name": "김환자",
- *   "age": 65,
- *   "gender": "male",
- *   "phone_number": "010-1234-5678",
- *   "address": "서울시 강남구",
- *   "nurse_id": "nurse-456",
- *   "created_at": "2024-01-15T00:00:00Z",
- *   "updated_at": "2024-01-20T00:00:00Z",
- *   "emergency_contact": "010-1234-9999",
- *   "medical_history": ["고혈압", "당뇨"],
- *   "allergies": ["페니실린"]
- * }
- *
- * Health Record Response:
- * {
- *   "id": "record-789",
- *   "patient_id": "patient-123",
- *   "blood_pressure_systolic": 130,
- *   "blood_pressure_diastolic": 85,
- *   "blood_sugar": 120,
- *   "temperature": 36.5,
- *   "recorded_at": "2024-01-20T09:00:00Z",
- *   "recorded_by": "nurse-456",
- *   "notes": "정상 범위"
- * }
- *
- * Consultation Schedule Response:
- * {
- *   "id": "consultation-101",
- *   "nurse_id": "nurse-456",
- *   "date": "2024-01-25",
- *   "time_slot": "10:00-10:30",
- *   "is_available": false,
- *   "patient_id": "patient-123",
- *   "patient_name": "김환자",
- *   "consultation_type": "정기 상담",
- *   "notes": "혈압 관리 상담",
- *   "created_at": "2024-01-20T00:00:00Z",
- *   "updated_at": "2024-01-20T00:00:00Z"
- * }
- */
