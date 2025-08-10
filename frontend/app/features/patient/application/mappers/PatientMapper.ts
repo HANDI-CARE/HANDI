@@ -31,6 +31,7 @@ import type {
   TodayMedicationScheduleDto,
   UpdateObservationRecordRequestDto,
 } from "../../infrastructure/dto/PatientDto";
+import { parseDateTime, formatDateTime, parseDate, formatDate } from "../../../../shared/utils/dateUtils";
 
 /**
  * PatientMapper
@@ -333,14 +334,14 @@ export class PatientMapper {
       organizationId: dto.organizationId,
       organizationName: dto.organizationName,
       name: dto.name,
-      birthDate: new Date(dto.birthDate),
-      admissionDate: new Date(dto.admissionDate),
-      dischargeDate: new Date(dto.dischargeDate),
+      birthDate: parseDate(dto.birthDate),
+      admissionDate: parseDate(dto.admissionDate),
+      dischargeDate: parseDate(dto.dischargeDate),
       gender: dto.gender,
       note: dto.note,
       isActive: dto.isActive,
-      createdAt: new Date(dto.createdAt),
-      updatedAt: new Date(dto.updatedAt),
+      createdAt: parseDateTime(dto.createdAt),
+      updatedAt: parseDateTime(dto.updatedAt),
       age: dto.age,
     };
   }
@@ -351,14 +352,14 @@ export class PatientMapper {
       organizationId: entity.organizationId,
       organizationName: entity.organizationName,
       name: entity.name,
-      birthDate: entity.birthDate.toISOString(),
-      admissionDate: entity.admissionDate.toISOString(),
-      dischargeDate: entity.dischargeDate.toISOString(),
+      birthDate: formatDate(entity.birthDate),
+      admissionDate: formatDate(entity.admissionDate),
+      dischargeDate: formatDate(entity.dischargeDate),
       gender: entity.gender,
       note: entity.note,
       isActive: entity.isActive,
-      createdAt: entity.createdAt.toISOString(),
-      updatedAt: entity.updatedAt.toISOString(),
+      createdAt: formatDateTime(entity.createdAt),
+      updatedAt: formatDateTime(entity.updatedAt),
       age: entity.age,
     };
   }
@@ -375,12 +376,12 @@ export class PatientMapper {
       },
       content: dto.content,
       level: dto.level,
-      createdAt: new Date(dto.createdAt),
-      updatedAt: new Date(dto.updatedAt),
+      createdAt: parseDateTime(dto.createdAt),
+      updatedAt: parseDateTime(dto.updatedAt),
       isDeleted: dto.isDeleted,
       nurse: PatientMapper.nurseToEntity(dto.nurse),
       guardian: PatientMapper.guardianToEntity(dto.guardian),
-      lastHospitalVisit: new Date(dto.lastHospitalVisit),
+      lastHospitalVisit: parseDate(dto.lastHospitalVisit),
     };
   }
 
@@ -396,8 +397,8 @@ export class PatientMapper {
       },
       content: entity.content,
       level: entity.level,
-      createdAt: entity.createdAt.toISOString(),
-      updatedAt: entity.updatedAt.toISOString(),
+      createdAt: formatDateTime(entity.createdAt),
+      updatedAt: formatDateTime(entity.updatedAt),
       isDeleted: entity.isDeleted,
       nurse: {
         id: entity.nurse.id,
@@ -411,7 +412,7 @@ export class PatientMapper {
         email: entity.guardian.email,
         phoneNumber: entity.guardian.phoneNumber,
       },
-      lastHospitalVisit: entity.lastHospitalVisit.toISOString(),
+      lastHospitalVisit: formatDate(entity.lastHospitalVisit),
     };
   }
 }
