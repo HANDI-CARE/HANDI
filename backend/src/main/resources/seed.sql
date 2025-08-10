@@ -26,41 +26,6 @@ ALTER TABLE public.users
     ALTER COLUMN created_at SET DEFAULT NOW(),
 ALTER COLUMN is_deleted SET DEFAULT FALSE;
 
--- Ensure users.email always matches oauth_users.email when linked via oauth_user_id
--- 1) Before insert/update on users: set NEW.email from oauth_users
-CREATE OR REPLACE FUNCTION public.enforce_users_email_matches_oauth()
-RETURNS TRIGGER AS $$
-BEGIN
-    IF NEW.oauth_user_id IS NOT NULL THEN
-SELECT email INTO STRICT NEW.email FROM public.oauth_users WHERE id = NEW.oauth_user_id;
-END IF;
-RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS trg_users_email_sync ON public.users;
-CREATE TRIGGER trg_users_email_sync
-    BEFORE INSERT OR UPDATE ON public.users
-                         FOR EACH ROW
-                         EXECUTE FUNCTION public.enforce_users_email_matches_oauth();
-
--- 2) After oauth_users.email changes: propagate to users
-CREATE OR REPLACE FUNCTION public.sync_users_email_on_oauth_update()
-RETURNS TRIGGER AS $$
-BEGIN
-UPDATE public.users
-SET email = NEW.email
-WHERE oauth_user_id = NEW.id;
-RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS trg_oauth_users_email_change ON public.oauth_users;
-CREATE TRIGGER trg_oauth_users_email_change
-    AFTER UPDATE OF email ON public.oauth_users
-    FOR EACH ROW
-    EXECUTE FUNCTION public.sync_users_email_on_oauth_update();
-
 ALTER TABLE public.seniors
     ALTER COLUMN created_at SET DEFAULT NOW(),
 ALTER COLUMN is_deleted SET DEFAULT FALSE;
