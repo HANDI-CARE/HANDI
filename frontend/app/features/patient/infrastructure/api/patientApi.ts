@@ -14,17 +14,16 @@ import type {
   GetObservationRecordResponseDto,
   HealthRecordResponseDto,
   MedicationScheduleDto,
+  ObservationRecordResponseDto,
   PaginatedResponseDto,
   PatientDataDto,
   PatientListDto,
   PatientResponseDto,
+  SeniorEmployeeResponseDto,
   TodayMedicationScheduleDto,
   UpdateObservationRecordRequestDto,
   UpdateObservationRecordResponseDto,
   UpdatePatientRequestDto,
-  SeniorEmployeeResponseDto,
-  ObservationRecordsDto,
-  ObservationRecordResponseDto,
 } from "../dto/PatientDto";
 
 interface ApiResponse<T> {
@@ -43,7 +42,7 @@ export const patientApi = {
    */
   async getRecentSignificant(): Promise<PatientListDto[]> {
     const response = await httpClient.get<ApiResponse<PatientListDto[]>>(
-      "/api/v1/significant/recent",
+      "/api/v1/significant/recent"
     );
     return response.data.result;
   },
@@ -54,7 +53,7 @@ export const patientApi = {
    */
   async getMedicationSchedule(id: number): Promise<MedicationScheduleDto> {
     const response = await httpClient.get<ApiResponse<MedicationScheduleDto>>(
-      `/api/v1/medicationSchedules/${id}`,
+      `/api/v1/medicationSchedules/${id}`
     );
     return response.data.result;
   },
@@ -65,7 +64,7 @@ export const patientApi = {
    */
   async getTodayMedicationSchedules(): Promise<MedicationScheduleDto[]> {
     const response = await httpClient.get<ApiResponse<MedicationScheduleDto[]>>(
-      "/api/v1/medicationSchedules/today",
+      "/api/v1/medicationSchedules/today"
     );
     return response.data.result;
   },
@@ -92,7 +91,7 @@ export const patientApi = {
       `/patients/dashboard`,
       {
         params: { nurse_id: nurseId },
-      },
+      }
     );
     return response.data;
   },
@@ -106,7 +105,7 @@ export const patientApi = {
       `/patients/guardian`,
       {
         params: { guardian_id: guardianId },
-      },
+      }
     );
     return response.data;
   },
@@ -136,7 +135,7 @@ export const patientApi = {
    */
   async getPatient(patientId: string): Promise<PatientResponseDto> {
     const response = await httpClient.get<PatientResponseDto>(
-      `/patients/${patientId}`,
+      `/patients/${patientId}`
     );
     return response.data;
   },
@@ -146,11 +145,11 @@ export const patientApi = {
    * POST /patients
    */
   async createPatient(
-    patientData: CreatePatientRequestDto,
+    patientData: CreatePatientRequestDto
   ): Promise<PatientResponseDto> {
     const response = await httpClient.post<PatientResponseDto>(
       "/patients",
-      patientData,
+      patientData
     );
     return response.data;
   },
@@ -161,11 +160,11 @@ export const patientApi = {
    */
   async updatePatient(
     patientId: string,
-    patientData: UpdatePatientRequestDto,
+    patientData: UpdatePatientRequestDto
   ): Promise<PatientResponseDto> {
     const response = await httpClient.put<PatientResponseDto>(
       `/patients/${patientId}`,
-      patientData,
+      patientData
     );
     return response.data;
   },
@@ -189,7 +188,7 @@ export const patientApi = {
   }): Promise<PatientResponseDto[]> {
     const response = await httpClient.get<PatientResponseDto[]>(
       "/patients/search",
-      { params },
+      { params }
     );
     return response.data;
   },
@@ -230,11 +229,11 @@ export const patientApi = {
       from_date?: string;
       to_date?: string;
       sort?: "asc" | "desc";
-    },
+    }
   ): Promise<HealthRecordResponseDto[]> {
     const response = await httpClient.get<HealthRecordResponseDto[]>(
       `/patients/${patientId}/health-records`,
-      { params },
+      { params }
     );
     return response.data;
   },
@@ -245,11 +244,11 @@ export const patientApi = {
    */
   async addHealthRecord(
     patientId: string,
-    recordData: CreateHealthRecordRequestDto,
+    recordData: CreateHealthRecordRequestDto
   ): Promise<HealthRecordResponseDto> {
     const response = await httpClient.post<HealthRecordResponseDto>(
       `/patients/${patientId}/health-records`,
-      recordData,
+      recordData
     );
     return response.data;
   },
@@ -260,11 +259,11 @@ export const patientApi = {
    */
   async updateHealthRecord(
     recordId: string,
-    recordData: Partial<CreateHealthRecordRequestDto>,
+    recordData: Partial<CreateHealthRecordRequestDto>
   ): Promise<HealthRecordResponseDto> {
     const response = await httpClient.put<HealthRecordResponseDto>(
       `/health-records/${recordId}`,
-      recordData,
+      recordData
     );
     return response.data;
   },
@@ -286,7 +285,7 @@ export const patientApi = {
     params?: {
       period?: "week" | "month" | "year";
       metrics?: string[];
-    },
+    }
   ): Promise<{
     blood_pressure: {
       average_systolic: number;
@@ -306,7 +305,7 @@ export const patientApi = {
   }> {
     const response = await httpClient.get(
       `/patients/${patientId}/health-records/stats`,
-      { params },
+      { params }
     );
     return response.data;
   },
@@ -315,10 +314,10 @@ export const patientApi = {
    * 환자 관찰 일지 조회 API
    */
   async getPatientObservationRecord(
-    patientId: number,
+    patientId: number
   ): Promise<GetObservationRecordResponseDto> {
     const response = await httpClient.get<GetObservationRecordResponseDto>(
-      `/significant/${patientId}`,
+      `/api/v1/observation-records/${patientId}`
     );
     return response.data;
   },
@@ -327,15 +326,20 @@ export const patientApi = {
    * 환자 관찰 일지 목록 조회 API
    */
   async getPatientObservationRecords(
+    patientId: number,
     params: {
       startDate?: string;
       endDate?: string;
     },
-    paginationParams: OffsetPaginatedRequestParams,
+    paginationParams: OffsetPaginatedRequestParams
   ): Promise<OffsetPaginatedResponseDto<GetObservationRecordResponseDto[]>> {
+    console.log("here");
     const response = await httpClient.get<
       OffsetPaginatedResponseDto<GetObservationRecordResponseDto[]>
-    >(`/significant`, { params: { ...params, ...paginationParams } });
+    >(`/api/v1/observation-records/seniors/${patientId}/range`, {
+      params: { ...params, ...paginationParams },
+    });
+    console.log("done");
     return response.data;
   },
 
@@ -344,11 +348,11 @@ export const patientApi = {
    */
   async addPatientObservationRecord(
     patientId: number,
-    data: AddObservationRecordRequestDto,
+    data: AddObservationRecordRequestDto
   ): Promise<AddObservationRecordResponseDto> {
     const response = await httpClient.post<AddObservationRecordResponseDto>(
       `/significant/${patientId}`,
-      data,
+      data
     );
     return response.data;
   },
@@ -358,11 +362,11 @@ export const patientApi = {
    */
   async updatePatientObservationRecord(
     recordId: number,
-    data: UpdateObservationRecordRequestDto,
+    data: UpdateObservationRecordRequestDto
   ): Promise<UpdateObservationRecordResponseDto> {
-    const response = await httpClient.patch<UpdateObservationRecordResponseDto>(
-      `/significant/${recordId}`,
-      data,
+    const response = await httpClient.put<UpdateObservationRecordResponseDto>(
+      `/api/v1/observation-records/${recordId}`,
+      data
     );
     return response.data;
   },
@@ -371,11 +375,11 @@ export const patientApi = {
    * 환자 관찰 일지 삭제 API
    */
   async deletePatientObservationRecord(
-    recordId: number,
+    recordId: number
   ): Promise<DeleteObservationRecordResponseDto> {
     const response =
       await httpClient.delete<DeleteObservationRecordResponseDto>(
-        `/significant/${recordId}`,
+        `/significant/${recordId}`
       );
     return response.data;
   },
@@ -404,11 +408,11 @@ export const patientApi = {
    * POST /consultations
    */
   async createConsultation(
-    consultationData: CreateConsultationScheduleRequestDto,
+    consultationData: CreateConsultationScheduleRequestDto
   ): Promise<ConsultationScheduleResponseDto> {
     const response = await httpClient.post<ConsultationScheduleResponseDto>(
       "/consultations",
-      consultationData,
+      consultationData
     );
     return response.data;
   },
@@ -419,11 +423,11 @@ export const patientApi = {
    */
   async updateConsultation(
     consultationId: string,
-    consultationData: Partial<CreateConsultationScheduleRequestDto>,
+    consultationData: Partial<CreateConsultationScheduleRequestDto>
   ): Promise<ConsultationScheduleResponseDto> {
     const response = await httpClient.put<ConsultationScheduleResponseDto>(
       `/consultations/${consultationId}`,
-      consultationData,
+      consultationData
     );
     return response.data;
   },
@@ -446,11 +450,11 @@ export const patientApi = {
       patient_id: string;
       consultation_type?: string;
       notes?: string;
-    },
+    }
   ): Promise<ConsultationScheduleResponseDto> {
     const response = await httpClient.post<ConsultationScheduleResponseDto>(
       `/consultations/${consultationId}/book`,
-      bookingData,
+      bookingData
     );
     return response.data;
   },
@@ -460,10 +464,10 @@ export const patientApi = {
    * POST /consultations/:id/cancel
    */
   async cancelConsultation(
-    consultationId: string,
+    consultationId: string
   ): Promise<ConsultationScheduleResponseDto> {
     const response = await httpClient.post<ConsultationScheduleResponseDto>(
-      `/consultations/${consultationId}/cancel`,
+      `/consultations/${consultationId}/cancel`
     );
     return response.data;
   },
@@ -495,10 +499,11 @@ export const patientApi = {
       keyword?: string;
     }
   ) {
-    const response = await httpClient.get<OffsetPaginatedResponseDto<SeniorEmployeeResponseDto[]>>(
-      "/api/v1/employees/seniors",
-      { params: { ...searchParams, ...paginationParams } }
-    );
+    const response = await httpClient.get<
+      OffsetPaginatedResponseDto<SeniorEmployeeResponseDto[]>
+    >("/api/v1/employees/seniors", {
+      params: { ...searchParams, ...paginationParams },
+    });
     return response.data;
   },
 
@@ -507,10 +512,7 @@ export const patientApi = {
    * GET /api/v1/observation-records/recent
    */
   async getRecentObservationRecord(): Promise<ObservationRecordResponseDto> {
-    const response = await httpClient.get(
-      `/api/v1/observation-records/recent`
-    );
+    const response = await httpClient.get(`/api/v1/observation-records/recent`);
     return response.data.result;
   },
 };
-

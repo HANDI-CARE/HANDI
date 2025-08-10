@@ -30,10 +30,13 @@ export default function ObservationRecordHistory({
       startDate: new Date(1990, 0, 1),
       endDate: new Date(2100, 0, 0),
     }),
-    [pageInfo],
+    [pageInfo]
   );
 
-  const { data, isLoading, isFetching } = usePatientObservationRecords(filters);
+  const { data, isLoading, isFetching } = usePatientObservationRecords(
+    patientId,
+    filters
+  );
 
   useEffect(() => {
     setPageInfo(data?.pageInfo);
@@ -77,7 +80,7 @@ export default function ObservationRecordHistory({
             <div className="flex flex-col gap-4">
               {data?.data?.map((record) => (
                 <ObservationRecordCard
-                  key={record.significantId}
+                  key={record.id}
                   record={record}
                   onClick={() => handleRecordClick(record)}
                   ellipsis={true}

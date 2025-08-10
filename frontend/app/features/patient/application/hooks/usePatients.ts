@@ -6,11 +6,14 @@ import {
 } from "@tanstack/react-query";
 import type { ObservationRecord } from "../../domain/ObservationRecord";
 import type {
+  ObservationRecords,
+  SeniorEmployeeWithObservationRecord,
+} from "../../domain/Patient";
+import type {
   CreateHealthRecordRequestDto,
   CreatePatientRequestDto,
   UpdatePatientRequestDto,
 } from "../../infrastructure/dto/PatientDto";
-import type { SeniorEmployeeWithObservationRecord, ObservationRecords } from "../../domain/Patient";
 import { PatientService } from "../services/PatientService";
 
 const patientService = PatientService.getInstance();
@@ -251,15 +254,19 @@ export const usePatientObservationRecord = (recordId: number) => {
 /**
  * 환자 관찰 일지 목록 조회 훅
  */
-export const usePatientObservationRecords = (filters: {
-  page: number;
-  size: number;
-  startDate: Date;
-  endDate: Date;
-}) => {
+export const usePatientObservationRecords = (
+  seniorId: number,
+  filters: {
+    page: number;
+    size: number;
+    startDate: Date;
+    endDate: Date;
+  }
+) => {
   return useQuery({
     queryKey: ["observationRecords", filters],
-    queryFn: () => patientService.getPatientObservationRecords(filters),
+    queryFn: () =>
+      patientService.getPatientObservationRecords(seniorId, filters),
     enabled: !!filters,
     placeholderData: keepPreviousData,
   });
@@ -358,24 +365,25 @@ export const useSeniorEmployeesWithObservationRecords = () => {
         ]);
 
         // 환자와 관찰일지를 매칭하여 결합
-        const patientsWithObservations: SeniorEmployeeWithObservationRecord[] = patientsData.map(patient => {
-          const observationRecord = observationRecordsData.find(
-            record => record.senior.id === patient.id
-          );
-          
-          return {
-            ...patient,
-            observationRecord,
-          };
-        });
+        const patientsWithObservations: SeniorEmployeeWithObservationRecord[] =
+          patientsData.map((patient) => {
+            const observationRecord = observationRecordsData.find(
+              (record) => record.senior.id === patient.id
+            );
+
+            return {
+              ...patient,
+              observationRecord,
+            };
+          });
 
         return {
-          patients: patientsWithObservations,        // 환자 + 관찰일지 결합
+          patients: patientsWithObservations, // 환자 + 관찰일지 결합
           observationRecords: observationRecordsData, // 순수 관찰일지 목록
         };
       } catch (error) {
         console.warn("API not available, using mock data:", error);
-        
+
         // Mock 데이터 반환
         const mockPatients: SeniorEmployeeWithObservationRecord[] = [
           {
@@ -394,14 +402,30 @@ export const useSeniorEmployeesWithObservationRecords = () => {
             age: 95,
             observationRecord: {
               id: 1,
-              senior: { id: 1, name: "김할머니", gender: "FEMALE", note: "특별한 주의사항", age: 95 },
+              senior: {
+                id: 1,
+                name: "김할머니",
+                gender: "FEMALE",
+                note: "특별한 주의사항",
+                age: 95,
+              },
               content: "혈당 수치가 불안정하여 주의가 필요합니다.",
               level: "HIGH",
               createdAt: new Date("2024-01-20"),
               updatedAt: new Date("2024-01-20"),
               isDeleted: false,
-              nurse: { id: 1, name: "박간호사", email: "nurse@test.com", phoneNumber: "010-1234-5678" },
-              guardian: { id: 1, name: "김아들", email: "son@test.com", phoneNumber: "010-9876-5432" },
+              nurse: {
+                id: 1,
+                name: "박간호사",
+                email: "nurse@test.com",
+                phoneNumber: "010-1234-5678",
+              },
+              guardian: {
+                id: 1,
+                name: "김아들",
+                email: "son@test.com",
+                phoneNumber: "010-9876-5432",
+              },
               lastHospitalVisit: new Date("2024-01-15"),
             },
           },
@@ -421,14 +445,30 @@ export const useSeniorEmployeesWithObservationRecords = () => {
             age: 90,
             observationRecord: {
               id: 2,
-              senior: { id: 2, name: "박할아버지", gender: "MALE", note: "관절 통증 관리 중", age: 90 },
+              senior: {
+                id: 2,
+                name: "박할아버지",
+                gender: "MALE",
+                note: "관절 통증 관리 중",
+                age: 90,
+              },
               content: "무릎 관절 통증 호소, 진통제 효과가 제한적입니다.",
               level: "MEDIUM",
               createdAt: new Date("2024-01-19"),
               updatedAt: new Date("2024-01-19"),
               isDeleted: false,
-              nurse: { id: 2, name: "김간호사", email: "nurse2@test.com", phoneNumber: "010-2345-6789" },
-              guardian: { id: 2, name: "박딸", email: "daughter@test.com", phoneNumber: "010-8765-4321" },
+              nurse: {
+                id: 2,
+                name: "김간호사",
+                email: "nurse2@test.com",
+                phoneNumber: "010-2345-6789",
+              },
+              guardian: {
+                id: 2,
+                name: "박딸",
+                email: "daughter@test.com",
+                phoneNumber: "010-8765-4321",
+              },
               lastHospitalVisit: new Date("2024-01-10"),
             },
           },
@@ -436,7 +476,7 @@ export const useSeniorEmployeesWithObservationRecords = () => {
 
         return {
           patients: mockPatients,
-          observationRecords: mockPatients.map(p => p.observationRecord!),
+          observationRecords: mockPatients.map((p) => p.observationRecord!),
         };
       }
     },

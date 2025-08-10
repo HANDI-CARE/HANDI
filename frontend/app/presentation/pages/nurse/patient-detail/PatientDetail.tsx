@@ -42,7 +42,7 @@ const { TextArea } = Input;
 export default function PatientDetail() {
   const { patientId: patientIdStr } = useParams();
   const [memoText, setMemoText] = useState(
-    "이빨이 약하시니 식사에 조심해야 함",
+    "이빨이 약하시니 식사에 조심해야 함"
   );
 
   if (patientIdStr === undefined) {
@@ -138,7 +138,7 @@ export default function PatientDetail() {
 
   // 환자 관찰 일지 관련
   const { data: observationRecords, isLoading: observationRecordsLoading } =
-    usePatientObservationRecords({
+    usePatientObservationRecords(patientId, {
       startDate: getThisWeekStart(),
       endDate: getThisWeekEnd(),
       page: 1,
@@ -293,7 +293,7 @@ export default function PatientDetail() {
                     // 관찰 일지가 존재할 경우 표시
                     observationRecords?.data?.map((record) => (
                       <ObservationRecordCard
-                        key={record.significantId}
+                        key={record.id}
                         record={record}
                         onClick={() => handleObservationRecordClick(record)}
                         ellipsis

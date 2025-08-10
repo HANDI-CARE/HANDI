@@ -1,3 +1,9 @@
+import {
+  formatDate,
+  formatDateTime,
+  parseDate,
+  parseDateTime,
+} from "../../../../shared/utils/dateUtils";
 import type {
   ObservationRecord,
   ObservationRecordLevel,
@@ -8,13 +14,13 @@ import type {
   HealthRecord,
   MedicationSchedule,
   Nurse,
+  ObservationRecords,
   Patient,
   PatientList,
   Senior,
   SeniorEmployee,
   SeniorEmployeeWithObservationRecord,
   TodayMedicationSchedule,
-  ObservationRecords,
 } from "../../domain/Patient";
 import type {
   AddObservationRecordRequestDto,
@@ -32,7 +38,6 @@ import type {
   TodayMedicationScheduleDto,
   UpdateObservationRecordRequestDto,
 } from "../../infrastructure/dto/PatientDto";
-import { parseDateTime, formatDateTime, parseDate, formatDate } from "../../../../shared/utils/dateUtils";
 
 /**
  * PatientMapper
@@ -119,25 +124,33 @@ export class PatientMapper {
    * ObservationRecordResponseDto를 ObservationRecord로 변환
    */
   static observationRecordDtoToEntity(
-    dto: GetObservationRecordResponseDto,
+    dto: GetObservationRecordResponseDto
   ): ObservationRecord {
-    return { ...dto, createdAt: new Date(dto.createdAt) };
+    return {
+      ...dto,
+      createdAt: parseDateTime(dto.createdAt),
+      updatedAt: parseDateTime(dto.updatedAt),
+    };
   }
 
   /**
    * ObservationRecord를 ObservationRecordResponseDto로 변환
    */
   static observationRecordToDto(
-    entity: ObservationRecord,
+    entity: ObservationRecord
   ): GetObservationRecordResponseDto {
-    return { ...entity, createdAt: entity.createdAt.toISOString() };
+    return {
+      ...entity,
+      createdAt: formatDateTime(entity.createdAt),
+      updatedAt: formatDateTime(entity.updatedAt),
+    };
   }
 
   /**
    * ObservationRecord를 AddObservationRecordRequestDto로 변환
    */
   static observationRecordToAddRequestDto(
-    entity: ObservationRecord,
+    entity: ObservationRecord
   ): AddObservationRecordRequestDto {
     return {
       content: entity.content,
@@ -149,7 +162,7 @@ export class PatientMapper {
    * ObservationRecord를 UpdateObservationRecordRequestDto로 변환
    */
   static observationRecordToUpdateRequestDto(
-    entity: ObservationRecord,
+    entity: ObservationRecord
   ): UpdateObservationRecordRequestDto {
     return {
       content: entity.content,
@@ -161,7 +174,7 @@ export class PatientMapper {
    * ConsultationScheduleResponseDto를 ConsultationSchedule로 변환
    */
   static scheduleToEntity(
-    dto: ConsultationScheduleResponseDto,
+    dto: ConsultationScheduleResponseDto
   ): ConsultationSchedule {
     return {
       id: dto.id,
@@ -182,7 +195,7 @@ export class PatientMapper {
    * ConsultationSchedule를 ConsultationScheduleResponseDto로 변환
    */
   static scheduleToDto(
-    entity: ConsultationSchedule,
+    entity: ConsultationSchedule
   ): ConsultationScheduleResponseDto {
     return {
       id: entity.id,
@@ -271,7 +284,7 @@ export class PatientMapper {
    * MedicationScheduleDto를 MedicationSchedule로 변환
    */
   static medicationScheduleToEntity(
-    dto: MedicationScheduleDto,
+    dto: MedicationScheduleDto
   ): MedicationSchedule {
     return {
       id: dto.id,
@@ -293,7 +306,7 @@ export class PatientMapper {
    * MedicationScheduleDto 배열을 MedicationSchedule 배열로 변환
    */
   static medicationScheduleToEntityList(
-    dtos: MedicationScheduleDto[],
+    dtos: MedicationScheduleDto[]
   ): MedicationSchedule[] {
     return dtos.map((dto) => PatientMapper.medicationScheduleToEntity(dto));
   }
@@ -302,7 +315,7 @@ export class PatientMapper {
    * TodayMedicationScheduleDto를 TodayMedicationSchedule로 변환
    */
   static todayMedicationScheduleToEntity(
-    dto: TodayMedicationScheduleDto,
+    dto: TodayMedicationScheduleDto
   ): TodayMedicationSchedule {
     return {
       schedulesId: dto.schedulesId,
@@ -322,14 +335,16 @@ export class PatientMapper {
    * TodayMedicationScheduleDto 배열을 TodayMedicationSchedule 배열로 변환
    */
   static todayMedicationScheduleToEntityList(
-    dtos: TodayMedicationScheduleDto[],
+    dtos: TodayMedicationScheduleDto[]
   ): TodayMedicationSchedule[] {
     return dtos.map((dto) =>
-      PatientMapper.todayMedicationScheduleToEntity(dto),
+      PatientMapper.todayMedicationScheduleToEntity(dto)
     );
   }
 
-  static seniorEmployeeToEntity(dto: SeniorEmployeeResponseDto): SeniorEmployee {
+  static seniorEmployeeToEntity(
+    dto: SeniorEmployeeResponseDto
+  ): SeniorEmployee {
     return {
       id: dto.id,
       organizationId: dto.organizationId,
@@ -347,7 +362,9 @@ export class PatientMapper {
     };
   }
 
-  static seniorEmployeeToDto(entity: SeniorEmployee): SeniorEmployeeResponseDto {
+  static seniorEmployeeToDto(
+    entity: SeniorEmployee
+  ): SeniorEmployeeResponseDto {
     return {
       id: entity.id,
       organizationId: entity.organizationId,
@@ -365,7 +382,9 @@ export class PatientMapper {
     };
   }
 
-  static observationRecordsToEntity(dto: ObservationRecordsDto): ObservationRecords {
+  static observationRecordsToEntity(
+    dto: ObservationRecordsDto
+  ): ObservationRecords {
     return {
       id: dto.id || 0,
       senior: {
@@ -386,7 +405,9 @@ export class PatientMapper {
     };
   }
 
-  static observationRecordsToDto(entity: ObservationRecords): ObservationRecordsDto {
+  static observationRecordsToDto(
+    entity: ObservationRecords
+  ): ObservationRecordsDto {
     return {
       id: entity.id || 0,
       senior: {

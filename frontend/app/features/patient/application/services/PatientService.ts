@@ -1,4 +1,5 @@
 import type { OffsetPaginated } from "~/shared/domain/pagination";
+import { formatDate } from "~/shared/utils/dateUtils";
 import type { ObservationRecord } from "../../domain/ObservationRecord";
 import type {
   HealthRecord,
@@ -85,7 +86,7 @@ export class PatientService {
       return PatientMapper.medicationScheduleToEntityList(response);
     } catch (error) {
       console.warn(
-        "Today medication schedules API not available, using mock data",
+        "Today medication schedules API not available, using mock data"
       );
       return this.getMockMedicationSchedules();
     }
@@ -113,7 +114,7 @@ export class PatientService {
       return PatientMapper.todayMedicationScheduleToEntityList(response);
     } catch (error) {
       console.warn(
-        "Today medication schedules new API not available, using mock data",
+        "Today medication schedules new API not available, using mock data"
       );
       return this.getMockTodayMedicationSchedules();
     }
@@ -543,7 +544,7 @@ export class PatientService {
   async getPatientsForGuardian(guardianId?: string): Promise<PatientData[]> {
     try {
       const response = await patientApi.getPatientsForGuardian(
-        guardianId || "mock-guardian-id",
+        guardianId || "mock-guardian-id"
       );
       return response.map((dto: PatientDataDto) => this.mapDtoToEntity(dto));
     } catch (error) {
@@ -886,7 +887,7 @@ export class PatientService {
       // 간호사 필터 적용
       if (filters?.nurseId) {
         filteredPatients = filteredPatients.filter(
-          (p) => p.nurse_id === filters.nurseId,
+          (p) => p.nurse_id === filters.nurseId
         );
       }
 
@@ -897,7 +898,7 @@ export class PatientService {
           (p) =>
             p.name.toLowerCase().includes(searchTerm) ||
             p.phone_number.includes(searchTerm) ||
-            p.address.toLowerCase().includes(searchTerm),
+            p.address.toLowerCase().includes(searchTerm)
         );
       }
 
@@ -1038,7 +1039,7 @@ export class PatientService {
    */
   async updatePatient(
     patientId: string,
-    patientData: UpdatePatientRequestDto,
+    patientData: UpdatePatientRequestDto
   ): Promise<Patient> {
     try {
       const response = await patientApi.updatePatient(patientId, patientData);
@@ -1064,7 +1065,7 @@ export class PatientService {
    */
   async getPatientHealthRecords(
     patientId: string,
-    limit?: number,
+    limit?: number
   ): Promise<HealthRecord[]> {
     try {
       const params = limit ? { limit } : {};
@@ -1121,12 +1122,12 @@ export class PatientService {
    * 건강 기록 추가
    */
   async addHealthRecord(
-    healthRecordData: CreateHealthRecordRequestDto,
+    healthRecordData: CreateHealthRecordRequestDto
   ): Promise<HealthRecord> {
     try {
       const response = await patientApi.addHealthRecord(
         healthRecordData.patient_id,
-        healthRecordData,
+        healthRecordData
       );
       return PatientMapper.healthRecordToEntity(response);
     } catch (error) {
@@ -1138,11 +1139,12 @@ export class PatientService {
    * 환자 관찰 일지 조회
    */
   async getPatientObservationRecord(
-    significantId: number,
+    significantId: number
   ): Promise<ObservationRecord> {
     try {
-      const response =
-        await patientApi.getPatientObservationRecord(significantId);
+      const response = await patientApi.getPatientObservationRecord(
+        significantId
+      );
       return PatientMapper.observationRecordDtoToEntity(response);
     } catch (error) {
       throw new Error("Failed to get patient observation record");
@@ -1152,33 +1154,32 @@ export class PatientService {
   /**
    * 환자 관찰 일지 목록 조회
    */
-  async getPatientObservationRecords(filters: {
-    page: number;
-    size: number;
-    startDate: Date;
-    endDate: Date;
-  }): Promise<OffsetPaginated<ObservationRecord[]>> {
-    const params = {
-      startDate: filters.startDate.toISOString(),
-      endDate: filters.endDate.toISOString(),
-    };
-
+  async getPatientObservationRecords(
+    seniorId: number,
+    filters: {
+      page: number;
+      size: number;
+      startDate: Date;
+      endDate: Date;
+    }
+  ): Promise<OffsetPaginated<ObservationRecord[]>> {
     try {
       const response = await patientApi.getPatientObservationRecords(
+        seniorId,
         {
-          startDate: filters.startDate.toISOString(),
-          endDate: filters.endDate.toISOString(),
+          startDate: formatDate(filters.startDate),
+          endDate: formatDate(filters.endDate),
         },
         {
           page: filters.page ?? 1,
           size: filters.size ?? 10,
-        },
+        }
       );
       return {
         pageInfo: response.pageInfo,
         data:
           response.result?.map((dto) =>
-            PatientMapper.observationRecordDtoToEntity(dto),
+            PatientMapper.observationRecordDtoToEntity(dto)
           ) ?? [],
       };
     } catch (error) {
@@ -1191,13 +1192,13 @@ export class PatientService {
    */
   async addPatientObservationRecord(
     patientId: number,
-    data: ObservationRecord,
+    data: ObservationRecord
   ): Promise<ObservationRecord> {
     try {
       const requestDto = PatientMapper.observationRecordToAddRequestDto(data);
       const response = await patientApi.addPatientObservationRecord(
         patientId,
-        requestDto,
+        requestDto
       );
       return PatientMapper.observationRecordDtoToEntity(response);
     } catch (error) {
@@ -1210,14 +1211,14 @@ export class PatientService {
    */
   async updatePatientObservationRecord(
     recordId: number,
-    data: ObservationRecord,
+    data: ObservationRecord
   ): Promise<ObservationRecord> {
     try {
       const requestDto =
         PatientMapper.observationRecordToUpdateRequestDto(data);
       const response = await patientApi.updatePatientObservationRecord(
         recordId,
-        requestDto,
+        requestDto
       );
       const updatedData = {
         ...data,
@@ -1369,7 +1370,7 @@ export class PatientService {
         level: 1,
         levelText: "양호" as const,
         createdAt: new Date(
-          today.getTime() - 2 * 24 * 60 * 60 * 1000,
+          today.getTime() - 2 * 24 * 60 * 60 * 1000
         ).toISOString(), // 2일 전
         lastHospitalVisit: "2024-12-30 15:00:00",
         nurse: {
@@ -1481,7 +1482,11 @@ export class PatientService {
         page: 1,
         size: 99999,
       });
-      return response.result?.map((dto) => PatientMapper.seniorEmployeeToEntity(dto)) ?? [];
+      return (
+        response.result?.map((dto) =>
+          PatientMapper.seniorEmployeeToEntity(dto)
+        ) ?? []
+      );
     } catch (error) {
       throw new Error("Failed to get senior employees");
     }
@@ -1492,7 +1497,9 @@ export class PatientService {
   async getRecentObservationRecord(): Promise<ObservationRecords[]> {
     try {
       const response = await patientApi.getRecentObservationRecord();
-      return response.map((dto) => PatientMapper.observationRecordsToEntity(dto));
+      return response.map((dto) =>
+        PatientMapper.observationRecordsToEntity(dto)
+      );
     } catch (error) {
       console.warn("API not available, using mock data:", error);
       return this.getMockRecentObservationRecord();
@@ -1510,7 +1517,8 @@ export class PatientService {
           note: "혈당 수치가 불안정하여 주의가 필요합니다.",
           age: 65,
         },
-        content: "혈당 수치가 200mg/dL로 높게 측정되었습니다. 식이조절과 운동이 필요합니다.",
+        content:
+          "혈당 수치가 200mg/dL로 높게 측정되었습니다. 식이조절과 운동이 필요합니다.",
         level: "HIGH",
         createdAt: new Date(2025, 8, 13, 10, 0, 0),
         updatedAt: new Date(2025, 8, 13, 10, 0, 0),

@@ -144,7 +144,7 @@ export interface CreateHealthRecordRequestDto {
  * 관찰 일지 목록 조회 응답 DTO에도 사용됨
  */
 export interface GetObservationRecordResponseDto {
-  significantId: number;
+  id: number;
   senior: {
     id: number;
     name: string;
@@ -155,6 +155,8 @@ export interface GetObservationRecordResponseDto {
   content: string;
   level: string;
   createdAt: string;
+  updatedAt: string;
+  isDeleted: boolean;
   nurse: {
     id: number;
     name: string;
@@ -181,7 +183,7 @@ export interface AddObservationRecordRequestDto {
  *  관찰 일지 생성 응답 DTO
  */
 export interface AddObservationRecordResponseDto {
-  significantId: number;
+  id: number;
   senior: {
     id: number;
     name: string;
@@ -192,6 +194,8 @@ export interface AddObservationRecordResponseDto {
   content: string;
   level: string;
   createdAt: string;
+  updatedAt: string;
+  isDeleted: boolean;
   nurse: {
     id: number;
     name: string;
@@ -218,7 +222,7 @@ export interface UpdateObservationRecordRequestDto {
  * 관찰 일지 수정 응답 DTO
  */
 export interface UpdateObservationRecordResponseDto {
-  significantId: number;
+  id: number;
   content: string;
   level: string;
 }
@@ -341,7 +345,6 @@ export interface SeniorEmployeeResponseDto {
   updatedAt: string;
   age: number;
 }
-
 
 export interface ObservationRecordsDto {
   id: number | null;
