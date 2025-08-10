@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "기관별 코드 생성 응답 DTO")
+@Schema(description = "기관 발행 코드 생성 응답 DTO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

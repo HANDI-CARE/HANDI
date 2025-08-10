@@ -25,12 +25,12 @@ public enum Level {
                 return level;
             }
         }
-        throw new IllegalArgumentException("Unknown level: " + string);
+        throw new IllegalArgumentException("알 수 없는 레벨: " + string);
     }
 
     // 직렬화: enum -> JSON
     @JsonValue
-    public String getValue() {
+    public String toJson() {
         return value;
     }
 }

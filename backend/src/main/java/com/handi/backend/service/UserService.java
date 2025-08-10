@@ -1,8 +1,7 @@
 package com.handi.backend.service;
 
-import com.google.type.DateTime;
 import com.handi.backend.converter.DateTimeConverter;
-import com.handi.backend.dto.user.UserRequestDto;
+import com.handi.backend.dto.user.UserCreateRequestDto;
 import com.handi.backend.dto.user.UserResponseDto;
 import com.handi.backend.dto.user.UserTokenRequestDto;
 import com.handi.backend.entity.OauthUsers;
@@ -42,7 +41,7 @@ public class UserService {
      * 사용자 조회 (Oauth User ID로)
      * JWT 필터 처리시, OAuth 계정 유무 확인시 사용
      *
-     * @param oauthUserId 사용자 이메일
+     * @param oauthUserId 사용자 oauth ID
      * @return 조회된 사용자
      */
     public Object getByOauthUserId(Integer oauthUserId) {
@@ -57,6 +56,27 @@ public class UserService {
         log.info("사용자 조회 완료 (임시 사용자): oauthUserId={}", oauthUserId);
         return oauthUser;
     }
+
+    /**
+     * 사용자 조회 (Oauth User ID로)
+     * JWT 필터 처리시, OAuth 계정 유무 확인시 사용
+     *
+     * @param email 사용자 이메일
+     * @return 조회된 사용자
+     */
+    public Object getByEmail(String email) {
+        log.info("사용자 조회 서비스 시작: email={}", email);
+        Users user = usersRepository.findByEmail(email).orElse(null);
+        if (user != null) {
+            log.info("사용자 조회 완료: ID={}, email={}", user.getId(), email);
+            return user;
+        }
+
+        OauthUsers oauthUser = oauthUsersRepository.findByEmail(email).orElse(null);
+        log.info("사용자 조회 완료 (임시 사용자): oauthUserId={}", email);
+        return oauthUser;
+    }
+
 
     /**
      * userMe 조회시 사용
@@ -95,7 +115,7 @@ public class UserService {
      * @param requestDto 사용자 생성 요청 DTO
      * @return 생성된 사용자
      */
-    public UserResponseDto createUserMe(Integer oauthUserId, String email, UserRequestDto requestDto) {
+    public UserResponseDto createUserMe(Integer oauthUserId, String email, UserCreateRequestDto requestDto) {
         log.info("사용자 생성 서비스 시작: email={}", email);
 
         // organization 존재 검증
@@ -135,7 +155,7 @@ public class UserService {
      * @param requestDto 사용자 수정 요청 DTO
      * @return 수정된 사용자
      */
-    public UserResponseDto updateUserMe(String email, UserRequestDto requestDto) {
+    public UserResponseDto updateUserMe(String email, UserCreateRequestDto requestDto) {
         log.info("사용자 수정 서비스 시작: email={}", email);
 
         // 사용자 조회
@@ -226,43 +246,6 @@ public class UserService {
         return usersRepository.findByNameContainingOrEmailContainingAndIsDeletedFalse(keyword, keyword, pageable).map(userMapper::toResponseDto);
     }
 
-    /**
-     * 사용자 승인
-     *
-     * @param id 사용자 ID
-     * @return 승인된 사용자
-     */
-    public UserResponseDto approveUser(Integer id) {
-        log.info("사용자 승인 서비스 시작: ID={}", id);
-
-        Users user = usersRepository.findById(id).orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
-
-        user.setIsApproved(true);
-        Users savedUser = usersRepository.save(user);
-
-        log.info("사용자 승인 완료: ID={}, 이메일={}", savedUser.getId(), savedUser.getEmail());
-
-        return userMapper.toResponseDto(savedUser);
-    }
-
-    /**
-     * 사용자 승인 거부
-     *
-     * @param id 사용자 ID
-     * @return 거부된 사용자
-     */
-    public UserResponseDto rejectUser(Integer id) {
-        log.info("사용자 승인 거부 서비스 시작: ID={}", id);
-
-        Users user = usersRepository.findById(id).orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
-
-        user.setIsApproved(false);
-        Users savedUser = usersRepository.save(user);
-
-        log.info("사용자 승인 거부 완료: ID={}, 이메일={}", savedUser.getId(), savedUser.getEmail());
-
-        return userMapper.toResponseDto(savedUser);
-    }
 
     /**
      * 휴대폰 번호 중복 검증
@@ -276,7 +259,7 @@ public class UserService {
     }
 
     public UserResponseDto updateFcmToken(Users user, UserTokenRequestDto requestDto) {
-        if(requestDto.getToken() == null || requestDto.getToken().trim().isEmpty()) {
+        if (requestDto.getToken() == null || requestDto.getToken().trim().isEmpty()) {
             throw new IllegalArgumentException("FCM Token 이 없습니다.");
         }
         user.setFcmToken(requestDto.getToken());
@@ -289,5 +272,15 @@ public class UserService {
     public void deleteFcmToken(Users user) {
         user.setFcmToken(null);
         usersRepository.save(user);
+    }
+
+    public void deleteUserMe(String email) {
+        log.info("회원 탈퇴 서비스 시작: email={}", email);
+
+        // 사용자 확인
+        Users existingUser = usersRepository.findByEmail(email).orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
+
+        existingUser.setIsDeleted(true);
+        usersRepository.save(existingUser);
     }
 }

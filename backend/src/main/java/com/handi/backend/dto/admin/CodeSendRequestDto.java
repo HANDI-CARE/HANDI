@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 
-@Schema(description = "ADMIN 사용자 기관 코드 요청 DTO")
+@Schema(description = "기관 발행 코드 전송 요청 DTO")
 @Data
 public class CodeSendRequestDto {
     @Schema(description = "소속 기관 ID", example = "1")
@@ -21,7 +21,7 @@ public class CodeSendRequestDto {
     @Schema(description = "휴대폰 번호", example = "01012345678")
     private String phoneNumber;
 
-    @NotBlank(message = "사용자의 역할은 필수입니다")
+    @NotNull(message = "사용자의 역할은 필수입니다")
     @Schema(description = "역할", example = "EMPLOYEE")
     private Role role;
 }

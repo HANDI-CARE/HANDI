@@ -1,11 +1,8 @@
 package com.handi.backend.controller;
 
-import com.handi.backend.dto.admin.AdminOrganizationResponseDto;
-import com.handi.backend.dto.admin.CodeSendRequestDto;
-import com.handi.backend.dto.admin.CodeSendResponseDto;
+import com.handi.backend.dto.admin.*;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
-import com.handi.backend.dto.user.*;
 import com.handi.backend.enums.SortDirection;
 import com.handi.backend.service.AdminService;
 import com.handi.backend.service.VerificationService;
@@ -39,7 +36,7 @@ public class AdminController {
     private final VerificationService verificationService;
 
     @PostMapping("/users/code/send")
-    @Operation(summary = "기관 코드 전송 요청", description = "소속기관과 휴대폰 번호를 입력하면 인증 번호가 SMS로 전송됩니다.")
+    @Operation(summary = "✅ 기관 발행 코드 전송", description = "소속기관, 역할, 휴대폰 번호를 입력하면 인증 번호가 SMS로 전송됩니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "인증 코드 전송 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
@@ -47,12 +44,12 @@ public class AdminController {
             @ApiResponse(responseCode = "404", description = "기관을 찾을 수 없음")
     })
     public ResponseEntity<CommonResponseDto<CodeSendResponseDto>> sendCode(
-            @Parameter(description = "기관 코드 요청 정보")
+            @Parameter(description = "기관 발행 코드 요청 정보")
             @Valid
             @RequestBody
             CodeSendRequestDto requestDto
     ) {
-        log.info("기관 코드 요청: organizationId={}, phoneNumber={}, role={}", requestDto.getOrganizationId(), requestDto.getPhoneNumber(), requestDto.getRole());
+        log.info("기관 발행 코드 요청: organizationId={}, phoneNumber={}, role={}", requestDto.getOrganizationId(), requestDto.getPhoneNumber(), requestDto.getRole());
 
         CodeSendResponseDto dto = verificationService.sendOrgCode(
                 requestDto.getOrganizationId(),
@@ -60,28 +57,28 @@ public class AdminController {
                 requestDto.getRole()
         );
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("기관 코드가 성공적으로 전송되었습니다.", dto));
+        return ResponseEntity.ok().body(CommonResponseDto.success("기관 발행 코드가 성공적으로 전송되었습니다.", dto));
     }
 
     @PostMapping("/users")
-    @Operation(summary = "사용자 생성 (관리자)", description = "관리자가 새로운 사용자를 생성합니다.")
+    @Operation(summary = "✅ 사용자 생성", description = "관리자가 새로운 사용자를 생성합니다.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "등록 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음")})
-    public ResponseEntity<CommonResponseDto<UserResponseDto>> createUser(
+    public ResponseEntity<CommonResponseDto<AdminUserResponseDto>> createUser(
             @Parameter(description = "요청 데이터")
             @Valid
             @RequestBody
-            UserRequestDto requestDto) {
+            AdminUserCreateRequestDto requestDto) {
         log.info("관리자 사용자 생성 요청: {}", requestDto);
 
-        UserResponseDto savedUser = adminService.createUser(requestDto);
+        AdminUserResponseDto savedUser = adminService.createUser(requestDto);
 
         return ResponseEntity.ok().body(CommonResponseDto.success("사용자가 성공적으로 생성되었습니다", savedUser));
     }
 
     @GetMapping("/users")
-    @Operation(summary = "전체 사용자 목록 조회 (관리자)", description = "관리자가 전체 사용자 목록을 조회합니다. 삭제된 사용자도 포함됩니다.")
+    @Operation(summary = "✅ 전체 사용자 목록 조회", description = "관리자가 전체 사용자 목록을 조회합니다. 삭제된 사용자도 포함됩니다.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음")})
-    public ResponseEntity<PageResponseDto<UserResponseDto>> getAllUsers(
+    public ResponseEntity<PageResponseDto<AdminUserResponseDto>> getAllUsers(
             Pageable pageable,
             @Parameter(description = "검색 키워드 (사용자명 또는 이메일에 포함된 문자열 검색)", example = "김철수")
             @RequestParam(required = false)
@@ -99,28 +96,28 @@ public class AdminController {
         log.info("관리자 전체 사용자 목록 조회 요청: pageable={}, keyword={}, sortBy={}, sortDirection={}, includeDeleted={}",
                 pageable, keyword, sortBy, sortDirection, includeDeleted);
 
-        Page<UserResponseDto> usersPage = adminService.getAllUsers(keyword, PageableUtils.addSort(pageable, sortBy, sortDirection), includeDeleted);
+        Page<AdminUserResponseDto> usersPage = adminService.getAllUsers(keyword, PageableUtils.addSort(pageable, sortBy, sortDirection), includeDeleted);
 
         return ResponseEntity.ok().body(PageResponseDto.success("전체 사용자 목록이 성공적으로 조회되었습니다", usersPage));
     }
 
     @GetMapping("/users/{id}")
-    @Operation(summary = "사용자 상세 조회 (관리자)", description = "관리자가 특정 사용자의 상세 정보를 조회합니다.")
+    @Operation(summary = "✅ 사용자 상세 조회", description = "관리자가 특정 사용자의 상세 정보를 조회합니다.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "사용자를 찾을 수 없음")})
-    public ResponseEntity<CommonResponseDto<UserResponseDto>> getUserById(
+    public ResponseEntity<CommonResponseDto<AdminUserResponseDto>> getUserById(
             @Parameter(description = "ID", example = "1")
             @PathVariable
             @Min(value = 1, message = "ID는 1 이상이어야 합니다")
             Integer id) {
         log.info("관리자 사용자 상세 조회 요청: {}", id);
-        UserResponseDto user = adminService.getUserById(id);
+        AdminUserResponseDto user = adminService.getUserById(id);
         return ResponseEntity.ok(CommonResponseDto.success(user));
     }
 
     @PutMapping("/users/{id}")
-    @Operation(summary = "사용자 정보 수정 (관리자)", description = "관리자가 사용자 정보를 수정합니다.")
+    @Operation(summary = "✅ 사용자 정보 수정", description = "관리자가 사용자 정보를 수정합니다.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "수정 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "사용자를 찾을 수 없음")})
-    public ResponseEntity<CommonResponseDto<UserResponseDto>> updateUser(
+    public ResponseEntity<CommonResponseDto<AdminUserResponseDto>> updateUser(
             @Parameter(description = "ID", example = "1")
             @PathVariable
             @Min(value = 1, message = "ID는 1 이상이어야 합니다")
@@ -128,30 +125,30 @@ public class AdminController {
             @Parameter(description = "요청 데이터")
             @Valid
             @RequestBody
-            UserRequestDto requestDto) {
+            AdminUserUpdateRequestDto requestDto) {
         log.info("관리자 사용자 수정 요청: id={}, requestDto={}", id, requestDto);
-        UserResponseDto user = adminService.updateUser(id, requestDto);
+        AdminUserResponseDto user = adminService.updateUser(id, requestDto);
         return ResponseEntity.ok().body(CommonResponseDto.success("사용자 정보가 성공적으로 수정되었습니다", user));
     }
 
     @DeleteMapping("/users/{id}")
-    @Operation(summary = "사용자 삭제 (관리자)", description = "관리자가 사용자를 삭제합니다.")
+    @Operation(summary = "✅ 사용자 삭제", description = "관리자가 사용자를 삭제합니다.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "삭제 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "사용자를 찾을 수 없음")})
-    public ResponseEntity<CommonResponseDto<Integer>> deleteUser(
+    public ResponseEntity<CommonResponseDto<?>> deleteUser(
             @Parameter(description = "ID", example = "1")
             @PathVariable
             @Min(value = 1, message = "ID는 1 이상이어야 합니다")
             Integer id) {
         log.info("관리자 사용자 삭제 요청: id={}", id);
         adminService.deleteUser(id);
-        return ResponseEntity.ok().body(CommonResponseDto.success("사용자가 성공적으로 삭제되었습니다", id));
+        return ResponseEntity.ok().body(CommonResponseDto.success("사용자가 성공적으로 삭제되었습니다"));
     }
 
 
-    @GetMapping("/users/by-organization/{organizationId}")
-    @Operation(summary = "기관별 사용자 목록 조회 (관리자)", description = "관리자가 특정 기관의 사용자 목록을 조회합니다.")
+    @GetMapping("/users/organization/{organizationId}")
+    @Operation(summary = "✅ 기관별 사용자 목록 조회", description = "관리자가 특정 기관의 사용자 목록을 조회합니다.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "기관을 찾을 수 없음")})
-    public ResponseEntity<PageResponseDto<UserResponseDto>> getUsersByOrganization(
+    public ResponseEntity<PageResponseDto<AdminUserResponseDto>> getUsersByOrganization(
             @Parameter(description = "기관 ID", example = "1")
             @PathVariable
             @Min(value = 1, message = "기관 ID는 1 이상이어야 합니다")
@@ -170,36 +167,22 @@ public class AdminController {
         log.info("관리자 기관별 사용자 목록 조회 요청: organizationId={}, pageable={}, keyword={}, sortBy={}, sortDirection={}",
                 organizationId, pageable, keyword, sortBy, sortDirection);
 
-        Page<UserResponseDto> usersPage = adminService.getUsersByOrganization(organizationId, keyword, PageableUtils.addSort(pageable, sortBy, sortDirection));
+        Page<AdminUserResponseDto> usersPage = adminService.getUsersByOrganization(organizationId, keyword, PageableUtils.addSort(pageable, sortBy, sortDirection));
 
         return ResponseEntity.ok().body(PageResponseDto.success("기관별 사용자 목록이 성공적으로 조회되었습니다", usersPage));
     }
 
     @PutMapping("/users/{id}/restore")
-    @Operation(summary = "삭제된 사용자 복구 (관리자)", description = "관리자가 삭제된 사용자를 복구합니다.")
+    @Operation(summary = "✅ 삭제된 사용자 복구", description = "관리자가 삭제된 사용자를 복구합니다.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "복구 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "사용자를 찾을 수 없음")})
-    public ResponseEntity<CommonResponseDto<UserResponseDto>> restoreUser(
+    public ResponseEntity<CommonResponseDto<AdminUserResponseDto>> restoreUser(
             @Parameter(description = "ID", example = "1")
             @PathVariable
             @Min(value = 1, message = "ID는 1 이상이어야 합니다")
             Integer id) {
         log.info("관리자 사용자 복구 요청: id={}", id);
-        UserResponseDto user = adminService.restoreUser(id);
+        AdminUserResponseDto user = adminService.restoreUser(id);
         return ResponseEntity.ok().body(CommonResponseDto.success("사용자가 성공적으로 복구되었습니다", user));
-    }
-
-
-    @GetMapping("/organizations")
-    @Operation(summary = "모든 기관 조회 (관리자)", description = "관리자가 모든 기관을 조회합니다. (필터에 사용)")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "기관을 찾을 수 없음")})
-    public ResponseEntity<CommonResponseDto<AdminOrganizationResponseDto>> getOrganizations(
-
-    ) {
-        log.info("관리자 모든 기관 조회 요청");
-
-        AdminOrganizationResponseDto organizations = adminService.getOrganizations();
-
-        return ResponseEntity.ok().body(CommonResponseDto.success("모든 기관이 성공적으로 조회되었습니다", organizations));
     }
 
 }

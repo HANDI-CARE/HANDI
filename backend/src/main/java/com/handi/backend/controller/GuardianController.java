@@ -3,7 +3,7 @@ package com.handi.backend.controller;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.senior.SeniorResponseDto;
-import com.handi.backend.dto.user.UserRequestDto;
+import com.handi.backend.dto.user.UserCreateRequestDto;
 import com.handi.backend.dto.user.UserResponseDto;
 import com.handi.backend.entity.Users;
 import com.handi.backend.enums.SortDirection;
@@ -50,7 +50,7 @@ public class GuardianController {
             @Parameter(description = "요청 데이터")
             @Valid
             @RequestBody
-            UserRequestDto requestDto) {
+            UserCreateRequestDto requestDto) {
         log.info("보호자 등록 신청: {}", requestDto);
 
         UserResponseDto savedUser = guardianService.applyAsGuardian(user.getEmail(), requestDto);

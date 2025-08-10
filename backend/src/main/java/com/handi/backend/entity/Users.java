@@ -100,9 +100,8 @@ public class Users implements UserDetails {
         if (isDeleted == null) {
             isDeleted = false;
         }
-        createdAt = LocalDateTime.now();
-        if (isDeleted == null) {
-            isDeleted = false;
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
         }
     }
 

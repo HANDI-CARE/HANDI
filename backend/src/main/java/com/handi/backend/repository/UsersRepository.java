@@ -21,6 +21,9 @@ public interface UsersRepository extends JpaRepository<Users, Integer> {
     // 이메일로 사용자 조회
     Optional<Users> findByEmail(String email);
 
+    // 이메일 중복 검사
+    boolean existsByEmail(String email);
+
     // 휴대폰 번호 중복 검사
     boolean existsByPhoneNumber(String phoneNumber);
 
