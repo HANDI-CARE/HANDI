@@ -11,8 +11,6 @@ interface UserStore extends UserState {
   loadUser: () => Promise<void>;
 }
 
-const userService = UserService.getInstance();
-
 export const useUserStore = create<UserStore>()(
   persist(
     (set, get) => ({
@@ -23,6 +21,7 @@ export const useUserStore = create<UserStore>()(
       loadUser: async () => {
         try {
           set({ isLoading: true });
+          const userService = UserService.getInstance();
           const user = await userService.getCurrentUser();
           set({ user, isAuthenticated: true });
         } catch (error) {
@@ -46,6 +45,7 @@ export const useUserStore = create<UserStore>()(
 
         try {
           // UserService를 통한 로그아웃 호출
+          const userService = UserService.getInstance();
           await userService.logout();
         } catch (error) {
           console.warn("Logout service failed:", error);
