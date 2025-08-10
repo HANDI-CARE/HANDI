@@ -2,6 +2,7 @@ package com.handi.backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.handi.backend.util.StringArrayConverter;
+import com.vladmihalcea.hibernate.type.json.JsonType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -13,9 +14,13 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import jakarta.persistence.Convert;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.Type;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Entity
 @Table(name = "medication_schedules")
@@ -67,13 +72,10 @@ public class MedicationSchedules {
     private LocalDateTime updatedAt;
 
     // 주의사항
+    @Type(JsonType.class) // 핵심 매핑
+    @Column(columnDefinition = "jsonb")
     @Schema(description = "주의사항", example = "식후 30분에 복용")
-    private String description;
-
-    // 약품정보
-    @Schema(description = "약품 정보", example = "해열진통제")
-    @Column(name = "medication_info")
-    private String medicationInfo;
+    private Map<String, Object> description;
 
     // 해당 약을 먹어야하는 시간
     @Schema(description = "투약 시간 배열", example = "[\"09:00\", \"21:00\"]")

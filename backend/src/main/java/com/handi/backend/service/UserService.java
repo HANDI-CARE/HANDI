@@ -1,7 +1,10 @@
 package com.handi.backend.service;
 
+import com.google.type.DateTime;
+import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.user.UserRequestDto;
 import com.handi.backend.dto.user.UserResponseDto;
+import com.handi.backend.dto.user.UserTokenRequestDto;
 import com.handi.backend.entity.OauthUsers;
 import com.handi.backend.entity.Users;
 import com.handi.backend.exception.NotFoundException;
@@ -20,6 +23,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -31,6 +36,7 @@ public class UserService {
     private final UserMapper userMapper;
     private final OrganizationsRepository organizationsRepository;
     private final OrganizationMapper organizationMapper;
+    private final DateTimeConverter dateTimeConverter;
 
     /**
      * 사용자 조회 (Oauth User ID로)
@@ -77,7 +83,7 @@ public class UserService {
                 .email(existingOauthUser.getEmail())
                 .phoneNumber(existingOauthUser.getPhoneNumber())
                 .profileImageUrl(existingOauthUser.getProfileImageUrl())
-                .createdAt(existingOauthUser.getCreatedAt())
+                .createdAt(dateTimeConverter.localDateTimeToString(existingOauthUser.getCreatedAt()))
                 .needsAdditionalInfo(true)
                 .build();
     }
@@ -267,5 +273,21 @@ public class UserService {
         if (usersRepository.existsByPhoneNumber(phoneNumber)) {
             throw new IllegalArgumentException("이미 존재하는 휴대폰 번호입니다: " + phoneNumber);
         }
+    }
+
+    public UserResponseDto updateFcmToken(Users user, UserTokenRequestDto requestDto) {
+        if(requestDto.getToken() == null || requestDto.getToken().trim().isEmpty()) {
+            throw new IllegalArgumentException("FCM Token 이 없습니다.");
+        }
+        user.setFcmToken(requestDto.getToken());
+        user.setUpdatedAt(LocalDateTime.now());
+        Users savedUser = usersRepository.save(user);
+
+        return userMapper.toResponseDto(savedUser);
+    }
+
+    public void deleteFcmToken(Users user) {
+        user.setFcmToken(null);
+        usersRepository.save(user);
     }
 }

@@ -31,14 +31,14 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @Slf4j
 @Validated
-@Tag(name = "Guardians", description = "보호자 전용 기능")
+@Tag(name = "✅ Guardians", description = "보호자 전용 기능")
 @PreAuthorize("hasRole('GUARDIAN')")
 public class GuardianController {
 
     private final GuardianService guardianService;
 
     @PostMapping
-    @Operation(summary = "보호자 등록 신청", description = "보호자로 등록을 신청합니다.")
+    @Operation(summary = "✅ 보호자 등록 신청", description = "보호자로 등록을 신청합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "신청 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청 - 중복 휴대폰 번호 등"),
@@ -59,7 +59,7 @@ public class GuardianController {
     }
 
     @GetMapping("/family-members")
-    @Operation(summary = "가족 구성원 조회", description = "보호하고 있는 가족 구성원(환자)들을 조회합니다.")
+    @Operation(summary = "✅ 가족 구성원 조회", description = "보호하고 있는 가족 구성원(환자)들을 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청"),
@@ -92,7 +92,7 @@ public class GuardianController {
     }
 
     @GetMapping("/seniors/{guardianId}")
-    @Operation(summary = "보호자 시니어 목록 조회", description = "보호자가 담당하고 있는 시니어 목록을 조회합니다.")
+    @Operation(summary = "✅ 보호자 시니어 목록 조회", description = "보호자가 담당하고 있는 시니어 목록을 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청"),
@@ -126,7 +126,7 @@ public class GuardianController {
     }
 
     @GetMapping("/family-members/{seniorId}")
-    @Operation(summary = "가족 구성원 상세 조회", description = "특정 가족 구성원의 상세 정보를 조회합니다.")
+    @Operation(summary = "✅ 가족 구성원 상세 조회", description = "특정 가족 구성원의 상세 정보를 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청"),

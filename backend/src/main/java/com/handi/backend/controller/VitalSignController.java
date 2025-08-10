@@ -27,7 +27,7 @@ public class VitalSignController {
 
     private final VitalSignsService vitalSignsService;
 
-    @GetMapping("seniors/{seniorId}/today")
+    @GetMapping("/seniors/{seniorId}/today")
     @Operation(summary = "✅ 환자 활력징후 조회",
             description = "특정 환자의 오늘 날짜 활력징후를 조회합니다. 오늘 데이터가 없으면 null 값으로 새로 생성합니다.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "404", description = "환자를 찾을 수 없음")})
@@ -57,7 +57,7 @@ public class VitalSignController {
 
     }
 
-    @PutMapping("seniors/{seniorId}/today")
+    @PutMapping("/seniors/{seniorId}/today")
     @Operation(summary = "✅ 활력징후 수정", description = "오늘 활력징후 수정")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "수정 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "환자를 찾을 수 없음")})
     public ResponseEntity<CommonResponseDto<VitalSignsResponseDto>> updateVitalInfo(
@@ -76,7 +76,7 @@ public class VitalSignController {
 
     }
 
-    @GetMapping("seniors/{seniorId}/range")
+    @GetMapping("/seniors/{seniorId}/range")
     @Operation(summary = "✅ 특정 날짜 활력징후 조회", description = "date = yyyyMMdd 형식으로 기재")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청 - 날짜 형식 오류 또는 미래 날짜"), @ApiResponse(responseCode = "404", description = "환자를 찾을 수 없음")})
     public ResponseEntity<CommonResponseDto<VitalSignsRangeResponseDto>> getVitalInfoByDate(
@@ -87,17 +87,9 @@ public class VitalSignController {
             @Parameter(description = "종료 날짜 (yyyyMMdd)", example = "20250807")
             @RequestParam String endDate) {
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
-        LocalDate start = LocalDate.parse(startDate, formatter);
-        LocalDate end = LocalDate.parse(endDate, formatter);
+        VitalSignsRangeResponseDto response = vitalSignsService.getVitalSignsByDate(seniorId, startDate, endDate);
 
-        if (start.isAfter(LocalDate.now())) {
-            return ResponseEntity.status(400).body(CommonResponseDto.error("현재 날짜는 조회할 수 없습니다."));
-        }
-
-        VitalSignsRangeResponseDto response = vitalSignsService.getVitalSignsByDate(seniorId, start, end);
-
-        return ResponseEntity.ok(CommonResponseDto.success(start + "-" + end + " : 활력징후 조회 완료", response));
+        return ResponseEntity.ok(CommonResponseDto.success("활력징후 조회 완료", response));
 
     }
 

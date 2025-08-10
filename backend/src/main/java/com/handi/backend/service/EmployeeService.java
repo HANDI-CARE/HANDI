@@ -1,9 +1,11 @@
 package com.handi.backend.service;
 
+import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.senior.SeniorResponseDto;
 import com.handi.backend.dto.user.UserRequestDto;
 import com.handi.backend.dto.user.UserResponseDto;
+import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.Users;
 import com.handi.backend.enums.Role;
 import com.handi.backend.exception.NotFoundException;
@@ -25,6 +27,7 @@ import java.util.List;
 @Transactional
 public class EmployeeService {
 
+    private final DateTimeConverter dateTimeConverter;
     private final UsersRepository usersRepository;
     private final SeniorsRepository seniorsRepository;
     private final UserMapper userMapper;
@@ -41,10 +44,10 @@ public class EmployeeService {
         log.info("동료 직원 목록 조회 서비스 시작: requestEmail={}", email);
 
         Users requestUser = usersRepository.findByEmail(email)
-                                           .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
+                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
 
         // 직원 권한 및 승인 상태 확인
-        if (!Role.EMPLOYEE.equals(requestUser.getRole())) {
+        if (!Role.EMPLOYEE.equals(requestUser.getRole()) || !Boolean.TRUE.equals(requestUser.getIsApproved())) {
             throw new IllegalArgumentException("승인된 직원만 동료 목록을 조회할 수 있습니다");
         }
 
@@ -55,9 +58,9 @@ public class EmployeeService {
 
         Page<Users> colleagues;
         if (keyword == null || keyword.trim().isEmpty()) {
-            colleagues = usersRepository.findByOrganizationIdAndRoleAndIsDeletedFalse(organizationId, Role.EMPLOYEE, pageable);
+            colleagues = usersRepository.findByOrganizationIdAndRoleAndIsDeletedFalseAndIsApprovedTrue(organizationId, Role.EMPLOYEE, pageable);
         } else {
-            colleagues = usersRepository.findByOrganizationIdAndRoleAndNameContainingAndIsDeletedFalse(organizationId, Role.EMPLOYEE, keyword, pageable);
+            colleagues = usersRepository.findByOrganizationIdAndRoleAndNameContainingAndIsDeletedFalseAndIsApprovedTrue(organizationId, Role.EMPLOYEE, keyword, pageable);
         }
 
         return colleagues.map(userMapper::toResponseDto);
@@ -74,15 +77,15 @@ public class EmployeeService {
         log.info("동료 직원 상세 조회 서비스 시작: requestEmail={}, targetId={}", email, id);
 
         Users requestUser = usersRepository.findByEmail(email)
-                                           .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
+                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
 
         // 직원 권한 및 승인 상태 확인
-        if (!Role.EMPLOYEE.equals(requestUser.getRole())) {
+        if (!Role.EMPLOYEE.equals(requestUser.getRole()) || !Boolean.TRUE.equals(requestUser.getIsApproved())) {
             throw new IllegalArgumentException("승인된 직원만 동료 정보를 조회할 수 있습니다");
         }
 
         Users targetUser = usersRepository.findById(id)
-                                          .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
+                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + id));
 
         // 같은 기관 직원인지 확인
         if (!requestUser.getOrganizationId().equals(targetUser.getOrganizationId()) ||
@@ -105,23 +108,23 @@ public class EmployeeService {
         log.info("담당 환자 목록 조회 서비스 시작: email={}", email);
 
         Users user = usersRepository.findByEmail(email)
-                                    .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
+                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
 
         // 직원 권한 및 승인 상태 확인
-        if (!Role.EMPLOYEE.equals(user.getRole())) {
+        if (!Role.EMPLOYEE.equals(user.getRole()) || !Boolean.TRUE.equals(user.getIsApproved())) {
             throw new IllegalArgumentException("승인된 직원만 환자 목록을 조회할 수 있습니다");
         }
 
         // 사용자 관련 활성 시니어 목록 조회 (SeniorsRepository의 기존 메서드 활용)
         Page<com.handi.backend.entity.Seniors> seniorPage = seniorsRepository.findByRelatedUserIdAndIsActiveTrue(user.getId(), pageable);
-
+        
         // 키워드 검색이 있는 경우 추가 필터링 (현재는 간단히 구현)
         // TODO: 더 효율적인 쿼리로 개선 가능
-
+        
         // Entity를 DTO로 변환
         List<SeniorResponseDto> seniors = seniorPage.getContent().stream()
-                                                    .map(this::convertToSeniorResponseDto)
-                                                    .collect(java.util.stream.Collectors.toList());
+                .map(this::convertToSeniorResponseDto)
+                .collect(java.util.stream.Collectors.toList());
 
         return PageResponseDto.from("담당 환자 목록이 성공적으로 조회되었습니다", seniorPage, seniors);
     }
@@ -129,22 +132,22 @@ public class EmployeeService {
     /**
      * Senior Entity를 DTO로 변환
      */
-    private SeniorResponseDto convertToSeniorResponseDto(com.handi.backend.entity.Seniors senior) {
+    private SeniorResponseDto convertToSeniorResponseDto(Seniors senior) {
         return SeniorResponseDto.builder()
-                                .id(senior.getId())
-                                .organizationId(senior.getOrganization() != null ? senior.getOrganization().getId() : null)
-                                .organizationName(senior.getOrganization() != null ? senior.getOrganization().getName() : null)
-                                .name(senior.getName())
-                                .birthDate(senior.getBirthDate())
-                                .gender(senior.getGender())
-                                .admissionDate(senior.getAdmissionDate())
-                                .dischargeDate(senior.getDischargeDate())
-                                .note(senior.getNote())
-                                .isActive(senior.getIsActive())
-                                .createdAt(senior.getCreatedAt())
-                                .updatedAt(senior.getUpdatedAt())
-                                .age(calculateAge(senior.getBirthDate()))
-                                .build();
+                .id(senior.getId())
+                .organizationId(senior.getOrganization() != null ? senior.getOrganization().getId() : null)
+                .organizationName(senior.getOrganization() != null ? senior.getOrganization().getName() : null)
+                .name(senior.getName())
+                .birthDate(dateTimeConverter.localDateToString(senior.getBirthDate()))
+                .gender(senior.getGender())
+                .admissionDate(dateTimeConverter.localDateToString(senior.getAdmissionDate()))
+                .dischargeDate(dateTimeConverter.localDateToString(senior.getDischargeDate()))
+                .note(senior.getNote())
+                .isActive(senior.getIsActive())
+                .createdAt(dateTimeConverter.localDateTimeToString(senior.getCreatedAt()))
+                .updatedAt(dateTimeConverter.localDateTimeToString(senior.getUpdatedAt()))
+                .age(calculateAge(senior.getBirthDate()))
+                .build();
     }
 
     /**
@@ -170,7 +173,7 @@ public class EmployeeService {
         log.info("직원 일정 조회 서비스 시작: email={}, startDate={}, endDate={}", email, startDate, endDate);
 
         Users user = usersRepository.findByEmail(email)
-                                    .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
+                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
 
         // 직원 권한 확인
         if (!Role.EMPLOYEE.equals(user.getRole())) {

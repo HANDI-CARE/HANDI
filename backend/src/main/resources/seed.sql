@@ -14,346 +14,509 @@ TRUNCATE TABLE public.seniors RESTART IDENTITY CASCADE;
 TRUNCATE TABLE public.oauth_users RESTART IDENTITY CASCADE;
 TRUNCATE TABLE public.organizations RESTART IDENTITY CASCADE;
 
--- Ensure default timestamps for NOT NULL created_at columns
-ALTER TABLE public.oauth_users ALTER COLUMN created_at SET DEFAULT NOW();
-ALTER TABLE public.consultations ALTER COLUMN created_at SET DEFAULT NOW();
-ALTER TABLE public.senior_user_relations ALTER COLUMN created_at SET DEFAULT NOW();
+ALTER TABLE public.organizations
+    ALTER COLUMN created_at SET DEFAULT NOW(),
+ALTER COLUMN is_deleted SET DEFAULT FALSE;
 
--- Defaults for meeting_matches so seed INSERTs can omit these
+ALTER TABLE public.oauth_users
+    ALTER COLUMN created_at SET DEFAULT NOW(),
+ALTER COLUMN is_deleted SET DEFAULT FALSE;
+
+ALTER TABLE public.users
+    ALTER COLUMN created_at SET DEFAULT NOW(),
+ALTER COLUMN is_deleted SET DEFAULT FALSE,
+ALTER COLUMN is_approved SET DEFAULT FALSE;
+
+ALTER TABLE public.seniors
+    ALTER COLUMN created_at SET DEFAULT NOW(),
+ALTER COLUMN is_deleted SET DEFAULT FALSE;
+
+ALTER TABLE public.vital_signs
+    ALTER COLUMN created_at SET DEFAULT NOW(),
+ALTER COLUMN is_deleted SET DEFAULT FALSE;
+
+ALTER TABLE public.consultations
+    ALTER COLUMN created_at SET DEFAULT NOW(),
+ALTER COLUMN is_deleted SET DEFAULT FALSE;
+
+ALTER TABLE public.senior_user_relations
+    ALTER COLUMN created_at SET DEFAULT NOW(),
+ALTER COLUMN is_deleted SET DEFAULT FALSE;
+
+ALTER TABLE public.auto_schedule_matches
+    ALTER COLUMN created_at SET DEFAULT NOW(),
+ALTER COLUMN is_deleted SET DEFAULT FALSE;
+
+ALTER TABLE public.observation_records
+    ALTER COLUMN created_at SET DEFAULT NOW(),
+ALTER COLUMN is_deleted SET DEFAULT FALSE;
+
 ALTER TABLE public.meeting_matches
-  ALTER COLUMN matched_at SET DEFAULT NOW(),
-  ALTER COLUMN created_at SET DEFAULT NOW(),
-  ALTER COLUMN is_deleted SET DEFAULT FALSE,
+    ALTER COLUMN created_at SET DEFAULT NOW(),
+ALTER COLUMN is_deleted SET DEFAULT FALSE,
   ALTER COLUMN status SET DEFAULT 'PENDING';
 
+ALTER TABLE public.document_library
+    ALTER COLUMN is_deleted SET DEFAULT FALSE;
+
+ALTER TABLE public.medication_schedules
+    ALTER COLUMN is_deleted SET DEFAULT FALSE;
+
+ALTER TABLE public.medications
+    ALTER COLUMN is_deleted SET DEFAULT FALSE;
+
 INSERT INTO public.organizations (name, breakfast_time, lunch_time, dinner_time, sleep_time)
-VALUES ('행복 요양원', '08:00:00', '12:30:00', '18:00:00', '22:00:00'),
-       ('사랑 요양원', '07:30:00', '12:00:00', '17:30:00', '21:30:00'),
-       ('건강 요양원', '08:30:00', '13:00:00', '18:30:00', '22:30:00'),
-       ('평화 요양원', '07:45:00', '12:15:00', '17:45:00', '21:45:00'),
-       ('희망 요양원', '08:15:00', '12:45:00', '18:15:00', '22:15:00'),
-       ('미래 요양원', '07:00:00', '11:30:00', '17:00:00', '21:00:00'),
-       ('새싹 요양원', '08:00:00', '12:00:00', '18:00:00', '22:00:00'),
-       ('햇살 요양원', '07:40:00', '12:10:00', '17:40:00', '21:40:00'),
-       ('늘푸른 요양원', '08:20:00', '12:50:00', '18:20:00', '22:20:00'),
-       ('행복나눔 요양원', '07:50:00', '12:20:00', '17:50:00', '21:50:00');
+VALUES
+    ('행복 요양원', '08:00:00', '12:30:00', '18:00:00', '22:00:00'),
+    ('사랑 요양원', '07:30:00', '12:00:00', '17:30:00', '21:30:00'),
+    ('건강 요양원', '08:30:00', '13:00:00', '18:30:00', '22:30:00'),
+    ('평화 요양원', '07:45:00', '12:15:00', '17:45:00', '21:45:00'),
+    ('희망 요양원', '08:15:00', '12:45:00', '18:15:00', '22:15:00'),
+    ('미래 요양원', '07:00:00', '11:30:00', '17:00:00', '21:00:00'),
+    ('새싹 요양원', '08:00:00', '12:00:00', '18:00:00', '22:00:00'),
+    ('햇살 요양원', '07:40:00', '12:10:00', '17:40:00', '21:40:00'),
+    ('늘푸른 요양원', '08:20:00', '12:50:00', '18:20:00', '22:20:00'),
+    ('행복나눔 요양원', '07:50:00', '12:20:00', '17:50:00', '21:50:00');
 
-INSERT INTO public.oauth_users (is_deleted, profile_image_url, email, name, phone_number, provider_user_id,
+INSERT INTO public.oauth_users (profile_image_url, email, name, phone_number, provider_user_id,
                                 social_provider)
-VALUES (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user1@example.com', '김철수', '01012345678', 'google_id_00001', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user2@example.com', '이영희', '01098765432', 'kakao_id_00002', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user3@example.com', '박민수', '01011112222', 'naver_id_00003', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user4@example.com', '최유진', '01033334444', 'google_id_00004', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user5@example.com', '정대현', '01055556666', 'kakao_id_00005', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user6@example.com', '홍길동', '01077778888', 'google_id_00006', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user7@example.com', '이지은', '01022223333', 'naver_id_00007', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user8@example.com', '강민준', '01044445555', 'google_id_00008', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user9@example.com', '윤서연', '01066667777', 'kakao_id_00009', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user10@example.com', '신동우', '01088889999', 'naver_id_00010', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user11@example.com', '임수빈', '01010102020', 'google_id_00011', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user12@example.com', '장지훈', '01030304040', 'kakao_id_00012', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user13@example.com', '김민지', '01012123434', 'google_id_00013', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user14@example.com', '박준영', '01056567878', 'kakao_id_00014', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user15@example.com', '이서현', '01090901212', 'naver_id_00015', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user16@example.com', '정우성', '01034345656', 'google_id_00016', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user17@example.com', '최예원', '01078789090', 'kakao_id_00017', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user18@example.com', '한지민', '01011223344', 'google_id_00018', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user19@example.com', '고은별', '01055667788', 'naver_id_00019', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user20@example.com', '윤지후', '01099001122', 'kakao_id_00020', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user21@example.com', '서지우', '01033445566', 'google_id_00021', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user22@example.com', '이태양', '01077889900', 'naver_id_00022', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user23@example.com', '김하늘', '01011335577', 'kakao_id_00023', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user24@example.com', '박다정', '01022446688', 'google_id_00024', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user25@example.com', '최성민', '01033557799', 'naver_id_00025', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user26@example.com', '정수아', '01044668800', 'kakao_id_00026', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user27@example.com', '강동현', '01055779911', 'google_id_00027', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user28@example.com', '윤소희', '01066880022', 'naver_id_00028', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user29@example.com', '신지훈', '01077991133', 'kakao_id_00029', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user30@example.com', '임은정', '01088002244', 'google_id_00030', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user31@example.com', '장민서', '01099113355', 'naver_id_00031', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user32@example.com', '홍성민', '01000224466', 'kakao_id_00032', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user33@example.com', '김영진', '01011335577', 'google_id_00033', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user34@example.com', '박지수', '01022446688', 'naver_id_00034', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user35@example.com', '이현우', '01033557799', 'kakao_id_00035', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user36@example.com', '정유미', '01044668800', 'google_id_00036', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user37@example.com', '최민준', '01055779911', 'naver_id_00037', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user38@example.com', '한수아', '01066880022', 'kakao_id_00038', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user39@example.com', '고준호', '01077991133', 'google_id_00039', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user40@example.com', '윤채원', '01088002244', 'naver_id_00040', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user41@example.com', '서민준', '01099113355', 'kakao_id_00041', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user42@example.com', '이하은', '01000224466', 'google_id_00042', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user43@example.com', '김도윤', '01011335577', 'naver_id_00043', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user44@example.com', '박소윤', '01022446688', 'kakao_id_00044', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user45@example.com', '최지훈', '01033557799', 'google_id_00045', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user46@example.com', '정서현', '01044668800', 'naver_id_00046', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user47@example.com', '강예진', '01055779911', 'kakao_id_00047', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user48@example.com', '윤준서', '01066880022', 'google_id_00048', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user49@example.com', '신유진', '01077991133', 'naver_id_00049', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user50@example.com', '임재현', '01088002244', 'kakao_id_00050', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user51@example.com', '장하영', '01099113355', 'google_id_00051', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user52@example.com', '홍지우', '01000224466', 'naver_id_00052', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user53@example.com', '김서준', '01011335577', 'kakao_id_00053', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user54@example.com', '박채은', '01022446688', 'google_id_00054', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user55@example.com', '이민혁', '01033557799', 'naver_id_00055', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user56@example.com', '정소민', '01044668800', 'kakao_id_00056', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user57@example.com', '최은우', '01055779911', 'google_id_00057', 'GOOGLE'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user58@example.com', '한재윤', '01066880022', 'naver_id_00058', 'NAVER'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user59@example.com', '고아라', '01077991133', 'kakao_id_00059', 'KAKAO'),
-       (FALSE,
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        'user60@example.com', '윤도현', '01088002244', 'google_id_00060', 'GOOGLE');
+VALUES (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user1@example.com', '김철수', '01012345678', 'google_id_00001', 'GOOGLE'),
 
-INSERT INTO public.users (is_approved, is_deleted, oauth_user_id, organization_id,
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user2@example.com', '이영희', '01098765432', 'kakao_id_00002', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user3@example.com', '박민수', '01011112222', 'naver_id_00003', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user4@example.com', '최유진', '01033334444', 'google_id_00004', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user5@example.com', '정대현', '01055556666', 'kakao_id_00005', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user6@example.com', '홍길동', '01077778888', 'google_id_00006', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user7@example.com', '이지은', '01022223333', 'naver_id_00007', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user8@example.com', '강민준', '01044445555', 'google_id_00008', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user9@example.com', '윤서연', '01066667777', 'kakao_id_00009', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user10@example.com', '신동우', '01088889999', 'naver_id_00010', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user11@example.com', '임수빈', '01010102020', 'google_id_00011', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user12@example.com', '장지훈', '01030304040', 'kakao_id_00012', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user13@example.com', '김민지', '01012123434', 'google_id_00013', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user14@example.com', '박준영', '01056567878', 'kakao_id_00014', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user15@example.com', '이서현', '01090901212', 'naver_id_00015', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user16@example.com', '정우성', '01034345656', 'google_id_00016', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user17@example.com', '최예원', '01078789090', 'kakao_id_00017', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user18@example.com', '한지민', '01011223344', 'google_id_00018', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user19@example.com', '고은별', '01055667788', 'naver_id_00019', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user20@example.com', '윤지후', '01099001122', 'kakao_id_00020', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user21@example.com', '서지우', '01033445566', 'google_id_00021', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user22@example.com', '이태양', '01077889900', 'naver_id_00022', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user23@example.com', '김하늘', '01011335577', 'kakao_id_00023', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user24@example.com', '박다정', '01022446688', 'google_id_00024', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user25@example.com', '최성민', '01033557799', 'naver_id_00025', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user26@example.com', '정수아', '01044668800', 'kakao_id_00026', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user27@example.com', '강동현', '01055779911', 'google_id_00027', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user28@example.com', '윤소희', '01066880022', 'naver_id_00028', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user29@example.com', '신지훈', '01077991133', 'kakao_id_00029', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user30@example.com', '임은정', '01088002244', 'google_id_00030', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user31@example.com', '장민서', '01099113355', 'naver_id_00031', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user32@example.com', '홍성민', '01000224466', 'kakao_id_00032', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user33@example.com', '김영진', '01011335577', 'google_id_00033', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user34@example.com', '박지수', '01022446688', 'naver_id_00034', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user35@example.com', '이현우', '01033557799', 'kakao_id_00035', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user36@example.com', '정유미', '01044668800', 'google_id_00036', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user37@example.com', '최민준', '01055779911', 'naver_id_00037', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user38@example.com', '한수아', '01066880022', 'kakao_id_00038', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user39@example.com', '고준호', '01077991133', 'google_id_00039', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user40@example.com', '윤채원', '01088002244', 'naver_id_00040', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user41@example.com', '서민준', '01099113355', 'kakao_id_00041', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user42@example.com', '이하은', '01000224466', 'google_id_00042', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user43@example.com', '김도윤', '01011335577', 'naver_id_00043', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user44@example.com', '박소윤', '01022446688', 'kakao_id_00044', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user45@example.com', '최지훈', '01033557799', 'google_id_00045', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user46@example.com', '정서현', '01044668800', 'naver_id_00046', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user47@example.com', '강예진', '01055779911', 'kakao_id_00047', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user48@example.com', '윤준서', '01066880022', 'google_id_00048', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user49@example.com', '신유진', '01077991133', 'naver_id_00049', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user50@example.com', '임재현', '01088002244', 'kakao_id_00050', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user51@example.com', '장하영', '01099113355', 'google_id_00051', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user52@example.com', '홍지우', '01000224466', 'naver_id_00052', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user53@example.com', '김서준', '01011335577', 'kakao_id_00053', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user54@example.com', '박채은', '01022446688', 'google_id_00054', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user55@example.com', '이민혁', '01033557799', 'naver_id_00055', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user56@example.com', '정소민', '01044668800', 'kakao_id_00056', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user57@example.com', '최은우', '01055779911', 'google_id_00057', 'GOOGLE'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user58@example.com', '한재윤', '01066880022', 'naver_id_00058', 'NAVER'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user59@example.com', '고아라', '01077991133', 'kakao_id_00059', 'KAKAO'),
+
+       (
+           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+           'user60@example.com', '윤도현', '01088002244', 'google_id_00060', 'GOOGLE');
+
+INSERT INTO public.users (oauth_user_id, organization_id,
                           address, email, name, phone_number, role, profile_image_url)
-VALUES (TRUE, FALSE, 1, 1, '서울시 강남구', 'admin@example.com', '김철수', '01012345678', 'ADMIN',
+VALUES ( 1, 1, '서울시 강남구', 'admin@example.com', '김철수', '01012345678', 'ADMIN',
+         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
+
+       (2, 1, '서울시 서초구', 'employee1@example.com', '이영희', '01098765432', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 2, 1, '서울시 서초구', 'employee1@example.com', '이영희', '01098765432', 'EMPLOYEE',
+
+       (3, 2, '경기도 성남시', 'guardian1@example.com', '박민수', '01011112222', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 3, 2, '경기도 성남시', 'guardian1@example.com', '박민수', '01011112222', 'GUARDIAN',
+
+       (4, 1, '서울시 송파구', 'employee2@example.com', '최유진', '01033334444', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 4, 1, '서울시 송파구', 'employee2@example.com', '최유진', '01033334444', 'EMPLOYEE',
+
+       (5, 3, '인천시 연수구', 'guardian2@example.com', '정대현', '01055556666', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 5, 3, '인천시 연수구', 'guardian2@example.com', '정대현', '01055556666', 'GUARDIAN',
+
+       (6, 2, '부산시 해운대구', 'employee3@example.com', '홍길동', '01077778888', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 6, 2, '부산시 해운대구', 'employee3@example.com', '홍길동', '01077778888', 'EMPLOYEE',
+
+       (7, 1, '서울시 강서구', 'guardian3@example.com', '이지은', '01022223333', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 7, 1, '서울시 강서구', 'guardian3@example.com', '이지은', '01022223333', 'GUARDIAN',
+
+       (8, 4, '대구시 수성구', 'employee4@example.com', '강민준', '01044445555', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 8, 4, '대구시 수성구', 'employee4@example.com', '강민준', '01044445555', 'EMPLOYEE',
+
+       (9, 5, '광주시 북구', 'guardian4@example.com', '윤서연', '01066667777', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 9, 5, '광주시 북구', 'guardian4@example.com', '윤서연', '01066667777', 'GUARDIAN',
+
+       (10, 1, '대전시 유성구', 'employee5@example.com', '신동우', '01088889999', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 10, 1, '대전시 유성구', 'employee5@example.com', '신동우', '01088889999', 'EMPLOYEE',
+
+       (11, 2, '울산시 남구', 'guardian5@example.com', '임수빈', '01010102020', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 11, 2, '울산시 남구', 'guardian5@example.com', '임수빈', '01010102020', 'GUARDIAN',
+
+       (12, 3, '세종시', 'employee6@example.com', '장지훈', '01030304040', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 12, 3, '세종시', 'employee6@example.com', '장지훈', '01030304040', 'EMPLOYEE',
+
+       (13, 4, '서울시 종로구', 'employee8@example.com', '김민지', '01012123434', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 13, 4, '서울시 종로구', 'employee8@example.com', '김민지', '01012123434', 'EMPLOYEE',
+
+       (14, 5, '서울시 마포구', 'guardian7@example.com', '박준영', '01056567878', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 14, 5, '서울시 마포구', 'guardian7@example.com', '박준영', '01056567878', 'GUARDIAN',
+
+       (15, 1, '서울시 영등포구', 'employee9@example.com', '이서현', '01090901212', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 15, 1, '서울시 영등포구', 'employee9@example.com', '이서현', '01090901212', 'EMPLOYEE',
+
+       (16, 2, '서울시 강동구', 'guardian8@example.com', '정우성', '01034345656', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 16, 2, '서울시 강동구', 'guardian8@example.com', '정우성', '01034345656', 'GUARDIAN',
+
+       (17, 3, '서울시 서대문구', 'employee10@example.com', '최예원', '01078789090', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 17, 3, '서울시 서대문구', 'employee10@example.com', '최예원', '01078789090', 'EMPLOYEE',
+
+       (18, 4, '서울시 동대문구', 'guardian9@example.com', '한지민', '01011223344', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 18, 4, '서울시 동대문구', 'guardian9@example.com', '한지민', '01011223344', 'GUARDIAN',
+
+       (19, 5, '서울시 성북구', 'employee11@example.com', '고은별', '01055667788', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 19, 5, '서울시 성북구', 'employee11@example.com', '고은별', '01055667788', 'EMPLOYEE',
+
+       (20, 1, '서울시 중랑구', 'guardian10@example.com', '윤지후', '01099001122', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 20, 1, '서울시 중랑구', 'guardian10@example.com', '윤지후', '01099001122', 'GUARDIAN',
+
+       (21, 2, '서울시 도봉구', 'employee12@example.com', '서지우', '01033445566', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 21, 2, '서울시 도봉구', 'employee12@example.com', '서지우', '01033445566', 'EMPLOYEE',
+
+       (22, 3, '서울시 노원구', 'guardian11@example.com', '이태양', '01077889900', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 22, 3, '서울시 노원구', 'guardian11@example.com', '이태양', '01077889900', 'GUARDIAN',
+
+       (23, 4, '서울시 은평구', 'employee13@example.com', '김하늘', '01011335577', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 23, 4, '서울시 은평구', 'employee13@example.com', '김하늘', '01011335577', 'EMPLOYEE',
+
+       (24, 5, '서울시 서초구', 'guardian12@example.com', '박다정', '01022446688', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 24, 5, '서울시 서초구', 'guardian12@example.com', '박다정', '01022446688', 'GUARDIAN',
+
+       (25, 1, '서울시 강남구', 'employee14@example.com', '최성민', '01033557799', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 25, 1, '서울시 강남구', 'employee14@example.com', '최성민', '01033557799', 'EMPLOYEE',
+
+       (26, 2, '서울시 송파구', 'guardian13@example.com', '정수아', '01044668800', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 26, 2, '서울시 송파구', 'guardian13@example.com', '정수아', '01044668800', 'GUARDIAN',
+
+       (27, 3, '서울시 강서구', 'employee15@example.com', '강동현', '01055779911', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 27, 3, '서울시 강서구', 'employee15@example.com', '강동현', '01055779911', 'EMPLOYEE',
+
+       (28, 4, '서울시 관악구', 'guardian14@example.com', '윤소희', '01066880022', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 28, 4, '서울시 관악구', 'guardian14@example.com', '윤소희', '01066880022', 'GUARDIAN',
+
+       (29, 5, '서울시 동작구', 'employee16@example.com', '신지훈', '01077991133', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 29, 5, '서울시 동작구', 'employee16@example.com', '신지훈', '01077991133', 'EMPLOYEE',
+
+       (30, 1, '서울시 구로구', 'guardian15@example.com', '임은정', '01088002244', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 30, 1, '서울시 구로구', 'guardian15@example.com', '임은정', '01088002244', 'GUARDIAN',
+
+       (31, 2, '서울시 금천구', 'employee17@example.com', '장민서', '01099113355', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 31, 2, '서울시 금천구', 'employee17@example.com', '장민서', '01099113355', 'EMPLOYEE',
+
+       (32, 3, '서울시 양천구', 'guardian16@example.com', '홍성민', '01000224466', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 32, 3, '서울시 양천구', 'guardian16@example.com', '홍성민', '01000224466', 'GUARDIAN',
+
+       (33, 4, '서울시 강서구', 'employee18@example.com', '김영진', '01011335577', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 33, 4, '서울시 강서구', 'employee18@example.com', '김영진', '01011335577', 'EMPLOYEE',
+
+       (34, 5, '서울시 마포구', 'guardian17@example.com', '박지수', '01022446688', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 34, 5, '서울시 마포구', 'guardian17@example.com', '박지수', '01022446688', 'GUARDIAN',
+
+       (35, 1, '서울시 용산구', 'employee19@example.com', '이현우', '01033557799', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 35, 1, '서울시 용산구', 'employee19@example.com', '이현우', '01033557799', 'EMPLOYEE',
+
+       (36, 2, '서울시 성동구', 'guardian18@example.com', '정유미', '01044668800', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 36, 2, '서울시 성동구', 'guardian18@example.com', '정유미', '01044668800', 'GUARDIAN',
+
+       (37, 3, '서울시 광진구', 'employee20@example.com', '최민준', '01055779911', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 37, 3, '서울시 광진구', 'employee20@example.com', '최민준', '01055779911', 'EMPLOYEE',
+
+       (38, 4, '서울시 동대문구', 'guardian19@example.com', '한수아', '01066880022', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 38, 4, '서울시 동대문구', 'guardian19@example.com', '한수아', '01066880022', 'GUARDIAN',
+
+       (39, 5, '서울시 중랑구', 'employee21@example.com', '고준호', '01077991133', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 39, 5, '서울시 중랑구', 'employee21@example.com', '고준호', '01077991133', 'EMPLOYEE',
+
+       (40, 1, '서울시 성북구', 'guardian20@example.com', '윤채원', '01088002244', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 40, 1, '서울시 성북구', 'guardian20@example.com', '윤채원', '01088002244', 'GUARDIAN',
+
+       (41, 2, '서울시 강북구', 'employee22@example.com', '서민준', '01099113355', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 41, 2, '서울시 강북구', 'employee22@example.com', '서민준', '01099113355', 'EMPLOYEE',
+
+       (42, 3, '서울시 도봉구', 'guardian21@example.com', '이하은', '01000224466', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 42, 3, '서울시 도봉구', 'guardian21@example.com', '이하은', '01000224466', 'GUARDIAN',
+
+       (43, 4, '서울시 노원구', 'employee23@example.com', '김도윤', '01011335577', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 43, 4, '서울시 노원구', 'employee23@example.com', '김도윤', '01011335577', 'EMPLOYEE',
+
+       (44, 5, '서울시 은평구', 'guardian22@example.com', '박소윤', '01022446688', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 44, 5, '서울시 은평구', 'guardian22@example.com', '박소윤', '01022446688', 'GUARDIAN',
+
+       (45, 1, '서울시 서대문구', 'employee24@example.com', '최지훈', '01033557799', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 45, 1, '서울시 서대문구', 'employee24@example.com', '최지훈', '01033557799', 'EMPLOYEE',
+
+       (46, 2, '서울시 종로구', 'guardian23@example.com', '정서현', '01044668800', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 46, 2, '서울시 종로구', 'guardian23@example.com', '정서현', '01044668800', 'GUARDIAN',
+
+       (47, 3, '서울시 중구', 'employee25@example.com', '강예진', '01055779911', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 47, 3, '서울시 중구', 'employee25@example.com', '강예진', '01055779911', 'EMPLOYEE',
+
+       (48, 4, '서울시 강남구', 'guardian24@example.com', '윤준서', '01066880022', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 48, 4, '서울시 강남구', 'guardian24@example.com', '윤준서', '01066880022', 'GUARDIAN',
+
+       (49, 5, '서울시 서초구', 'employee26@example.com', '신유진', '01077991133', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 49, 5, '서울시 서초구', 'employee26@example.com', '신유진', '01077991133', 'EMPLOYEE',
+
+       (50, 1, '서울시 송파구', 'guardian25@example.com', '임재현', '01088002244', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 50, 1, '서울시 송파구', 'guardian25@example.com', '임재현', '01088002244', 'GUARDIAN',
+
+       (51, 2, '서울시 강서구', 'employee27@example.com', '장하영', '01099113355', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 51, 2, '서울시 강서구', 'employee27@example.com', '장하영', '01099113355', 'EMPLOYEE',
+
+       (52, 3, '서울시 관악구', 'guardian26@example.com', '홍지우', '01000224466', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 52, 3, '서울시 관악구', 'guardian26@example.com', '홍지우', '01000224466', 'GUARDIAN',
+
+       (53, 4, '서울시 동작구', 'employee28@example.com', '김서준', '01011335577', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 53, 4, '서울시 동작구', 'employee28@example.com', '김서준', '01011335577', 'EMPLOYEE',
+
+       (54, 5, '서울시 구로구', 'guardian27@example.com', '박채은', '01022446688', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 54, 5, '서울시 구로구', 'guardian27@example.com', '박채은', '01022446688', 'GUARDIAN',
+
+       (55, 1, '서울시 금천구', 'employee29@example.com', '이민혁', '01033557799', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 55, 1, '서울시 금천구', 'employee29@example.com', '이민혁', '01033557799', 'EMPLOYEE',
+
+       (56, 2, '서울시 양천구', 'guardian28@example.com', '정소민', '01044668800', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 56, 2, '서울시 양천구', 'guardian28@example.com', '정소민', '01044668800', 'GUARDIAN',
+
+       (57, 3, '서울시 강서구', 'employee30@example.com', '최은우', '01055779911', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 57, 3, '서울시 강서구', 'employee30@example.com', '최은우', '01055779911', 'EMPLOYEE',
+
+       (58, 4, '서울시 마포구', 'guardian29@example.com', '한재윤', '01066880022', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 58, 4, '서울시 마포구', 'guardian29@example.com', '한재윤', '01066880022', 'GUARDIAN',
+
+       (59, 5, '서울시 용산구', 'employee31@example.com', '고아라', '01077991133', 'EMPLOYEE',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 59, 5, '서울시 용산구', 'employee31@example.com', '고아라', '01077991133', 'EMPLOYEE',
+
+       (60, 1, '서울시 성동구', 'guardian30@example.com', '윤도현', '01088002244', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, 60, 1, '서울시 성동구', 'guardian30@example.com', '윤도현', '01088002244', 'GUARDIAN',
+
+       (NULL, 4, '제주도 제주시', 'guardian_null_oauth1@example.com', '김미영', '01050506060', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-        (TRUE, FALSE, NULL, 4, '제주도 제주시', 'guardian_null_oauth1@example.com', '김미영', '01050506060', 'GUARDIAN',
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, NULL, 5, '강원도 춘천시', 'guardian_null_oauth2@example.com', '이준호',
+
+       (NULL, 5, '강원도 춘천시', 'guardian_null_oauth2@example.com', '이준호',
         '01070708080', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-        (TRUE, FALSE, NULL, 1, '충청북도 청주시', 'guardian_null_oauth3@example.com', '박선영', '01012341234', 'GUARDIAN',
+
+       (NULL, 1, '충청북도 청주시', 'guardian_null_oauth3@example.com', '박선영', '01012341234', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-       (TRUE, FALSE, NULL, 2, '경상남도 창원시', 'guardian_null_oauth4@example.com', '최민정',
+
+       (NULL, 2, '경상남도 창원시', 'guardian_null_oauth4@example.com', '최민정',
         '01056785678', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'),
-        (TRUE, FALSE, NULL, 3, '전라북도 전주시', 'guardian_null_oauth5@example.com', '한지훈', '01090129012', 'GUARDIAN',
+
+       (NULL, 3, '전라북도 전주시', 'guardian_null_oauth5@example.com', '한지훈', '01090129012', 'GUARDIAN',
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
 
 INSERT INTO public.seniors (name, birth_date, gender, is_active, organization_id, admission_date, discharge_date, note)
@@ -803,75 +966,75 @@ VALUES (1, '정기 상담', 'C001', '어르신 건강 상태 양호함.', 'CONDU
 --        (64, FALSE, '새로운 어르신 4 문서', 'path/to/doc65.pdf'),
 --        (65, FALSE, '새로운 어르신 5 문서', 'path/to/doc66.pdf');
 
-INSERT INTO public.observation_records (senior_id, content, is_deleted, level)
-VALUES (1, '규칙적인 산책을 즐기시며, 활기찬 모습을 보임.', FALSE, 'MEDIUM'),
-       (1, '아침 식사 후 혈당이 다소 높게 측정되어 주의 필요.', FALSE, 'MEDIUM'),
-       (2, '손주 방문 시 매우 기뻐하시며, 정서적으로 안정된 모습.', FALSE, 'LOW'),
-       (2, '최근 식사량이 줄어 영양 상태 모니터링 필요.', FALSE, 'HIGH'),
-       (3, '특별한 특이사항 없이 일상 생활 유지 중.', FALSE, 'LOW'),
-       (4, '독서 활동에 적극 참여하며, 인지 기능 양호함.', FALSE, 'MEDIUM'),
-       (4, '밤에 잠을 잘 못 주무시는 경향이 있어 수면 패턴 관찰 필요.', FALSE, 'MEDIUM'),
-       (5, '퇴소 후 건강 상태 지속적으로 확인 필요.', FALSE, 'MEDIUM'),
-       (6, '원예 활동에 관심이 많아 관련 프로그램 참여 권유.', FALSE, 'MEDIUM'),
-       (7, '새로운 환경에 잘 적응하고 있으며, 다른 어르신들과 교류 활발.', FALSE, 'LOW'),
-       (8, '음악 감상을 즐겨 하시며, 기분 전환에 도움이 됨.', FALSE, 'MEDIUM'),
-       (9, '재활 운동에 꾸준히 참여하며, 회복 속도 빠름.', FALSE, 'MEDIUM'),
-       (10, '미술 치료 프로그램에 높은 만족도를 보임.', FALSE, 'LOW'),
-       (11, '식사 시 편식이 있어 영양 상담 필요.', FALSE, 'MEDIUM'),
-       (12, '요리 프로그램 참여를 희망하며, 적극적인 의사 표현.', FALSE, 'LOW'),
-       (13, '최근 혈압이 다소 높아 주기적인 측정 필요.', FALSE, 'MEDIUM'),
-       (14, '주간 보호 센터 적응에 시간이 필요해 보임.', FALSE, 'HIGH'),
-       (15, '특별한 신체적 불편함 없이 건강한 상태 유지.', FALSE, 'LOW'),
-       (16, '인지 활동 프로그램에 대한 집중도가 높음.', FALSE, 'MEDIUM'),
-       (17, '밤에 자주 깨어 수면의 질 개선 방안 모색 중.', FALSE, 'MEDIUM'),
-       (18, '가족 면회 시 매우 활기찬 모습을 보임.', FALSE, 'LOW'),
-       (19, '식사 거부 증상이 간헐적으로 나타나 관찰 중.', FALSE, 'HIGH'),
-       (20, '산책 시 보호자 동반이 필요하며, 낙상 주의.', FALSE, 'MEDIUM'),
-       (21, '규칙적인 약 복용 지도가 필요함.', FALSE, 'MEDIUM'),
-       (22, '새로운 어르신들과의 교류에 어려움이 있어 사회성 증진 프로그램 추천.', FALSE, 'HIGH'),
-       (23, '기억력 저하 증상이 관찰되어 인지 능력 향상 프로그램 필요.', FALSE, 'HIGH'),
-       (24, '배변 활동에 어려움이 있어 간호사의 도움이 필요함.', FALSE, 'HIGH'),
-       (25, '언어 표현에 어려움이 있어 언어 치료 필요.', FALSE, 'HIGH'),
-       (26, '정서적 지지가 필요하며, 상담을 통해 안정감을 제공.', FALSE, 'MEDIUM'),
-       (27, '활동량이 많아 주의가 필요하며, 안전 관리 철저.', FALSE, 'MEDIUM'),
-       (28, '새로운 환경에 민감하게 반응하여 적응 기간이 필요.', FALSE, 'HIGH'),
-       (29, '대화 시 집중력 저하가 관찰되어 반복적인 설명 필요.', FALSE, 'MEDIUM'),
-       (30, '식사 시 도움 필요하며, 음식물 섭취량 지속적으로 확인.', FALSE, 'HIGH'),
-       (31, '활동 보조 기구 사용에 익숙해지고 있음.', FALSE, 'MEDIUM'),
-       (32, '낙상 위험이 있어 항상 주의가 필요하며, 보호 장비 착용 권유.', FALSE, 'HIGH'),
-       (33, '배회 증상이 있어 보호가 필요하며, 위치 추적 장치 활용 고려.', FALSE, 'HIGH'),
-       (34, '수면제 복용 후에도 불면증이 지속되어 의료진 상담 필요.', FALSE, 'HIGH'),
-       (35, '공격적인 행동이 간헐적으로 관찰되어 심리 상담 강화.', FALSE, 'HIGH'),
-       (36, '휠체어 사용이 필요하며, 이동 시 도움 제공.', FALSE, 'MEDIUM'),
-       (37, '청각 보조 기구 사용 중이며, 의사소통 시 큰 소리로 말해야 함.', FALSE, 'MEDIUM'),
-       (38, '가족과의 유대감 형성이 중요하며, 정기적인 면회 독려.', FALSE, 'MEDIUM'),
-       (39, '최근 체중 감소가 있어 영양 상태 정밀 검사 필요.', FALSE, 'HIGH'),
-       (40, '발음이 불분명하여 의사소통에 어려움이 있음.', FALSE, 'HIGH'),
-       (41, '식사 후 졸음이 심해 낮잠 시간 조절 필요.', FALSE, 'MEDIUM'),
-       (42, '피부 건조증이 심해 보습 관리 필요.', FALSE, 'MEDIUM'),
-       (43, '손 떨림 증상이 있어 식사 시 도움 필요.', FALSE, 'HIGH'),
-       (44, '밤에 자주 화장실을 가 수면 방해.', FALSE, 'MEDIUM'),
-       (45, '기침이 잦아 호흡기 건강 관찰 필요.', FALSE, 'MEDIUM'),
-       (46, '독립적인 활동을 선호하며, 개인 시간 존중 필요.', FALSE, 'LOW'),
-       (47, '목욕 시 도움 필요하며, 미끄럼 방지 매트 사용 권유.', FALSE, 'MEDIUM'),
-       (48, 'TV 시청을 즐겨 하시며, 좋아하는 프로그램 시청 지원.', FALSE, 'LOW'),
-       (49, '이동 시 비틀거림이 있어 지팡이 사용 권유.', FALSE, 'HIGH'),
-       (50, '식사 중 사레가 자주 들려 음식물 섭취 시 주의.', FALSE, 'HIGH'),
-       (51, '규칙적인 혈당 측정 및 관리 필요.', FALSE, 'MEDIUM'),
-       (52, '인지 저하로 인한 반복 행동이 관찰되어 인지 프로그램 강화.', FALSE, 'HIGH'),
-       (53, '정기적인 건강 검진 결과 양호함.', FALSE, 'LOW'),
-       (54, '식사 거부 증상 관찰되어 영양 상태 집중 관리.', FALSE, 'HIGH'),
-       (55, '새로운 프로그램에 대한 흥미를 보임.', FALSE, 'MEDIUM'),
-       (56, '배회 증상 있어 보호 필요하며, 안전 관리 강화.', FALSE, 'HIGH'),
-       (57, '수면 패턴 불규칙하여 수면 유도 활동 필요.', FALSE, 'HIGH'),
-       (58, '활동량 증가로 인한 피로도 관찰.', FALSE, 'MEDIUM'),
-       (59, '외부 활동 시 보호자 동반 필요.', FALSE, 'MEDIUM'),
-       (60, '공격적인 행동 관찰되어 심리 상담 및 행동 치료 병행.', FALSE, 'HIGH'),
-       (61, '휠체어 사용에 불편함 없어 이동에 문제 없음.', FALSE, 'MEDIUM'),
-       (62, '청각 보조 기구 착용 후 의사소통 원활.', FALSE, 'MEDIUM'),
-       (63, '가족과의 유대 관계 양호함.', FALSE, 'LOW'),
-       (64, '시력 저하로 인한 불편함 호소.', FALSE, 'HIGH'),
-       (65, '소화 불량 증상 있어 식단 조절 필요.', FALSE, 'MEDIUM');
+INSERT INTO public.observation_records (senior_id, content, level)
+VALUES (1, '규칙적인 산책을 즐기시며, 활기찬 모습을 보임.', 'MEDIUM'),
+       (1, '아침 식사 후 혈당이 다소 높게 측정되어 주의 필요.', 'MEDIUM'),
+       (2, '손주 방문 시 매우 기뻐하시며, 정서적으로 안정된 모습.', 'LOW'),
+       (2, '최근 식사량이 줄어 영양 상태 모니터링 필요.', 'HIGH'),
+       (3, '특별한 특이사항 없이 일상 생활 유지 중.', 'LOW'),
+       (4, '독서 활동에 적극 참여하며, 인지 기능 양호함.', 'MEDIUM'),
+       (4, '밤에 잠을 잘 못 주무시는 경향이 있어 수면 패턴 관찰 필요.', 'MEDIUM'),
+       (5, '퇴소 후 건강 상태 지속적으로 확인 필요.', 'MEDIUM'),
+       (6, '원예 활동에 관심이 많아 관련 프로그램 참여 권유.', 'MEDIUM'),
+       (7, '새로운 환경에 잘 적응하고 있으며, 다른 어르신들과 교류 활발.', 'LOW'),
+       (8, '음악 감상을 즐겨 하시며, 기분 전환에 도움이 됨.', 'MEDIUM'),
+       (9, '재활 운동에 꾸준히 참여하며, 회복 속도 빠름.', 'MEDIUM'),
+       (10, '미술 치료 프로그램에 높은 만족도를 보임.', 'LOW'),
+       (11, '식사 시 편식이 있어 영양 상담 필요.', 'MEDIUM'),
+       (12, '요리 프로그램 참여를 희망하며, 적극적인 의사 표현.', 'LOW'),
+       (13, '최근 혈압이 다소 높아 주기적인 측정 필요.', 'MEDIUM'),
+       (14, '주간 보호 센터 적응에 시간이 필요해 보임.', 'HIGH'),
+       (15, '특별한 신체적 불편함 없이 건강한 상태 유지.', 'LOW'),
+       (16, '인지 활동 프로그램에 대한 집중도가 높음.', 'MEDIUM'),
+       (17, '밤에 자주 깨어 수면의 질 개선 방안 모색 중.', 'MEDIUM'),
+       (18, '가족 면회 시 매우 활기찬 모습을 보임.', 'LOW'),
+       (19, '식사 거부 증상이 간헐적으로 나타나 관찰 중.', 'HIGH'),
+       (20, '산책 시 보호자 동반이 필요하며, 낙상 주의.', 'MEDIUM'),
+       (21, '규칙적인 약 복용 지도가 필요함.', 'MEDIUM'),
+       (22, '새로운 어르신들과의 교류에 어려움이 있어 사회성 증진 프로그램 추천.', 'HIGH'),
+       (23, '기억력 저하 증상이 관찰되어 인지 능력 향상 프로그램 필요.', 'HIGH'),
+       (24, '배변 활동에 어려움이 있어 간호사의 도움이 필요함.', 'HIGH'),
+       (25, '언어 표현에 어려움이 있어 언어 치료 필요.', 'HIGH'),
+       (26, '정서적 지지가 필요하며, 상담을 통해 안정감을 제공.', 'MEDIUM'),
+       (27, '활동량이 많아 주의가 필요하며, 안전 관리 철저.', 'MEDIUM'),
+       (28, '새로운 환경에 민감하게 반응하여 적응 기간이 필요.', 'HIGH'),
+       (29, '대화 시 집중력 저하가 관찰되어 반복적인 설명 필요.', 'MEDIUM'),
+       (30, '식사 시 도움 필요하며, 음식물 섭취량 지속적으로 확인.', 'HIGH'),
+       (31, '활동 보조 기구 사용에 익숙해지고 있음.', 'MEDIUM'),
+       (32, '낙상 위험이 있어 항상 주의가 필요하며, 보호 장비 착용 권유.', 'HIGH'),
+       (33, '배회 증상이 있어 보호가 필요하며, 위치 추적 장치 활용 고려.', 'HIGH'),
+       (34, '수면제 복용 후에도 불면증이 지속되어 의료진 상담 필요.', 'HIGH'),
+       (35, '공격적인 행동이 간헐적으로 관찰되어 심리 상담 강화.', 'HIGH'),
+       (36, '휠체어 사용이 필요하며, 이동 시 도움 제공.', 'MEDIUM'),
+       (37, '청각 보조 기구 사용 중이며, 의사소통 시 큰 소리로 말해야 함.', 'MEDIUM'),
+       (38, '가족과의 유대감 형성이 중요하며, 정기적인 면회 독려.', 'MEDIUM'),
+       (39, '최근 체중 감소가 있어 영양 상태 정밀 검사 필요.', 'HIGH'),
+       (40, '발음이 불분명하여 의사소통에 어려움이 있음.', 'HIGH'),
+       (41, '식사 후 졸음이 심해 낮잠 시간 조절 필요.', 'MEDIUM'),
+       (42, '피부 건조증이 심해 보습 관리 필요.', 'MEDIUM'),
+       (43, '손 떨림 증상이 있어 식사 시 도움 필요.', 'HIGH'),
+       (44, '밤에 자주 화장실을 가 수면 방해.', 'MEDIUM'),
+       (45, '기침이 잦아 호흡기 건강 관찰 필요.', 'MEDIUM'),
+       (46, '독립적인 활동을 선호하며, 개인 시간 존중 필요.', 'LOW'),
+       (47, '목욕 시 도움 필요하며, 미끄럼 방지 매트 사용 권유.', 'MEDIUM'),
+       (48, 'TV 시청을 즐겨 하시며, 좋아하는 프로그램 시청 지원.', 'LOW'),
+       (49, '이동 시 비틀거림이 있어 지팡이 사용 권유.', 'HIGH'),
+       (50, '식사 중 사레가 자주 들려 음식물 섭취 시 주의.', 'HIGH'),
+       (51, '규칙적인 혈당 측정 및 관리 필요.', 'MEDIUM'),
+       (52, '인지 저하로 인한 반복 행동이 관찰되어 인지 프로그램 강화.', 'HIGH'),
+       (53, '정기적인 건강 검진 결과 양호함.', 'LOW'),
+       (54, '식사 거부 증상 관찰되어 영양 상태 집중 관리.', 'HIGH'),
+       (55, '새로운 프로그램에 대한 흥미를 보임.', 'MEDIUM'),
+       (56, '배회 증상 있어 보호 필요하며, 안전 관리 강화.', 'HIGH'),
+       (57, '수면 패턴 불규칙하여 수면 유도 활동 필요.', 'HIGH'),
+       (58, '활동량 증가로 인한 피로도 관찰.', 'MEDIUM'),
+       (59, '외부 활동 시 보호자 동반 필요.', 'MEDIUM'),
+       (60, '공격적인 행동 관찰되어 심리 상담 및 행동 치료 병행.', 'HIGH'),
+       (61, '휠체어 사용에 불편함 없어 이동에 문제 없음.', 'MEDIUM'),
+       (62, '청각 보조 기구 착용 후 의사소통 원활.', 'MEDIUM'),
+       (63, '가족과의 유대 관계 양호함.', 'LOW'),
+       (64, '시력 저하로 인한 불편함 호소.', 'HIGH'),
+       (65, '소화 불량 증상 있어 식단 조절 필요.', 'MEDIUM');
 
 
 -- INSERT INTO public.medication_schedules (
@@ -897,16 +1060,16 @@ VALUES (1, '규칙적인 산책을 즐기시며, 활기찬 모습을 보임.', F
 INSERT INTO public.meeting_matches (
     employee_id, guardian_id, senior_id, meeting_time,
     matched_at, status, algorithm_info, title, meeting_type,
-    content, updated_at, code, minio_url, classification, hosipital_name,
+    content, code, minio_url, classification, hospital_name,
     started_at, ended_at
 ) VALUES
-    (2, 3, 1, '2024-04-10 10:00:00', NOW(), 'PENDING', '기본 규칙 매칭', '정기 미팅', 'withEmployee',
-     '정기 상담 예정', NULL, 'MEET0001', NULL, '일반상담', '한디요양병원',
-     '2024-04-10 09:50:00', '2024-04-10 11:00:00'),
-    (2, 7, 2, '2024-04-11 11:00:00', NOW(), 'PENDING', '가중치 기반 매칭', '월간 미팅', 'withEmployee',
-     '영양 상태 점검', NULL, 'MEET0002', NULL, '영양상담', '한디요양병원',
-     '2024-04-11 10:50:00', '2024-04-11 12:00:00'),
-    (6, 3, 3, '2024-04-12 14:00:00', NOW(), 'PENDING', '시간대 우선 매칭', '주간 점검', 'withEmployee',
-     '활동량 점검 예정', NULL, 'MEET0003', NULL, '일반상담', '한디요양병원',
-     '2024-04-12 13:50:00', '2024-04-12 15:00:00');
+      (2, 3, 1, '2024-04-10 10:00:00', NOW(), 'PENDING', '기본 규칙 매칭', '정기 미팅', 'withEmployee',
+       '정기 상담 예정', 'MEET0001', NULL, '일반상담', '한디요양병원',
+       '2024-04-10 09:50:00', '2024-04-10 11:00:00'),
+      (2, 7, 2, '2024-04-11 11:00:00', NOW(), 'PENDING', '가중치 기반 매칭', '월간 미팅', 'withEmployee',
+       '영양 상태 점검', 'MEET0002', NULL, '영양상담', '한디요양병원',
+       '2024-04-11 10:50:00', '2024-04-11 12:00:00'),
+      (6, 3, 3, '2024-04-12 14:00:00', NOW(), 'PENDING', '시간대 우선 매칭', '주간 점검', 'withEmployee',
+       '활동량 점검 예정', 'MEET0003', NULL, '일반상담', '한디요양병원',
+       '2024-04-12 13:50:00', '2024-04-12 15:00:00');
 

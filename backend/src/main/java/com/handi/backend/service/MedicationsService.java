@@ -71,18 +71,15 @@ public class MedicationsService {
         result.setSeniorName(senior.getName());
         result.setMedicationName(med.getMedicationName());
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
         for(Medications medications : list) {
             MedicationsDto dto = new MedicationsDto();
             dto.setId(medications.getId());
 
             // 복용전이면 NULL
             LocalDateTime medicatedAt = medications.getMedicatedAt();
-            dto.setMedicatedAt(medicatedAt != null ? medicatedAt.format(dateTimeFormatter) : null);
+            dto.setMedicatedAt(medicatedAt != null ? dateTimeConverter.localDateTimeToString(medicatedAt) : null);
 
-            dto.setMedicationDate(medications.getMedicationDate().format(formatter));
+            dto.setMedicationDate(dateTimeConverter.localDateToString(medications.getMedicationDate()));
 
             if(medications.getMedicationPhotoPath() != null) {
                 String presignedUrl;
@@ -102,8 +99,8 @@ public class MedicationsService {
                 dto.setMedicationPhotoPath(presignedUrl);
             }
             dto.setMedicationTime(medications.getMedicationSchedule());
-            dto.setCreatedAt(medications.getCreatedAt());
-            dto.setUpdatedAt(medications.getUpdatedAt());
+            dto.setCreatedAt(dateTimeConverter.localDateTimeToString(medications.getCreatedAt()));
+            dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(medications.getUpdatedAt()));
             result.getMedications().add(dto);
         }
 
@@ -120,9 +117,8 @@ public class MedicationsService {
         );
 
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        LocalDate startDate = LocalDate.parse(requestDto.getStartDate(), formatter);
-        LocalDate endDate = LocalDate.parse(requestDto.getEndDate(), formatter).plusDays(1);
+        LocalDate startDate = dateTimeConverter.stringToLocalDate(requestDto.getStartDate());
+        LocalDate endDate = dateTimeConverter.stringToLocalDate(requestDto.getEndDate()).plusDays(1);
 
         // 날짜 늘려가면서 생성
         while (startDate.isBefore(endDate)) {
@@ -133,12 +129,9 @@ public class MedicationsService {
                 medications.setMedicationPhotoPath(null);
                 medications.setMedicatedAt(null);
                 medications.setMedicationDate(startDate);
-                log.info(timeStr);
                 medications.setMedicationSchedule(MedicationTime.valueOf(timeStr));
-
                 medicationsRepository.save(medications); // 저장
             }
-
             startDate = startDate.plusDays(1); // 다음 날짜로 이동
         }
 
@@ -171,9 +164,6 @@ public class MedicationsService {
         MedicationSchedules schedule = medications.getMedicationSchedules();
         Seniors senior = schedule.getSenior();
 
-        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
         MedicationOneResponseDto dto = new MedicationOneResponseDto();
 
         if(medications.getMedicationPhotoPath() != null) {
@@ -201,21 +191,19 @@ public class MedicationsService {
         dto.setSeniorName(senior.getName());
 
         if (medications.getMedicatedAt() != null) {
-            dto.setMedicatedAt(medications.getMedicatedAt().format(dateTimeFormatter));
+            dto.setMedicatedAt(dateTimeConverter.localDateTimeToString(medications.getMedicatedAt()));
         }
 
         if (medications.getMedicationDate() != null) {
-            dto.setMedicationDate(medications.getMedicationDate().format(dateFormatter));
+            dto.setMedicationDate(dateTimeConverter.localDateToString(medications.getMedicationDate()));
         }
 
         dto.setMedicationTime(medications.getMedicationSchedule());
-        dto.setCreatedAt(medications.getCreatedAt());
-        dto.setUpdatedAt(medications.getUpdatedAt());
+        dto.setCreatedAt(dateTimeConverter.localDateTimeToString(medications.getCreatedAt()));
+        dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(medications.getUpdatedAt()));
 
         return dto;
     }
-
-
 
     public PageResponseDto<MedicationOneResponseDto> getTodayMedications(Users user, Pageable pageable) {
         LocalDate today = LocalDate.now();

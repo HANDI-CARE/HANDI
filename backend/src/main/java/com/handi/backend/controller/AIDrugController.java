@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -20,14 +21,14 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/v1/ai/drug")
 @RequiredArgsConstructor
-@Tag(name = "AI Drug", description = "FastAPI 의약정보")
+@Tag(name = "✅ AI Drug", description = "FastAPI 의약정보")
 public class AIDrugController {
 
     private final RabbitMQService rabbitMQService;
     private final FastApiService fastApiService;
 
     @PostMapping("/llm-summary")
-    @Operation(summary = "의약정보 요약 요청", description = "의약정보를 FastAPI로 전송하여 요약을 요청합니다.")
+    @Operation(summary = "✅ 의약정보 요약 요청", description = "의약정보를 FastAPI로 전송하여 요약을 요청합니다.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "의약정보 요약 요청 성공"),
             @ApiResponse(responseCode = "500", description = "의약정보 요약 요청 실패")
@@ -45,7 +46,7 @@ public class AIDrugController {
     }
 
     @PostMapping("/searchByName")
-    @Operation(summary = "이름으로 약물 검색", description = "기본 약품을 FastAPI로 검색합니다.")
+    @Operation(summary = "✅ 이름으로 약물 검색", description = "기본 약품을 FastAPI로 검색합니다.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "검색 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청"),
@@ -53,7 +54,7 @@ public class AIDrugController {
     })
     public ResponseEntity<DrugSearchByNameResponse> searchByName(
             @Parameter(description = "검색 요청", required = true)
-            @RequestBody DrugSearchRequest request){
+            @RequestBody @Valid DrugSearchRequest request){
         try{
             DrugSearchByNameResponse response = fastApiService.searchByName(request);
             return ResponseEntity.ok(response);
@@ -63,7 +64,7 @@ public class AIDrugController {
     }
 
     @PostMapping(value = "/detectByImage",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "이미지에서 약물 탐지", description = "FastAPI를 통해 이미지에서 약품을 탐지합니다.")
+    @Operation(summary = "✅ 이미지에서 약물 탐지", description = "FastAPI를 통해 이미지에서 약품을 탐지합니다.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "탐지 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청 - 파일 누락"),

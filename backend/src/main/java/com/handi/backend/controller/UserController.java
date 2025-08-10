@@ -26,14 +26,14 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @Slf4j
 @Validated
-@Tag(name = "Users", description = "공통 사용자 기능")
+@Tag(name = "✅ Users", description = "공통 사용자 기능")
 public class UserController {
 
     private final UserService userService;
     private final VerificationService verificationService;
 
     @GetMapping("/me")
-    @Operation(summary = "내 정보 조회", description = "현재 로그인한 사용자의 정보를 조회합니다.")
+    @Operation(summary = "✅ 내 정보 조회", description = "현재 로그인한 사용자의 정보를 조회합니다.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "조회 성공"),
         @ApiResponse(responseCode = "401", description = "인증 실패"),
@@ -47,7 +47,7 @@ public class UserController {
     }
 
     @PostMapping("/me")
-    @Operation(summary = "내 정보 초기 설정", description = "현재 로그인한 사용자의 정보를 초기 설정합니다.")
+    @Operation(summary = "✅ 내 정보 초기 설정", description = "현재 로그인한 사용자의 정보를 초기 설정합니다.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "생성 성공"),
         @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
@@ -64,7 +64,7 @@ public class UserController {
     }
 
     @PutMapping("/me")
-    @Operation(summary = "내 정보 수정", description = "현재 로그인한 사용자의 정보를 수정합니다.")
+    @Operation(summary = "✅ 내 정보 수정", description = "현재 로그인한 사용자의 정보를 수정합니다.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "수정 성공"),
         @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
@@ -82,7 +82,7 @@ public class UserController {
     }
 
     @PostMapping("/code/verify")
-    @Operation(summary = "인증 코드 확인 요청", description = "사용자의 소속기관과 휴대폰 번호를 입력하면 인증 번호가 SMS로 전송됩니다.")
+    @Operation(summary = "✅ 인증 코드 확인 요청", description = "사용자의 소속기관과 휴대폰 번호를 입력하면 인증 번호가 SMS로 전송됩니다.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "인증 코드 확인 성공"),
         @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
@@ -104,7 +104,7 @@ public class UserController {
     }
 
     @GetMapping("/organization/info")
-    @Operation(summary = "소속 기관 정보 조회", description = "현재 소속된 기관의 정보를 조회합니다. (직원, 보호자 공용)")
+    @Operation(summary = "✅ 소속 기관 정보 조회", description = "현재 소속된 기관의 정보를 조회합니다. (직원, 보호자 공용)")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "조회 성공"), 
         @ApiResponse(responseCode = "401", description = "인증 실패"),
@@ -118,4 +118,29 @@ public class UserController {
         return ResponseEntity.ok(CommonResponseDto.success("소속 기관 정보가 성공적으로 조회되었습니다", organizationInfo));
     }
 
+    @PostMapping("/me/token")
+    @Operation(summary = "✅ 내 FCM 토큰 추가 ", description = "현재 로그인된 사용자의 FCM 토큰을 추가합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "추가 성공"),
+            @ApiResponse(responseCode = "400", description = "FCM Token이 없음"),
+            @ApiResponse(responseCode = "401", description = "인증 실패")
+    })
+    public ResponseEntity<CommonResponseDto<UserResponseDto>> updateUserFcmToken(
+            @RequestBody UserTokenRequestDto userTokenRequestDto,
+            @AuthenticationPrincipal Users user
+    ){
+        log.info("내 FCM 토큰 수정 요청: email={}, requestDto={}", user.getEmail(), userTokenRequestDto);
+        UserResponseDto response = userService.updateFcmToken(user, userTokenRequestDto);
+        return ResponseEntity.ok().body(CommonResponseDto.success("토큰이 성공적으로 추가 되었습니다.", response));
+    }
+
+    @DeleteMapping("/me/token")
+    @Operation(summary = "✅ 내 FCM 토큰 삭제 ", description = "현재 로그인된 사용자의 FCM 토큰을 삭제합니다.")
+    public ResponseEntity<CommonResponseDto<?>> deleteUserFcmToken(
+            @AuthenticationPrincipal Users user
+    ){
+        log.info("내 FCM 토큰 삭제: email={}", user.getEmail());
+        userService.deleteFcmToken(user);
+        return ResponseEntity.ok().body(CommonResponseDto.success("토큰이 성공적으로 삭제되었습니다."));
+    }
 }

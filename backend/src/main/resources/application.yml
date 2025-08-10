@@ -125,7 +125,7 @@ spring:
 
 
 minio:
-  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9100}
   access-key: ${MINIO_ACCESS_KEY:handi}
   secret-key: ${MINIO_SECRET_KEY:handi123}
   bucket: handi-documents

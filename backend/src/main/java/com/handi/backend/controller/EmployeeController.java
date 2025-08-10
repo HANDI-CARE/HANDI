@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @Slf4j
 @Validated
-@Tag(name = "Employees", description = "기관 직원 전용 기능")
+@Tag(name = "✅ Employees", description = "기관 직원 전용 기능")
 @PreAuthorize("hasRole('EMPLOYEE')")
 public class EmployeeController {
 
@@ -39,7 +39,7 @@ public class EmployeeController {
     private final UserService userService;
 
     @GetMapping("/colleagues")
-    @Operation(summary = "동료 직원 목록 조회", description = "같은 기관의 다른 직원들을 조회합니다.")
+    @Operation(summary = "✅ 동료 직원 목록 조회", description = "같은 기관의 다른 직원들을 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청"),
@@ -72,7 +72,7 @@ public class EmployeeController {
     }
 
     @GetMapping("/colleagues/{id}")
-    @Operation(summary = "동료 직원 상세 조회", description = "같은 기관의 특정 직원 정보를 조회합니다.")
+    @Operation(summary = "✅ 동료 직원 상세 조회", description = "같은 기관의 특정 직원 정보를 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청 - 같은 기관 직원이 아님"),
@@ -92,7 +92,7 @@ public class EmployeeController {
     }
 
     @GetMapping("/seniors")
-    @Operation(summary = "담당 환자 목록 조회", description = "담당하고 있는 환자들의 목록을 조회합니다.")
+    @Operation(summary = "✅ 담당 환자 목록 조회", description = "담당하고 있는 환자들의 목록을 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청"),
@@ -126,7 +126,7 @@ public class EmployeeController {
 
     // TODO Organization 옮기기
     @GetMapping("/organization/info")
-    @Operation(summary = "소속 기관 정보 조회", description = "현재 소속된 기관의 정보를 조회합니다.")
+    @Operation(summary = "✅ 소속 기관 정보 조회", description = "현재 소속된 기관의 정보를 조회합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "조회 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청 - 소속 기관이 설정되지 않음"),

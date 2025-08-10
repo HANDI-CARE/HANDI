@@ -26,10 +26,10 @@ public class ObservationRecordResponseFullDto {
     @Schema(description = "중요도 (HIGH:위험, MEDIUM:경고, LOW:안전)", example = "HIGH")
     private Level level;
 
-    @Schema(description = "생성 시각", example = "2025-08-06 23:50:01")
+    @Schema(description = "생성 시각", example = "20250806235001")
     private String createdAt;
 
-    @Schema(description = "수정 시각", example = "2025-08-06 23:50:01")
+    @Schema(description = "수정 시각", example = "20250806235001")
     private String updatedAt;
 
     @Schema(description = "삭제 여부", example = "false")

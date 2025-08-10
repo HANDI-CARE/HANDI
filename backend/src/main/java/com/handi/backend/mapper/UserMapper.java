@@ -1,5 +1,6 @@
 package com.handi.backend.mapper;
 
+import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.user.UserRequestDto;
 import com.handi.backend.dto.user.UserResponseDto;
 import com.handi.backend.entity.Users;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class UserMapper {
 
+    private DateTimeConverter dateTimeConverter;
     public UserResponseDto toResponseDto(Users user) {
         return new UserResponseDto(
                 user.getId(),
@@ -21,8 +23,8 @@ public class UserMapper {
                 user.getProfileImageUrl(),
                 user.getAddress(),
                 user.getFcmToken(),
-                user.getCreatedAt(),
-                user.getUpdatedAt(),
+                dateTimeConverter.localDateTimeToString(user.getCreatedAt()),
+                dateTimeConverter.localDateTimeToString(user.getUpdatedAt()),
                 false
         );
     }

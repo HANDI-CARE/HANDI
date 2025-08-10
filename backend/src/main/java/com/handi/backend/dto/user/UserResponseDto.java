@@ -1,14 +1,11 @@
 package com.handi.backend.dto.user;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.handi.backend.enums.Role;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.time.LocalDateTime;
 
 @Schema(description = "유저 응답 DTO")
 @Data
@@ -49,14 +46,11 @@ public class UserResponseDto {
     @Schema(description = "FCM Token", example = "fcm_token_example")
     private String fcmToken;
 
-    // ISO 8601 형식
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    @Schema(description = "생성일자", example = "2025-08-06T12:34:56")
-    private LocalDateTime createdAt;
+    @Schema(description = "생성일자", example = "20250806123456")
+    private String createdAt;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    @Schema(description = "수정일자", example = "2025-08-06T12:34:56")
-    private LocalDateTime updatedAt;
+    @Schema(description = "수정일자", example = "20250806123456")
+    private String updatedAt;
 
     @Schema(description = "추가 정보 기입이 필요한 경우", example = "false")
     private Boolean needsAdditionalInfo;

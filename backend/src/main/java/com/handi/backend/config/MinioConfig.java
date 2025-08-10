@@ -8,6 +8,9 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class MinioConfig {
 
+    @Value("${minio.endpoint}")
+    private String endpoint;
+
     @Value("${minio.access-key}")
     private String accessKey;
 
@@ -17,7 +20,7 @@ public class MinioConfig {
     @Bean
     public MinioClient minioClient() {
         return MinioClient.builder()
-                .endpoint("http://localhost:9000")
+                .endpoint(endpoint)
                 .credentials(accessKey, secretKey)
                 .build();
     }
