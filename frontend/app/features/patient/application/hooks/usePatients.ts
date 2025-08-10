@@ -338,3 +338,38 @@ export const usePatientStats = (nurseId?: string) => {
     staleTime: 10 * 60 * 1000, // 10분
   });
 };
+
+/**
+ * 간호사의 모든 환자와 관찰일지를 조회하는 훅
+ */
+export const useSeniorEmployeesWithObservationRecords = () => {
+  return useQuery({
+    queryKey: ["seniorEmployeesWithObservationRecords"],
+    queryFn: async () => {
+      // 병렬로 환자 목록과 관찰일지를 조회
+      const [patientsData, observationRecordsData] = await Promise.all([
+        patientService.getSeniorEmployees(),
+        patientService.getRecentObservationRecord(),
+      ]);
+
+      // 환자와 관찰일지를 매칭하여 결합
+      const patientsWithObservations = patientsData.map(patient => {
+        const observationRecord = observationRecordsData.find(
+          record => record.senior.id === patient.id
+        );
+        
+        return {
+          ...patient,
+          observationRecord,
+        };
+      });
+
+      return {
+        patients: patientsWithObservations,        // 환자 + 관찰일지 결합
+        observationRecords: observationRecordsData, // 순수 관찰일지 목록
+      };
+    },
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  });
+};

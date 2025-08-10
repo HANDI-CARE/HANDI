@@ -3,9 +3,11 @@ import type { ObservationRecord } from "../../domain/ObservationRecord";
 import type {
   HealthRecord,
   MedicationSchedule,
+  ObservationRecords,
   Patient,
   PatientData,
   PatientList,
+  SeniorEmployee,
   TodayMedicationSchedule,
 } from "../../domain/Patient";
 import { patientApi } from "../../infrastructure/api/patientApi";
@@ -1468,5 +1470,29 @@ export class PatientService {
         medicationDate: today,
       },
     ];
+  }
+
+
+  async getSeniorEmployees(): Promise<SeniorEmployee[]> {
+    try {
+      const response = await patientApi.getSeniorEmployees({
+        page: 1,
+        size: 99999,
+      });
+      return response.result?.map((dto) => PatientMapper.seniorEmployeeToEntity(dto)) ?? [];
+    } catch (error) {
+      throw new Error("Failed to get senior employees");
+    }
+  }
+  /**
+   * 모든 환자의 최근 관찰 기록 조회
+   */
+  async getRecentObservationRecord(): Promise<ObservationRecords[]> {
+    try {
+      const response = await patientApi.getRecentObservationRecord();
+      return response.observationRecords.map((dto) => PatientMapper.observationRecordsToEntity(dto));
+    } catch (error) {
+      throw new Error("Failed to get recent observation record");
+    }
   }
 }

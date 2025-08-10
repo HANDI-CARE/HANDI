@@ -152,3 +152,32 @@ export interface PatientList {
   nurse: Nurse;
   guardian: Guardian;
 }
+
+export interface SeniorEmployee {
+  id: number;
+  organizationId: number;
+  organizationName: string;
+  name: string;
+  birthDate: Date;
+  admissionDate: Date;
+  dischargeDate: Date;
+  gender: "MALE" | "FEMALE";
+  note: string;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  age: number;
+}
+
+export interface ObservationRecords {
+  id: number;
+  senior: Senior;
+  content: string;
+  level: string;
+  createdAt: Date;
+  updatedAt: Date;
+  isDeleted: boolean;
+  nurse: Nurse;
+  guardian: Guardian;
+  lastHospitalVisit: Date;
+}
