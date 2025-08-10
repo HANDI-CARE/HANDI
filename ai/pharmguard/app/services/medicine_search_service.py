@@ -4,7 +4,7 @@ API 호출 없이 직접 ChromaDB 검색을 수행하는 서비스 함수들
 """
 from typing import Optional, Dict, Any, List
 from app.services.chromadb_service import get_collection_with_embedding
-from app.services.senior_danger_service import get_korean_embedding_function
+from app.services.korean_embedding_service import get_korean_embedding_function
 from app.core.config.config import SENIOR_DANGER_THRESHOLD, CHROMADB_HOST, CHROMADB_PORT
 import chromadb
 

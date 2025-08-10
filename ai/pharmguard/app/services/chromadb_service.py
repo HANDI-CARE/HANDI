@@ -2,38 +2,22 @@
 ChromaDB 관련 유틸리티 함수들
 """
 import chromadb
-from chromadb.utils import embedding_functions
 from fastapi import HTTPException
 from typing import Optional
 import logging
 
-from app.core.config.config import CHROMADB_HOST, CHROMADB_PORT, CHROMADB_COLLECTION_NAME, EMBEDDING_MODEL_NAME
+from app.core.config.config import CHROMADB_HOST, CHROMADB_PORT, CHROMADB_COLLECTION_NAME
+from app.services.korean_embedding_service import get_korean_embedding_function
 
 logger = logging.getLogger(__name__)
 
 # 전역 변수
 chroma_client = None
 collection = None
-embedding_function_instance = None
-
-class KoreanEmbeddingFunction(embedding_functions.EmbeddingFunction):
-    def __init__(self, model_name: str):
-        try:
-            from sentence_transformers import SentenceTransformer
-            self.model = SentenceTransformer(model_name)
-            print(f"임베딩 모델 '{model_name}' 로드 완료.")
-        except Exception as e:
-            print(f"임베딩 모델 로드 중 오류 발생: {e}")
-            print("pip install sentence-transformers 가 제대로 되었는지 확인해주세요.")
-            raise
-
-    def __call__(self, input: chromadb.Documents) -> chromadb.Embeddings:
-        embeddings = self.model.encode(input, convert_to_numpy=True).tolist()
-        return embeddings
 
 def get_collection_with_embedding(collection_name: str):
-    """컬렉션을 가져오는 헬퍼 함수 - 로깅 최소화"""
-    global chroma_client, embedding_function_instance
+    """컬렉션을 가져오는 헬퍼 함수 - 싱글톤 임베딩 함수 사용"""
+    global chroma_client
     
     if not chroma_client:
         # ChromaDB 클라이언트 재연결 시도
@@ -43,12 +27,8 @@ def get_collection_with_embedding(collection_name: str):
         except Exception as conn_error:
             raise HTTPException(status_code=500, detail=f"ChromaDB 클라이언트 연결 실패: {str(conn_error)}")
     
-    if not embedding_function_instance:
-        try:
-            logger.debug(f"임베딩 함수 초기화 중: {EMBEDDING_MODEL_NAME}")
-            embedding_function_instance = KoreanEmbeddingFunction(EMBEDDING_MODEL_NAME)
-        except Exception as embed_error:
-            raise HTTPException(status_code=500, detail=f"임베딩 함수 초기화 실패: {str(embed_error)}")
+    # 싱글톤 임베딩 함수 가져오기
+    embedding_function = get_korean_embedding_function()
     
     try:
         # 먼저 컬렉션이 존재하는지 확인
@@ -65,7 +45,7 @@ def get_collection_with_embedding(collection_name: str):
         # 컬렉션 가져오기
         retrieved_collection = chroma_client.get_collection(
             name=collection_name,
-            embedding_function=embedding_function_instance
+            embedding_function=embedding_function
         )
         
         return retrieved_collection
@@ -76,8 +56,8 @@ def get_collection_with_embedding(collection_name: str):
         raise HTTPException(status_code=500, detail=f"컬렉션 조회 중 오류 발생: {str(e)}")
 
 def init_chromadb():
-    """ChromaDB 초기화"""
-    global chroma_client, collection, embedding_function_instance
+    """ChromaDB 초기화 - 싱글톤 임베딩 함수 사용"""
+    global chroma_client, collection
     
     try:
         chroma_client = chromadb.HttpClient(host=CHROMADB_HOST, port=CHROMADB_PORT)
@@ -88,21 +68,13 @@ def init_chromadb():
         
         # 탐지된 컬렉션 로깅
         if collection_names:
-            logger.info(f"✅ ChromaDB 연결 테스트 완료 - 탐지된 컬렉션: {', '.join(collection_names)}")
+            logger.info(f"ChromaDB 연결 테스트 완료 - 탐지된 컬렉션: {', '.join(collection_names)}")
         else:
-            logger.info("✅ ChromaDB 연결 테스트 완료 - 컬렉션 없음")
+            logger.info("ChromaDB 연결 테스트 완료 - 컬렉션 없음")
         
-        # 임베딩 함수 초기화
-        embedding_function_instance = KoreanEmbeddingFunction(EMBEDDING_MODEL_NAME)
-        
-        # 컬렉션 연결
-        if CHROMADB_COLLECTION_NAME in collection_names:
-            collection = chroma_client.get_collection(
-                name=CHROMADB_COLLECTION_NAME,
-                embedding_function=embedding_function_instance
-            )
-        else:
-            collection = None
+        # ChromaDB 연결 테스트만 수행 (임베딩 모델은 main.py에서 로드)
+        # 실제 컬렉션 연결은 필요할 때 get_collection_with_embedding()을 통해 수행
+        collection = None
             
         return True
         
@@ -110,5 +82,4 @@ def init_chromadb():
         logger.warning(f"ChromaDB 연결 실패: {e}")
         chroma_client = None
         collection = None
-        embedding_function_instance = None
         return False
