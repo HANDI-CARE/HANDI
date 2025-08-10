@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @Slf4j
 @Validated
-@Tag(name = "Admin", description = "관리자 전용 기능")
+@Tag(name = "✅ Admin", description = "관리자 전용 기능")
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminController {
 
