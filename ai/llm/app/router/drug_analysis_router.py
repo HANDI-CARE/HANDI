@@ -4,8 +4,7 @@
 from fastapi import APIRouter
 from app.schemas.drug_analysis import (
     DrugInfoAnalysisRequest, DrugInfoAnalysisResponse,
-    SingleDrugSearchRequest, SingleDrugSearchResponse,
-    PerformanceComparisonRequest, PerformanceComparisonResponse
+    SingleDrugSearchRequest, SingleDrugSearchResponse
 )
 from app.services.drug_analysis_service import drug_analysis_service
 
@@ -151,57 +150,3 @@ async def search_single_drug(request: SingleDrugSearchRequest):
     """
     return await drug_analysis_service.search_single_drug(request)
 
-@router.post("/llm-performance-compare", response_model=PerformanceComparisonResponse)
-async def compare_llm_performance(request: PerformanceComparisonRequest):
-    """
-    Stuff 방식과 LangChain 방식의 성능을 비교합니다.
-    
-    **기능:**
-    - 동일한 약물 목록으로 두 방식 모두 실행
-    - 각 방식의 성능 지표 측정 (데이터 수집 시간, LLM 처리 시간)
-    - 실패한 경우 오류 정보 포함
-    - 두 방식 모두 성공 시 성능 비교 결과 제공
-    
-    **처리 과정:**
-    1. Stuff 방식 실행 (실패해도 계속 진행)
-    2. LangChain 방식 실행 (실패해도 계속 진행)
-    3. 성능 비교 분석 (둘 다 성공한 경우만)
-    
-    **입력 형식:**
-    ```json
-    {
-      "drug_summary": [
-        {"name": "알마겔정", "capacity": ""},
-        {"name": "슈가메트서방정", "capacity": "5/1000밀리그램"},
-        {"name": "듀비메트서방정", "capacity": "0.5/1000밀리그램"}
-      ]
-    }
-    ```
-    
-    **출력 형식:**
-    ```json
-    {
-      "stuff_result": {
-        "success": true,
-        "result": "...",
-        "data_collection_time": 2.5,
-        "processing_time": 3.2
-      },
-      "langchain_result": {
-        "success": true,
-        "result": "...",
-        "data_collection_time": 2.3,
-        "processing_time": 4.1
-      },
-      "comparison": {
-        "stuff_llm_time": 3.2,
-        "langchain_llm_time": 4.1,
-        "faster_method": "Stuff",
-        "performance_improvement": 21.9
-      },
-      "total_processing_time": 7.8,
-      "drug_count": 3
-    }
-    ```
-    """
-    return await drug_analysis_service.compare_performance(request)

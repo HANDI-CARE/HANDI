@@ -11,6 +11,7 @@ from app.router.llm_only_router import router as llm_only_router
 from app.router.stt_llm_router import router as stt_llm_router
 from app.router.rabbitmq_router import router as rabbitmq_router
 from app.router.drug_analysis_router import router as drug_analysis_router
+from app.router.drug_llm_test_router import router as drug_llm_test_router
 from app.router.video_analysis_router import router as video_analysis_router
 from app.router.database_router import router as database_router
 from app.router.medication_schedule_router import router as medication_schedule_router
@@ -84,6 +85,15 @@ async def startup_event():
         logger.error(f"ChromaDB/embedding model initialization failed: {e}")
         logger.warning("ChromaDB connection failed - will retry on API calls")
     
+    # LangSmith 프로젝트 초기화 (Drug LLM Test용)
+    logger.info("Initializing LangSmith projects...")
+    try:
+        from app.services.langsmith_config import langsmith_manager
+        langsmith_manager.ensure_project_exists("api")  # Drug LLM Test용 프로젝트
+        logger.info("LangSmith projects initialized successfully")
+    except Exception as e:
+        logger.warning(f"LangSmith project initialization failed: {e}")
+    
     # RabbitMQ consuming 시작
     logger.info("Starting RabbitMQ consumer...")
     try:
@@ -136,6 +146,7 @@ app.include_router(stt_only_router, tags=["STT Only"])
 app.include_router(llm_only_router, tags=["LLM Only"])
 app.include_router(stt_llm_router, tags=["STT & LLM"])
 app.include_router(drug_analysis_router, prefix="/api/v1", tags=["Drug Analysis"])
+app.include_router(drug_llm_test_router, prefix="/api/v1", tags=["Drug LLM Test"])
 app.include_router(video_analysis_router, prefix="/api/v1", tags=["Video Analysis"])
 app.include_router(rabbitmq_router, prefix="/api/v1", tags=["RabbitMQ"])
 app.include_router(database_router, prefix="/api/v1/database", tags=["Database"])
@@ -159,6 +170,7 @@ async def root():
             "LLM Only": "/api/v1/llm-*",
             "STT & LLM": "/api/v1/stt-*",
             "Drug Analysis": "/api/v1/llm-drug-summary*",
+            "Drug LLM Test": "/api/v1/llm-test/*",
             "Video Analysis": "/api/v1/video-summary",
             "RabbitMQ": "/api/v1/rabbitmq/*",
             "Database": "/api/v1/database/*"

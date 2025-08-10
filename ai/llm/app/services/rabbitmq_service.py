@@ -9,6 +9,7 @@ from typing import Dict, Any, List
 from minio import Minio
 from minio.error import S3Error
 from app.core.config.config import settings
+from langsmith import traceable
 from app.services.drug_analysis_service import drug_analysis_service
 from app.services.chromadb_service import init_chromadb
 from app.schemas.drug_analysis import DrugInfoAnalysisRequest, DrugSummaryItem
@@ -165,9 +166,9 @@ class RabbitMQConsumer:
                 existing_drug_candidates = existing_data.get('drug_candidates', [])
                 print(f"   - 기존 약물 수: {len(existing_drug_candidates)}개")
                 
-                # 2. LangChain 방식으로 LLM 분석 실행
+                # 2. LangChain 방식으로 LLM 분석 실행 (LangSmith 트레이싱 포함)
                 try:
-                    langchain_result = loop.run_until_complete(drug_analysis_service.analyze_drug_info_langchain(request))
+                    langchain_result = loop.run_until_complete(self._analyze_drug_info_with_tracing(request))
                     
                     # 결과 로그 출력
                     print(f"✅ 약물 분석 완료")
@@ -251,6 +252,22 @@ class RabbitMQConsumer:
         except Exception as e:
             print(f"Error processing drug summary comparison: {str(e)}")
             logger.error(f"Drug summary comparison failed: {str(e)}")
+    
+    @traceable(
+        name="drug_analysis_langchain_llm_processing",
+        tags=["abtest", "B", "rabbitmq"],
+        metadata={
+            "method": "B",
+            "model": settings.LLM_MODEL_NAME,
+            "temperature": str(settings.LLM_TEMPERATURE),
+            "approach": "map_reduce_chain",
+            "processing": "parallel",
+            "source": "rabbitmq"
+        }
+    )
+    async def _analyze_drug_info_with_tracing(self, request):
+        """RabbitMQ 전용 약물 분석 (LangSmith 트레이싱 포함)"""
+        return await drug_analysis_service.analyze_drug_info_langchain(request)
     
     def _process_video_summary(self, data: Dict[str, Any]):
         """video-summary 요청 처리 - MinIO에서 파일 다운로드 후 STT + LLM 처리"""
