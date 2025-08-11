@@ -8,6 +8,7 @@ import com.handi.backend.dto.meeting.MeetingScheduleEmployeeRequestDto;
 import com.handi.backend.dto.meeting.MeetingScheduleGuardianRequestDto;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.Users;
+import com.handi.backend.enums.ConsultationStatus;
 import com.handi.backend.enums.Role;
 import com.handi.backend.repository.SeniorsRepository;
 import lombok.RequiredArgsConstructor;
@@ -95,7 +96,7 @@ public class RedisMeetingService {
                 requestData.setUserId(user.getId());
                 requestData.setAvailableTime(requestDto.getCheckedTime());
                 requestData.setRequestedAt(dateTimeConverter.localDateTimeToString(LocalDateTime.now()));
-                requestData.setStatus("WAITING");
+                requestData.setStatus(ConsultationStatus.PENDING);
 
                 String jsonData = objectMapper.writeValueAsString(requestData);
                 redisTemplate.opsForValue().set(key, jsonData, DEFAULT_TTL_DAYS, TimeUnit.DAYS);

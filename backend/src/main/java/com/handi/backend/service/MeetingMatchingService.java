@@ -8,6 +8,7 @@ import com.handi.backend.entity.MeetingMatches;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.Users;
 import com.handi.backend.enums.ConsultationStatus;
+import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.MeetingMatchesRepository;
 import com.handi.backend.repository.SeniorsRepository;
 import com.handi.backend.repository.UsersRepository;
@@ -67,12 +68,14 @@ public class MeetingMatchingService {
             // 2. 간호사 데이터 조회
             String employeeKey = "employee:schedule:" + employeeId;
             String employeeDataJson = (String) redisTemplate.opsForValue().get(employeeKey);
-            
+
+            // Redis에 저장된 해당 간호사 일정 조회
             if (employeeDataJson == null) {
                 log.info("간호사 {}의 일정 데이터가 없습니다.", employeeId);
                 return Collections.emptyList();
             }
-            
+
+            // 간호사 일정 가져오기
             EmployeeScheduleData employeeData = objectMapper.readValue(employeeDataJson, EmployeeScheduleData.class);
             
             // 3. 해당 날짜의 간호사 가능 시간 추출
@@ -82,7 +85,7 @@ public class MeetingMatchingService {
             
             if (employeeAvailableTimes.isEmpty()) {
                 log.info("간호사 {}의 {}일 가능 시간이 없습니다.", employeeId, targetDate);
-                return new ArrayList<>();
+                return Collections.emptyList();
             }
             
             // 4. 담당 시니어들의 보호자 요청 데이터 수집
@@ -144,14 +147,15 @@ public class MeetingMatchingService {
             List<String> employeeAvailableTimes,
             Map<Integer, GuardianRequestData> seniorRequestMap,
             Map<Integer, List<String>> seniorAvailableTimesMap) {
-        
+
+        // 시니어 ID 정렬(결정성 보장)
+        List<Integer> seniorIds = new ArrayList<>(seniorRequestMap.keySet());
+        Collections.sort(seniorIds);
+
         List<MatchedMeeting> bestResult = new ArrayList<>();
         List<MatchedMeeting> currentResult = new ArrayList<>();
         Set<Integer> visited = new HashSet<>();
         Set<String> usedTimes = new HashSet<>();
-        
-        // 모든 시니어 ID 리스트
-        List<Integer> seniorIds = new ArrayList<>(seniorRequestMap.keySet());
         
         backtrack(employeeId, employeeAvailableTimes, seniorRequestMap, seniorAvailableTimesMap,
                 seniorIds, 0, visited, usedTimes, currentResult, bestResult);
@@ -170,11 +174,15 @@ public class MeetingMatchingService {
             Set<String> usedTimes,
             List<MatchedMeeting> currentResult,
             List<MatchedMeeting> bestResult) {
-        
+
+        if (currentResult.size() + (seniorIds.size() - index) <= bestResult.size()) {
+            return;
+        }
+
         // 현재 결과가 최적 결과보다 좋으면 업데이트
         if (currentResult.size() > bestResult.size()) {
             bestResult.clear();
-            bestResult.addAll(new ArrayList<>(currentResult));
+            bestResult.addAll(currentResult);
         }
         
         // 모든 시니어를 확인했으면 종료
@@ -193,12 +201,19 @@ public class MeetingMatchingService {
         
         List<String> seniorTimes = seniorAvailableTimesMap.get(seniorId);
         GuardianRequestData guardianData = seniorRequestMap.get(seniorId);
+
+        if (seniorTimes == null || seniorTimes.isEmpty() || guardianData == null) {
+            backtrack(employeeId, employeeAvailableTimes, seniorRequestMap, seniorAvailableTimesMap,
+                    seniorIds, index + 1, visited, usedTimes, currentResult, bestResult);
+            return;
+        }
         
         // 해당 시니어와 매칭 가능한 시간 찾기
         List<String> commonTimes = employeeAvailableTimes.stream()
                 .filter(seniorTimes::contains)
                 .filter(time -> !usedTimes.contains(time))
-                .collect(Collectors.toList());
+                .sorted()
+                .toList();
         
         // 매칭 가능한 시간이 있는 경우
         for (String commonTime : commonTimes) {
@@ -238,13 +253,13 @@ public class MeetingMatchingService {
             for (MatchedMeeting match : matchedMeetings) {
                 // 엔티티 조회
                 Users employee = usersRepository.findById(match.getEmployeeId())
-                        .orElseThrow(() -> new RuntimeException("간호사를 찾을 수 없습니다: " + match.getEmployeeId()));
+                        .orElseThrow(() -> new NotFoundException("간호사를 찾을 수 없습니다"));
                 
                 Users guardian = usersRepository.findById(match.getGuardianId())
-                        .orElseThrow(() -> new RuntimeException("보호자를 찾을 수 없습니다: " + match.getGuardianId()));
+                        .orElseThrow(() -> new NotFoundException("보호자를 찾을 수 없습니다"));
                 
                 Seniors senior = seniorsRepository.findById(match.getSeniorId())
-                        .orElseThrow(() -> new RuntimeException("시니어를 찾을 수 없습니다: " + match.getSeniorId()));
+                        .orElseThrow(() -> new NotFoundException("시니어를 찾을 수 없습니다"));
 
                 // MeetingMatches 엔티티 생성
                 MeetingMatches meetingMatch = new MeetingMatches();
