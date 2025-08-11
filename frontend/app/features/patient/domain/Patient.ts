@@ -87,20 +87,6 @@ export interface Patient {
   allergies?: string[];
 }
 
-export interface HealthRecord {
-  id: string;
-  patientId: string;
-  bloodPressure: {
-    systolic: number;
-    diastolic: number;
-  };
-  bloodSugar: number;
-  temperature: number;
-  recordedAt: Date;
-  notes?: string;
-  recordedBy: string;
-}
-
 export interface ConsultationSchedule {
   id: string;
   nurseId: string;
