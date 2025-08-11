@@ -137,11 +137,18 @@ public class MeetingMatchingService {
             }
 
             // 8. 간호사 스케줄에서 매칭된 시간 제거 후 redis 에 다시 저장
-//            try{
-//
-//
-//            }
-//
+            Set<String> matchedTimes = bestMatches.stream()
+                    .map(MatchedMeeting::getMeetingTime)
+                    .collect(Collectors.toSet());
+            employeeData.setAvailableTime(
+                    employeeData.getAvailableTime().stream()
+                            .filter(time -> !matchedTimes.contains(time))
+                            .collect(Collectors.toList())
+            );
+
+            String updatedJson = objectMapper.writeValueAsString(employeeData);
+            redisTemplate.opsForValue().set(employeeKey, updatedJson);
+
             return bestMatches;
             
         } catch (Exception e) {
