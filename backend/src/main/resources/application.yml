@@ -11,7 +11,7 @@ spring:
   
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
@@ -141,7 +141,8 @@ livekit:
   api:
     key: ${LIVEKIT_API_KEY:devkey}
     secret: ${LIVEKIT_API_SECRET:secret}
-  url: ${LIVEKIT_URL:ws://localhost:7880}
+    url: ${LIVEKIT_URL:ws://localhost:7880}
+    http-url: ${LIVEKIT_HTTP_URL:http://localhost:7880}
 
 
 server:

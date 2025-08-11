@@ -10,7 +10,7 @@ services:
       - LAN_DOMAIN=${LAN_DOMAIN:-}
       - LAN_PRIVATE_IP=${LAN_PRIVATE_IP:-}
       - LAN_MODE=${LAN_MODE:-false}
-      - USE_HTTPS=${USE_HTTPS:-false}
+      - USE_HTTPS=${USE_HTTPS:-true}
       - LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
       - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-}
       - DASHBOARD_ADMIN_USERNAME=${DASHBOARD_ADMIN_USERNAME:-}
@@ -23,57 +23,77 @@ services:
       # - 5443:5443 # 제거해도 될듯
       # - 6443:6443 # 제거해도 될듯
       # - 7443:7443
-      - 127.0.0.1:7880:7880
+      - 7880:7880
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:7880"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
     depends_on:
       setup:
         condition: service_completed_successfully
+    networks:
+      - handi-network
 
   redis:
     image: docker.io/redis:7.4.4-alpine
     platform: linux/amd64
     container_name: openvidu-redis-prod
     restart: unless-stopped
-    ports:
-      # - 127.0.0.1:6379:6379
+    ports: []
     volumes:
       - redis:/data
     command: >
       redis-server
       --bind 0.0.0.0
       --requirepass ${REDIS_PASSWORD:-}
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-}", "PING"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
     depends_on:
       setup:
         condition: service_completed_successfully
+    networks:
+      - handi-network
 
   minio:
     image: docker.io/bitnami/minio:2025.5.24-debian-12-r1
     platform: linux/amd64
     container_name: openvidu-minio-prod
     restart: unless-stopped
-    ports:
-      # - 9000:9000
+    ports: []
     environment:
       - MINIO_ROOT_USER=${MINIO_ACCESS_KEY:-}
       - MINIO_ROOT_PASSWORD=${MINIO_SECRET_KEY:-}
       - MINIO_DEFAULT_BUCKETS=openvidu-appdata
       - MINIO_CONSOLE_SUBPATH=/minio-console
-      - MINIO_BROWSER_REDIRECT_URL=http://localhost:7880/minio-console
+      - MINIO_BROWSER_REDIRECT_URL=https://${LAN_DOMAIN:-localhost}/minio-console
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 6
     volumes:
       - minio-data:/bitnami/minio/data
       - minio-certs:/certs
     depends_on:
       setup:
         condition: service_completed_successfully
+    networks:
+      - handi-network
 
   mongo:
     image: docker.io/bitnami/mongodb:8.0.9
     platform: linux/amd64
     container_name: openvidu-mongo-prod
     restart: unless-stopped
-    ports:
-      # - 27017:27017
+    ports: []
     volumes:
       - mongo-data:/bitnami/mongodb
+    networks:
+      - handi-network
     environment:
       - MONGODB_ROOT_USER=${MONGO_ADMIN_USERNAME:-}
       - MONGODB_ROOT_PASSWORD=${MONGO_ADMIN_PASSWORD:-}
@@ -99,8 +119,9 @@ services:
     depends_on:
       setup:
         condition: service_completed_successfully
-    ports:
-      # - 5000:5000
+    ports: []
+    networks:
+      - handi-network
 
   openvidu:
     image: docker.io/openvidu/openvidu-server:3.3.0
@@ -113,10 +134,9 @@ services:
       - LAN_PRIVATE_IP=${LAN_PRIVATE_IP:-}
     ports:
       - 3478:3478/udp
-      - 7881:7881/tcp
+      - 7881:7881/tcp # TCP 폴백 쓸 경우
       - 7900-7999:7900-7999/udp
       # - 40000-50000:40000-50000/udp   # TURN 릴레이 필요 시
-      # - 7881:7881/tcp                 # TCP 폴백 쓸 경우
     entrypoint: /bin/sh /scripts/entrypoint.sh
     command: --config /etc/livekit.yaml
     volumes:
@@ -125,6 +145,8 @@ services:
     depends_on:
       setup:
         condition: service_completed_successfully
+    networks:
+      - handi-network
 
   ingress:
     image: docker.io/openvidu/ingress:3.3.0
@@ -133,10 +155,7 @@ services:
     restart: unless-stopped
     extra_hosts:
       - host.docker.internal:host-gateway
-    ports:
-      - 1935:1935
-      - 8085:8085
-      - 7895:7895/udp
+    ports: []
     environment:
       - INGRESS_CONFIG_FILE=/etc/ingress.yaml
     volumes:
@@ -144,6 +163,8 @@ services:
     depends_on:
       setup:
         condition: service_completed_successfully
+    networks:
+      - handi-network
 
   egress:
     image: docker.io/livekit/egress:v1.9.1
@@ -160,43 +181,9 @@ services:
     depends_on:
       setup:
         condition: service_completed_successfully
-
-  default-app:
-    image: docker.io/openvidu/openvidu-call:3.3.0-demo
-    platform: linux/amd64
-    container_name: openvidu-call-prod
-    restart: on-failure
-    environment:
-      - USE_HTTPS=${USE_HTTPS:-false}
-      - LAN_MODE=${LAN_MODE:-false}
-      - LAN_DOMAIN=${LAN_DOMAIN:-}
-      - LAN_PRIVATE_IP=${LAN_PRIVATE_IP:-}
-      - SERVER_PORT=6080
-      - CALL_NAME_ID=OpenViduCall-LOCAL
-      - LIVEKIT_URL_PRIVATE=ws://openvidu:7880/
-      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
-      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
-      - CALL_PRIVATE_ACCESS=${CALL_PRIVATE_ACCESS:-false}
-      - CALL_USER=${CALL_USER:-}
-      - CALL_SECRET=${CALL_SECRET:-}
-      - CALL_RECORDING=${CALL_RECORDING:-}
-      - CALL_ADMIN_USER=${CALL_ADMIN_USER:-admin}
-      - CALL_ADMIN_SECRET=${CALL_ADMIN_SECRET:-admin}
-      - CALL_LOG_LEVEL=${CALL_LOG_LEVEL:-info}
-      - CALL_S3_BUCKET=${CALL_S3_BUCKET:-openvidu-appdata}
-      - CALL_S3_SERVICE_ENDPOINT=${CALL_S3_SERVICE_ENDPOINT:-http://minio:9000}
-      - CALL_S3_ACCESS_KEY=${MINIO_ACCESS_KEY}
-      - CALL_S3_SECRET_KEY=${MINIO_SECRET_KEY}
-      - CALL_AWS_REGION=${CALL_AWS_REGION:-us-east-1}
-      - CALL_S3_WITH_PATH_STYLE_ACCESS=${CALL_S3_WITH_PATH_STYLE_ACCESS:-true}
-      # - LIVEKIT_ROOM_EMPTY_TIMEOUT=5
-    volumes:
-      - ./scripts/entrypoint_default_app.sh:/scripts/entrypoint.sh
-      - ./scripts/utils.sh:/scripts/utils.sh
-    entrypoint: /bin/sh /scripts/entrypoint.sh
-    depends_on:
-      setup:
-        condition: service_completed_successfully
+    networks:
+      - handi-network
+  # default-app removed for production
 
   operator:
     image: docker.io/openvidu/openvidu-operator:3.3.0
@@ -212,7 +199,7 @@ services:
       - MODE=agent-manager-local
       - DEPLOYMENT_FILES_DIR=/deployment
       - AGENTS_CONFIG_DIR=/agents-config
-      - NETWORK_NAME=openvidu-community
+      - NETWORK_NAME=handi-network
       - AGENTS_CONFIG_VOLUME=openvidu-agents-config
       - LIVEKIT_URL=ws://openvidu:7880/
       - LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
@@ -222,6 +209,8 @@ services:
     depends_on:
       setup:
         condition: service_completed_successfully
+    networks:
+      - handi-network
 
   ready-check:
     image: docker.io/curlimages/curl:8.13.0
@@ -250,6 +239,8 @@ services:
       - ./scripts/ready-check.sh:/scripts/ready-check.sh
       - ./scripts/utils.sh:/scripts/utils.sh
     command: /bin/sh /scripts/ready-check.sh
+    networks:
+      - handi-network
 
   setup:
     image: docker.io/busybox:1.37.0
@@ -268,6 +259,8 @@ services:
       - RUN_WITH_SCRIPT=${RUN_WITH_SCRIPT:-false}
     user: root
     command: /bin/sh /scripts/setup.sh
+    networks:
+      - handi-network
 
 volumes:
   agents-config:
@@ -286,5 +279,6 @@ volumes:
     name: openvidu-egress-data
 
 networks:
-  default:
-    name: openvidu-community
+  handi-network:
+    external: true
+    name: handi-network

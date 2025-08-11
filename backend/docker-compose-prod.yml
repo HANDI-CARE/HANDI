@@ -1,7 +1,7 @@
 # docker-compose -f docker-compose-prod.yml up -d
 # 이 파일은 Docker Compose를 사용하여 Handi 애플리케이션의 프로덕션 환경을 설정하는 데 사용됩니다
 
-version: '3.8'
+ 
 
 services:
   # Redis Cache
@@ -9,8 +9,7 @@ services:
     image: redis:7-alpine
     container_name: handi-redis-prod
     restart: unless-stopped
-    ports:
-      - "6380:6379"
+    
     volumes:
       - redis_data:/data
     networks:
@@ -30,8 +29,7 @@ services:
       POSTGRES_DB: handi
       POSTGRES_USER: handi
       POSTGRES_PASSWORD: ${PASS}
-    ports:
-      - "5432:5432"
+    
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -47,9 +45,7 @@ services:
     image: minio/minio:latest
     container_name: handi-minio-db
     restart: unless-stopped
-    ports:
-      - "9100:9000"      # MinIO API 포트
-      - "9101:9001"      # MinIO Console 포트
+    
     environment:
       MINIO_ROOT_USER: handi            # 관리자 사용자명
       MINIO_ROOT_PASSWORD: ${PASS}     # 관리자 비밀번호
@@ -69,9 +65,7 @@ services:
     image: rabbitmq:3-management
     container_name: handi-rabbitmq-prod
     restart: unless-stopped
-    ports:
-      - 5672:5672
-      - 15672:15672
+    
     environment:
       RABBITMQ_DEFAULT_USER: handi
       RABBITMQ_DEFAULT_PASS: ${PASS}
@@ -90,11 +84,28 @@ services:
     image: kyngmn/handi-backend:${BUILD_TAG:-latest}
     container_name: handi-backend-prod
     environment:
+      LIVEKIT_URL: ws://caddy-proxy:7880
+      LIVEKIT_HTTP_URL: http://caddy-proxy:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: handi
+      MINIO_SECRET_KEY: ${PASS}
+
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/handi
       SPRING_DATASOURCE_USERNAME: handi
       SPRING_DATASOURCE_PASSWORD: ${PASS}
       SPRING_DATA_REDIS_HOST: redis
-      SPRING_DATA_REDIS_PORT: 6380
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: handi
+      SPRING_RABBITMQ_PASSWORD: ${PASS}
+
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_JPA_SHOW_SQL: "false"
+      SPRING_SQL_INIT_MODE: never
+      
       NAVER_ID: ${NAVER_ID}
       NAVER_SECRET: ${NAVER_SECRET}
       NAVER_URI: ${NAVER_URI}
@@ -115,6 +126,10 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
     networks:
       - handi-network
     restart: unless-stopped
@@ -127,4 +142,5 @@ volumes:
 
 networks:
   handi-network:
-    driver: bridge
+    external: true
+    name: handi-network
