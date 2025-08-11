@@ -249,7 +249,7 @@ export default function PatientDetail() {
           </Col>
         </Row>
 
-        {/* 관찰 일지와 최근 진료 섹션 */}
+        {/* 관찰 일지와 메모 섹션 */}
         <Row gutter={[16, 16]}>
           <Col xs={24} lg={12}>
             <Spin spinning={observationRecordsLoading}>
@@ -288,43 +288,59 @@ export default function PatientDetail() {
             </Spin>
           </Col>
           <Col xs={24} lg={12}>
-            <Spin spinning={consultationLoading}>
-              <Card
-                title="최근 진료"
-                extra={
-                  <TypographyLink onClick={showConsultationHistoryModal}>
-                    더보기
-                  </TypographyLink>
-                }
-                className="h-full"
-                styles={{
-                  body: {
-                    maxHeight: "min(25vh, 24rem)",
-                    overflowY: "scroll",
-                  },
-                }}
-              >
-                <Space direction="vertical" className="w-full" size="middle">
-                  {consultationRecords.length > 0 ? (
-                    consultationRecords.map((record) => (
-                      <ConsultationRecordCard
-                        key={record.id}
-                        record={record}
-                        ellipsis
-                        onClick={() =>
-                          record.status === "CONDUCTED" &&
-                          showConsultationDetailModal(record)
-                        }
-                      />
-                    ))
-                  ) : (
-                    <Empty description="진료 내역이 없습니다." />
-                  )}
-                </Space>
-              </Card>
-            </Spin>
+            {/* 메모 섹션 */}
+            <Card title="메모" className="h-full">
+              <div className="relative">
+                <TextArea
+                  value={memoText}
+                  onChange={(e) => setMemoText(e.target.value)}
+                  className="w-full h-32 p-3 border border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="메모를 입력하세요..."
+                  maxLength={200}
+                />
+                <div className="absolute bottom-2 right-2 text-sm text-gray-400">
+                  {memoText.length}/100
+                </div>
+              </div>
+            </Card>
           </Col>
         </Row>
+
+        {/* 최근 진료 섹션 */}
+        <Spin spinning={consultationLoading}>
+          <Card
+            title="최근 진료"
+            extra={
+              <TypographyLink onClick={showConsultationHistoryModal}>
+                더보기
+              </TypographyLink>
+            }
+            styles={{
+              body: {
+                maxHeight: "min(25vh, 24rem)",
+                overflowY: "scroll",
+              },
+            }}
+          >
+            <Space direction="vertical" className="w-full" size="middle">
+              {consultationRecords.length > 0 ? (
+                consultationRecords.map((record) => (
+                  <ConsultationRecordCard
+                    key={record.id}
+                    record={record}
+                    ellipsis
+                    onClick={() =>
+                      record.status === "CONDUCTED" &&
+                      showConsultationDetailModal(record)
+                    }
+                  />
+                ))
+              ) : (
+                <Empty description="진료 내역이 없습니다." />
+              )}
+            </Space>
+          </Card>
+        </Spin>
 
         {/* 복약 내역 섹션 */}
         <Card
@@ -361,22 +377,6 @@ export default function PatientDetail() {
               </Col>
             ))}
           </Row>
-        </Card>
-
-        {/* 메모 섹션 */}
-        <Card title="메모">
-          <div className="relative">
-            <TextArea
-              value={memoText}
-              onChange={(e) => setMemoText(e.target.value)}
-              className="w-full h-32 p-3 border border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="메모를 입력하세요..."
-              maxLength={200}
-            />
-            <div className="absolute bottom-2 right-2 text-sm text-gray-400">
-              {memoText.length}/100
-            </div>
-          </div>
         </Card>
       </div>
       {/* 관찰 일지 더보기 모달 */}
