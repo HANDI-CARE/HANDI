@@ -47,7 +47,8 @@ public class MeetingMatchingService {
                 log.info("매칭할 간호사가 없습니다.");
                 return matchedMeetings;
             }
-            
+
+            // 간호사별 매칭 시도
             for (Users employee : employees) {
                 List<MatchedMeeting> employeeMatches = matchEmployeeWithGuardians(employee.getId(), targetDate);
                 matchedMeetings.addAll(employeeMatches);
@@ -69,7 +70,7 @@ public class MeetingMatchingService {
             
             if (employeeDataJson == null) {
                 log.info("간호사 {}의 일정 데이터가 없습니다.", employeeId);
-                return new ArrayList<>();
+                return Collections.emptyList();
             }
             
             EmployeeScheduleData employeeData = objectMapper.readValue(employeeDataJson, EmployeeScheduleData.class);
