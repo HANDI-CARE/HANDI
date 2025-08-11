@@ -32,6 +32,8 @@ import ObservationRecordCard from "./components/ObservationRecordCard";
 import VitalSignCard from "./components/VitalSignCard";
 import AddDocumentModal from "./components/modal/AddDocumentModal";
 import AddPrescriptionModal from "./components/modal/AddPrescriptionModal";
+import ConsultationDetailModal from "./components/modal/ConsultationDetailModal";
+import ConsultationRecordHistory from "./components/modal/ConsultationRecordHistory";
 import ObservationRecordDetail from "./components/modal/ObservationRecordDetail";
 import ObservationRecordHistory from "./components/modal/ObservationRecordHistory";
 
@@ -154,6 +156,13 @@ export default function PatientDetail() {
   const showConsultationDetailModal = (consultation: AllSchedules) => {
     setSelectedConsultation(consultation);
     setIsConsultationDetailModalOpen(true);
+  };
+
+  // 진료 내역 히스토리 모달
+  const [isConsultationHistoryModalOpen, setIsConsultationHistoryModalOpen] =
+    useState(false);
+  const showConsultationHistoryModal = () => {
+    setIsConsultationHistoryModalOpen(true);
   };
 
   // 에러 상태
@@ -282,7 +291,11 @@ export default function PatientDetail() {
             <Spin spinning={consultationLoading}>
               <Card
                 title="최근 진료"
-                extra={<TypographyLink>더보기</TypographyLink>}
+                extra={
+                  <TypographyLink onClick={showConsultationHistoryModal}>
+                    더보기
+                  </TypographyLink>
+                }
                 className="h-full"
                 styles={{
                   body: {
@@ -409,20 +422,26 @@ export default function PatientDetail() {
       />
 
       {/* 진료 내용 요약 모달 */}
+      <ConsultationDetailModal
+        consultation={selectedConsultation || null}
+        open={isConsultationDetailModalOpen}
+        onCancel={() => setIsConsultationDetailModalOpen(false)}
+      />
+
+      {/* 진료 내역 히스토리 모달 */}
       <ConfigProvider theme={{ token: { motion: false } }}>
         <Modal
-          title="진료 내용 요약"
-          open={isConsultationDetailModalOpen}
-          onCancel={() => setIsConsultationDetailModalOpen(false)}
-          onOk={() => setIsConsultationDetailModalOpen(false)}
+          title="진료 내역"
+          open={isConsultationHistoryModalOpen}
+          onCancel={() => setIsConsultationHistoryModalOpen(false)}
+          onOk={() => setIsConsultationHistoryModalOpen(false)}
           destroyOnHidden
           footer={null}
         >
-          {/* TODO: 진료 내용 요약 모달 내용 구현 */}
-          <div>
-            <p>진료 내용 요약 모달입니다.</p>
-            <p>선택된 진료: {selectedConsultation?.title}</p>
-          </div>
+          <ConsultationRecordHistory
+            patientId={patientId}
+            onCancel={() => setIsConsultationHistoryModalOpen(false)}
+          />
         </Modal>
       </ConfigProvider>
     </AppLayout>
