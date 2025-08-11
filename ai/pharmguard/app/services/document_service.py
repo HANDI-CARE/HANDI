@@ -60,13 +60,11 @@ class DocumentProcessingService:
         
         logger.info("GLiNER-ko 모델 로딩 중...")
         try:
-            model_path = os.path.join(os.getcwd(), "app", "core", "model", "gliner_ko")
-            
             # 모델 로딩 시 불필요한 로그 억제
             import warnings
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
-                self.gliner_model = GLiNER.from_pretrained(model_path)
+                self.gliner_model = GLiNER.from_pretrained("taeminlee/gliner_ko")
             
             logger.info("GLiNER-ko 모델 로드 완료")
         except Exception as e:

@@ -6,6 +6,7 @@ httpx
 python-dotenv
 langchain
 langchain-openai
+langchain-anthropic
 
 # HTTP client for keep-alive service
 aiohttp

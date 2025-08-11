@@ -205,7 +205,7 @@ async def search_senior_danger_medicine_detail(client: httpx.AsyncClient, detail
         }
         
         response = await client.post(
-            "http://localhost:9090/api/v1/senior-danger/medicine-search",
+            "http://localhost:5500/api/v1/senior-danger/medicine-search",
             json=search_data,
             timeout=10.0
         )
@@ -233,7 +233,7 @@ async def search_senior_danger_ingredients_detail(client: httpx.AsyncClient, det
                     search_data = {"name": ingredient}
                     
                     response = await client.post(
-                        "http://localhost:9090/api/v1/senior-danger-ingredient/ingredient-search",
+                        "http://localhost:5500/api/v1/senior-danger-ingredient/ingredient-search",
                         json=search_data,
                         timeout=10.0
                     )
@@ -259,7 +259,7 @@ async def search_medicine_detail_detail(client: httpx.AsyncClient, detail_dto: D
         }
         
         response = await client.post(
-            "http://localhost:9090/api/v1/medicine-detail/search",
+            "http://localhost:5500/api/v1/medicine-detail/search",
             json=search_data,
             timeout=10.0
         )
@@ -283,7 +283,7 @@ async def search_senior_danger_medicine(client: httpx.AsyncClient, medicine_dto:
         }
         
         response = await client.post(
-            "http://localhost:9090/api/v1/senior-danger/medicine-search",
+            "http://localhost:5500/api/v1/senior-danger/medicine-search",
             json=search_data,
             timeout=10.0
         )
@@ -309,7 +309,7 @@ async def search_senior_danger_ingredients(client: httpx.AsyncClient, medicine_d
                     search_data = {"name": ingredient}
                     
                     response = await client.post(
-                        "http://localhost:9090/api/v1/senior-danger-ingredient/ingredient-search",
+                        "http://localhost:5500/api/v1/senior-danger-ingredient/ingredient-search",
                         json=search_data,
                         timeout=10.0
                     )
@@ -335,7 +335,7 @@ async def search_medicine_detail_by_name_capacity(client: httpx.AsyncClient, nam
         }
         
         response = await client.post(
-            "http://localhost:9090/api/v1/medicine-detail/search",
+            "http://localhost:5500/api/v1/medicine-detail/search",
             json=search_data,
             timeout=10.0
         )
@@ -359,7 +359,7 @@ async def search_senior_danger_medicine_by_name_capacity(client: httpx.AsyncClie
         }
         
         response = await client.post(
-            "http://localhost:9090/api/v1/senior-danger/medicine-search",
+            "http://localhost:5500/api/v1/senior-danger/medicine-search",
             json=search_data,
             timeout=10.0
         )
@@ -388,7 +388,7 @@ async def search_senior_danger_ingredients_by_component(client: httpx.AsyncClien
                     search_data = {"name": ingredient}
                     
                     response = await client.post(
-                        "http://localhost:9090/api/v1/senior-danger-ingredient/ingredient-search",
+                        "http://localhost:5500/api/v1/senior-danger-ingredient/ingredient-search",
                         json=search_data,
                         timeout=10.0
                     )
@@ -414,7 +414,7 @@ async def search_medicine_detail(client: httpx.AsyncClient, medicine_dto: Medici
         }
         
         response = await client.post(
-            "http://localhost:9090/api/v1/medicine-detail/search",
+            "http://localhost:5500/api/v1/medicine-detail/search",
             json=search_data,
             timeout=10.0
         )

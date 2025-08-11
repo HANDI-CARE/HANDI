@@ -6,11 +6,11 @@ import numpy as np
 import re
 
 # --- ChromaDB 및 임베딩 모델 설정 ---
-CHROMADB_HOST = "localhost"
-CHROMADB_PORT = 8000
+import os
+CHROMADB_HOST = os.getenv("CHROMADB_HOST", "localhost")
+CHROMADB_PORT = int(os.getenv("CHROMADB_PORT", "8000"))
 CHROMADB_COLLECTION_NAME = "medicine_detail_info"
 EMBEDDING_MODEL_NAME = "upskyy/bge-m3-korean" # 한국어에 최적화된 임베딩 모델
-import os
 # 현재 스크립트 파일의 절대 경로를 기준으로 데이터 파일 경로 설정
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CSV_FILE_PATH = os.path.join(BASE_DIR, "..", "data", "medicine_detail_info.csv")  # 사용자 요청에 따라 파일명 변경
