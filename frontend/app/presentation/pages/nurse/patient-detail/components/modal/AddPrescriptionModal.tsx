@@ -17,7 +17,6 @@ import dayjs, { type Dayjs } from "dayjs";
 import { useEffect, useState } from "react";
 import type { DrugInfo } from "~/features/drug/application/domain/DrugInfo";
 import type { MedicationScheduleTime } from "~/features/patient/domain/MedicationItem";
-import { DRUG_AI_URL } from "~/shared/constants/url";
 import { httpClient } from "~/shared/infrastructure/api/httpClient";
 import MedicationTimingTag from "../MedicationTimingTag";
 import DetectPrescriptionModal from "./DetectPrescriptionModal";
@@ -60,7 +59,7 @@ export default function AddPrescriptionModal({
         title="처방 내역"
         destroyOnHidden
         footer={null}
-        width={800}
+        width={600}
         className="max-h-[90vh] overflow-auto"
       >
         <AddPrescriptionModalContent onClose={onClose} />
@@ -73,7 +72,7 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
   const [form] = Form.useForm();
   const [prescriptionTitle, setPrescriptionTitle] = useState("");
   const [selectedTimes, setSelectedTimes] = useState<MedicationScheduleTime[]>(
-    [],
+    []
   );
   const [dateRange, setDateRange] = useState<RangeValue>([
     dayjs(),
@@ -85,7 +84,7 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
   >([]);
   const [drugSearchQuery, setDrugSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<DrugSearchResult | null>(
-    null,
+    null
   );
 
   // 약물 정보를 모두 추가한 후 저장 중 상태
@@ -100,15 +99,11 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
     let searchResult: DrugSearchResult;
     try {
       const response = await httpClient.post<DrugSearchResult>(
-        `/ai/drug/searchByName`,
+        `/api/v1/ai/drug/searchByName`,
         {
           query: query,
           limit: 5,
-        },
-        {
-          baseURL: DRUG_AI_URL,
-          timeout: 1500, // TODO: 테스트용, 타임아웃 시간 조정
-        },
+        }
       );
       searchResult = response.data;
     } catch (error) {
@@ -204,32 +199,53 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
               value={dateRange}
               onChange={(dates) => setDateRange(dates)}
               format="YYYY-MM-DD"
-              placeholder={["2023-09-02", "2023-09-09"]}
+              placeholder={["2025-01-01", "2025-01-07"]}
               size="large"
               className="w-full"
+              allowClear={false}
             />
             <div className="flex gap-2 mt-2">
               <Button
                 size="small"
-                onClick={() => setDateRange([dayjs(), dayjs().add(3, "day")])}
+                onClick={() =>
+                  setDateRange((prev) => [
+                    prev?.[0] ?? dayjs(),
+                    prev?.[0]?.add(3, "day") ?? dayjs().add(3, "day"),
+                  ])
+                }
               >
                 3일
               </Button>
               <Button
                 size="small"
-                onClick={() => setDateRange([dayjs(), dayjs().add(7, "day")])}
+                onClick={() =>
+                  setDateRange((prev) => [
+                    prev?.[0] ?? dayjs(),
+                    prev?.[0]?.add(7, "day") ?? dayjs().add(7, "day"),
+                  ])
+                }
               >
                 7일
               </Button>
               <Button
                 size="small"
-                onClick={() => setDateRange([dayjs(), dayjs().add(14, "day")])}
+                onClick={() =>
+                  setDateRange((prev) => [
+                    prev?.[0] ?? dayjs(),
+                    prev?.[0]?.add(14, "day") ?? dayjs().add(14, "day"),
+                  ])
+                }
               >
                 14일
               </Button>
               <Button
                 size="small"
-                onClick={() => setDateRange([dayjs(), dayjs().add(30, "day")])}
+                onClick={() =>
+                  setDateRange((prev) => [
+                    prev?.[0] ?? dayjs(),
+                    prev?.[0]?.add(30, "day") ?? dayjs().add(30, "day"),
+                  ])
+                }
               >
                 30일
               </Button>

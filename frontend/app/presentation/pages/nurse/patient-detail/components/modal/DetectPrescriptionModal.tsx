@@ -13,7 +13,6 @@ import type { UploadFile, UploadProps } from "antd/es/upload/interface";
 import { useEffect, useRef, useState } from "react";
 import type { ImageCropperRef } from "~/presentation/components/atoms/ImageCropper";
 import ImageCropper from "~/presentation/components/atoms/ImageCropper";
-import { DRUG_AI_URL } from "~/shared/constants/url";
 import { httpClient } from "~/shared/infrastructure/api/httpClient";
 import type { DrugDetectResult } from "./AddPrescriptionModal";
 
@@ -72,14 +71,10 @@ function DetectPrescriptionContent({
     let detectResult: DrugDetectResult;
     try {
       const response = await httpClient.postForm<DrugDetectResult>(
-        `/ai/drug/detectByImage`,
+        `/api/v1/ai/drug/detectByImage`,
         {
           file: file,
-        },
-        {
-          baseURL: DRUG_AI_URL,
-          timeout: 500, // TODO: 테스트용, 타임아웃 시간 조정
-        },
+        }
       );
       detectResult = response.data;
     } catch (error) {

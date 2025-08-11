@@ -400,3 +400,45 @@ export interface PatientMemoResponseDto {
 export interface UpdatePatientMemoRequestDto {
   note: string;
 }
+
+/**
+ * 투약 스케줄 DTO
+ */
+export interface PrescriptionItemDto {
+  id: number;
+  seniorId: number;
+  seniorName: string;
+  medicationName: string;
+  startDate: string;
+  endDate: string;
+  description: {
+    [key: string]: string[];
+  };
+  medicationTimes: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * 특정 투약 스케줄 조회
+ */
+export type PrescriptionResponseDto = PrescriptionItemDto;
+
+/**
+ * 특정 날짜 투약 스케줄 조회
+ */
+export type PrescriptionByRangeResponseDto = PrescriptionItemDto[];
+
+export interface AddPrescriptionRequestDto {
+  medicationName: string;
+  startDate: string;
+  endDate: string;
+  description: {
+    [key: string]: string[];
+  };
+  medicationTimes: string[];
+  drug_summary: {
+    name: string;
+    capacity: string;
+  }[];
+}

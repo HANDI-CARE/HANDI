@@ -1,13 +1,14 @@
-import type { MedicationScheduleTime } from "./MedicationItem";
-
 export interface PrescriptionItem {
   id: number;
   seniorId: number;
   seniorName: string;
   medicationName: string;
-  startDate: string;
-  endDate: string;
-  description: string;
-  medicationInfo: string;
-  medicationTimes: MedicationScheduleTime[];
+  startDate: Date;
+  endDate: Date;
+  description: {
+    [key: string]: string[];
+  };
+  medicationTimes: string[];
+  createdAt: Date;
+  updatedAt: Date;
 }
