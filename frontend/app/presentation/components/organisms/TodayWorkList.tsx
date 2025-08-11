@@ -98,6 +98,13 @@ export default function TodayWorkListCard({
       today.format("YYYY-MM-DD"),
   );
 
+  // 오늘 복약 일정 필터링 (근데 받아오는 데이터가 이미 today 기준이여서 필터링안해도 되지만 다시 한 번 체크)
+  const todayMedicationSchedules = medicationSchedules.filter(
+    (schedule) =>
+      dayjs(schedule.medicationDate).format("YYYY-MM-DD") ===
+      today.format("YYYY-MM-DD"),
+  );
+
   // 시간별 일정 매핑
   const getSchedulesForTime = (timeSlot: string): ScheduleItem[] => {
     const hour = parseInt(timeSlot.split(":")[0]);
@@ -106,7 +113,7 @@ export default function TodayWorkListCard({
     // 병원 일정
     todayHospitalSchedules.forEach((schedule) => {
       const scheduleHour = dayjs(schedule.meetingTime).hour();
-      if (scheduleHour === hour) {
+      if (scheduleHour === hour && schedule.meetingType === "withDoctor") {
         schedules.push({
           type: "hospital",
           title: `${schedule.hospitalName} - ${schedule.classification}`,
@@ -120,7 +127,7 @@ export default function TodayWorkListCard({
     // 상담 일정
     todayConsultationSchedules.forEach((schedule) => {
       const scheduleHour = dayjs(schedule.meetingTime).hour();
-      if (scheduleHour === hour) {
+      if (scheduleHour === hour && schedule.meetingType === "withEmployee") {
         schedules.push({
           type: "consultation",
           title: schedule.title,
@@ -136,7 +143,7 @@ export default function TodayWorkListCard({
 
   // 특정 시간 분류에 복약이 필요한 스케줄들 가져오기
   const getSchedulesForMedicationCategory = (category: string) => {
-    return medicationSchedules.filter(
+    return todayMedicationSchedules.filter(
       (schedule) => schedule.medicationTime === category
     );
   };
