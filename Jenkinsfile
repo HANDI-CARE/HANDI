@@ -388,6 +388,7 @@ pipeline {
                                     // Deploy with Docker Compose (롤백 지원)
                                     dir('backend') {
                                         withCredentials([
+                                            // OAuth2 인증 정보
                                             string(credentialsId: 'oauth_naver_id', variable: 'NAVER_ID'),
                                             string(credentialsId: 'oauth_naver_secret', variable: 'NAVER_SECRET'),
                                             string(credentialsId: 'oauth_naver_uri', variable: 'NAVER_URI'),
@@ -396,7 +397,15 @@ pipeline {
                                             string(credentialsId: 'oauth_google_uri', variable: 'GOOGLE_URI'),
                                             string(credentialsId: 'oauth_kakao_id', variable: 'KAKAO_ID'),
                                             string(credentialsId: 'oauth_kakao_uri', variable: 'KAKAO_URI'),
-                                            string(credentialsId: 'auth_jwt_secret', variable: 'JWT_SECRET')
+                                            // JWT
+                                            string(credentialsId: 'auth_jwt_secret', variable: 'JWT_SECRET'),
+                                            // Twilio 인증 정보
+                                            string(credentialsId: 'twilio_verify_service_sid', variable: 'TWILIO_VERIFY_SERVICE_SID'),
+                                            string(credentialsId: 'twilio_account_sid', variable: 'TWILIO_ACCOUNT_SID'),
+                                            string(credentialsId: 'twilio_auth_token', variable: 'TWILIO_AUTH_TOKEN'),
+                                            string(credentialsId: 'twilio_from_number', variable: 'TWILIO_FROM_NUMBER'),
+                                            // 
+                                            string(credentialsId: 'PASS', variable: 'PASS'),
                                         ]) {
                                             script {
                                                 try {
