@@ -68,9 +68,9 @@ export interface AllSchedulesDto {
   title: string;
   meetingType: "withEmployee" | "withDoctor";
   content: string;
-  classification?: string;
-  hospitalName?: string;
-  doctorName?: string;
+  classification: string | null;
+  hospitalName: string | null;
+  doctorName: string | null;
 }
 
 export interface AllSchedulesResponseDto {
