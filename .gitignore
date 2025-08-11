@@ -2,3 +2,5 @@
 .idea/*
 # credentials 더미 추가용
 jenkins*credentials.groovy
+
+.DS_Store
