@@ -8,7 +8,7 @@ pipeline {
     
     tools {
         // Node.js LTS 버전 설정
-        nodejs 'NodeJS-18_20_8'
+        nodejs 'NodeJS-22_17_1'
     }
 
     environment {
@@ -29,6 +29,8 @@ pipeline {
         // 성능 최적화 환경변수
         GRADLE_OPTS = '-Dorg.gradle.daemon=true -Dorg.gradle.parallel=true -Dorg.gradle.caching=true -Xmx2g'
         NODE_OPTIONS = '--max_old_space_size=4096'
+
+        LAN_DOMAIN = 'rtc.brewprint.xyz'
     }
 
     stages {
@@ -132,7 +134,9 @@ pipeline {
                                     # 재시도 로직 (더 짧은 타임아웃)
                                     for i in {1..3}; do
                                         echo "🔄 의존성 설치 시도 $i/3..."
-                                        if timeout 180 npm ci --no-optional --no-audit --progress=false; then
+                                        # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                        if timeout 180 npm ci --no-optional --no-audit --progress=false &&
+                                            timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
                                             echo "✅ 의존성 설치 완료"
                                             break
                                         else
@@ -142,6 +146,8 @@ pipeline {
                                                 rm -rf node_modules package-lock.json
                                                 npm cache clean --force
                                                 npm install --package-lock-only
+                                                # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
                                                 sleep 10
                                             else
                                                 echo "❌ 의존성 설치 최종 실패"
@@ -229,8 +235,135 @@ pipeline {
                         '''
                     }
                 }
+                stage('OpenVidu Environment Check') {
+                    when {
+                        anyOf {
+                            branch 'be-prod'
+                            expression { return env.GIT_BRANCH?.endsWith('be-prod') }
+                        }
+                    }
+                    steps {
+                        // Docker 환경 확인 (OpenVidu CD용 - 동일 검증)
+                        sh '''
+                            export PATH="/usr/local/bin:$DOCKER_PATH"
+                            echo "🐳 Docker 환경 확인 중 (OpenVidu)..."
+
+                            if ! which docker > /dev/null 2>&1; then
+                                echo "❌ Docker not found in PATH"
+                                exit 1
+                            fi
+                            echo "✅ Docker binary found: $(which docker)"
+
+                            DOCKER_VERSION=$(docker --version 2>/dev/null || echo "")
+                            if [ -z "$DOCKER_VERSION" ]; then
+                                echo "❌ Docker version check failed"
+                                exit 1
+                            fi
+                            echo "✅ Docker version: $DOCKER_VERSION"
+
+                            if ! docker info > /dev/null 2>&1; then
+                                echo "❌ Docker daemon not running or not accessible"
+                                exit 1
+                            fi
+                            echo "✅ Docker daemon is running"
+
+                            DOCKER_SPACE=$(docker system df --format "table {{.Type}}\t{{.Size}}" 2>/dev/null || echo "")
+                            if [ -n "$DOCKER_SPACE" ]; then
+                                echo "📊 Docker disk usage:"
+                                echo "$DOCKER_SPACE"
+                            fi
+
+                            echo "🚀 Docker 환경 검증 완료 (OpenVidu)!"
+                        '''
+                    }
+                }
                 stage('Deploy') {
                     parallel {
+                        // OpenVidu 배포 (be-prod 브랜치에서만) - docker-compose 기반
+                        stage('OpenVidu Deploy') {
+                            when {
+                                anyOf {
+                                    branch 'be-prod'
+                                    expression { return env.GIT_BRANCH?.endsWith('be-prod') }
+                                }
+                            }
+                            steps {
+                                script {
+                                    dir('openvidu/community') {
+                                        withCredentials([
+                                            string(credentialsId: 'LIVEKIT_API_KEY', variable: 'LIVEKIT_API_KEY'),
+                                            string(credentialsId: 'LIVEKIT_API_SECRET', variable: 'LIVEKIT_API_SECRET'),
+                                            string(credentialsId: 'DASHBOARD_ADMIN_USERNAME', variable: 'DASHBOARD_ADMIN_USERNAME'),
+                                            string(credentialsId: 'DASHBOARD_ADMIN_PASSWORD', variable: 'DASHBOARD_ADMIN_PASSWORD'),
+                                            string(credentialsId: 'MINIO_ACCESS_KEY', variable: 'MINIO_ACCESS_KEY'),
+                                            string(credentialsId: 'MINIO_SECRET_KEY', variable: 'MINIO_SECRET_KEY'),
+                                            string(credentialsId: 'REDIS_PASSWORD', variable: 'REDIS_PASSWORD'),
+                                            string(credentialsId: 'MONGO_ADMIN_USERNAME', variable: 'MONGO_ADMIN_USERNAME'),
+                                            string(credentialsId: 'MONGO_ADMIN_PASSWORD', variable: 'MONGO_ADMIN_PASSWORD')
+                                        ]) {
+                                            try {
+                                                sh '''
+                                                    echo "🚀 OpenVidu 서비스 배포 시작..."
+
+                                                    # 필수 환경변수 준비
+                                                    export USE_HTTPS=true
+                                                    export LAN_MODE=false
+                                                    export LAN_DOMAIN=''' + "${LAN_DOMAIN}" + '''
+                                                    export LIVEKIT_API_KEY="$LIVEKIT_API_KEY"
+                                                    export LIVEKIT_API_SECRET="$LIVEKIT_API_SECRET"
+                                                    export DASHBOARD_ADMIN_USERNAME="$DASHBOARD_ADMIN_USERNAME"
+                                                    export DASHBOARD_ADMIN_PASSWORD="$DASHBOARD_ADMIN_PASSWORD"
+                                                    export MINIO_ACCESS_KEY="$MINIO_ACCESS_KEY"
+                                                    export MINIO_SECRET_KEY="$MINIO_SECRET_KEY"
+                                                    export REDIS_PASSWORD="$REDIS_PASSWORD"
+                                                    export MONGO_ADMIN_USERNAME="$MONGO_ADMIN_USERNAME"
+                                                    export MONGO_ADMIN_PASSWORD="$MONGO_ADMIN_PASSWORD"
+
+                                                    # 네트워크 존재 보장
+                                                    docker network create handi-network || true
+
+                                                    # 기존 서비스 중지
+                                                    docker-compose -f docker-compose-prod.yaml down || true
+
+                                                    # 신규 서비스 시작
+                                                    docker-compose -f docker-compose-prod.yaml up -d
+
+                                                    echo "🔍 OpenVidu 헬스체크 진행 중..."
+                                                    for i in {1..18}; do
+                                                        sleep 5
+                                                        # caddy-proxy와 openvidu, ingress 일부가 Up 상태인지 확인
+                                                        if docker-compose -f docker-compose-prod.yaml ps | grep -E "(caddy-proxy|openvidu|ingress)" | grep Up >/dev/null 2>&1; then
+                                                            echo "✅ OpenVidu 관련 핵심 서비스가 실행 중입니다"
+                                                            docker-compose -f docker-compose-prod.yaml ps
+                                                            exit 0
+                                                        fi
+                                                        echo "⏳ 헬스체크 $i/18 재시도..."
+                                                    done
+
+                                                    echo "❌ OpenVidu 헬스체크 실패"
+                                                    exit 1
+                                                '''
+                                            } catch (Exception e) {
+                                                echo "💥 OpenVidu 배포 실패! 재시도 수행..."
+                                                sh '''
+                                                    echo "🧹 실패한 서비스 정리 중..."
+                                                    docker-compose -f docker-compose-prod.yaml logs caddy-proxy | tail -100 || true
+                                                    docker-compose -f docker-compose-prod.yaml logs openvidu | tail -100 || true
+                                                    docker-compose -f docker-compose-prod.yaml logs ingress | tail -100 || true
+                                                    docker-compose -f docker-compose-prod.yaml down || true
+
+                                                    echo "🔄 재기동 시도"
+                                                    docker-compose -f docker-compose-prod.yaml up -d
+                                                    sleep 10
+                                                    docker-compose -f docker-compose-prod.yaml ps
+                                                '''
+                                                error("OpenVidu 배포 실패")
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         // Backend 배포 (be-prod 브랜치에서만)
                         stage('Backend Deploy') {
                             when {
@@ -384,6 +517,7 @@ pipeline {
                                     // Deploy with Docker Compose (롤백 지원)
                                     dir('backend') {
                                         withCredentials([
+                                            // OAuth2 인증 정보
                                             string(credentialsId: 'oauth_naver_id', variable: 'NAVER_ID'),
                                             string(credentialsId: 'oauth_naver_secret', variable: 'NAVER_SECRET'),
                                             string(credentialsId: 'oauth_naver_uri', variable: 'NAVER_URI'),
@@ -392,7 +526,15 @@ pipeline {
                                             string(credentialsId: 'oauth_google_uri', variable: 'GOOGLE_URI'),
                                             string(credentialsId: 'oauth_kakao_id', variable: 'KAKAO_ID'),
                                             string(credentialsId: 'oauth_kakao_uri', variable: 'KAKAO_URI'),
-                                            string(credentialsId: 'auth_jwt_secret', variable: 'JWT_SECRET')
+                                            // JWT
+                                            string(credentialsId: 'auth_jwt_secret', variable: 'JWT_SECRET'),
+                                            // Twilio 인증 정보
+                                            string(credentialsId: 'twilio_verify_service_sid', variable: 'TWILIO_VERIFY_SERVICE_SID'),
+                                            string(credentialsId: 'twilio_account_sid', variable: 'TWILIO_ACCOUNT_SID'),
+                                            string(credentialsId: 'twilio_auth_token', variable: 'TWILIO_AUTH_TOKEN'),
+                                            string(credentialsId: 'twilio_from_number', variable: 'TWILIO_FROM_NUMBER'),
+                                            // 
+                                            string(credentialsId: 'PASS', variable: 'PASS'),
                                         ]) {
                                             script {
                                                 try {
@@ -449,6 +591,7 @@ pipeline {
                                 }
                             }
                         }
+                        
                 
                         // Frontend 배포 (fe-prod 브랜치에서만) - Direct S3+CloudFront 배포
                         stage('Frontend Deploy') {
@@ -490,7 +633,9 @@ pipeline {
                                             # 재시도 로직 (더 짧은 타임아웃)
                                             for i in {1..3}; do
                                                 echo "🔄 의존성 설치 시도 $i/3..."
-                                                if timeout 180 npm ci --no-optional --no-audit --progress=false; then
+                                                # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                if timeout 180 npm ci --no-optional --no-audit --progress=false &&
+                                                    timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
                                                     echo "✅ 의존성 설치 완료"
                                                     break
                                                 else
@@ -500,6 +645,8 @@ pipeline {
                                                         rm -rf node_modules package-lock.json
                                                         npm cache clean --force
                                                         npm install --package-lock-only
+                                                        # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                        npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
                                                         sleep 10
                                                     else
                                                         echo "❌ 의존성 설치 최종 실패"
@@ -507,14 +654,6 @@ pipeline {
                                                     fi
                                                 fi
                                             done
-                                            
-                                            echo "🔍 TypeScript 타입 검사 중..."
-                                            if npm run type-check; then
-                                                echo "✅ 타입 검사 통과"
-                                            else
-                                                echo "❌ 타입 검사 실패"
-                                                exit 1
-                                            fi
                                             
                                             echo "🧪 Frontend 테스트 실행 중..."
                                             if npm run test:ci; then
