@@ -1,6 +1,7 @@
 package com.handi.backend.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.meeting.EmployeeScheduleData;
 import com.handi.backend.dto.meeting.GuardianRequestData;
 import com.handi.backend.dto.meeting.MatchedMeeting;
@@ -15,8 +16,10 @@ import com.handi.backend.enums.Role;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -27,6 +30,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class MeetingMatchingService {
 
+    private final DateTimeConverter dateTimeConverter;
     private final RedisTemplate<String, Object> redisTemplate;
     private final ObjectMapper objectMapper;
     private final UsersRepository usersRepository;
@@ -36,7 +40,13 @@ public class MeetingMatchingService {
     /**
      * 특정 날짜에 대해 간호사와 보호자 간의 최적 매칭을 수행
      */
+
+    // 매일 자정에 자동으로 실행
+    @Scheduled(cron = "0 0 0 * * *")
     public List<MatchedMeeting> performMatching(String targetDate) {
+        
+        //  매일 3일 전 날짜로 최적 매핑 수행
+        targetDate = dateTimeConverter.localDateToString(LocalDate.now().minusDays(3));
         try {
             List<MatchedMeeting> matchedMeetings = new ArrayList<>();
             
