@@ -161,6 +161,8 @@ public class RedisMeetingService {
 
     // 간호사 스케줄 조회
     public MeetingScheduleEmployeeDto getEmployeeScheduleData(Users user) {
+        if(!user.getRole().equals(Role.EMPLOYEE)) throw new RuntimeException("해당 기능은 간호사만 사용이 가능합니다");
+
         String key = "employee:schedule:" + user.getId();
         String data = (String) redisTemplate.opsForValue().get(key);
 
@@ -179,6 +181,8 @@ public class RedisMeetingService {
 
 
     public MeetingScheduleGuardiantDto getGuardianScheduleData(Users user, Integer seniorId) {
+        if(!user.getRole().equals(Role.GUARDIAN)) throw new RuntimeException("해당 기능은 보호자만 사용이 가능합니다");
+
         String key = "senior:request:" + seniorId;
         String data = (String) redisTemplate.opsForValue().get(key);
 

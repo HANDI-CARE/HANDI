@@ -1,6 +1,7 @@
 package com.handi.backend.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.meeting.EmployeeScheduleData;
 import com.handi.backend.dto.meeting.GuardianRequestData;
 import com.handi.backend.dto.meeting.MatchedMeeting;
@@ -28,6 +29,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class MeetingMatchingService {
 
+    private final DateTimeConverter dateTimeConverter;
     private final RedisTemplate<String, Object> redisTemplate;
     private final ObjectMapper objectMapper;
     private final UsersRepository usersRepository;
@@ -133,7 +135,13 @@ public class MeetingMatchingService {
                 redisTemplate.delete(seniorKey);
                 log.info("매칭 완료로 인한 Redis 데이터 삭제: {}", seniorKey);
             }
-            
+
+            // 8. 간호사 스케줄에서 매칭된 시간 제거 후 redis 에 다시 저장
+//            try{
+//
+//
+//            }
+//
             return bestMatches;
             
         } catch (Exception e) {
@@ -226,7 +234,7 @@ public class MeetingMatchingService {
             match.setGuardianId(guardianData.getUserId());
             match.setSeniorId(seniorId);
             match.setMeetingTime(commonTime);
-            match.setMatchedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+            match.setMatchedAt(dateTimeConverter.localDateTimeToString(LocalDateTime.now()));
             
             currentResult.add(match);
             
@@ -266,8 +274,8 @@ public class MeetingMatchingService {
                 meetingMatch.setEmployee(employee);
                 meetingMatch.setGuardian(guardian);
                 meetingMatch.setSenior(senior);
-                meetingMatch.setMeetingTime(LocalDateTime.parse(match.getMeetingTime()));
-                meetingMatch.setCreatedAt(LocalDateTime.parse(match.getMatchedAt()));
+                meetingMatch.setMeetingTime(dateTimeConverter.stringToLocalDateTime(match.getMeetingTime()));
+                meetingMatch.setCreatedAt(dateTimeConverter.stringToLocalDateTime(match.getMatchedAt()));
                 meetingMatch.setStatus(ConsultationStatus.CONDUCTED);
                 meetingMatch.setAlgorithmInfo("백트래킹 알고리즘을 통한 최적 매칭");
 
