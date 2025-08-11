@@ -96,6 +96,7 @@ export default function ObservationRecordHistory({
               total={pageInfo?.totalElements || 0}
               pageSize={pageInfo?.size}
               onChange={handlePageChange}
+              showSizeChanger={false}
             />
           </div>
         </div>
