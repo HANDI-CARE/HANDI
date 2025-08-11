@@ -14,12 +14,12 @@ import {
 import type { TextAreaRef } from "antd/es/input/TextArea";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
+import { useDocuments } from "~/features/document/application/hooks/useDocuments";
 import {
   usePatientMemo,
   useUpdatePatientMemo,
 } from "~/features/patient/application/hooks/usePatients";
 import { PatientService } from "~/features/patient/application/services/PatientService";
-import type { DocumentItem } from "~/features/patient/domain/DocumentItem";
 import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
 import type { TodayMedicationSchedule } from "~/features/patient/domain/Patient";
 import { getThisWeekEnd, getThisWeekStart } from "~/shared/utils/weekUtils";
@@ -118,14 +118,13 @@ export default function PatientDetail() {
 
   const employeeConsultationRecords = allEmployeeSchedulesData?.result || [];
 
-  const documentItems: DocumentItem[] = Array(5)
-    .fill(null)
-    .map((_, index) => ({
-      name: "진료확인서",
-      uploadedAt: new Date("2025-07-06"),
-      // TODO: 추후 실제 데이터로 교체 필요
-      imageUrls: ["https://i.imgur.com/DnQM6fx.jpeg"],
-    }));
+  // 문서보관함 목록
+  const [docPage, setDocPage] = useState(0);
+  const [docSize] = useState(9);
+  const { data: documents, isLoading: documentsLoading } = useDocuments(
+    patientId,
+    { page: docPage, size: docSize }
+  );
 
   const { data: vitalSigns, isLoading: vitalSignsLoading } =
     useVitalSignsByRange(patientId, getThisWeekStart(), getThisWeekEnd());
@@ -525,13 +524,17 @@ export default function PatientDetail() {
             </div>
           }
         >
-          <Row gutter={[16, 16]}>
-            {documentItems.map((item, index) => (
-              <Col xs={24} sm={12} md={8} key={index}>
-                <DocumentItemCard document={item} />
-              </Col>
-            ))}
-          </Row>
+          <Spin spinning={documentsLoading}>
+            <Row gutter={[16, 16]}>
+              {documents?.data?.length
+                ? documents.data.map((item) => (
+                    <Col xs={24} sm={12} md={8} key={item.id}>
+                      <DocumentItemCard document={item} />
+                    </Col>
+                  ))
+                : !documentsLoading && <Empty description="문서가 없어요." />}
+            </Row>
+          </Spin>
         </Card>
       </div>
       {/* 관찰 일지 더보기 모달 */}
