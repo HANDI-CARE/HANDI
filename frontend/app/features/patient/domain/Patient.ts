@@ -173,3 +173,11 @@ export type ObservationRecordResponse = ObservationRecords[]
 export interface SeniorEmployeeWithObservationRecord extends SeniorEmployee {
   observationRecord?: ObservationRecords;
 }
+
+/**
+ * 환자 메모
+ */
+export interface PatientMemo {
+  patientId: number;
+  note: string;
+}

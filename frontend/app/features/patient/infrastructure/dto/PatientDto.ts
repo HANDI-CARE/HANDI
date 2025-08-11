@@ -384,4 +384,19 @@ export interface ObservationRecordsDto {
   lastHospitalVisit: string;
 }
 
-export type ObservationRecordResponseDto = ObservationRecordsDto[]
+export type ObservationRecordResponseDto = ObservationRecordsDto[];
+
+/**
+ * 환자 메모 조회 응답 DTO
+ */
+export interface PatientMemoResponseDto {
+  seniorId: number;
+  note: string;
+}
+
+/**
+ * 환자 메모 수정 요청 DTO
+ */
+export interface UpdatePatientMemoRequestDto {
+  note: string;
+}

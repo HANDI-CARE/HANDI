@@ -16,11 +16,13 @@ import type {
   PaginatedResponseDto,
   PatientDataDto,
   PatientListDto,
+  PatientMemoResponseDto,
   PatientResponseDto,
   SeniorEmployeeResponseDto,
   TodayMedicationScheduleDto,
   UpdateObservationRecordRequestDto,
   UpdateObservationRecordResponseDto,
+  UpdatePatientMemoRequestDto,
   UpdatePatientRequestDto,
   VitalSignResponseDto,
   VitalSignsByRangeResponseDto,
@@ -445,6 +447,32 @@ export const patientApi = {
    */
   async getRecentObservationRecord(): Promise<ObservationRecordResponseDto> {
     const response = await httpClient.get(`/api/v1/observation-records/recent`);
+    return response.data.result;
+  },
+
+  /**
+   * 환자 메모 조회 API
+   * GET /api/v1/seniors/note/:patientId
+   */
+  async getPatientMemo(patientId: number): Promise<PatientMemoResponseDto> {
+    const response = await httpClient.get<ApiResponse<PatientMemoResponseDto>>(
+      `/api/v1/seniors/note/${patientId}`
+    );
+    return response.data.result;
+  },
+
+  /**
+   * 환자 메모 업데이트 API
+   * PUT /api/v1/seniors/note/:patientId
+   */
+  async updatePatientMemo(
+    patientId: number,
+    data: UpdatePatientMemoRequestDto
+  ): Promise<PatientMemoResponseDto> {
+    const response = await httpClient.put<ApiResponse<PatientMemoResponseDto>>(
+      `/api/v1/seniors/note/${patientId}`,
+      data
+    );
     return response.data.result;
   },
 };

@@ -11,8 +11,13 @@ import {
   Spin,
   Typography,
 } from "antd";
-import { useState } from "react";
+import type { TextAreaRef } from "antd/es/input/TextArea";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
+import {
+  usePatientMemo,
+  useUpdatePatientMemo,
+} from "~/features/patient/application/hooks/usePatients";
 import type { DocumentItem } from "~/features/patient/domain/DocumentItem";
 import type { MedicationItem } from "~/features/patient/domain/MedicationItem";
 import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
@@ -42,14 +47,53 @@ const { TextArea } = Input;
 
 export default function PatientDetail() {
   const { patientId: patientIdStr } = useParams();
-  const [memoText, setMemoText] = useState(
-    "이빨이 약하시니 식사에 조심해야 함"
-  );
+  // 메모: 서버 연동 훅 + 로컬 상태 (수정 모드 지원)
+  const [localMemoText, setLocalMemoText] = useState("");
+  const [isEditingMemo, setIsEditingMemo] = useState(false);
+  const memoTextAreaRef = useRef<TextAreaRef>(null);
 
   if (patientIdStr === undefined) {
     throw new Error("patientId is undefined");
   }
   const patientId = parseInt(patientIdStr);
+
+  // 서버에서 메모 불러오기 / 업데이트 훅
+  const { data: memoData, isLoading: memoLoading } = usePatientMemo(patientId);
+  const { mutateAsync: updatePatientMemo, isPending: isSavingMemo } =
+    useUpdatePatientMemo();
+
+  // 서버 데이터 로드시 로컬 상태 동기화 (편집 중에는 동기화하지 않음)
+  useEffect(() => {
+    if (!isEditingMemo) {
+      setLocalMemoText(memoData?.note ?? "");
+    }
+  }, [memoData?.note, isEditingMemo]);
+
+  // 수정 모드 진입 시 자동 포커스
+  useEffect(() => {
+    if (isEditingMemo) {
+      memoTextAreaRef.current?.focus();
+    }
+  }, [isEditingMemo]);
+
+  // 메모 편집/저장/취소 핸들러
+  const handleMemoChange: React.ChangeEventHandler<HTMLTextAreaElement> = (
+    e
+  ) => {
+    setLocalMemoText(e.target.value);
+  };
+  const handleStartEdit = () => setIsEditingMemo(true);
+  const handleCancelEdit = () => {
+    setLocalMemoText(memoData?.note ?? "");
+    setIsEditingMemo(false);
+  };
+  const handleSaveEdit = async () => {
+    await updatePatientMemo({
+      patientId,
+      memo: { patientId, note: localMemoText },
+    });
+    setIsEditingMemo(false);
+  };
 
   // 훅을 사용하여 환자 정보와 건강 기록 가져오기
   const {
@@ -306,19 +350,53 @@ export default function PatientDetail() {
           </Col>
           <Col xs={24} lg={12}>
             {/* 메모 섹션 */}
-            <Card title="메모" className="h-full">
-              <div className="relative">
-                <TextArea
-                  value={memoText}
-                  onChange={(e) => setMemoText(e.target.value)}
-                  className="w-full h-32 p-3 border border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="메모를 입력하세요..."
-                  maxLength={200}
-                />
-                <div className="absolute bottom-2 right-2 text-sm text-gray-400">
-                  {memoText.length}/100
+            <Card
+              title="메모"
+              className="h-full"
+              extra={
+                !isEditingMemo ? (
+                  <TypographyLink
+                    onClick={handleStartEdit}
+                    disabled={memoLoading || isSavingMemo}
+                  >
+                    수정
+                  </TypographyLink>
+                ) : (
+                  <Space size="middle">
+                    <TypographyLink
+                      onClick={handleCancelEdit}
+                      disabled={isSavingMemo}
+                    >
+                      취소
+                    </TypographyLink>
+                    <TypographyLink
+                      onClick={handleSaveEdit}
+                      disabled={isSavingMemo}
+                      strong
+                    >
+                      저장
+                    </TypographyLink>
+                  </Space>
+                )
+              }
+            >
+              <Spin spinning={memoLoading || isSavingMemo}>
+                <div className="relative">
+                  <TextArea
+                    ref={memoTextAreaRef}
+                    value={localMemoText}
+                    onChange={handleMemoChange}
+                    readOnly={!isEditingMemo}
+                    disabled={memoLoading}
+                    className="w-full h-32 p-3 border border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="메모를 입력하세요..."
+                    maxLength={200}
+                  />
+                  <div className="absolute bottom-2 right-2 text-sm text-gray-400">
+                    {localMemoText.length}/200
+                  </div>
                 </div>
-              </div>
+              </Spin>
             </Card>
           </Col>
         </Row>

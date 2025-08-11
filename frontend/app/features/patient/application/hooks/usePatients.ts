@@ -7,6 +7,7 @@ import {
 import type { ObservationRecord } from "../../domain/ObservationRecord";
 import type {
   ObservationRecords,
+  PatientMemo,
   SeniorEmployeeWithObservationRecord,
 } from "../../domain/Patient";
 import type {
@@ -479,5 +480,35 @@ export const useRecentObservationRecord = () => {
     queryFn: () => patientService.getRecentObservationRecord(),
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분
+  });
+};
+/**
+ * 환자 메모 조회 훅
+ */
+export const usePatientMemo = (patientId: number) => {
+  return useQuery<PatientMemo>({
+    queryKey: ["patientMemo", patientId],
+    queryFn: () => patientService.getPatientMemo(patientId),
+    enabled: !!patientId,
+    staleTime: 60 * 1000,
+  });
+};
+
+/**
+ * 환자 메모 업데이트 뮤테이션 훅
+ */
+export const useUpdatePatientMemo = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      patientId,
+      memo,
+    }: {
+      patientId: number;
+      memo: PatientMemo;
+    }) => patientService.updatePatientMemo(patientId, memo),
+    onSuccess: (data, variables) => {
+      queryClient.setQueryData(["patientMemo", variables.patientId], data);
+    },
   });
 };

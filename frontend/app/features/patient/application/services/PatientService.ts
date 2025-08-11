@@ -7,6 +7,7 @@ import type {
   Patient,
   PatientData,
   PatientList,
+  PatientMemo,
   SeniorEmployee,
   TodayMedicationSchedule,
 } from "../../domain/Patient";
@@ -1507,5 +1508,26 @@ export class PatientService {
         lastHospitalVisit: new Date(2025, 8, 13, 10, 0, 0),
       },
     ];
+  }
+
+  /**
+   * 환자 메모 조회
+   */
+  async getPatientMemo(patientId: number): Promise<PatientMemo> {
+    const response = await patientApi.getPatientMemo(patientId);
+    return { patientId: response.seniorId, note: response.note };
+  }
+
+  /**
+   * 환자 메모 업데이트
+   */
+  async updatePatientMemo(
+    patientId: number,
+    memo: PatientMemo
+  ): Promise<PatientMemo> {
+    const response = await patientApi.updatePatientMemo(patientId, {
+      note: memo.note,
+    });
+    return { patientId: response.seniorId, note: response.note };
   }
 }
