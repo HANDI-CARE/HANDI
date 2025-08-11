@@ -41,3 +41,38 @@ export interface UpdateHospitalRequestDto {
   status?: "위험" | "주의" | "양호";
   note?: string;
 }
+
+export interface AllSchedulesDto {
+  id: number;
+  nurse: {
+    id: number;
+    name: string;
+    email: string;
+    phoneNumber: string;
+  };
+  guardian: {
+    id: number;
+    name: string;
+    email: string;
+    phoneNumber: string;
+  };
+  senior: {
+    id: number;
+    name: string;
+    gender: "MALE" | "FEMALE";
+    note: string;
+    age: number;
+  };
+  meetingTime: string;
+  status: "PENDING" | "CONDUCTED" | "CANCELLED";
+  title: string;
+  meetingType: "withEmployee" | "withDoctor";
+  content: string;
+  classification?: string;
+  hospitalName?: string;
+  doctorName?: string;
+}
+
+export interface AllSchedulesResponseDto {
+  allHospital: AllSchedulesDto[];
+}

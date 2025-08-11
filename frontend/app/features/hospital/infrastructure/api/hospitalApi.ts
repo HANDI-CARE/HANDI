@@ -1,5 +1,7 @@
 import { httpClient } from "../../../../shared/infrastructure/api/httpClient";
-import type { HospitalDto } from "../dto/HospitalDto";
+import type { AllSchedulesDto, HospitalDto } from "../dto/HospitalDto";
+import type { OffsetPaginatedResponseDto } from "../../../../shared/infrastructure/api/dto";
+import type { OffsetPaginatedRequestParams } from "../../../../shared/infrastructure/api/dto";
 
 interface ApiResponse<T> {
   success: boolean;
@@ -16,5 +18,19 @@ export const hospitalApi = {
       "/api/v1/hospital-schedules/dashboard",
     );
     return response.data.result;
+  },
+
+  /**
+   * 모든 일정 목록 조회 (병원, 일반상담 pagination 및 sorting 지원)
+   */
+  getAllSchedules: async (searchParams: {
+    meetingType: "withDoctor" | "withEmployee";
+  }, paginationParams: OffsetPaginatedRequestParams, ): Promise<OffsetPaginatedResponseDto<AllSchedulesDto[]>> => {
+    const response = await httpClient.get<OffsetPaginatedResponseDto<AllSchedulesDto[]>>(
+      "/api/v1/meetings/meeting-type",
+      { params: {...searchParams, ...paginationParams } }
+    );
+    
+    return response.data
   },
 };

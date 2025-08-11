@@ -1,12 +1,12 @@
 import { Spin } from "antd";
 import { Link } from "react-router";
-import type { Consultation } from "../../../features/consultation/domain/Consultation";
+import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
 import { Card } from "../atoms/Card";
 import ConsultationScheduleItem from "../molecules/ConsultationScheduleItem";
 import GuardianConsultationScheduleItem from "../molecules/GuardianConsultationScheduleItem";
 
 interface ConsultationScheduleCardProps {
-  schedules: Consultation[];
+  schedules: AllSchedules[];
   isLoading?: boolean;
   linkTo?: string;
   useGuardianItem?: boolean;
@@ -14,9 +14,9 @@ interface ConsultationScheduleCardProps {
 
 export default function ConsultationScheduleCard({
   schedules,
-  isLoading = false,
-  linkTo = "/nurse/consultation-schedules",
-  useGuardianItem = false,
+  isLoading,
+  linkTo,
+  useGuardianItem,
 }: ConsultationScheduleCardProps) {
   const ScheduleItem = useGuardianItem
     ? GuardianConsultationScheduleItem
@@ -27,7 +27,7 @@ export default function ConsultationScheduleCard({
       title={<span className="text-xl font-semibold">상담 일정</span>}
       extra={
         <Link
-          to={linkTo}
+          to={linkTo || ""}
           className="text-blue-600 hover:text-blue-800 text-sm hover:underline"
         >
           전체보기 →

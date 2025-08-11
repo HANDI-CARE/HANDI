@@ -14,6 +14,7 @@ import TodayWorkListCard from "../../components/organisms/TodayWorkList";
 import { AppLayout } from "../../components/templates/AppLayout";
 import SubHeader from "../../components/templates/components/SubHeader";
 import { useAuthStore } from "../../stores/authStore";
+import { useAllSchedules } from "../../../features/hospital/application/hooks/useHospitals";
 
 export default function NurseDashboard() {
   const { user } = useAuthStore();
@@ -33,6 +34,10 @@ export default function NurseDashboard() {
     data: consultationSchedulesData,
     isLoading: consultationSchedulesLoading,
   } = useConsultations();
+  const { data: allEmployeeSchedulesData, isLoading: allEmployeeSchedulesLoading } =
+    useAllSchedules({ meetingType: "withEmployee" }, { page: 1, size: 5 });
+  const { data: allDoctorSchedulesData, isLoading: allDoctorSchedulesLoading } =
+    useAllSchedules({ meetingType: "withDoctor" }, { page: 1, size: 5 });
 
   const tasks = tasksData || [];
   const patients = patientsData?.patients?.map(patient => 
@@ -41,6 +46,8 @@ export default function NurseDashboard() {
   const medicationSchedules = medicationSchedulesData || [];
   const hospitalSchedules = hospitalSchedulesData || [];
   const consultationSchedules = consultationSchedulesData || [];
+  const allEmployeeSchedules = allEmployeeSchedulesData?.result || [];
+  const allDoctorSchedules = allDoctorSchedulesData?.result || [];
 
   return (
     <AppLayout>
@@ -87,16 +94,20 @@ export default function NurseDashboard() {
           {/* 병원 일정 */}
           <Col xs={24} lg={12}>
             <HospitalScheduleCard
-              schedules={hospitalSchedules}
-              isLoading={hospitalSchedulesLoading}
+              schedules={allEmployeeSchedules}
+              isLoading={allEmployeeSchedulesLoading}
+              useGuardianItem={false}
+              linkTo="/nurse/hospital-schedules"
             />
           </Col>
 
           {/* 상담 일정 */}
           <Col xs={24} lg={12}>
             <ConsultationScheduleCard
-              schedules={consultationSchedules}
-              isLoading={consultationSchedulesLoading}
+              schedules={allDoctorSchedules}
+              isLoading={allDoctorSchedulesLoading}
+              useGuardianItem={false}
+              linkTo="/nurse/consultation-schedules"
             />
           </Col>
         </Row>

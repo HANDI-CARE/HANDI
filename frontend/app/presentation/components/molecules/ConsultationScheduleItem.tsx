@@ -1,10 +1,10 @@
 import { MessageOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
-import type { Consultation } from "../../../features/consultation/domain/Consultation";
 import { Card } from "../atoms";
+import type { AllSchedules } from "~/features/hospital/domain/Hospital";
 
 interface ConsultationScheduleItemProps {
-  consultation: Consultation;
+  consultation: AllSchedules;
 }
 
 export default function ConsultationScheduleItem({
@@ -22,10 +22,10 @@ export default function ConsultationScheduleItem({
         <div className="flex items-start gap-2">
           <MessageOutlined style={{ fontSize: "20px", marginTop: 4 }} />
           <div>
-            <div className="font-semibold">{consultation.patientName}</div>
+            <div className="font-semibold">{consultation.senior.name}</div>
             <div className="text-gray-500 text-sm">{consultation.title}</div>
             <div className="text-gray-400 text-xs">
-              보호자: {consultation.guardianName}
+              보호자: {consultation.guardian.name}
             </div>
           </div>
         </div>
