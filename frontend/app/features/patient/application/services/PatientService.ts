@@ -1472,7 +1472,9 @@ export class PatientService {
     ];
   }
 
-
+  /**
+   * 간호사 담당 환자들 조회
+   */
   async getSeniorEmployees(): Promise<SeniorEmployee[]> {
     try {
       const response = await patientApi.getSeniorEmployees({

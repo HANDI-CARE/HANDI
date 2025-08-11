@@ -181,3 +181,7 @@ export interface ObservationRecords {
   guardian: Guardian;
   lastHospitalVisit: Date;
 }
+
+export interface SeniorEmployeeWithObservationRecord extends SeniorEmployee {
+  observationRecord?: ObservationRecords;
+}
