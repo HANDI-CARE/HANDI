@@ -18,9 +18,10 @@ import {
   usePatientMemo,
   useUpdatePatientMemo,
 } from "~/features/patient/application/hooks/usePatients";
+import { PatientService } from "~/features/patient/application/services/PatientService";
 import type { DocumentItem } from "~/features/patient/domain/DocumentItem";
-import type { MedicationItem } from "~/features/patient/domain/MedicationItem";
 import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
+import type { TodayMedicationSchedule } from "~/features/patient/domain/Patient";
 import { getThisWeekEnd, getThisWeekStart } from "~/shared/utils/weekUtils";
 import { useAllSchedules } from "../../../../features/hospital/application/hooks/useHospitals";
 import type { AllSchedules } from "../../../../features/hospital/domain/Hospital";
@@ -117,31 +118,6 @@ export default function PatientDetail() {
 
   const employeeConsultationRecords = allEmployeeSchedulesData?.result || [];
 
-  const medicationItems: MedicationItem[] = [
-    {
-      name: "혈압약, 위장약",
-      startDate: new Date("2025-07-17"),
-      endDate: new Date("2025-07-24"),
-      createdAt: new Date(),
-      description:
-        "냉장고는 습도가 높아 약에 곰팡이, 침전물이 생기고 성분이 변질될 수 있습니다. 직사광선이 없고 바람이 잘 통하는 서늘한 곳에 보관하세요. 냉장보관하는 약은 조제 시 따로 냉장보관임을 표시해서 줍니다.",
-      info: "이 내용은 소비자의 안전한 선택을 위해 허가사항을 요약한 것이므로 사용전 반드시 첨부문서를 확인할 것.",
-      schedule: ["AFTER_BREAKFAST", "AFTER_LUNCH", "AFTER_DINNER", "BEDTIME"],
-      takenSchedules: ["AFTER_LUNCH", "AFTER_DINNER"],
-    },
-    {
-      name: "감기약",
-      startDate: new Date("2025-07-17"),
-      endDate: new Date("2025-07-24"),
-      createdAt: new Date(),
-      description:
-        "냉장고는 습도가 높아 약에 곰팡이, 침전물이 생기고 성분이 변질될 수 있습니다. 직사광선이 없고 바람이 잘 통하는 서늘한 곳에 보관하세요. 냉장보관하는 약은 조제 시 따로 냉장보관임을 표시해서 줍니다.",
-      info: "이 내용은 소비자의 안전한 선택을 위해 허가사항을 요약한 것이므로 사용전 반드시 첨부문서를 확인할 것.",
-      schedule: ["AFTER_BREAKFAST", "BEDTIME"],
-      takenSchedules: [],
-    },
-  ];
-
   const documentItems: DocumentItem[] = Array(5)
     .fill(null)
     .map((_, index) => ({
@@ -225,6 +201,38 @@ export default function PatientDetail() {
   const showEmployeeConsultationHistoryModal = () => {
     setIsEmployeeConsultationHistoryModalOpen(true);
   };
+
+  // 오늘 복약 내역 로딩/그룹 상태
+  // 복약 내역을 전부 불러온 후 ID(즉 동일 처방전 내의 약물들)로 그룹핑
+  const [todayMedicationGroups, setTodayMedicationGroups] = useState<
+    TodayMedicationSchedule[][]
+  >([]);
+  const [todayMedicationLoading, setTodayMedicationLoading] =
+    useState<boolean>(true);
+
+  const loadTodayMedications = async () => {
+    try {
+      const service = PatientService.getInstance();
+      const schedules = await service.getTodayMedicationSchedulesNew();
+      const filtered = schedules.filter((s) => s.seniorId === patientId);
+
+      const groupedMap = new Map<number, TodayMedicationSchedule[]>();
+      for (const s of filtered) {
+        const key = s.schedulesId;
+        const bucket = groupedMap.get(key) ?? [];
+        bucket.push(s);
+        groupedMap.set(key, bucket);
+      }
+      const grouped = Array.from(groupedMap.values());
+      setTodayMedicationGroups(grouped);
+    } finally {
+      setTodayMedicationLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadTodayMedications();
+  }, [patientId]);
 
   // 에러 상태
   if (patientError) {
@@ -489,9 +497,19 @@ export default function PatientDetail() {
           }
         >
           <Space direction="vertical" style={{ width: "100%" }} size="large">
-            {medicationItems.map((item, index) => (
-              <MedicationItemCard key={index} item={item} />
-            ))}
+            <Spin spinning={todayMedicationLoading}>
+              {todayMedicationGroups.length > 0
+                ? todayMedicationGroups.map((items) => (
+                    <MedicationItemCard
+                      key={items[0]?.schedulesId ?? Math.random()}
+                      items={items}
+                      patientId={patientId}
+                    />
+                  ))
+                : !todayMedicationLoading && (
+                    <Empty description="오늘 복약 내역이 없어요." />
+                  )}
+            </Spin>
           </Space>
         </Card>
 
