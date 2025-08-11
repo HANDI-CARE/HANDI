@@ -39,7 +39,7 @@ public class DateTimeConverter {
 
     public String localDateTimeToString(LocalDateTime dateTime) {
         if (dateTime == null) {
-            throw new IllegalArgumentException("LocalDateTime이 null입니다.");
+            return null;
         }
 
         return dateTime.format(DATE_TIME_FORMATTER);

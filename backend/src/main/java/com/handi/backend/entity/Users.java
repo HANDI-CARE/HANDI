@@ -43,11 +43,6 @@ public class Users implements UserDetails {
     @Column(name = "organization_id")
     private Integer organizationId;
 
-    // 소속 기관 인가 여부
-    @Schema(description = "소속기관 인가 여부", example = "false")
-    @Column(name = "is_approved", nullable = false)
-    private Boolean isApproved = false;
-
     // Role ( EMPLOYEE, ADMIN, GUARDIAN )
     @Schema(description = "역할", example = "EMPLOYEE")
     @Column(nullable = false)
@@ -105,9 +100,8 @@ public class Users implements UserDetails {
         if (isDeleted == null) {
             isDeleted = false;
         }
-        createdAt = LocalDateTime.now();
-        if (isDeleted == null) {
-            isDeleted = false;
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
         }
     }
 

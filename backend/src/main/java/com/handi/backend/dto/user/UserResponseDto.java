@@ -22,9 +22,6 @@ public class UserResponseDto {
     @Schema(description = "소속기관 ID", example = "1")
     private Integer organizationId;
 
-    @Schema(description = "소속기관 인가 여부", example = "true")
-    private Boolean isApproved;
-
     @Schema(description = "역할", example = "ADMIN")
     private Role role;
 

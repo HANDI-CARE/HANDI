@@ -3,7 +3,6 @@ package com.handi.backend.service;
 import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.senior.SeniorResponseDto;
-import com.handi.backend.dto.user.UserRequestDto;
 import com.handi.backend.dto.user.UserResponseDto;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.Users;
@@ -47,7 +46,7 @@ public class EmployeeService {
                 .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
 
         // 직원 권한 및 승인 상태 확인
-        if (!Role.EMPLOYEE.equals(requestUser.getRole()) || !Boolean.TRUE.equals(requestUser.getIsApproved())) {
+        if (!Role.EMPLOYEE.equals(requestUser.getRole())) {
             throw new IllegalArgumentException("승인된 직원만 동료 목록을 조회할 수 있습니다");
         }
 
@@ -58,9 +57,9 @@ public class EmployeeService {
 
         Page<Users> colleagues;
         if (keyword == null || keyword.trim().isEmpty()) {
-            colleagues = usersRepository.findByOrganizationIdAndRoleAndIsDeletedFalseAndIsApprovedTrue(organizationId, Role.EMPLOYEE, pageable);
+            colleagues = usersRepository.findByOrganizationIdAndRoleAndIsDeletedFalse(organizationId, Role.EMPLOYEE, pageable);
         } else {
-            colleagues = usersRepository.findByOrganizationIdAndRoleAndNameContainingAndIsDeletedFalseAndIsApprovedTrue(organizationId, Role.EMPLOYEE, keyword, pageable);
+            colleagues = usersRepository.findByOrganizationIdAndRoleAndNameContainingAndIsDeletedFalse(organizationId, Role.EMPLOYEE, keyword, pageable);
         }
 
         return colleagues.map(userMapper::toResponseDto);
@@ -80,7 +79,7 @@ public class EmployeeService {
                 .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
 
         // 직원 권한 및 승인 상태 확인
-        if (!Role.EMPLOYEE.equals(requestUser.getRole()) || !Boolean.TRUE.equals(requestUser.getIsApproved())) {
+        if (!Role.EMPLOYEE.equals(requestUser.getRole())) {
             throw new IllegalArgumentException("승인된 직원만 동료 정보를 조회할 수 있습니다");
         }
 
@@ -111,16 +110,16 @@ public class EmployeeService {
                 .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + email));
 
         // 직원 권한 및 승인 상태 확인
-        if (!Role.EMPLOYEE.equals(user.getRole()) || !Boolean.TRUE.equals(user.getIsApproved())) {
+        if (!Role.EMPLOYEE.equals(user.getRole())) {
             throw new IllegalArgumentException("승인된 직원만 환자 목록을 조회할 수 있습니다");
         }
 
         // 사용자 관련 활성 시니어 목록 조회 (SeniorsRepository의 기존 메서드 활용)
         Page<com.handi.backend.entity.Seniors> seniorPage = seniorsRepository.findByRelatedUserIdAndIsActiveTrue(user.getId(), pageable);
-        
+
         // 키워드 검색이 있는 경우 추가 필터링 (현재는 간단히 구현)
         // TODO: 더 효율적인 쿼리로 개선 가능
-        
+
         // Entity를 DTO로 변환
         List<SeniorResponseDto> seniors = seniorPage.getContent().stream()
                 .map(this::convertToSeniorResponseDto)
