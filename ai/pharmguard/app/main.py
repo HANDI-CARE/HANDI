@@ -6,7 +6,7 @@ import logging
 import subprocess
 import warnings
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 # 환경변수로 transformers 경고 억제
@@ -20,6 +20,7 @@ from app.core.config.config import PROJECT_NAME, VERSION, DESCRIPTION
 from app.core.config.middleware.timing import RequestTimingMiddleware
 from app.services.chromadb_service import init_chromadb
 from app.services.korean_embedding_service import get_korean_embedding_function
+from app.services.document_service import DocumentProcessingService
 from app.router.medicine_total_router import router as medicine_total_router
 from app.router.drug_detect_router import router as drug_detect_router
 from app.router.senior_danger_router import router as senior_danger_router
@@ -40,7 +41,6 @@ logging.getLogger("sentence_transformers").setLevel(logging.WARNING)
 logging.getLogger("transformers").setLevel(logging.WARNING)
 logging.getLogger("torch").setLevel(logging.WARNING)
 logging.getLogger("watchfiles").setLevel(logging.WARNING)
-logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
 logging.getLogger("gliner").setLevel(logging.WARNING)
 logging.getLogger("huggingface_hub").setLevel(logging.WARNING)
 logging.getLogger("tokenizers").setLevel(logging.WARNING)
@@ -63,6 +63,11 @@ async def lifespan(app: FastAPI):
         logger.info("한국어 임베딩 모델 초기화 중...")
         get_korean_embedding_function()
         logger.info("한국어 임베딩 모델 초기화 완료")
+        
+        # GLiNER 한국어 NER 모델 미리 로드
+        logger.info("GLiNER 한국어 NER 모델 초기화 중...")
+        DocumentProcessingService()
+        logger.info("GLiNER 한국어 NER 모델 초기화 완료")
         
         # 서비스 준비 완료
         logger.info("✅ 통합 서비스 준비 완료 - http://0.0.0.0:9090")

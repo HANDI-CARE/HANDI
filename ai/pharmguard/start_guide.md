@@ -71,8 +71,6 @@ GOOGLE_VISION_API_KEY=your_google_vision_api_key
 # GMS API 설정 (선택사항)
 GMS_KEY=your_gms_api_key
 
-# 암호화 설정 (선택사항)
-ENCRYPTION_KEY=your_encryption_key
 
 # LLM 모델 설정 (선택사항)
 MAX_GPU_LAYERS=-1
