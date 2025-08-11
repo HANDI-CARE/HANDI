@@ -7,7 +7,13 @@ export interface ApiResponse<T> {
   result: T;
 }
 
+// Vite Proxy를 사용하지 않을 경우에는 Base URL을 여기서 설정
+// 사용할 경우 Vite config(`vite.config.ts`)에서 설정
 export const httpClient = axios.create({
+  baseURL:
+    import.meta.env.VITE_USE_PROXY !== "1"
+      ? import.meta.env.VITE_API_URL
+      : undefined,
   timeout: 10000,
   headers: {
     "Content-Type": "application/json",
