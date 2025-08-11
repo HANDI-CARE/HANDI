@@ -65,6 +65,14 @@ export default function PatientDetail() {
   // AllSchedules 데이터를 직접 사용
   const consultationRecords = allSchedulesData?.result || [];
 
+  // 최근 상담 내역 조회 (withEmployee)
+  const {
+    data: allEmployeeSchedulesData,
+    isLoading: employeeConsultationLoading,
+  } = useAllSchedules({ meetingType: "withEmployee" }, { page: 0, size: 10 });
+
+  const employeeConsultationRecords = allEmployeeSchedulesData?.result || [];
+
   const medicationItems: MedicationItem[] = [
     {
       name: "혈압약, 위장약",
@@ -163,6 +171,15 @@ export default function PatientDetail() {
     useState(false);
   const showConsultationHistoryModal = () => {
     setIsConsultationHistoryModalOpen(true);
+  };
+
+  // 상담 내역 히스토리 모달
+  const [
+    isEmployeeConsultationHistoryModalOpen,
+    setIsEmployeeConsultationHistoryModalOpen,
+  ] = useState(false);
+  const showEmployeeConsultationHistoryModal = () => {
+    setIsEmployeeConsultationHistoryModalOpen(true);
   };
 
   // 에러 상태
@@ -306,41 +323,83 @@ export default function PatientDetail() {
           </Col>
         </Row>
 
-        {/* 최근 진료 섹션 */}
-        <Spin spinning={consultationLoading}>
-          <Card
-            title="최근 진료"
-            extra={
-              <TypographyLink onClick={showConsultationHistoryModal}>
-                더보기
-              </TypographyLink>
-            }
-            styles={{
-              body: {
-                maxHeight: "min(25vh, 24rem)",
-                overflowY: "scroll",
-              },
-            }}
-          >
-            <Space direction="vertical" className="w-full" size="middle">
-              {consultationRecords.length > 0 ? (
-                consultationRecords.map((record) => (
-                  <ConsultationRecordCard
-                    key={record.id}
-                    record={record}
-                    ellipsis
-                    onClick={() =>
-                      record.status === "CONDUCTED" &&
-                      showConsultationDetailModal(record)
-                    }
-                  />
-                ))
-              ) : (
-                <Empty description="진료 내역이 없습니다." />
-              )}
-            </Space>
-          </Card>
-        </Spin>
+        {/* 최근 진료/상담 섹션 */}
+        <Row gutter={[16, 16]}>
+          <Col xs={24} lg={12}>
+            <Spin spinning={consultationLoading}>
+              <Card
+                title="최근 진료"
+                extra={
+                  <TypographyLink onClick={showConsultationHistoryModal}>
+                    더보기
+                  </TypographyLink>
+                }
+                styles={{
+                  body: {
+                    maxHeight: "min(25vh, 24rem)",
+                    overflowY: "scroll",
+                  },
+                }}
+              >
+                <Space direction="vertical" className="w-full" size="middle">
+                  {consultationRecords.length > 0 ? (
+                    consultationRecords.map((record) => (
+                      <ConsultationRecordCard
+                        key={record.id}
+                        record={record}
+                        ellipsis
+                        onClick={() =>
+                          record.status === "CONDUCTED" &&
+                          showConsultationDetailModal(record)
+                        }
+                      />
+                    ))
+                  ) : (
+                    <Empty description="진료 내역이 없습니다." />
+                  )}
+                </Space>
+              </Card>
+            </Spin>
+          </Col>
+          <Col xs={24} lg={12}>
+            <Spin spinning={employeeConsultationLoading}>
+              <Card
+                title="최근 상담"
+                extra={
+                  <TypographyLink
+                    onClick={showEmployeeConsultationHistoryModal}
+                  >
+                    더보기
+                  </TypographyLink>
+                }
+                styles={{
+                  body: {
+                    maxHeight: "min(25vh, 24rem)",
+                    overflowY: "scroll",
+                  },
+                }}
+              >
+                <Space direction="vertical" className="w-full" size="middle">
+                  {employeeConsultationRecords.length > 0 ? (
+                    employeeConsultationRecords.map((record) => (
+                      <ConsultationRecordCard
+                        key={record.id}
+                        record={record}
+                        ellipsis
+                        onClick={() =>
+                          record.status === "CONDUCTED" &&
+                          showConsultationDetailModal(record)
+                        }
+                      />
+                    ))
+                  ) : (
+                    <Empty description="상담 내역이 없습니다." />
+                  )}
+                </Space>
+              </Card>
+            </Spin>
+          </Col>
+        </Row>
 
         {/* 복약 내역 섹션 */}
         <Card
@@ -440,7 +499,25 @@ export default function PatientDetail() {
         >
           <ConsultationRecordHistory
             patientId={patientId}
+            meetingType="withDoctor"
             onCancel={() => setIsConsultationHistoryModalOpen(false)}
+          />
+        </Modal>
+      </ConfigProvider>
+      {/* 상담 내역 히스토리 모달 */}
+      <ConfigProvider theme={{ token: { motion: false } }}>
+        <Modal
+          title="상담 내역"
+          open={isEmployeeConsultationHistoryModalOpen}
+          onCancel={() => setIsEmployeeConsultationHistoryModalOpen(false)}
+          onOk={() => setIsEmployeeConsultationHistoryModalOpen(false)}
+          destroyOnHidden
+          footer={null}
+        >
+          <ConsultationRecordHistory
+            patientId={patientId}
+            meetingType="withEmployee"
+            onCancel={() => setIsEmployeeConsultationHistoryModalOpen(false)}
           />
         </Modal>
       </ConfigProvider>

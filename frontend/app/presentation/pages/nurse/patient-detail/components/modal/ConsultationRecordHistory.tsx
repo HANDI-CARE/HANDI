@@ -10,11 +10,13 @@ const { Title, Text } = Typography;
 
 interface ConsultationRecordHistoryProps {
   patientId: number;
+  meetingType?: "withDoctor" | "withEmployee";
   onCancel?: () => void;
 }
 
 export default function ConsultationRecordHistory({
   patientId,
+  meetingType = "withDoctor",
   onCancel,
 }: ConsultationRecordHistoryProps) {
   const [pageInfo, setPageInfo] = useState<OffsetPaginationInfo>();
@@ -31,7 +33,7 @@ export default function ConsultationRecordHistory({
   );
 
   const { data, isLoading, isFetching } = useAllSchedules(
-    { meetingType: "withDoctor" },
+    { meetingType },
     filters
   );
 
