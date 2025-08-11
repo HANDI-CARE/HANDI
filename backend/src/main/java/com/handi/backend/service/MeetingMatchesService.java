@@ -10,6 +10,7 @@ import com.handi.backend.entity.MeetingMatches;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.Users;
 import com.handi.backend.enums.ConsultationStatus;
+import com.handi.backend.enums.Role;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.MeetingMatchesRepository;
 import com.handi.backend.repository.SeniorsRepository;
@@ -232,7 +233,11 @@ public class MeetingMatchesService {
 
     public PageResponseDto<MeetingMatchesResponseDto> findByMeetingType(Users user, String meetingType, Pageable pageable) {
         LocalDateTime now = LocalDateTime.now();
-        Page<MeetingMatches> page = meetingMatchesRepository.findByEmployeeAndMeetingTypeAndMeetingTimeAfter(user, meetingType, now, pageable);
+
+        Page<MeetingMatches> page;
+        if(user.getRole().equals(Role.EMPLOYEE)) page = meetingMatchesRepository.findByEmployeeAndMeetingTypeAndMeetingTimeAfter(user, meetingType, now, pageable);
+        else if(user.getRole().equals(Role.GUARDIAN)) page = meetingMatchesRepository.findByGuardianAndMeetingTypeAndMeetingTimeAfter(user,meetingType, now, pageable);
+        else throw new IllegalArgumentException("지원되지 않는 역할입니다.");
 
         List<MeetingMatchesResponseDto> dtoList = page.getContent().stream().map(meetingMatches -> {
             Users nowNurse = meetingMatches.getEmployee();
