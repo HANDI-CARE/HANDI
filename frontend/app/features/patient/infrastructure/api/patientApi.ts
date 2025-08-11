@@ -267,13 +267,11 @@ export const patientApi = {
     },
     paginationParams: OffsetPaginatedRequestParams
   ): Promise<OffsetPaginatedResponseDto<GetObservationRecordResponseDto[]>> {
-    console.log("here");
     const response = await httpClient.get<
       OffsetPaginatedResponseDto<GetObservationRecordResponseDto[]>
     >(`/api/v1/observation-records/seniors/${patientId}/range`, {
       params: { ...params, ...paginationParams },
     });
-    console.log("done");
     return response.data;
   },
 
