@@ -2,9 +2,10 @@ import { LoadingOutlined, UserOutlined } from "@ant-design/icons";
 import { Button, Divider, message, Typography } from "antd";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { BASE_URL } from "~/shared/infrastructure/api/httpClient";
 
 const { Title, Text } = Typography;
+
+const BASE_URL = import.meta.env.VITE_API_URL;
 
 export default function SocialLogin() {
   const navigate = useNavigate();
