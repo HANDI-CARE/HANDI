@@ -1,20 +1,13 @@
 import { ClockCircleOutlined, MedicineBoxOutlined } from "@ant-design/icons";
 import { Button, Card, Divider, Spin, Timeline } from "antd";
 import dayjs from "dayjs";
-import { Link } from "react-router";
-import type { Consultation } from "../../../features/consultation/domain/Consultation";
-import type { Hospital } from "../../../features/hospital/domain/Hospital";
-import type {
-  PatientList,
-  TodayMedicationSchedule,
-} from "../../../features/patient/domain/Patient";
-import type { TaskType } from "../../../features/task/domain/Task";
+import { Link, useNavigate } from "react-router";
+import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
+import type { TodayMedicationSchedule } from "../../../features/task/domain/Task";
 
 interface TodayWorkListCardProps {
-  tasks: TaskType[];
-  hospitalSchedules: Hospital[];
-  consultationSchedules: Consultation[];
-  patients: PatientList[];
+  hospitalSchedules: AllSchedules[];
+  consultationSchedules: AllSchedules[];
   medicationSchedules: TodayMedicationSchedule[];
   isLoading?: boolean;
 }
@@ -35,49 +28,42 @@ const medicationTimeCategories = [
     icon: "🌅",
     color: "orange",
     label: "아침 전",
-    defaultTime: "07:00",
   },
   {
     category: "AFTER_BREAKFAST",
     icon: "☀️",
     color: "yellow",
     label: "아침 후",
-    defaultTime: "08:30",
   },
   {
     category: "BEFORE_LUNCH",
     icon: "🌤️",
     color: "blue",
     label: "점심 전",
-    defaultTime: "12:00",
   },
   {
     category: "AFTER_LUNCH",
     icon: "🌞",
     color: "green",
     label: "점심 후",
-    defaultTime: "13:30",
   },
   {
     category: "BEFORE_DINNER",
     icon: "🌆",
     color: "purple",
     label: "저녁 전",
-    defaultTime: "18:00",
   },
   {
     category: "AFTER_DINNER",
     icon: "🌙",
     color: "cyan",
     label: "저녁 후",
-    defaultTime: "19:30",
   },
   {
     category: "BEDTIME",
     icon: "🌃",
     color: "magenta",
     label: "취침 전",
-    defaultTime: "21:00",
   },
 ];
 
@@ -91,20 +77,18 @@ interface ScheduleItem {
 }
 
 export default function TodayWorkListCard({
-  tasks,
   hospitalSchedules,
   consultationSchedules,
-  patients,
   medicationSchedules,
-  isLoading = false,
+  isLoading,
 }: TodayWorkListCardProps) {
   const timeSlots = generateTimeSlots();
   const today = dayjs();
-
+  const navigate = useNavigate();
   // 오늘 일정 필터링
   const todayHospitalSchedules = hospitalSchedules.filter(
     (schedule) =>
-      dayjs(schedule.appointmentTime).format("YYYY-MM-DD") ===
+      dayjs(schedule.meetingTime).format("YYYY-MM-DD") ===
       today.format("YYYY-MM-DD"),
   );
 
@@ -121,14 +105,14 @@ export default function TodayWorkListCard({
 
     // 병원 일정
     todayHospitalSchedules.forEach((schedule) => {
-      const scheduleHour = dayjs(schedule.appointmentTime).hour();
+      const scheduleHour = dayjs(schedule.meetingTime).hour();
       if (scheduleHour === hour) {
         schedules.push({
           type: "hospital",
-          title: `${schedule.hospitalName} - ${schedule.department}`,
-          patient: schedule.patientName,
-          time: dayjs(schedule.appointmentTime).format("HH:mm"),
-          doctor: schedule.doctorName,
+          title: `${schedule.hospitalName} - ${schedule.classification}`,
+          patient: schedule.senior.name,
+          time: dayjs(schedule.meetingTime).format("HH:mm"),
+          doctor: schedule.doctorName || "",
         });
       }
     });
@@ -140,9 +124,9 @@ export default function TodayWorkListCard({
         schedules.push({
           type: "consultation",
           title: schedule.title,
-          patient: schedule.patientName,
+          patient: schedule.senior.name,
           time: dayjs(schedule.meetingTime).format("HH:mm"),
-          guardian: schedule.guardianName,
+          guardian: schedule.guardian.name,
         });
       }
     });
@@ -153,18 +137,10 @@ export default function TodayWorkListCard({
   // 특정 시간 분류에 복약이 필요한 스케줄들 가져오기
   const getSchedulesForMedicationCategory = (category: string) => {
     return medicationSchedules.filter(
-      (schedule) => schedule.medicationTime === category,
+      (schedule) => schedule.medicationTime === category
     );
   };
 
-  // 기관별 시간 설정을 가져오는 함수 (API에서 받은 scheduledTime 사용)
-  const getOrganizationTimeForCategory = (category: string) => {
-    // 해당 카테고리의 첫 번째 스케줄에서 scheduledTime 가져오기
-    const scheduleForCategory = medicationSchedules.find(
-      (schedule) => schedule.medicationTime === category,
-    );
-    return scheduleForCategory?.scheduledTime || "00:00";
-  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -360,7 +336,7 @@ export default function TodayWorkListCard({
                     (category, index: number) => {
                       const schedulesForCategory =
                         getSchedulesForMedicationCategory(category.category);
-
+                      // console.log(schedulesForCategory[0]);
                       return {
                         color:
                           schedulesForCategory.length > 0
@@ -378,9 +354,10 @@ export default function TodayWorkListCard({
                                     {category.label}
                                   </span>
                                   <div className="text-xs text-gray-500">
-                                    {getOrganizationTimeForCategory(
-                                      category.category,
-                                    )}
+                                    {schedulesForCategory.length > 0 
+                                      ? dayjs(schedulesForCategory[0].medicationExactTime).format("HH:mm")
+                                      : "복약 없음"
+                                    }
                                   </div>
                                 </div>
                               </div>
@@ -390,7 +367,7 @@ export default function TodayWorkListCard({
                               <div className="space-y-3">
                                 {schedulesForCategory.map((schedule) => (
                                   <div
-                                    key={`${schedule.schedulesId}-${schedule.medicationsId}`}
+                                    key={`${schedule.id}-${schedule.schedulesId}`}
                                     className="relative overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm hover:shadow-lg transition-all duration-200 hover:border-green-200"
                                   >
                                     {/* 그라데이션 배경 */}
@@ -434,6 +411,11 @@ export default function TodayWorkListCard({
                                         {/* 버튼 */}
                                         <div className="ml-4">
                                           <Button
+                                            onClick={() => {
+                                              navigate(
+                                                `/nurse/patients/${schedule.seniorId}`,
+                                              );
+                                            }}
                                             size="small"
                                             type="primary"
                                             className="bg-green-600 hover:bg-green-700 border-0 shadow-sm"

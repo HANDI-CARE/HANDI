@@ -28,8 +28,8 @@ export default function HospitalScheduleItem({
           </div>
         </div>
         <div className="text-right text-xs text-gray-500">
-          <div>
-            {dayjs(hospital.meetingTime).format("YYYY년 M월 D일 H시 m분")}
+          <div className="font-bold text-[10px] lg:text-[18px] leading-none mt-8">
+            {dayjs(hospital.meetingTime).format("M월 D일")}
           </div>
         </div>
       </div>

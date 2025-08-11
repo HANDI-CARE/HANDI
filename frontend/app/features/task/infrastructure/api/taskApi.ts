@@ -1,7 +1,9 @@
+import type { OffsetPaginatedRequestParams, OffsetPaginatedResponseDto } from "~/shared/infrastructure/api/dto";
 import { httpClient } from "../../../../shared/infrastructure/api/httpClient";
 import type {
   CreateTaskRequestDto,
   TaskDto,
+  TodayMedicationScheduleResponseDto,
   UpdateTaskRequestDto,
 } from "../dto/TaskDto";
 
@@ -47,6 +49,18 @@ export const taskApi = {
    */
   completeTask: async (taskId: string): Promise<TaskDto> => {
     const response = await httpClient.patch(`/tasks/${taskId}/complete`);
+    return response.data;
+  },
+
+  /**
+   * 오늘 복약 일정 조회
+   */
+  getTodayMedicationSchedules: async (
+    params: OffsetPaginatedRequestParams,
+  ): Promise<OffsetPaginatedResponseDto<TodayMedicationScheduleResponseDto>> => {
+    const response = await httpClient.get<OffsetPaginatedResponseDto<TodayMedicationScheduleResponseDto>>(`/medications/today`, {
+      params: {...params}
+    });
     return response.data;
   },
 };

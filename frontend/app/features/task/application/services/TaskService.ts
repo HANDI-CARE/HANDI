@@ -1,5 +1,8 @@
-import type { Task, TaskType } from "../../domain/Task";
+import type { OffsetPaginatedRequestParams } from "~/shared/infrastructure/api/dto";
+import type { Task, TaskType, TodayMedicationSchedule } from "../../domain/Task";
 import { taskApi } from "../../infrastructure/api/taskApi";
+import { TaskMapper } from "../mappers/TaskMapper";
+import type { TodayMedicationScheduleResponseDto } from "../../infrastructure/dto/TaskDto";
 
 export class TaskService {
   private readonly basePath = "/tasks";
@@ -17,6 +20,63 @@ export class TaskService {
 
   // 생성자를 private으로 만들어 외부에서 new로 생성 불가
   private constructor() {}
+
+  /**
+   * 오늘 복약 일정 조회
+   */
+  async getTodayMedicationSchedules(params: OffsetPaginatedRequestParams): Promise<TodayMedicationSchedule[]> {
+    try {
+      const response = await taskApi.getTodayMedicationSchedules(params);
+      return response.result?.map((dto) => TaskMapper.toEntity(dto)) || [];
+    } catch (error) {
+      console.warn("Failed to get today medication schedules");
+      const mockSchedules: TodayMedicationSchedule[] = [
+        {
+          id: 1,
+          schedulesId: 1,
+          medicationName: "혈압약",
+          seniorId: 1,
+          seniorName: "김할머니",
+          medicationPhotoPath: "https://via.placeholder.com/150",
+          medicatedAt: null,
+          medicationDate: new Date("2025-08-11"),
+          medicationTime: "AFTER_BREAKFAST",
+          medicationExactTime: new Date("2025-08-11T09:00:00"),
+          createdAt: new Date("2025-08-11T09:00:00"),
+          updatedAt: new Date("2025-08-11T09:00:00"),
+        },
+        {
+          id: 2,
+          schedulesId: 2,
+          medicationName: "혈당약",
+          seniorId: 2,
+          seniorName: "이할아버지",
+          medicationPhotoPath: "https://via.placeholder.com/151",
+          medicatedAt: null,
+          medicationDate: new Date("2025-08-11"),
+          medicationTime: "AFTER_LUNCH",
+          medicationExactTime: new Date("2025-08-11T12:00:00"),
+          createdAt: new Date("2025-08-11T12:00:00"),
+          updatedAt: new Date("2025-08-11T12:00:00"),
+        },
+        {
+          id: 3,
+          schedulesId: 3,
+          medicationName: "혈당약",
+          seniorId: 3,
+          seniorName: "박환자",
+          medicationPhotoPath: "https://via.placeholder.com/152",
+          medicatedAt: new Date("2025-08-11T18:00:00"),
+          medicationDate: new Date("2025-08-11"),
+          medicationTime: "AFTER_DINNER",
+          medicationExactTime: new Date("2025-08-11T18:00:00"),
+          createdAt: new Date("2025-08-11T18:00:00"),
+          updatedAt: new Date("2025-08-11T18:00:00"),
+        }
+      ];
+      return mockSchedules;
+    }
+  }
 
   /**
    * 오늘 할 일 목록 조회 (TaskType 형태로 반환)
