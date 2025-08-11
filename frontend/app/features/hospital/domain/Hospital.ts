@@ -60,6 +60,8 @@ export interface AllSchedules {
   classification: string | null;
   hospitalName: string | null;
   doctorName: string | null;
+  startedAt: Date;
+  endedAt: Date;
 }
 
 export interface AllSchedulesResponse {

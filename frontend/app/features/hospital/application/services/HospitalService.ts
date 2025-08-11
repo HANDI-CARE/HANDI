@@ -1,4 +1,7 @@
-import type { OffsetPaginatedRequestParams, OffsetPaginatedResponseDto } from "~/shared/infrastructure/api/dto";
+import type {
+  OffsetPaginatedRequestParams,
+  OffsetPaginatedResponseDto,
+} from "~/shared/infrastructure/api/dto";
 import type { AllSchedules, Hospital } from "../../domain/Hospital";
 import { hospitalApi } from "../../infrastructure/api/hospitalApi";
 import { HospitalMapper } from "../mappers/HospitalMapper";
@@ -46,14 +49,21 @@ export class HospitalService {
   /**
    * 모든 스케줄 조회
    */
-  async getAllSchedules(searchParams: {
-    meetingType: "withDoctor" | "withEmployee";
-  }, paginationParams: OffsetPaginatedRequestParams): Promise<OffsetPaginatedResponseDto<AllSchedules[]>> {
+  async getAllSchedules(
+    searchParams: {
+      meetingType: "withDoctor" | "withEmployee";
+    },
+    paginationParams: OffsetPaginatedRequestParams
+  ): Promise<OffsetPaginatedResponseDto<AllSchedules[]>> {
     try {
-    const response = await hospitalApi.getAllSchedules(searchParams, paginationParams);
-    return {
-      ...response,
-        result: response.result?.map((dto) => HospitalMapper.toEntity(dto)) || [],
+      const response = await hospitalApi.getAllSchedules(
+        searchParams,
+        paginationParams
+      );
+      return {
+        ...response,
+        result:
+          response.result?.map((dto) => HospitalMapper.toEntity(dto)) || [],
       };
     } catch (error) {
       console.error("Error fetching schedules:", error);
@@ -182,6 +192,8 @@ export class HospitalService {
           note: "당뇨 관리중인 환자",
           age: 70,
         },
+        startedAt: new Date("2025-01-01T09:30:00+09:00"),
+        endedAt: new Date("2025-01-01T10:30:00+09:00"),
       },
       {
         id: 2,
@@ -207,6 +219,8 @@ export class HospitalService {
           note: "고혈압 환자",
           age: 75,
         },
+        startedAt: new Date("2025-01-02T10:00:00+09:00"),
+        endedAt: new Date("2025-01-02T11:00:00+09:00"),
       },
       {
         id: 3,
@@ -232,6 +246,8 @@ export class HospitalService {
           note: "관절염 환자",
           age: 80,
         },
+        startedAt: new Date("2025-01-03T14:30:00+09:00"),
+        endedAt: new Date("2025-01-03T15:30:00+09:00"),
       },
       {
         id: 4,
@@ -257,6 +273,8 @@ export class HospitalService {
           note: "천식 환자",
           age: 68,
         },
+        startedAt: new Date("2025-01-04T11:00:00+09:00"),
+        endedAt: new Date("2025-01-04T12:00:00+09:00"),
       },
       {
         id: 5,
@@ -282,6 +300,8 @@ export class HospitalService {
           note: "위염 환자",
           age: 72,
         },
+        startedAt: new Date("2025-01-05T15:00:00+09:00"),
+        endedAt: new Date("2025-01-05T16:00:00+09:00"),
       },
       {
         id: 6,
@@ -307,6 +327,8 @@ export class HospitalService {
           note: "당뇨 관리중인 환자",
           age: 78,
         },
+        startedAt: new Date("2025-01-06T09:00:00+09:00"),
+        endedAt: new Date("2025-01-06T10:00:00+09:00"),
       },
       {
         id: 7,
@@ -332,6 +354,8 @@ export class HospitalService {
           note: "저염식 필요",
           age: 82,
         },
+        startedAt: new Date("2025-01-07T13:00:00+09:00"),
+        endedAt: new Date("2025-01-07T14:00:00+09:00"),
       },
       {
         id: 8,
@@ -357,6 +381,8 @@ export class HospitalService {
           note: "뇌졸중 후유증",
           age: 76,
         },
+        startedAt: new Date("2025-01-08T16:00:00+09:00"),
+        endedAt: new Date("2025-01-08T17:00:00+09:00"),
       },
       {
         id: 9,
@@ -382,6 +408,8 @@ export class HospitalService {
           note: "우울증 환자",
           age: 74,
         },
+        startedAt: new Date("2025-01-09T10:30:00+09:00"),
+        endedAt: new Date("2025-01-09T11:30:00+09:00"),
       },
       {
         id: 10,
@@ -407,6 +435,8 @@ export class HospitalService {
           note: "독거노인",
           age: 85,
         },
+        startedAt: new Date("2025-01-10T14:00:00+09:00"),
+        endedAt: new Date("2025-01-10T15:00:00+09:00"),
       },
     ];
 

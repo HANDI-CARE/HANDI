@@ -13,11 +13,12 @@ import {
 } from "antd";
 import { useState } from "react";
 import { useParams } from "react-router";
-import type { ConsultationRecord } from "~/features/patient/domain/ConsultationRecord";
 import type { DocumentItem } from "~/features/patient/domain/DocumentItem";
 import type { MedicationItem } from "~/features/patient/domain/MedicationItem";
 import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
 import { getThisWeekEnd, getThisWeekStart } from "~/shared/utils/weekUtils";
+import { useAllSchedules } from "../../../../features/hospital/application/hooks/useHospitals";
+import type { AllSchedules } from "../../../../features/hospital/domain/Hospital";
 import {
   usePatient,
   usePatientObservationRecords,
@@ -55,34 +56,12 @@ export default function PatientDetail() {
     error: patientError,
   } = usePatient(patientId.toString());
 
-  const consultationRecords: ConsultationRecord[] = [
-    {
-      id: 1,
-      status: "PENDING",
-      title: "진료가 예정되어 있습니다.",
-      content: "",
-      createdAt: new Date("2025-07-09"),
-      classification: "신경계",
-    },
-    {
-      id: 2,
-      status: "COMPLETED",
-      title: "허리 통증에 대한 진료",
-      content:
-        "어떠어떠한 통증에 대한 진료를 봤고 어떠어떠한 소견을 내었으며, 앞으로 주의가 필...",
-      createdAt: new Date("2025-07-06"),
-      classification: "신경계",
-    },
-    {
-      id: 3,
-      status: "COMPLETED",
-      title: "허리 통증에 대한 진료",
-      content:
-        "어떠어떠한 통증에 대한 진료를 봤고 어떠어떠한 소견을 내었으며, 앞으로 주의가 필...",
-      createdAt: new Date("2025-07-06"),
-      classification: "신경계",
-    },
-  ];
+  // 최근 진료 내역 조회 (useAllSchedules 훅 사용)
+  const { data: allSchedulesData, isLoading: consultationLoading } =
+    useAllSchedules({ meetingType: "withDoctor" }, { page: 0, size: 10 });
+
+  // AllSchedules 데이터를 직접 사용
+  const consultationRecords = allSchedulesData?.result || [];
 
   const medicationItems: MedicationItem[] = [
     {
@@ -165,6 +144,16 @@ export default function PatientDetail() {
   const [isAddDocumentModalOpen, setIsAddDocumentModalOpen] = useState(false);
   const showAddDocumentModal = () => {
     setIsAddDocumentModalOpen(true);
+  };
+
+  // 진료 내용 요약 모달
+  const [isConsultationDetailModalOpen, setIsConsultationDetailModalOpen] =
+    useState(false);
+  const [selectedConsultation, setSelectedConsultation] =
+    useState<AllSchedules>();
+  const showConsultationDetailModal = (consultation: AllSchedules) => {
+    setSelectedConsultation(consultation);
+    setIsConsultationDetailModalOpen(true);
   };
 
   // 에러 상태
@@ -290,27 +279,37 @@ export default function PatientDetail() {
             </Spin>
           </Col>
           <Col xs={24} lg={12}>
-            <Card
-              title="최근 진료"
-              extra={<TypographyLink>더보기</TypographyLink>}
-              className="h-full"
-              styles={{
-                body: {
-                  maxHeight: "min(25vh, 24rem)",
-                  overflowY: "scroll",
-                },
-              }}
-            >
-              <Space direction="vertical" className="w-full" size="middle">
-                {consultationRecords.map((record, index) => (
-                  <ConsultationRecordCard
-                    key={index}
-                    record={record}
-                    ellipsis
-                  />
-                ))}
-              </Space>
-            </Card>
+            <Spin spinning={consultationLoading}>
+              <Card
+                title="최근 진료"
+                extra={<TypographyLink>더보기</TypographyLink>}
+                className="h-full"
+                styles={{
+                  body: {
+                    maxHeight: "min(25vh, 24rem)",
+                    overflowY: "scroll",
+                  },
+                }}
+              >
+                <Space direction="vertical" className="w-full" size="middle">
+                  {consultationRecords.length > 0 ? (
+                    consultationRecords.map((record) => (
+                      <ConsultationRecordCard
+                        key={record.id}
+                        record={record}
+                        ellipsis
+                        onClick={() =>
+                          record.status === "CONDUCTED" &&
+                          showConsultationDetailModal(record)
+                        }
+                      />
+                    ))
+                  ) : (
+                    <Empty description="진료 내역이 없습니다." />
+                  )}
+                </Space>
+              </Card>
+            </Spin>
           </Col>
         </Row>
 
@@ -408,6 +407,24 @@ export default function PatientDetail() {
         onClose={() => setIsAddDocumentModalOpen(false)}
         seniorId={patientId}
       />
+
+      {/* 진료 내용 요약 모달 */}
+      <ConfigProvider theme={{ token: { motion: false } }}>
+        <Modal
+          title="진료 내용 요약"
+          open={isConsultationDetailModalOpen}
+          onCancel={() => setIsConsultationDetailModalOpen(false)}
+          onOk={() => setIsConsultationDetailModalOpen(false)}
+          destroyOnHidden
+          footer={null}
+        >
+          {/* TODO: 진료 내용 요약 모달 내용 구현 */}
+          <div>
+            <p>진료 내용 요약 모달입니다.</p>
+            <p>선택된 진료: {selectedConsultation?.title}</p>
+          </div>
+        </Modal>
+      </ConfigProvider>
     </AppLayout>
   );
 }
