@@ -1,4 +1,5 @@
 import { CloseOutlined, SearchOutlined } from "@ant-design/icons";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Button,
   Card,
@@ -17,7 +18,9 @@ import dayjs, { type Dayjs } from "dayjs";
 import { useEffect, useState } from "react";
 import type { DrugInfo } from "~/features/drug/application/domain/DrugInfo";
 import type { MedicationScheduleTime } from "~/features/patient/domain/MedicationItem";
+import type { AddPrescriptionRequestDto } from "~/features/patient/infrastructure/dto/PatientDto";
 import { httpClient } from "~/shared/infrastructure/api/httpClient";
+import { formatDate } from "~/shared/utils/dateUtils";
 import MedicationTimingTag from "../MedicationTimingTag";
 import DetectPrescriptionModal from "./DetectPrescriptionModal";
 
@@ -41,11 +44,13 @@ const medicationTimings: MedicationScheduleTime[] = [
 interface AddPrescriptionModalProps {
   open: boolean;
   onClose: () => void;
+  patientId: number;
 }
 
 export default function AddPrescriptionModal({
   open,
   onClose,
+  patientId,
 }: AddPrescriptionModalProps) {
   const handleCancel = () => {
     onClose();
@@ -62,13 +67,19 @@ export default function AddPrescriptionModal({
         width={600}
         className="max-h-[90vh] overflow-auto"
       >
-        <AddPrescriptionModalContent onClose={onClose} />
+        <AddPrescriptionModalContent onClose={onClose} patientId={patientId} />
       </Modal>
     </ConfigProvider>
   );
 }
 
-function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
+function AddPrescriptionModalContent({
+  onClose,
+  patientId,
+}: {
+  onClose: () => void;
+  patientId: number;
+}) {
   const [form] = Form.useForm();
   const [prescriptionTitle, setPrescriptionTitle] = useState("");
   const [selectedTimes, setSelectedTimes] = useState<MedicationScheduleTime[]>(
@@ -86,9 +97,6 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
   const [searchResults, setSearchResults] = useState<DrugSearchResult | null>(
     null
   );
-
-  // 약물 정보를 모두 추가한 후 저장 중 상태
-  const [isSaving, setIsSaving] = useState(false);
 
   // 약물 검색 API 호출 함수 (구현은 비워놔)
   const searchDrugs = async (query: string) => {
@@ -153,11 +161,36 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
     setDrugSummaryInfoList((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const queryClient = useQueryClient();
+
+  const { mutate: createPrescription, isPending: isCreatingPrescription } =
+    useMutation({
+      mutationFn: (prescriptionData: AddPrescriptionRequestDto) =>
+        httpClient.post<void>(
+          `/api/v1/medicationSchedules/senior/${patientId}`,
+          prescriptionData
+        ),
+      onSuccess: () => {
+        // 환자 목록 쿼리 무효화하여 리패치 유도
+        queryClient.invalidateQueries({
+          queryKey: ["patient", patientId, "medicationSchedules"],
+          exact: false,
+        });
+      },
+    });
+
   const handleSave = async () => {
-    setIsSaving(true);
-    // TODO: 저장 구현
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setIsSaving(false);
+    createPrescription({
+      medicationName: prescriptionTitle,
+      startDate: formatDate(dateRange![0]!.toDate()),
+      endDate: formatDate(dateRange![1]!.toDate()),
+      description: {
+        drug_candidates: drugInfoList,
+      },
+      medicationTimes: selectedTimes,
+      drug_summary: drugSummaryInfoList,
+    });
+
     onClose();
   };
 
@@ -174,7 +207,11 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Spin size="large" spinning={isSaving} tip="처방 정보를 저장 중이에요.">
+    <Spin
+      size="large"
+      spinning={isCreatingPrescription}
+      tip="처방 정보를 저장 중이에요."
+    >
       <div className="px-2">
         <Form
           form={form}

@@ -6,7 +6,7 @@ export interface PrescriptionItem {
   startDate: Date;
   endDate: Date;
   description: {
-    [key: string]: string[];
+    drug_candidates: any[];
   };
   medicationTimes: string[];
   createdAt: Date;

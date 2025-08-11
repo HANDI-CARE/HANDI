@@ -412,7 +412,7 @@ export interface PrescriptionItemDto {
   startDate: string;
   endDate: string;
   description: {
-    [key: string]: string[];
+    drug_candidates: any[];
   };
   medicationTimes: string[];
   createdAt: string;
@@ -434,7 +434,7 @@ export interface AddPrescriptionRequestDto {
   startDate: string;
   endDate: string;
   description: {
-    [key: string]: string[];
+    drug_candidates: any[];
   };
   medicationTimes: string[];
   drug_summary: {

@@ -550,6 +550,7 @@ export default function PatientDetail() {
       <AddPrescriptionModal
         open={isAddPrescriptionModalOpen}
         onClose={() => setIsAddPrescriptionModalOpen(false)}
+        patientId={patientId}
       />
       {/* 문서 추가 모달 */}
       <AddDocumentModal
