@@ -1,12 +1,12 @@
 import { Spin } from "antd";
 import { Link } from "react-router";
-import type { Hospital } from "../../../features/hospital/domain/Hospital";
+import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
 import { Card } from "../atoms/Card";
 import GuardianHospitalScheduleItem from "../molecules/GuardianHospitalScheduleItem";
 import HospitalScheduleItem from "../molecules/HospitalScheduleItem";
 
 interface HospitalScheduleCardProps {
-  schedules: Hospital[];
+  schedules: AllSchedules[];
   isLoading?: boolean;
   linkTo?: string;
   useGuardianItem?: boolean;
@@ -14,9 +14,9 @@ interface HospitalScheduleCardProps {
 
 export default function HospitalScheduleCard({
   schedules,
-  isLoading = false,
-  linkTo = "/nurse/hospital-schedules",
-  useGuardianItem = false,
+  isLoading,
+  linkTo,
+  useGuardianItem,
 }: HospitalScheduleCardProps) {
   const ScheduleItem = useGuardianItem
     ? GuardianHospitalScheduleItem
@@ -27,7 +27,7 @@ export default function HospitalScheduleCard({
       title={<span className="text-xl font-semibold">병원 일정</span>}
       extra={
         <Link
-          to={linkTo}
+          to={linkTo || ""}
           className="text-blue-600 hover:text-blue-800 text-sm hover:underline"
         >
           전체보기 →

@@ -1,10 +1,10 @@
 import { BuildOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
-import type { Hospital } from "../../../features/hospital/domain/Hospital";
+import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
 import { Card } from "../atoms";
 
 interface HospitalScheduleItemProps {
-  hospital: Hospital;
+  hospital: AllSchedules;
 }
 
 export default function HospitalScheduleItem({
@@ -20,16 +20,16 @@ export default function HospitalScheduleItem({
           <BuildOutlined style={{ fontSize: "20px", marginTop: 4 }} />
           <div className="flex-1">
             <div className="text-lg font-bold text-gray-800 mb-1">
-              {hospital.patientName}
+              {hospital.senior.name}
             </div>
             <div className="text-gray-600 text-sm">
-              {hospital.hospitalName} {hospital.department}
+              {hospital.hospitalName} {hospital.classification}
             </div>
           </div>
         </div>
         <div className="text-right text-xs text-gray-500">
           <div>
-            {dayjs(hospital.appointmentTime).format("YYYY년 M월 D일 H시 m분")}
+            {dayjs(hospital.meetingTime).format("YYYY년 M월 D일 H시 m분")}
           </div>
         </div>
       </div>

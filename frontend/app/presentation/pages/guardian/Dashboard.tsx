@@ -3,13 +3,14 @@ import { Avatar, Button, Card, Col, Descriptions, Radio, Row, Tag } from "antd";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useConsultations } from "../../../features/consultation/application/hooks/useConsultations";
-import { useHospitals } from "../../../features/hospital/application/hooks/useHospitals";
+import { useAllSchedules, useHospitals } from "../../../features/hospital/application/hooks/useHospitals";
 import { usePatientsForGuardian } from "../../../features/patient/application/hooks/usePatients";
 import ConsultationScheduleCard from "../../components/organisms/ConsultationScheduleCard";
 import HospitalScheduleCard from "../../components/organisms/HospitalScheduleCard";
 import PatientListCard from "../../components/organisms/PatientListCard";
 import { AppLayout } from "../../components/templates/AppLayout";
 import { useAuthStore } from "../../stores/authStore";
+
 
 export default function GuardianDashboard() {
   const { user } = useAuthStore();
@@ -25,10 +26,16 @@ export default function GuardianDashboard() {
     data: consultationSchedulesData,
     isLoading: consultationSchedulesLoading,
   } = useConsultations();
+  const { data: allEmployeeSchedulesData, isLoading: allEmployeeSchedulesLoading } =
+    useAllSchedules({ meetingType: "withEmployee" }, { page: 1, size: 10 });
+  const { data: allDoctorSchedulesData, isLoading: allDoctorSchedulesLoading } =
+    useAllSchedules({ meetingType: "withDoctor" }, { page: 1, size: 10 });
 
   const patients = patientsData || [];
   const hospitalSchedules = hospitalSchedulesData || [];
   const consultationSchedules = consultationSchedulesData || [];
+  const allEmployeeSchedules = allEmployeeSchedulesData?.result || [];
+  const allDoctorSchedules = allDoctorSchedulesData?.result || [];
 
   // 선택된 환자 정보
   const selectedPatient =
@@ -39,16 +46,16 @@ export default function GuardianDashboard() {
   // 선택된 환자에 대한 일정 필터링
   const filteredHospitalSchedules =
     selectedPatientId === "all"
-      ? hospitalSchedules
-      : hospitalSchedules.filter(
-          (schedule) => schedule.patientName === selectedPatient?.name,
+      ? allDoctorSchedules
+      : allDoctorSchedules.filter(
+          (schedule) => schedule.senior.name === selectedPatient?.name,
         );
 
   const filteredConsultationSchedules =
     selectedPatientId === "all"
-      ? consultationSchedules
-      : consultationSchedules.filter(
-          (schedule) => schedule.patientName === selectedPatient?.name,
+      ? allEmployeeSchedules
+      : allEmployeeSchedules.filter(
+          (schedule) => schedule.senior.name === selectedPatient?.name,
         );
 
   const getStatusColor = (status: string) => {

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { HospitalService } from "../services/HospitalService";
+import type { OffsetPaginatedRequestParams } from "~/shared/infrastructure/api/dto";
 
 const hospitalService = HospitalService.getInstance();
 
@@ -20,6 +21,18 @@ export const useHospitalsForGuardian = (guardianId?: string) => {
     queryKey: ["hospitalsForGuardian", guardianId],
     queryFn: () =>
       hospitalService.getHospitalsForGuardian(guardianId || "mock-guardian-id"),
+    enabled: true,
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  });
+};
+
+export const useAllSchedules = (searchParams: {
+  meetingType: "withDoctor" | "withEmployee";
+}, paginationParams: OffsetPaginatedRequestParams) => {
+  return useQuery({
+    queryKey: ["allSchedules", searchParams, paginationParams],
+    queryFn: () => hospitalService.getAllSchedules(searchParams, paginationParams),
     enabled: true,
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분
