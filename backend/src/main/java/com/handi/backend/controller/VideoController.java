@@ -47,7 +47,8 @@ public class VideoController {
     @Value("${livekit.api.secret}")
     private String LIVEKIT_API_SECRET;
 
-    private static final String LIVEKIT_URL = "http://localhost:7880";
+    @Value("${livekit.http-url}")
+    private String LIVEKIT_HTTP_URL;
 
     private EgressServiceClient egressClient; // final 제거, 초기화 제거
 
@@ -58,7 +59,7 @@ public class VideoController {
     // 의존성 주입 후 실행 ( @Value 받고 실행 )
     @PostConstruct
     private void initEgressClient() {
-        this.egressClient = EgressServiceClient.createClient(LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
+        this.egressClient = EgressServiceClient.createClient(LIVEKIT_HTTP_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
     }
 
 
