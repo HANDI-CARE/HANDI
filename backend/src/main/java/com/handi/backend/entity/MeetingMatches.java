@@ -41,15 +41,15 @@ public class MeetingMatches {
     @JoinColumn(name = "senior_id", nullable = false)
     private Seniors senior;
 
-    @Schema(description = "매칭된 미팅 시간", example = "20250101121212")
+    @Schema(description = "매칭된 미팅 시간", example = "20250101T12:12:12")
     @Column(name = "meeting_time", nullable = false)
     private LocalDateTime meetingTime;
 
-    @Schema(description = "매칭 생성 시각", example = "20250101121212")
+    @Schema(description = "매칭 생성 시각", example = "20250101T12:12:12")
     @Column(name = "matched_at", nullable = false)
     private LocalDateTime matchedAt;
 
-    @Schema(description = "레코드 생성 시각", example = "20250101121212")
+    @Schema(description = "레코드 생성 시각", example = "20250101T12:12:12")
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
@@ -74,7 +74,7 @@ public class MeetingMatches {
     @Column(name = "content", columnDefinition = "TEXT")
     private String content;
 
-    @Schema(description = "수정 시각", example = "20250101121212")
+    @Schema(description = "수정 시각", example = "20250101T12:12:12")
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
@@ -86,11 +86,11 @@ public class MeetingMatches {
     @Column(name = "minio_url")
     private String minioUrl;
 
-    @Schema(description = "화상 채팅방 입장 가능 시간", example = "20250101121212")
+    @Schema(description = "화상 채팅방 입장 가능 시간", example = "20250101T12:12:12")
     @Column(name = "started_at")
     private LocalDateTime startedAt;
 
-    @Schema(description = "화상 채팅방 입장 종료 시간", example = "20250101121212")
+    @Schema(description = "화상 채팅방 입장 종료 시간", example = "20250101T12:12:12")
     @Column(name = "ended_at")
     private LocalDateTime endedAt;
 

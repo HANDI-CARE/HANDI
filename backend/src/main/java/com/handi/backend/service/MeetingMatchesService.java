@@ -76,6 +76,8 @@ public class MeetingMatchesService {
         dto.setClassification(meetingMatches.getClassification());
         dto.setHospitalName(meetingMatches.getHospitalName());
         dto.setDoctorName(meetingMatches.getDoctorName());
+        dto.setStartedAt(dateTimeConverter.localDateTimeToString(meetingMatches.getStartedAt()));
+        dto.setEndedAt(dateTimeConverter.localDateTimeToString(meetingMatches.getEndedAt()));
 
         return dto;
     }
@@ -133,6 +135,8 @@ public class MeetingMatchesService {
         dto.setClassification(meetingMatches.getClassification());
         dto.setHospitalName(meetingMatches.getHospitalName());
         dto.setDoctorName(meetingMatches.getDoctorName());
+        dto.setStartedAt(dateTimeConverter.localDateTimeToString(meetingMatches.getStartedAt()));
+        dto.setEndedAt(dateTimeConverter.localDateTimeToString(meetingMatches.getEndedAt()));
 
         return dto;
 
@@ -218,6 +222,8 @@ public class MeetingMatchesService {
         dto.setClassification(meetingMatches.getClassification());
         dto.setHospitalName(meetingMatches.getHospitalName());
         dto.setDoctorName(meetingMatches.getDoctorName());
+        dto.setStartedAt(dateTimeConverter.localDateTimeToString(meetingMatches.getStartedAt()));
+        dto.setEndedAt(dateTimeConverter.localDateTimeToString(meetingMatches.getEndedAt()));
 
         return dto;
     }
@@ -276,6 +282,8 @@ public class MeetingMatchesService {
             dto.setClassification(meetingMatches.getClassification());
             dto.setHospitalName(meetingMatches.getHospitalName());
             dto.setDoctorName(meetingMatches.getDoctorName());
+            dto.setStartedAt(dateTimeConverter.localDateTimeToString(meetingMatches.getStartedAt()));
+            dto.setEndedAt(dateTimeConverter.localDateTimeToString(meetingMatches.getEndedAt()));
 
             return dto;
         }).toList();
