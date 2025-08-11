@@ -10,7 +10,6 @@ import type {
   SeniorEmployeeWithObservationRecord,
 } from "../../domain/Patient";
 import type {
-  CreateHealthRecordRequestDto,
   CreatePatientRequestDto,
   UpdatePatientRequestDto,
 } from "../../infrastructure/dto/PatientDto";
@@ -206,36 +205,6 @@ export const useSearchPatients = (query: string, nurseId?: string) => {
     queryFn: () => patientService.searchPatients(query, nurseId),
     enabled: query.length > 0,
     staleTime: 2 * 60 * 1000, // 2분
-  });
-};
-
-/**
- * 환자 건강 기록 조회 훅
- */
-export const usePatientHealthRecords = (patientId: string, limit?: number) => {
-  return useQuery({
-    queryKey: ["healthRecords", patientId, limit],
-    queryFn: () => patientService.getPatientHealthRecords(patientId, limit),
-    enabled: !!patientId,
-    staleTime: 3 * 60 * 1000, // 3분
-  });
-};
-
-/**
- * 건강 기록 추가 뮤테이션 훅
- */
-export const useAddHealthRecord = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (recordData: CreateHealthRecordRequestDto) =>
-      patientService.addHealthRecord(recordData),
-    onSuccess: (newRecord) => {
-      // 해당 환자의 건강 기록 쿼리 무효화
-      queryClient.invalidateQueries({
-        queryKey: ["healthRecords", newRecord.patientId],
-      });
-    },
   });
 };
 

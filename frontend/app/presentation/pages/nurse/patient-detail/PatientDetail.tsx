@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import {
   Card,
   Col,
@@ -13,6 +14,7 @@ import {
 } from "antd";
 import { useState } from "react";
 import { useParams } from "react-router";
+import { PatientService } from "~/features/patient/application/services/PatientService";
 import type { ConsultationRecord } from "~/features/patient/domain/ConsultationRecord";
 import type { DocumentItem } from "~/features/patient/domain/DocumentItem";
 import type { MedicationItem } from "~/features/patient/domain/MedicationItem";
@@ -20,7 +22,6 @@ import type { ObservationRecord } from "~/features/patient/domain/ObservationRec
 import { getThisWeekEnd, getThisWeekStart } from "~/shared/utils/weekUtils";
 import {
   usePatient,
-  usePatientHealthRecords,
   usePatientObservationRecords,
 } from "../../../../features/patient/application/hooks/usePatients";
 import { AppLayout } from "../../../components/templates/AppLayout";
@@ -28,9 +29,7 @@ import ConsultationRecordCard from "./components/ConsultationRecordCard";
 import DocumentItemCard from "./components/DocumentCard";
 import MedicationItemCard from "./components/MedicationItemCard";
 import ObservationRecordCard from "./components/ObservationRecordCard";
-import VitalSignCard, {
-  type VitalSignRecord,
-} from "./components/VitalSignCard";
+import VitalSignCard from "./components/VitalSignCard";
 import AddDocumentModal from "./components/modal/AddDocumentModal";
 import AddPrescriptionModal from "./components/modal/AddPrescriptionModal";
 import ObservationRecordDetail from "./components/modal/ObservationRecordDetail";
@@ -56,22 +55,6 @@ export default function PatientDetail() {
     isLoading: patientLoading,
     error: patientError,
   } = usePatient(patientId.toString());
-  const {
-    data: healthRecords = [],
-    isLoading: recordsLoading,
-    error: recordsError,
-  } = usePatientHealthRecords(patientId.toString(), 10);
-
-  // 최신 순으로 정렬
-  const sortedHealthRecords = [...healthRecords].reverse();
-
-  // 차트 데이터 변환
-  const chartData = sortedHealthRecords.map((record) => ({
-    date: record.recordedAt,
-    bloodPressure: record.bloodPressure.systolic,
-    bloodSugar: record.bloodSugar,
-    temperature: record.temperature,
-  })) satisfies VitalSignRecord[];
 
   const consultationRecords: ConsultationRecord[] = [
     {
@@ -136,6 +119,16 @@ export default function PatientDetail() {
       imageUrls: ["https://i.imgur.com/DnQM6fx.jpeg"],
     }));
 
+  // 환자 활력 징후 관련
+  const { data: vitalSigns, isLoading: vitalSignsLoading } = useQuery({
+    queryKey: ["vitalSigns", patientId],
+    queryFn: () =>
+      PatientService.getInstance().getPatientVitalSignsByRange(patientId, {
+        startDate: getThisWeekStart(),
+        endDate: getThisWeekEnd(),
+      }),
+  });
+
   // 환자 관찰 일지 관련
   const { data: observationRecords, isLoading: observationRecordsLoading } =
     usePatientObservationRecords(patientId, {
@@ -183,7 +176,7 @@ export default function PatientDetail() {
   };
 
   // 에러 상태
-  if (patientError || recordsError) {
+  if (patientError) {
     return (
       <AppLayout>
         <div className="p-6">
@@ -222,8 +215,8 @@ export default function PatientDetail() {
           <Col xs={24} sm={8}>
             <Card>
               <VitalSignCard
-                records={chartData}
-                dataKey="bloodPressure"
+                records={vitalSigns ?? []}
+                dataKey={["systolic", "diastolic"]}
                 title={
                   <div className="flex flex-row gap-2 items-center">
                     <Title level={4}>혈압</Title>
@@ -237,8 +230,8 @@ export default function PatientDetail() {
           <Col xs={24} sm={8}>
             <Card>
               <VitalSignCard
-                records={chartData}
-                dataKey="bloodSugar"
+                records={vitalSigns ?? []}
+                dataKey={["bloodGlucose"]}
                 title={
                   <div className="flex flex-row gap-2 items-center">
                     <Title level={4}>혈당</Title>
@@ -252,8 +245,8 @@ export default function PatientDetail() {
           <Col xs={24} sm={8}>
             <Card>
               <VitalSignCard
-                records={chartData}
-                dataKey="temperature"
+                records={vitalSigns ?? []}
+                dataKey={["temperature"]}
                 title={
                   <div className="flex flex-row gap-2 items-center">
                     <Title level={4}>체온</Title>

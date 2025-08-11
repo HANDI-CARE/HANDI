@@ -115,28 +115,37 @@ export interface UpdatePatientRequestDto {
   allergies?: string[];
 }
 
-// 건강 기록 DTO
-export interface HealthRecordResponseDto {
-  id: string;
-  patient_id: string;
-  blood_pressure_systolic: number;
-  blood_pressure_diastolic: number;
-  blood_sugar: number;
+// 활력징후 조회 DTO
+export interface VitalSignResponseDto {
+  id: number;
+  seniorId: number;
+  seniorName: string;
+  systolic: number;
+  diastolic: number;
+  bloodGlucose: number;
   temperature: number;
-  recorded_at: string;
-  notes?: string;
-  recorded_by: string;
+  height: number;
+  weight: number;
+  updateAt: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
-// 건강 기록 생성 요청 DTO
-export interface CreateHealthRecordRequestDto {
-  patient_id: string;
-  blood_pressure_systolic: number;
-  blood_pressure_diastolic: number;
-  blood_sugar: number;
+// 특정 날짜 활력징후 조회 DTO
+export type VitalSignsByRangeResponseDto = Array<{
+  id: number;
+  seniorId: number;
+  seniorName: string;
+  systolic: number;
+  diastolic: number;
+  bloodGlucose: number;
   temperature: number;
-  notes?: string;
-}
+  height: number;
+  weight: number;
+  updateAt: string;
+  createdAt: string;
+  updatedAt: string;
+}>;
 
 /**
  * 관찰 일지 조회 응답 DTO

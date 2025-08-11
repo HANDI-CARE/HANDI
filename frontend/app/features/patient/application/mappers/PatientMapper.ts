@@ -11,7 +11,6 @@ import type {
 import type {
   ConsultationSchedule,
   Guardian,
-  HealthRecord,
   MedicationSchedule,
   Nurse,
   ObservationRecords,
@@ -27,7 +26,6 @@ import type {
   ConsultationScheduleResponseDto,
   GetObservationRecordResponseDto,
   GuardianDto,
-  HealthRecordResponseDto,
   MedicationScheduleDto,
   NurseDto,
   ObservationRecordsDto,
@@ -81,42 +79,6 @@ export class PatientMapper {
       emergency_contact: entity.emergencyContact,
       medical_history: entity.medicalHistory,
       allergies: entity.allergies,
-    };
-  }
-
-  /**
-   * HealthRecordResponseDto를 HealthRecord로 변환
-   */
-  static healthRecordToEntity(dto: HealthRecordResponseDto): HealthRecord {
-    return {
-      id: dto.id,
-      patientId: dto.patient_id,
-      bloodPressure: {
-        systolic: dto.blood_pressure_systolic,
-        diastolic: dto.blood_pressure_diastolic,
-      },
-      bloodSugar: dto.blood_sugar,
-      temperature: dto.temperature,
-      recordedAt: new Date(dto.recorded_at),
-      recordedBy: dto.recorded_by,
-      notes: dto.notes,
-    };
-  }
-
-  /**
-   * HealthRecord를 HealthRecordResponseDto로 변환
-   */
-  static healthRecordToDto(entity: HealthRecord): HealthRecordResponseDto {
-    return {
-      id: entity.id,
-      patient_id: entity.patientId,
-      blood_pressure_systolic: entity.bloodPressure.systolic,
-      blood_pressure_diastolic: entity.bloodPressure.diastolic,
-      blood_sugar: entity.bloodSugar,
-      temperature: entity.temperature,
-      recorded_at: entity.recordedAt.toISOString(),
-      recorded_by: entity.recordedBy,
-      notes: entity.notes,
     };
   }
 
@@ -442,7 +404,7 @@ export class PatientMapper {
    * SeniorEmployeeWithObservationRecord를 PatientList로 변환
    */
   static seniorEmployeeWithObservationToPatientList(
-    entity: SeniorEmployeeWithObservationRecord,
+    entity: SeniorEmployeeWithObservationRecord
   ): PatientList {
     // level을 levelText로 변환
     const levelTextMap = {
@@ -451,11 +413,19 @@ export class PatientMapper {
       LOW: "양호" as const,
     };
 
-    const level = entity.observationRecord?.level === "HIGH" ? 3 : 
-                  entity.observationRecord?.level === "MEDIUM" ? 2 : 1;
-    
-    const levelText = entity.observationRecord?.level === "HIGH" ? "위험" : 
-                      entity.observationRecord?.level === "MEDIUM" ? "주의" : "양호";
+    const level =
+      entity.observationRecord?.level === "HIGH"
+        ? 3
+        : entity.observationRecord?.level === "MEDIUM"
+        ? 2
+        : 1;
+
+    const levelText =
+      entity.observationRecord?.level === "HIGH"
+        ? "위험"
+        : entity.observationRecord?.level === "MEDIUM"
+        ? "주의"
+        : "양호";
 
     return {
       significantId: entity.observationRecord?.id || 0,
@@ -469,8 +439,12 @@ export class PatientMapper {
       content: entity.observationRecord?.content || "관찰일지 없음",
       level,
       levelText,
-      createdAt: entity.observationRecord?.createdAt?.toISOString() || new Date().toISOString(),
-      lastHospitalVisit: entity.observationRecord?.lastHospitalVisit.toISOString() || "정보 없음",
+      createdAt:
+        entity.observationRecord?.createdAt?.toISOString() ||
+        new Date().toISOString(),
+      lastHospitalVisit:
+        entity.observationRecord?.lastHospitalVisit.toISOString() ||
+        "정보 없음",
       nurse: entity.observationRecord?.nurse || {
         id: 0,
         name: "정보 없음",

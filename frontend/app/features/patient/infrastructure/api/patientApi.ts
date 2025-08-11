@@ -8,11 +8,9 @@ import type {
   AddObservationRecordResponseDto,
   ConsultationScheduleResponseDto,
   CreateConsultationScheduleRequestDto,
-  CreateHealthRecordRequestDto,
   CreatePatientRequestDto,
   DeleteObservationRecordResponseDto,
   GetObservationRecordResponseDto,
-  HealthRecordResponseDto,
   MedicationScheduleDto,
   ObservationRecordResponseDto,
   PaginatedResponseDto,
@@ -24,6 +22,8 @@ import type {
   UpdateObservationRecordRequestDto,
   UpdateObservationRecordResponseDto,
   UpdatePatientRequestDto,
+  VitalSignResponseDto,
+  VitalSignsByRangeResponseDto,
 } from "../dto/PatientDto";
 
 interface ApiResponse<T> {
@@ -216,98 +216,32 @@ export const patientApi = {
     return response.data;
   },
 
-  // 건강 기록 관련 API
-  /**
-   * 환자의 건강 기록 목록 조회 API
-   * GET /patients/:id/health-records
-   */
-  async getHealthRecords(
-    patientId: string,
-    params?: {
-      limit?: number;
-      offset?: number;
-      from_date?: string;
-      to_date?: string;
-      sort?: "asc" | "desc";
+  // 활력징후 조회 API
+  async getVitalSign(
+    patientId: number,
+    params: {
+      date: string;
     }
-  ): Promise<HealthRecordResponseDto[]> {
-    const response = await httpClient.get<HealthRecordResponseDto[]>(
-      `/patients/${patientId}/health-records`,
+  ): Promise<VitalSignResponseDto> {
+    const response = await httpClient.get<ApiResponse<VitalSignResponseDto>>(
+      `/api/v1/vitals/seniors/${patientId}`,
       { params }
     );
-    return response.data;
+    return response.data.result;
   },
 
-  /**
-   * 건강 기록 추가 API
-   * POST /patients/:id/health-records
-   */
-  async addHealthRecord(
-    patientId: string,
-    recordData: CreateHealthRecordRequestDto
-  ): Promise<HealthRecordResponseDto> {
-    const response = await httpClient.post<HealthRecordResponseDto>(
-      `/patients/${patientId}/health-records`,
-      recordData
-    );
-    return response.data;
-  },
-
-  /**
-   * 건강 기록 수정 API
-   * PUT /health-records/:id
-   */
-  async updateHealthRecord(
-    recordId: string,
-    recordData: Partial<CreateHealthRecordRequestDto>
-  ): Promise<HealthRecordResponseDto> {
-    const response = await httpClient.put<HealthRecordResponseDto>(
-      `/health-records/${recordId}`,
-      recordData
-    );
-    return response.data;
-  },
-
-  /**
-   * 건강 기록 삭제 API
-   * DELETE /health-records/:id
-   */
-  async deleteHealthRecord(recordId: string): Promise<void> {
-    await httpClient.delete(`/health-records/${recordId}`);
-  },
-
-  /**
-   * 건강 기록 통계 조회 API
-   * GET /patients/:id/health-records/stats
-   */
-  async getHealthRecordStats(
-    patientId: string,
-    params?: {
-      period?: "week" | "month" | "year";
-      metrics?: string[];
+  // 특정 날짜 활력징후 조회 API
+  async getVitalSignsByRange(
+    patientId: number,
+    params: {
+      startDate: string;
+      endDate: string;
     }
-  ): Promise<{
-    blood_pressure: {
-      average_systolic: number;
-      average_diastolic: number;
-      trend: "improving" | "stable" | "worsening";
-    };
-    blood_sugar: {
-      average: number;
-      trend: "improving" | "stable" | "worsening";
-    };
-    temperature: {
-      average: number;
-      trend: "normal" | "elevated";
-    };
-    record_count: number;
-    latest_record_date: string;
-  }> {
-    const response = await httpClient.get(
-      `/patients/${patientId}/health-records/stats`,
-      { params }
-    );
-    return response.data;
+  ): Promise<VitalSignsByRangeResponseDto> {
+    const response = await httpClient.get<
+      ApiResponse<VitalSignsByRangeResponseDto>
+    >(`/api/v1/vitals/seniors/${patientId}/range`, { params });
+    return response.data.result;
   },
 
   /**

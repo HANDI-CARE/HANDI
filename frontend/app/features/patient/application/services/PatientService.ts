@@ -1,8 +1,7 @@
 import type { OffsetPaginated } from "~/shared/domain/pagination";
-import { formatDate } from "~/shared/utils/dateUtils";
+import { formatDate, parseDateTime } from "~/shared/utils/dateUtils";
 import type { ObservationRecord } from "../../domain/ObservationRecord";
 import type {
-  HealthRecord,
   MedicationSchedule,
   ObservationRecords,
   Patient,
@@ -11,9 +10,9 @@ import type {
   SeniorEmployee,
   TodayMedicationSchedule,
 } from "../../domain/Patient";
+import type { VitalSign } from "../../domain/VitalSign";
 import { patientApi } from "../../infrastructure/api/patientApi";
 import type {
-  CreateHealthRecordRequestDto,
   CreatePatientRequestDto,
   PatientDataDto,
   UpdatePatientRequestDto,
@@ -1061,77 +1060,47 @@ export class PatientService {
   }
 
   /**
-   * 환자의 건강 기록 조회
+   * 활력 징후 조회
    */
-  async getPatientHealthRecords(
-    patientId: string,
-    limit?: number
-  ): Promise<HealthRecord[]> {
+  async getPatientVitalSign(patientId: number, date: Date): Promise<VitalSign> {
     try {
-      const params = limit ? { limit } : {};
-      const response = await patientApi.getHealthRecords(patientId, params);
-
-      return response.map((dto) => PatientMapper.healthRecordToEntity(dto));
+      const response = await patientApi.getVitalSign(patientId, {
+        date: formatDate(date),
+      });
+      return {
+        ...response,
+        updateAt: parseDateTime(response.updateAt),
+        createdAt: parseDateTime(response.createdAt),
+        updatedAt: parseDateTime(response.updatedAt),
+      };
     } catch (error) {
-      // API가 없는 경우 목업 데이터 반환
-      console.warn("Health records API not available, using mock data");
-
-      const mockHealthRecords: any[] = [
-        {
-          id: "1",
-          patient_id: patientId,
-          blood_pressure_systolic: 130,
-          blood_pressure_diastolic: 85,
-          blood_sugar: 120,
-          temperature: 36.5,
-          recorded_at: new Date("2024-01-20T09:00:00").toISOString(),
-          recorded_by: "nurse-user-1",
-          notes: "정상 범위",
-        },
-        {
-          id: "2",
-          patient_id: patientId,
-          blood_pressure_systolic: 135,
-          blood_pressure_diastolic: 88,
-          blood_sugar: 115,
-          temperature: 36.7,
-          recorded_at: new Date("2024-01-19T14:00:00").toISOString(),
-          recorded_by: "nurse-user-1",
-          notes: "약간 높음",
-        },
-        {
-          id: "3",
-          patient_id: patientId,
-          blood_pressure_systolic: 128,
-          blood_pressure_diastolic: 82,
-          blood_sugar: 118,
-          temperature: 36.4,
-          recorded_at: new Date("2024-01-18T10:30:00").toISOString(),
-          recorded_by: "nurse-user-1",
-          notes: "안정적",
-        },
-      ];
-
-      return mockHealthRecords
-        .slice(0, limit)
-        .map((dto) => PatientMapper.healthRecordToEntity(dto));
+      throw new Error("Failed to get patient vital signs");
     }
   }
 
   /**
-   * 건강 기록 추가
+   * 특정 날짜 활력 징후 조회
    */
-  async addHealthRecord(
-    healthRecordData: CreateHealthRecordRequestDto
-  ): Promise<HealthRecord> {
+  async getPatientVitalSignsByRange(
+    patientId: number,
+    params: {
+      startDate: Date;
+      endDate: Date;
+    }
+  ): Promise<VitalSign[]> {
     try {
-      const response = await patientApi.addHealthRecord(
-        healthRecordData.patient_id,
-        healthRecordData
-      );
-      return PatientMapper.healthRecordToEntity(response);
+      const response = await patientApi.getVitalSignsByRange(patientId, {
+        startDate: formatDate(params.startDate),
+        endDate: formatDate(params.endDate),
+      });
+      return response.map((dto) => ({
+        ...dto,
+        updateAt: parseDateTime(dto.updateAt),
+        createdAt: parseDateTime(dto.createdAt),
+        updatedAt: parseDateTime(dto.updatedAt),
+      }));
     } catch (error) {
-      throw new Error("Failed to add health record");
+      throw new Error("Failed to get patient vital signs");
     }
   }
 
