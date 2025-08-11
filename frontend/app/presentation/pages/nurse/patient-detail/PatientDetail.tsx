@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import {
   Card,
   Col,
@@ -14,7 +13,6 @@ import {
 } from "antd";
 import { useState } from "react";
 import { useParams } from "react-router";
-import { PatientService } from "~/features/patient/application/services/PatientService";
 import type { ConsultationRecord } from "~/features/patient/domain/ConsultationRecord";
 import type { DocumentItem } from "~/features/patient/domain/DocumentItem";
 import type { MedicationItem } from "~/features/patient/domain/MedicationItem";
@@ -23,6 +21,7 @@ import { getThisWeekEnd, getThisWeekStart } from "~/shared/utils/weekUtils";
 import {
   usePatient,
   usePatientObservationRecords,
+  useVitalSignsByRange,
 } from "../../../../features/patient/application/hooks/usePatients";
 import { AppLayout } from "../../../components/templates/AppLayout";
 import ConsultationRecordCard from "./components/ConsultationRecordCard";
@@ -119,15 +118,8 @@ export default function PatientDetail() {
       imageUrls: ["https://i.imgur.com/DnQM6fx.jpeg"],
     }));
 
-  // 환자 활력 징후 관련
-  const { data: vitalSigns, isLoading: vitalSignsLoading } = useQuery({
-    queryKey: ["vitalSigns", patientId],
-    queryFn: () =>
-      PatientService.getInstance().getPatientVitalSignsByRange(patientId, {
-        startDate: getThisWeekStart(),
-        endDate: getThisWeekEnd(),
-      }),
-  });
+  const { data: vitalSigns, isLoading: vitalSignsLoading } =
+    useVitalSignsByRange(patientId, getThisWeekStart(), getThisWeekEnd());
 
   // 환자 관찰 일지 관련
   const { data: observationRecords, isLoading: observationRecordsLoading } =

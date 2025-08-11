@@ -209,6 +209,25 @@ export const useSearchPatients = (query: string, nurseId?: string) => {
 };
 
 /**
+ * 특정 날짜 환자 활력 징후 조회 훅
+ */
+export const useVitalSignsByRange = (
+  patientId: number,
+  startDate: Date,
+  endDate: Date
+) => {
+  return useQuery({
+    queryKey: ["vitalSigns", { startDate, endDate }],
+    queryFn: () =>
+      PatientService.getInstance().getPatientVitalSignsByRange(patientId, {
+        startDate,
+        endDate,
+      }),
+    enabled: !!patientId && !!startDate && !!endDate,
+  });
+};
+
+/**
  * 환자 관찰 일지 조회 훅
  */
 export const usePatientObservationRecord = (recordId: number) => {
