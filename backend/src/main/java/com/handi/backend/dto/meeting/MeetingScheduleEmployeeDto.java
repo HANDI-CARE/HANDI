@@ -11,7 +11,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class MeetingScheduleEmployeeRequestDto {
+public class MeetingScheduleEmployeeDto {
     @Schema(description = "체크한 시간 목록", example = "[ 20250605090000, 20250605100000 ]")
     private List<String> checkedTime;
 }

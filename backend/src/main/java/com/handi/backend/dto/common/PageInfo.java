@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.domain.Page;
 
 @Schema(description = "페이징 정보")
 @Getter
@@ -12,7 +13,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PageInfo {
-    @Schema(description = "현재 페이지 번호 (0부터 시작)", example = "0")
+    @Schema(description = "현재 페이지 번호 (1부터 시작)", example = "1")
     private int page;
 
     @Schema(description = "페이지 크기", example = "10")
@@ -40,9 +41,10 @@ public class PageInfo {
     private boolean empty;
 
     // Spring Data Page 객체에서 변환하는 편의 메서드
-    public static PageInfo from(org.springframework.data.domain.Page<?> page) {
+    public static PageInfo from(Page<?> page) {
+        int currentPage = page.getTotalElements() == 0 ? 1 : page.getNumber() + 1;
         return new PageInfo(
-                page.getNumber(),
+                currentPage, // 1-based
                 page.getSize(),
                 page.getTotalElements(),
                 page.getTotalPages(),

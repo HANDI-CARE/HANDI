@@ -1,8 +1,8 @@
 package com.handi.backend.controller;
 
 import com.handi.backend.dto.common.CommonResponseDto;
-import com.handi.backend.dto.meeting.MeetingScheduleEmployeeRequestDto;
-import com.handi.backend.dto.meeting.MeetingScheduleGuardianRequestDto;
+import com.handi.backend.dto.meeting.MeetingScheduleEmployeeDto;
+import com.handi.backend.dto.meeting.MeetingScheduleGuardiantDto;
 import com.handi.backend.entity.Users;
 import com.handi.backend.service.RedisMeetingService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,20 +23,20 @@ import java.util.Map;
 @RequestMapping("/api/v1/meeting/redis")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Redis Meeting Management", description = "Redis 기반 미팅 데이터 관리")
+@Tag(name = "✅ Redis Meeting Management", description = "Redis 기반 미팅 데이터 관리")
 public class RedisMeetingController {
 
     private final RedisMeetingService redisMeetingService;
 
     @PostMapping("/schedule/register/employee")
-    @Operation(summary = "간호사 미팅 스케줄 등록", description = "간호사의 상담 가능 시간을 Redis에 저장합니다.")
+    @Operation(summary = "✅ 간호사 미팅 스케줄 등록", description = "간호사의 상담 가능 시간을 Redis에 저장합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "등록 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
             @ApiResponse(responseCode = "500", description = "서버 오류")
     })
     public ResponseEntity<CommonResponseDto<?>> insertEmployeeMeetingSchedule(
-            @Parameter(description = "상담 가능 시간대 ", required = true) @RequestBody MeetingScheduleEmployeeRequestDto requestDto,
+            @Parameter(description = "상담 가능 시간대 ", required = true) @RequestBody MeetingScheduleEmployeeDto requestDto,
             @AuthenticationPrincipal Users user
     ) {
 
@@ -49,14 +49,14 @@ public class RedisMeetingController {
     }
 
     @PostMapping("/schedule/register/guardian")
-    @Operation(summary = "보호자 미팅 스케줄 등록", description = "보호자의 상담 가능 시간을 Redis에 저장합니다.")
+    @Operation(summary = "✅ 보호자 미팅 스케줄 등록", description = "보호자의 상담 가능 시간을 Redis에 저장합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "등록 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
             @ApiResponse(responseCode = "500", description = "서버 오류")
     })
     public ResponseEntity<CommonResponseDto<?>> insertGuardianMeetingSchedule(
-            @Parameter(description = "상담 가능 시간대 ", required = true) @RequestBody MeetingScheduleGuardianRequestDto requestDto,
+            @Parameter(description = "상담 가능 시간대 ", required = true) @RequestBody MeetingScheduleGuardiantDto requestDto,
             @AuthenticationPrincipal Users user
     ) {
 
@@ -69,84 +69,41 @@ public class RedisMeetingController {
     }
 
 
-    @GetMapping("/schedule/{key}")
-    @Operation(
-        summary = "스케줄 데이터 조회",
-        description = "Redis에 저장된 특정 키의 스케줄 데이터를 조회합니다."
-    )
+    @GetMapping("/schedule/employee")
+    @Operation(summary = "✅ 간호사 스케줄 데이터 조회", description = "Redis에 저장된 간호사 일정을 가져옵니다.")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "조회 성공"),
-        @ApiResponse(responseCode = "500", description = "서버 오류")
+            @ApiResponse(responseCode = "200", description = "조회 성공"),
+            @ApiResponse(responseCode = "500", description = "서버 오류")
     })
-    public ResponseEntity<Map<String, Object>> getScheduleData(
-            @Parameter(description = "조회할 Redis 키", example = "employee:schedule:1")
-            @PathVariable String key) {
+    public ResponseEntity<CommonResponseDto<MeetingScheduleEmployeeDto>> getEmployeeMeetingSchedule(
+        @AuthenticationPrincipal Users user){
 
-        Map<String, Object> response = new HashMap<>();
+        log.info("간호사 스케줄 조회 : email : {}", user.getEmail());
 
-        try {
-            String data = redisMeetingService.getScheduleData(key);
+        MeetingScheduleEmployeeDto result = redisMeetingService.getEmployeeScheduleData(user);
 
-            if (data != null) {
-                response.put("status", "success");
-                response.put("key", key);
-                response.put("data", data);
-                response.put("message", "데이터 조회 성공");
-            } else {
-                response.put("status", "not_found");
-                response.put("key", key);
-                response.put("message", "해당 키에 대한 데이터가 없습니다.");
-            }
-
-            return ResponseEntity.ok(response);
-
-        } catch (Exception e) {
-            log.error("스케줄 데이터 조회 실패: key={}", key, e);
-            response.put("status", "error");
-            response.put("message", "데이터 조회 중 오류가 발생했습니다: " + e.getMessage());
-            return ResponseEntity.internalServerError().body(response);
-        }
+        return ResponseEntity.ok().body(CommonResponseDto.success("간호사 스케줄 데이터 조회가 완료되었습니다.", result));
     }
 
-    @GetMapping("/guardian/senior/{seniorId}")
-    @Operation(
-        summary = "시니어별 보호자 요청 조회",
-        description = "특정 시니어에 대한 보호자의 미팅 요청을 조회합니다."
-    )
+
+    @GetMapping("/schedule/guardian/{seniorId}")
+    @Operation(summary = "✅ 보호자 스케줄 데이터 조회", description = "Redis에 저장된 보호자 일정을 가져옵니다.")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "조회 성공"),
-        @ApiResponse(responseCode = "404", description = "요청 없음"),
-        @ApiResponse(responseCode = "500", description = "서버 오류")
+            @ApiResponse(responseCode = "200", description = "조회 성공"),
+            @ApiResponse(responseCode = "500", description = "서버 오류")
     })
-    public ResponseEntity<Map<String, Object>> getGuardianRequestBySenior(
-            @Parameter(description = "시니어 ID", example = "1")
-            @PathVariable Integer seniorId) {
+    public ResponseEntity<CommonResponseDto<MeetingScheduleGuardiantDto>> getGuardianMeetingSchedule(
+            @PathVariable Integer seniorId,
+            @AuthenticationPrincipal Users user){
 
-        Map<String, Object> response = new HashMap<>();
+        log.info("보호자 스케줄 조회 : email : {}, seniorId : {}, ", user.getEmail(), seniorId);
 
-        try {
-            String data = redisMeetingService.getGuardianRequestBySenior(seniorId);
+        MeetingScheduleGuardiantDto result = redisMeetingService.getGuardianScheduleData(user, seniorId);
 
-            if (data != null) {
-                response.put("status", "success");
-                response.put("seniorId", seniorId);
-                response.put("guardianRequest", data);
-                response.put("message", "보호자 요청 조회 성공");
-            } else {
-                response.put("status", "not_found");
-                response.put("seniorId", seniorId);
-                response.put("message", "해당 시니어에 대한 보호자 요청이 없습니다.");
-            }
-
-            return ResponseEntity.ok(response);
-
-        } catch (Exception e) {
-            log.error("보호자 요청 조회 실패: seniorId={}", seniorId, e);
-            response.put("status", "error");
-            response.put("message", "보호자 요청 조회 중 오류가 발생했습니다: " + e.getMessage());
-            return ResponseEntity.internalServerError().body(response);
-        }
+        return ResponseEntity.ok().body(CommonResponseDto.success("보호자 스케줄 데이터 조회 완료", result));
     }
+
+
 
     @GetMapping("/health")
     @Operation(

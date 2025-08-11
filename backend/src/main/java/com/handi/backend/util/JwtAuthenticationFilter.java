@@ -128,7 +128,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         request.setAttribute("userEmail", email);
         request.setAttribute("userName", name);
 
-        Object user = userService.getByOauthUserId(oauthUserId);
+        Object user;
+
+        if (oauthUserId == null) {
+            user = userService.getByEmail(email);
+        } else {
+            user = userService.getByOauthUserId(oauthUserId);
+        }
+
 
         if (user == null) {
             cookieUtil.deleteAllAuthCookies(response);
@@ -164,7 +171,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private void handleTempUserRestricted(HttpServletResponse response) throws IOException {
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.setContentType("application/json;charset=UTF-8");
-        response.getWriter().write("{\"error\":\"TEMP_USER_RESTRICTED\", \"success\": false, \"message\":\"추가 정보 입력이 필요합니다.\", \"result\":{\"needsAdditionalInfo\": true}}");
+        response.getWriter().write("{\"error\":\"TEMP_USER_RESTRICTED\", \"success\": false, \"message\":\"권한이 없습니다.\", \"result\": null}");
     }
 
 }

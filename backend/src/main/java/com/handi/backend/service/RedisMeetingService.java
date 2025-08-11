@@ -1,14 +1,18 @@
 package com.handi.backend.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.meeting.EmployeeScheduleData;
 import com.handi.backend.dto.meeting.GuardianRequestData;
-import com.handi.backend.dto.meeting.MeetingScheduleEmployeeRequestDto;
-import com.handi.backend.dto.meeting.MeetingScheduleGuardianRequestDto;
+import com.handi.backend.dto.meeting.MeetingScheduleEmployeeDto;
+import com.handi.backend.dto.meeting.MeetingScheduleGuardiantDto;
+import com.handi.backend.dto.observation.record.Guardian;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.Users;
+import com.handi.backend.enums.ConsultationStatus;
 import com.handi.backend.enums.Role;
+import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.SeniorsRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,7 +39,7 @@ public class RedisMeetingService {
     /**
      * 미팅 스케줄 데이터를 Redis에 저장
      */
-    public void insertEmployeeMeetingSchedule(Users user, MeetingScheduleEmployeeRequestDto requestDto) {
+    public void insertEmployeeMeetingSchedule(Users user, MeetingScheduleEmployeeDto requestDto) {
         if(user.getRole().equals(Role.EMPLOYEE)){
             insertEmployeeSchedule(user, requestDto);
         }
@@ -44,7 +48,7 @@ public class RedisMeetingService {
         }
     }
 
-    public void insertGuardianMeetingSchedule(Users user, MeetingScheduleGuardianRequestDto requestDto) {
+    public void insertGuardianMeetingSchedule(Users user, MeetingScheduleGuardiantDto requestDto) {
         if(user.getRole().equals(Role.GUARDIAN)){
             insertGuardianRequest(user, requestDto);
         }
@@ -57,7 +61,7 @@ public class RedisMeetingService {
     /**
      * 간호사 스케줄 데이터 저장
      */
-    private void insertEmployeeSchedule(Users user, MeetingScheduleEmployeeRequestDto requestDto) {
+    private void insertEmployeeSchedule(Users user, MeetingScheduleEmployeeDto requestDto) {
         try {
             String key = "employee:schedule:" + user.getId();
 
@@ -84,7 +88,7 @@ public class RedisMeetingService {
     /**
      * 보호자 요청 데이터 저장 (시니어별)
      */
-    private void insertGuardianRequest(Users user, MeetingScheduleGuardianRequestDto requestDto) {
+    private void insertGuardianRequest(Users user, MeetingScheduleGuardiantDto requestDto) {
         try {
             List<Seniors> seniorsList = seniorsRepository.findByRelatedUserId(user.getId());
             // 각 시니어별로 별도 키로 저장
@@ -95,7 +99,7 @@ public class RedisMeetingService {
                 requestData.setUserId(user.getId());
                 requestData.setAvailableTime(requestDto.getCheckedTime());
                 requestData.setRequestedAt(dateTimeConverter.localDateTimeToString(LocalDateTime.now()));
-                requestData.setStatus("WAITING");
+                requestData.setStatus(ConsultationStatus.PENDING);
 
                 String jsonData = objectMapper.writeValueAsString(requestData);
                 redisTemplate.opsForValue().set(key, jsonData, DEFAULT_TTL_DAYS, TimeUnit.DAYS);
@@ -152,6 +156,46 @@ public class RedisMeetingService {
         } catch (Exception e) {
             log.error("Redis 헬스체크 실패: {}", e.getMessage());
             return false;
+        }
+    }
+
+    // 간호사 스케줄 조회
+    public MeetingScheduleEmployeeDto getEmployeeScheduleData(Users user) {
+        if(!user.getRole().equals(Role.EMPLOYEE)) throw new RuntimeException("해당 기능은 간호사만 사용이 가능합니다");
+
+        String key = "employee:schedule:" + user.getId();
+        String data = (String) redisTemplate.opsForValue().get(key);
+
+        if(data == null) return null;
+
+        try {
+            EmployeeScheduleData schedule = objectMapper.readValue(data, EmployeeScheduleData.class);
+            MeetingScheduleEmployeeDto result = new  MeetingScheduleEmployeeDto();
+            result.setCheckedTime(schedule.getAvailableTime());
+            return result;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("스케줄을 불러오는데 실패했습니다.");
+        }
+
+    }
+
+
+    public MeetingScheduleGuardiantDto getGuardianScheduleData(Users user, Integer seniorId) {
+        if(!user.getRole().equals(Role.GUARDIAN)) throw new RuntimeException("해당 기능은 보호자만 사용이 가능합니다");
+
+        String key = "senior:request:" + seniorId;
+        String data = (String) redisTemplate.opsForValue().get(key);
+
+        if(data == null) return null;
+
+        try{
+            GuardianRequestData schedule = objectMapper.readValue(data, GuardianRequestData.class);
+            MeetingScheduleGuardiantDto result = new  MeetingScheduleGuardiantDto();
+            result.setSeniorId(seniorId);
+            result.setCheckedTime(schedule.getAvailableTime());
+            return result;
+        }catch (JsonProcessingException e){
+            throw new RuntimeException("스케줄을 불러오는데 실패했습니다.");
         }
     }
 }

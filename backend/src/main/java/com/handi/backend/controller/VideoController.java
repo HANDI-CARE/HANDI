@@ -47,7 +47,9 @@ public class VideoController {
     @Value("${livekit.api.secret}")
     private String LIVEKIT_API_SECRET;
 
-    private static final String LIVEKIT_URL = "http://localhost:7880";
+    @Value("${livekit.url}")
+    private String  LIVEKIT_URL;
+
 
     private EgressServiceClient egressClient; // final 제거, 초기화 제거
 

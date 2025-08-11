@@ -11,7 +11,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class MeetingScheduleGuardianRequestDto {
+public class MeetingScheduleGuardiantDto {
     @Schema(description = "희망 시니어 ID", example = "1")
     private Integer seniorId;
 
