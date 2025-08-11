@@ -134,6 +134,7 @@ log/
 *.log.*
 *.gz
 
+
 ### Database ###
 *.db
 *.sqlite
@@ -228,7 +229,6 @@ uploads/
 storage/
 
 ### Docker ###
-.dockerignore
 Dockerfile.local
 
 ### Kubernetes ###
