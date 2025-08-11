@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { HospitalService } from "../services/HospitalService";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { OffsetPaginatedRequestParams } from "~/shared/infrastructure/api/dto";
+import { HospitalService } from "../services/HospitalService";
 
 const hospitalService = HospitalService.getInstance();
 
@@ -36,5 +36,6 @@ export const useAllSchedules = (searchParams: {
     enabled: true,
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분
+    placeholderData: keepPreviousData,
   });
 };
