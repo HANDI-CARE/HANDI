@@ -27,7 +27,7 @@ httpClient.interceptors.request.use(
     // 쿠키에서 accessToken 가져오기
     const cookies = document.cookie.split(";");
     const accessTokenCookie = cookies.find((cookie) =>
-      cookie.trim().startsWith("accessToken="),
+      cookie.trim().startsWith("accessToken=")
     );
 
     if (accessTokenCookie) {
@@ -39,7 +39,7 @@ httpClient.interceptors.request.use(
   },
   (error) => {
     return Promise.reject(error);
-  },
+  }
 );
 
 // 응답 인터셉터
@@ -56,5 +56,5 @@ httpClient.interceptors.response.use(
       window.location.href = "/social-login";
     }
     return Promise.reject(error);
-  },
+  }
 );
