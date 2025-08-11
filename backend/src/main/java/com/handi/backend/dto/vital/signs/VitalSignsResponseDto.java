@@ -45,7 +45,5 @@ public class VitalSignsResponseDto {
     @Schema(description = "생성일자", example = "20250806100000")
     private String createdAt;
 
-    @Schema(description = "수정일자", example = "20250806100500")
-    private String updatedAt;
 
 }
