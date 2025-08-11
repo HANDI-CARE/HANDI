@@ -44,17 +44,17 @@ SENIOR_DANGER_THRESHOLD=0.9
 pip install -r requirements.txt
 python main.py
 ```
-- 서버: http://localhost:9090
-- 문서: http://localhost:9090/docs
+- 서버: http://localhost:5500
+- 문서: http://localhost:5500/docs
 
 ### 3) Docker 실행
 ```
 docker build -t pharmguard:lean .
-docker run --rm -p 9090:9090 --env-file .env pharmguard:lean
+docker run --rm -p 5500:5500 --env-file .env pharmguard:lean
 ```
 모델 캐시 외부화:
 ```
-docker run --rm -p 9090:9090 --env-file .env \
+docker run --rm -p 5500:5500 --env-file .env \
   -v pharm_hf:/tmp/hf_cache -v pharm_torch:/tmp/torch_cache \
   pharmguard:lean
 ```

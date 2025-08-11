@@ -6,8 +6,8 @@ import numpy as np
 import os
 
 # --- ChromaDB 및 임베딩 모델 설정 ---
-CHROMADB_HOST = "localhost"
-CHROMADB_PORT = 8000
+CHROMADB_HOST = os.getenv("CHROMADB_HOST", "localhost")
+CHROMADB_PORT = int(os.getenv("CHROMADB_PORT", "8000"))
 CHROMADB_COLLECTION_NAME = "senior_danger_ingredient"  # 새로운 컬렉션 이름
 EMBEDDING_MODEL_NAME = "upskyy/bge-m3-korean"  # 한국어에 최적화된 임베딩 모델
 # 현재 스크립트 파일의 절대 경로를 기준으로 데이터 파일 경로 설정

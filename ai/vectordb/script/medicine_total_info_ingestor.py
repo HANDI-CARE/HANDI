@@ -6,11 +6,11 @@ import numpy as np # numpy 타입을 Python 기본 타입으로 변환하기 위
 import re
 
 # --- ChromaDB 및 임베딩 모델 설정 ---
-CHROMADB_HOST = "localhost"
-CHROMADB_PORT = 8000
-CHROMADB_COLLECTION_NAME = "medicine_total_info" # 컬렉션 이름을 medicine_total_info로 변경
-EMBEDDING_MODEL_NAME = "upskyy/bge-m3-korean" # 한국어에 최적화된 임베딩 모델
 import os
+CHROMADB_HOST = os.getenv("CHROMADB_HOST", "localhost")
+CHROMADB_PORT = int(os.getenv("CHROMADB_PORT", "8000"))
+CHROMADB_COLLECTION_NAME = "medicine_total_info"  # 컬렉션 이름을 medicine_total_info로 변경
+EMBEDDING_MODEL_NAME = "upskyy/bge-m3-korean"  # 한국어에 최적화된 임베딩 모델
 # 현재 스크립트 파일의 절대 경로를 기준으로 데이터 파일 경로 설정
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DRUG_DATA_CSV_PATH = os.path.join(BASE_DIR, "..", "data", "medicine_total_info.csv")  # 사용자 요청에 따라 파일명 변경

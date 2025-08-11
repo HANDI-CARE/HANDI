@@ -59,10 +59,10 @@ COPY app/ app/
 COPY main.py ./
 
 # Default port for the FastAPI app
-ENV PORT=9090
-EXPOSE 9090
+ENV PORT=5500
+EXPOSE 5500
 
 # Do not download models at build time; keep image slim. Models will be cached to /tmp if needed at runtime.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "9090"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "5500"]
 
 

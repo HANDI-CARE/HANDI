@@ -40,3 +40,6 @@ numpy==2.3.0
 
 # Core Python dependencies
 pydantic==2.11.7
+
+# Data processing for vector DB ingestion
+pandas==2.2.2

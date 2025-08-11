@@ -70,7 +70,7 @@ async def lifespan(app: FastAPI):
         logger.info("GLiNER 한국어 NER 모델 초기화 완료")
         
         # 서비스 준비 완료
-        logger.info("✅ 통합 서비스 준비 완료 - http://0.0.0.0:9090")
+        logger.info("✅ 통합 서비스 준비 완료 - http://0.0.0.0:5500")
         
     except Exception as e:
         logger.error(f"❌ 서비스 초기화 실패: {e}")

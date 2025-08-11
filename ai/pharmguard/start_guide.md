@@ -118,13 +118,13 @@ python main.py
 
 ### 또는 uvicorn으로 직접 실행
 ```shell
-uvicorn app.main:app --host 0.0.0.0 --port 9090 --reload
+uvicorn app.main:app --host 0.0.0.0 --port 5500 --reload
 ```
 
 서버가 성공적으로 시작되면 다음 주소에서 접근할 수 있습니다:
-- **서버**: http://localhost:9090
-- **API 문서**: http://localhost:9090/docs
-- **ReDoc**: http://localhost:9090/redoc
+- **서버**: http://localhost:5500
+- **API 문서**: http://localhost:5500/docs
+- **ReDoc**: http://localhost:5500/redoc
 
 ## API 엔드포인트
 
