@@ -4,10 +4,13 @@ import com.handi.backend.dto.observation.record.Guardian;
 import com.handi.backend.dto.observation.record.Nurse;
 import com.handi.backend.dto.observation.record.Senior;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -49,5 +52,11 @@ public class MeetingMatchesResponseDto {
 
     @Schema(description = "의사 이름", example = "김의사")
     private String doctorName;
+
+    @Schema(description = "화상 채팅방 입장 가능 시간", example = "20250101121212")
+    private String startedAt;
+
+    @Schema(description = "화상 채팅방 입장 종료 시간", example = "20250101121212")
+    private String endedAt;
 
 }
