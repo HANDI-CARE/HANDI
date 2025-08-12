@@ -3,25 +3,31 @@ import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { useState } from "react";
 import { useHospitals } from "../../../features/hospital/application/hooks/useHospitals";
-import type { Hospital } from "../../../features/hospital/domain/Hospital";
+import type { AllSchedules, Hospital } from "../../../features/hospital/domain/Hospital";
 import GenericCalendar from "../../components/organisms/GenericCalendar";
 import GenericDetailList from "../../components/organisms/GenericDetailList";
 import GenericStatistics from "../../components/organisms/GenericStatistics";
 import { AppLayout } from "../../components/templates/AppLayout";
 import { useAuthStore } from "../../stores/authStore";
 import BackToDashboardButton from "./components/BackToDashboardButton";
+import { useAllSchedules } from "../../../features/hospital/application/hooks/useHospitals";
 
 export default function HospitalSchedules() {
   const { user } = useAuthStore()
-  const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs('2024-01-23'))
-  const { data: hospitals, isLoading } = useHospitals()
+  const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs())
+  const { data: hospitalschedules, isLoading } = useAllSchedules({
+    meetingType: "withDoctor",
+  }, {
+    page: 1,
+    size: 9999,
+  })
 
-  const selectedDateHospitals = hospitals?.filter(h =>
-    dayjs(h.appointmentTime).format('YYYY-MM-DD') === selectedDate.format('YYYY-MM-DD')
+  const selectedDateHospitals = hospitalschedules?.result?.filter(h =>
+    dayjs(h.meetingTime).format('YYYY-MM-DD') === selectedDate.format('YYYY-MM-DD')
   ) || []
 
-  const currentMonthHospitals = hospitals?.filter(h =>
-    dayjs(h.appointmentTime).format('YYYY-MM') === selectedDate.format('YYYY-MM')
+  const currentMonthHospitals = hospitalschedules?.result?.filter(h =>
+    dayjs(h.meetingTime).format('YYYY-MM') === selectedDate.format('YYYY-MM')
   ) || []
 
   const handleDateSelect = (date: Dayjs) => {
@@ -29,10 +35,10 @@ export default function HospitalSchedules() {
   };
 
   // 병원 추가 정보 렌더링 함수
-  const renderHospitalInfo = (hospital: Hospital) => (
+  const renderHospitalInfo = (hospital: AllSchedules) => (
     <>
       <p className="text-gray-700 text-sm mb-1">{hospital.hospitalName}</p>
-      <p className="text-gray-600 text-sm mb-1">{hospital.department}</p>
+      <p className="text-gray-600 text-sm mb-1">{hospital.classification}</p>
       <p className="text-gray-500 text-xs">담당의: {hospital.doctorName}</p>
     </>
   );
@@ -42,8 +48,10 @@ export default function HospitalSchedules() {
     // 과별 개수 계산
     const departmentCounts = currentMonthHospitals.reduce(
       (acc, hospital) => {
-        const department = hospital.department;
-        acc[department] = (acc[department] || 0) + 1;
+        const department = hospital.hospitalName;
+        if (department) {
+          acc[department] = (acc[department] || 0) + 1;
+        }
         return acc;
       },
       {} as Record<string, number>,
@@ -109,7 +117,7 @@ export default function HospitalSchedules() {
               styles={{ body: { padding: "16px" } }}
             >
               <GenericCalendar
-                items={hospitals || []}
+                items={hospitalschedules?.result || []}
                 selectedDate={selectedDate}
                 onDateSelect={handleDateSelect}
                 className="hospital-calendar"
@@ -127,15 +135,15 @@ export default function HospitalSchedules() {
               emptyIcon="🏥"
               isLoading={isLoading}
               renderAdditionalInfo={renderHospitalInfo}
-              primaryButtonText="환자 상세페이지"
-              secondaryButtonText="병원 일정 상세페이지"
+              primaryButtonText="환자 상세보기"
+              secondaryButtonText="상담 관리페이지"
             />
           </Col>
         </Row>
 
         {/* Statistics Section */}
         <GenericStatistics
-          title="이번 달 통계 (담당 환자)"
+          title="이번 달 통계"
           statistics={hospitalStatistics}
         />
       </div>

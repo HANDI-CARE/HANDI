@@ -494,7 +494,7 @@ export const patientApi = {
     searchParams?: {
       keyword?: string;
     }
-  ): Promise<OffsetPaginatedResponseDto<SeniorEmployeeResponseDto[]>> {
+  ) {
     const response = await httpClient.get<OffsetPaginatedResponseDto<SeniorEmployeeResponseDto[]>>(
       "/api/v1/employees/seniors",
       { params: { ...searchParams, ...paginationParams } }

@@ -32,3 +32,18 @@ export interface UpdateTaskRequest {
   type?: string;
   status?: "pending" | "completed" | "cancelled";
 }
+
+export interface TodayMedicationSchedule {
+  id: number;
+  schedulesId: number;
+  medicationName: string;
+  seniorId: number;
+  seniorName: string;
+  medicationPhotoPath: string;
+  medicatedAt: Date | null;
+  medicationDate: Date;
+  medicationTime: string;
+  medicationExactTime: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}

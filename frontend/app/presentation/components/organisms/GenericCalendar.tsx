@@ -4,31 +4,21 @@ import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { Card } from "../atoms/Card";
 import CalendarItem from "../molecules/CalendarItem";
+import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
+
 
 interface GenericCalendarProps {
-  title?: string;
-  items: Array<{
-    id: number;
-    patientName: string;
-    title?: string;
-    guardianName?: string;
-    employeeName?: string;
-    meetingTime?: string;
-    appointmentTime?: string;
-    dateTime?: string;
-    [key: string]: any;
-  }>;
+  items: AllSchedules[];
   selectedDate: Dayjs;
   onDateSelect: (date: Dayjs) => void;
   className?: string;
 }
 
 export default function GenericCalendar({
-  title,
   items,
   selectedDate,
   onDateSelect,
-  className = "generic-calendar",
+  className,
 }: GenericCalendarProps) {
   // 년도 옵션 생성 (2010년부터 현재 년도까지)
   const currentYear = dayjs().year();
@@ -144,7 +134,7 @@ export default function GenericCalendar({
           const dayItems =
             items?.filter((item) => {
               const itemDate =
-                item.dateTime || item.meetingTime || item.appointmentTime;
+                item.meetingTime
               return (
                 itemDate && dayjs(itemDate).format("YYYY-MM-DD") === dateStr
               );

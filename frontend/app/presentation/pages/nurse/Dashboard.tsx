@@ -5,6 +5,7 @@ import {
   useSeniorEmployeesWithObservationRecords,
   useTodayMedicationSchedulesNew,
 } from "../../../features/patient/application/hooks/usePatients";
+import { useTodayMedicationSchedules } from "../../../features/task/application/hooks/useTasks";
 import { PatientMapper } from "../../../features/patient/application/mappers/PatientMapper";
 import { useTodayTasksForDashboard } from "../../../features/task/application/hooks/useTasks";
 import ConsultationScheduleCard from "../../components/organisms/ConsultationScheduleCard";
@@ -22,6 +23,8 @@ export default function NurseDashboard() {
   // 훅을 사용하여 모든 데이터 가져오기
   const { data: tasksData, isLoading: tasksLoading } =
     useTodayTasksForDashboard(user?.id || "mock-nurse-id");
+  const { data: todayMedicationSchedulesData, isLoading: todayMedicationSchedulesLoading } =
+    useTodayMedicationSchedules();
   const { data: patientsData, isLoading: patientsLoading } =
     useSeniorEmployeesWithObservationRecords();
   const {
@@ -39,6 +42,8 @@ export default function NurseDashboard() {
   const { data: allDoctorSchedulesData, isLoading: allDoctorSchedulesLoading } =
     useAllSchedules({ meetingType: "withDoctor" }, { page: 1, size: 5 });
 
+
+  const todayMedicationSchedules = todayMedicationSchedulesData || [];
   const tasks = tasksData || [];
   const patients = patientsData?.patients?.map(patient => 
     PatientMapper.seniorEmployeeWithObservationToPatientList(patient)
@@ -70,17 +75,13 @@ export default function NurseDashboard() {
           <Col xs={24}>
             <div className="min-h-[600px]">
               <TodayWorkListCard
-                tasks={tasks}
-                hospitalSchedules={hospitalSchedules}
-                consultationSchedules={consultationSchedules}
-                patients={patients}
-                medicationSchedules={medicationSchedules}
+                hospitalSchedules={allDoctorSchedules}
+                consultationSchedules={allEmployeeSchedules}
+                medicationSchedules={todayMedicationSchedules}
                 isLoading={
-                  tasksLoading ||
                   hospitalSchedulesLoading ||
                   consultationSchedulesLoading ||
-                  patientsLoading ||
-                  medicationSchedulesLoading
+                  todayMedicationSchedulesLoading
                 }
               />
             </div>
@@ -107,7 +108,7 @@ export default function NurseDashboard() {
               schedules={allDoctorSchedules}
               isLoading={allDoctorSchedulesLoading}
               useGuardianItem={false}
-              linkTo="/nurse/consultation-schedules"
+              linkTo="/nurse/consultation"
             />
           </Col>
         </Row>

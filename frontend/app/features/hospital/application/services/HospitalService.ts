@@ -186,7 +186,7 @@ export class HospitalService {
       {
         id: 2,
         title: "심장 검사 상담",
-        meetingTime: new Date("2025-01-02T10:00:00+09:00"),
+        meetingTime: new Date("2025-08-12T10:00:00+09:00"),
         status: "CONDUCTED" as const,
         meetingType: "withDoctor" as const,
         content: "심장 기능 검사 결과 상담",
@@ -211,13 +211,13 @@ export class HospitalService {
       {
         id: 3,
         title: "관절 치료 상담",
-        meetingTime: new Date("2025-01-03T14:30:00+09:00"),
+        meetingTime: new Date("2025-08-12T14:30:00+09:00"),
         status: "CONDUCTED" as const,
-        meetingType: "withDoctor" as const,
+        meetingType: "withEmployee" as const,
         content: "무릎 관절 통증 치료 상담",
-        classification: "정형외과",
-        hospitalName: "삼성서울병원",
-        doctorName: "박의사",
+        classification: null,
+        hospitalName: null,
+        doctorName: null,
         nurse: commonNurse,
         guardian: {
           id: 3,
@@ -236,7 +236,7 @@ export class HospitalService {
       {
         id: 4,
         title: "호흡기 검사 상담",
-        meetingTime: new Date("2025-01-04T11:00:00+09:00"),
+        meetingTime: new Date("2025-08-11T11:00:00+09:00"),
         status: "CONDUCTED" as const,
         meetingType: "withDoctor" as const,
         content: "폐 기능 검사 및 상담",

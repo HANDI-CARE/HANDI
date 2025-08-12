@@ -1,34 +1,19 @@
 import { Badge as AntBadge } from "antd";
+import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
 
 interface CalendarItemProps {
-  item: {
-    id: number;
-    patientName: string;
-    title?: string;
-    guardianName?: string;
-    employeeName?: string;
-    meetingTime?: string;
-    appointmentTime?: string;
-    dateTime?: string;
-    seniorId?: string;
-    hospitalName?: string;
-    department?: string;
-    doctorName?: string;
-    status?: string;
-    note?: string;
-    [key: string]: any;
-  };
+  item: AllSchedules;
   isSelected?: boolean;
 }
 
 export default function CalendarItem({
   item,
-  isSelected = false,
+  isSelected
 }: CalendarItemProps) {
   return (
     <AntBadge
       status="default"
-      text={<span className="text-xs">{item.patientName}</span>}
+      text={<span className="text-xs">{item.senior.name}</span>}
     />
   );
 }

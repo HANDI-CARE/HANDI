@@ -2,8 +2,8 @@ import { Card, Col, Row } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { useState } from "react";
-import { useHospitalsForGuardian } from "../../../features/hospital/application/hooks/useHospitals";
-import type { Hospital } from "../../../features/hospital/domain/Hospital";
+import { useAllSchedules, useHospitalsForGuardian } from "../../../features/hospital/application/hooks/useHospitals";
+import type { AllSchedules, Hospital } from "../../../features/hospital/domain/Hospital";
 import GenericCalendar from "../../components/organisms/GenericCalendar";
 import GenericDetailList from "../../components/organisms/GenericDetailList";
 import GenericStatistics from "../../components/organisms/GenericStatistics";
@@ -13,45 +13,44 @@ import BackToDashboardButton from "./components/BackToDashboardButton";
 
 export default function GuardianHospitalSchedules() {
   const { user } = useAuthStore();
-  const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs("2024-01-23"));
-  const { data: hospitals, isLoading } = useHospitalsForGuardian(
-    user?.id || "mock-guardian-id",
-  );
+  const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
+  const { data: hospitalschedules, isLoading } = useAllSchedules({
+    meetingType: "withDoctor",
+  }, {
+    page: 1,
+    size: 9999,
+  })
 
-  const selectedDateHospitals =
-    hospitals?.filter(
-      (h) =>
-        dayjs(h.appointmentTime).format("YYYY-MM-DD") ===
-        selectedDate.format("YYYY-MM-DD"),
-    ) || [];
+  const selectedDateHospitals = hospitalschedules?.result?.filter(h =>
+    dayjs(h.meetingTime).format('YYYY-MM-DD') === selectedDate.format('YYYY-MM-DD')
+  ) || []
 
-  const currentMonthHospitals =
-    hospitals?.filter(
-      (h) =>
-        dayjs(h.appointmentTime).format("YYYY-MM") ===
-        selectedDate.format("YYYY-MM"),
-    ) || [];
+  const currentMonthHospitals = hospitalschedules?.result?.filter(h =>
+    dayjs(h.meetingTime).format('YYYY-MM') === selectedDate.format('YYYY-MM')
+  ) || []
 
   const handleDateSelect = (date: Dayjs) => {
     setSelectedDate(date);
   };
 
   // 병원 추가 정보 렌더링 함수
-  const renderHospitalInfo = (hospital: Hospital) => (
+  const renderHospitalInfo = (hospital: AllSchedules) => (
     <>
       <p className="text-gray-700 text-sm mb-1">{hospital.hospitalName}</p>
-      <p className="text-gray-600 text-sm mb-1">{hospital.department}</p>
+      <p className="text-gray-600 text-sm mb-1">{hospital.classification}</p>
       <p className="text-gray-500 text-xs">담당의: {hospital.doctorName}</p>
     </>
   );
 
-  // 병원 통계 계산 - 동적으로 모든 과 계산
-  const calculateDepartmentStatistics = () => {
+   // 병원 통계 계산 - 동적으로 모든 과 계산
+   const calculateDepartmentStatistics = () => {
     // 과별 개수 계산
     const departmentCounts = currentMonthHospitals.reduce(
       (acc, hospital) => {
-        const department = hospital.department;
-        acc[department] = (acc[department] || 0) + 1;
+        const department = hospital.hospitalName;
+        if (department) {
+          acc[department] = (acc[department] || 0) + 1;
+        }
         return acc;
       },
       {} as Record<string, number>,
@@ -101,9 +100,16 @@ export default function GuardianHospitalSchedules() {
               <h1 className="text-2xl font-bold text-gray-900 mb-1">
                 병원 일정 전체보기
               </h1>
-              <p className="text-base text-gray-600">
-                고보호자님의 등록된 환자 병원 일정
-              </p>
+              {user && (
+                <p className="text-base text-gray-600">
+                  {user.name}님의 등록된 환자 병원 일정
+                </p>
+              )}
+              {!user && (
+                <p className="text-base text-gray-600">
+                  고보호자님의 환자 병원 일정
+                </p>
+              )}
             </div>
             <BackToDashboardButton />
           </div>
@@ -117,7 +123,7 @@ export default function GuardianHospitalSchedules() {
               styles={{ body: { padding: "16px" } }}
             >
               <GenericCalendar
-                items={hospitals || []}
+                items={hospitalschedules?.result || []}
                 selectedDate={selectedDate}
                 onDateSelect={handleDateSelect}
                 className="hospital-calendar"
@@ -136,14 +142,14 @@ export default function GuardianHospitalSchedules() {
               isLoading={isLoading}
               renderAdditionalInfo={renderHospitalInfo}
               primaryButtonText="환자 상세페이지"
-              secondaryButtonText="병원 일정 상세페이지"
+              secondaryButtonText="상담 관리페이지"
             />
           </Col>
         </Row>
-
-        {/* Statistics Section */}
-        <GenericStatistics
-          title="이번 달 통계 (등록된 환자)"
+        
+         {/* Statistics Section */}
+         <GenericStatistics
+          title="이번 달 통계"
           statistics={hospitalStatistics}
         />
       </div>
