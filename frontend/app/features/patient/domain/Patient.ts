@@ -16,7 +16,14 @@ export interface MedicationSchedule {
   medicationName: string;
   startDate: string;
   endDate: string;
-  description: string;
+  description: {
+    상세: {
+      [key: string]: string;
+    };
+    키워드: {
+      [key: string]: string;
+    };
+  } | null;
   medicationInfo: string;
   // 변경: 시간 분류와 정확한 시간을 함께 저장
   medicationTimes: MedicationTimeCategory[]; // ["BEFORE_BREAKFAST", "AFTER_DINNER"]

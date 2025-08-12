@@ -1,3 +1,4 @@
+import type { CreateDrugRequestDto } from "~/features/drug/infrastructure/dto/DrugDto";
 import type {
   OffsetPaginatedRequestParams,
   OffsetPaginatedResponseDto,
@@ -38,6 +39,19 @@ interface ApiResponse<T> {
  * 환자 관련 API 호출 함수들 (통합)
  */
 export const patientApi = {
+  /**
+   * 처방 생성 API
+   * POST /api/v1/medicationSchedules/senior/:patientId
+   */
+  async createPrescription(
+    patientId: number,
+    data: CreateDrugRequestDto
+  ): Promise<void> {
+    await httpClient.post<void>(
+      `/api/v1/medicationSchedules/senior/${patientId}`,
+      data
+    );
+  },
   /**
    * 대시보드용 환자 리스트 조회 API (쿠키 기반 사용자 식별)
    * GET /api/v1/significant/recent

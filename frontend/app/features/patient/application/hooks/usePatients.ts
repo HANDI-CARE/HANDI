@@ -4,6 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import type { DrugSummary } from "~/features/drug/application/domain/DrugSummary";
 import type { ObservationRecord } from "../../domain/ObservationRecord";
 import type {
   ObservationRecords,
@@ -549,6 +550,33 @@ export const useUpdatePatientMemo = () => {
     }) => patientService.updatePatientMemo(patientId, memo),
     onSuccess: (data, variables) => {
       queryClient.setQueryData(["patientMemo", variables.patientId], data);
+    },
+  });
+};
+
+/**
+ * 처방 생성 뮤테이션 훅
+ */
+export const useCreatePrescription = (patientId: number) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: {
+      medicationName: string;
+      startDate: string;
+      endDate: string;
+      description: any;
+      medicationTimes: string[];
+      drug_summary: DrugSummary[];
+    }) => patientService.createPrescription(patientId, data),
+    onSuccess: () => {
+      // 오늘 복약 내역 및 관련 목록 무효화
+      queryClient.invalidateQueries({
+        queryKey: ["todayMedicationSchedulesNew"],
+        exact: false,
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["patient", String(patientId)],
+      });
     },
   });
 };

@@ -11,17 +11,23 @@ import {
 } from "antd";
 import type { UploadFile, UploadProps } from "antd/es/upload/interface";
 import { useEffect, useRef, useState } from "react";
+import type { DrugInfo } from "~/features/drug/application/domain/DrugInfo";
+import type { DrugSummary } from "~/features/drug/application/domain/DrugSummary";
+import { useDetectDrugByImage } from "~/features/drug/application/hooks/useDrug";
+import type { DrugDetectResponseDto } from "~/features/drug/infrastructure/dto/DrugDto";
 import type { ImageCropperRef } from "~/presentation/components/atoms/ImageCropper";
 import ImageCropper from "~/presentation/components/atoms/ImageCropper";
-import { httpClient } from "~/shared/infrastructure/api/httpClient";
-import type { DrugDetectResult } from "./AddPrescriptionModal";
+import { base64ToFile } from "~/shared/utils/fileUtils";
 
 const { Text } = Typography;
 
 interface DetectPrescriptionModalProps {
   open: boolean;
   onClose: () => void;
-  onDetectDone: (result: DrugDetectResult) => void;
+  onDetectDone: (result: {
+    drug_candidates: DrugInfo[];
+    drug_summary: DrugSummary[];
+  }) => void;
 }
 
 export default function DetectPrescriptionModal({
@@ -54,7 +60,10 @@ function DetectPrescriptionContent({
   onDetectDone,
 }: {
   onClose: () => void;
-  onDetectDone: (result: DrugDetectResult) => void;
+  onDetectDone: (result: {
+    drug_candidates: DrugInfo[];
+    drug_summary: DrugSummary[];
+  }) => void;
 }) {
   // 파일 선택이 끝나야 크롭 단계로 넘어갈 수 있음
   // selectionInfo가 null이 아닐 경우 파일 선택이 끝난 것으로 간주
@@ -66,22 +75,15 @@ function DetectPrescriptionContent({
     setSelectionInfo({ file });
   };
 
+  const { mutateAsync: detectAsync } = useDetectDrugByImage();
+
   // 이미지 크롭까지 끝나서 약물 정보를 인식하고 반환하는 단계
   const onDetect = async (file: File) => {
-    let detectResult: DrugDetectResult;
-    try {
-      const response = await httpClient.postForm<DrugDetectResult>(
-        `/api/v1/ai/drug/detectByImage`,
-        {
-          file: file,
-        }
-      );
-      detectResult = response.data;
-    } catch (error) {
-      console.error(error);
-      detectResult = mockDrugList;
-    }
-    onDetectDone(detectResult);
+    const res = await detectAsync(file);
+    onDetectDone({
+      drug_candidates: res.drugCandidates,
+      drug_summary: res.drugSummary,
+    });
     onClose();
   };
 
@@ -255,7 +257,7 @@ function CropImageModalContent({
  * @param filename 파일명 (예: "image.png")
  * @returns File
  */
-function base64ToFile(base64Data: string, filename: string): File {
+function base64ToFile_legacy(base64Data: string, filename: string): File {
   // data:[<mediatype>][;base64],<data> 형태 분리
   const parts = base64Data.split(",");
   let mime = "";
@@ -408,4 +410,4 @@ const mockDrugList = {
       capacity: "",
     },
   ],
-} satisfies DrugDetectResult;
+} satisfies DrugDetectResponseDto;

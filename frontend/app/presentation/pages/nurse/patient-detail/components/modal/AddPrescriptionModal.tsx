@@ -1,5 +1,4 @@
 import { CloseOutlined, SearchOutlined } from "@ant-design/icons";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Button,
   Card,
@@ -15,11 +14,11 @@ import {
   Typography,
 } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { DrugInfo } from "~/features/drug/application/domain/DrugInfo";
+import { useDrugSearch } from "~/features/drug/application/hooks/useDrug";
+import { useCreatePrescription } from "~/features/patient/application/hooks/usePatients";
 import type { MedicationScheduleTime } from "~/features/patient/domain/MedicationItem";
-import type { AddPrescriptionRequestDto } from "~/features/patient/infrastructure/dto/PatientDto";
-import { httpClient } from "~/shared/infrastructure/api/httpClient";
 import { formatDate } from "~/shared/utils/dateUtils";
 import MedicationTimingTag from "../MedicationTimingTag";
 import DetectPrescriptionModal from "./DetectPrescriptionModal";
@@ -91,44 +90,11 @@ function AddPrescriptionModalContent({
   ]);
   const [drugInfoList, setDrugInfoList] = useState<DrugInfo[]>([]);
   const [drugSummaryInfoList, setDrugSummaryInfoList] = useState<
-    DrugSummaryInfo[]
+    { name: string; capacity: string }[]
   >([]);
   const [drugSearchQuery, setDrugSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<DrugSearchResult | null>(
-    null
-  );
-
-  // 약물 검색 API 호출 함수 (구현은 비워놔)
-  const searchDrugs = async (query: string) => {
-    if (!query.trim()) {
-      setSearchResults(null);
-      return;
-    }
-    let searchResult: DrugSearchResult;
-    try {
-      const response = await httpClient.post<DrugSearchResult>(
-        `/api/v1/ai/drug/searchByName`,
-        {
-          query: query,
-          limit: 5,
-        }
-      );
-      searchResult = response.data;
-    } catch (error) {
-      console.error(error);
-      searchResult = mockSearchResult;
-    }
-    setSearchResults(searchResult);
-  };
-
-  // 검색어 변경 시 API 호출
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      searchDrugs(drugSearchQuery);
-    }, 300); // 300ms 디바운싱
-
-    return () => clearTimeout(timeoutId);
-  }, [drugSearchQuery]);
+  const { data: searchItems, isLoading: searching } =
+    useDrugSearch(drugSearchQuery);
 
   const handleTimingSelect = (timing: MedicationScheduleTime) => {
     if (selectedTimes.includes(timing)) {
@@ -144,7 +110,6 @@ function AddPrescriptionModalContent({
 
   const addDrugToList = (selectedDrug: DrugInfo) => {
     setDrugSearchQuery("");
-    setSearchResults(null);
     setDrugInfoList((prev) => [...prev, selectedDrug]);
     setDrugSummaryInfoList((prev) => [
       ...prev,
@@ -161,23 +126,8 @@ function AddPrescriptionModalContent({
     setDrugSummaryInfoList((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const queryClient = useQueryClient();
-
   const { mutate: createPrescription, isPending: isCreatingPrescription } =
-    useMutation({
-      mutationFn: (prescriptionData: AddPrescriptionRequestDto) =>
-        httpClient.post<void>(
-          `/api/v1/medicationSchedules/senior/${patientId}`,
-          prescriptionData
-        ),
-      onSuccess: () => {
-        // 환자 목록 쿼리 무효화하여 리패치 유도
-        queryClient.invalidateQueries({
-          queryKey: ["patient", patientId, "medicationSchedules"],
-          exact: false,
-        });
-      },
-    });
+    useCreatePrescription(patientId);
 
   const handleSave = async () => {
     createPrescription({
@@ -201,7 +151,10 @@ function AddPrescriptionModalContent({
     setIsDetectPrescriptionModalOpen(true);
   };
 
-  const onImageDetectDone = (result: DrugDetectResult) => {
+  const onImageDetectDone = (result: {
+    drug_candidates: DrugInfo[];
+    drug_summary: { name: string; capacity: string }[];
+  }) => {
     setDrugInfoList((prev) => [...prev, ...result.drug_candidates]);
     setDrugSummaryInfoList((prev) => [...prev, ...result.drug_summary]);
   };
@@ -375,15 +328,17 @@ function AddPrescriptionModalContent({
                 prefix={<SearchOutlined className="text-gray-400" />}
                 size="large"
               />
-              {searchResults !== null && (
+              {drugSearchQuery.trim().length > 0 && (
                 <Card
                   className="max-h-48 overflow-auto"
                   styles={{ body: { padding: "8px" } }}
                 >
-                  {searchResults.results.length > 0 ? (
+                  {searching ? (
+                    <Empty description="검색 중..." />
+                  ) : (searchItems ?? []).length > 0 ? (
                     <List
                       size="small"
-                      dataSource={searchResults?.results}
+                      dataSource={searchItems}
                       renderItem={(item) => (
                         <List.Item
                           className="cursor-pointer hover:bg-gray-50"
@@ -432,65 +387,4 @@ function AddPrescriptionModalContent({
       />
     </Spin>
   );
-}
-
-export interface DrugSearchResult {
-  query: string;
-  results: DrugInfo[];
-  total_found: number;
-}
-
-const mockSearchResult: DrugSearchResult = {
-  query: "아스피린",
-  results: [
-    {
-      productName: "아스피린",
-      extraInfo: "string",
-      dosage: "dosage",
-      manufacturer: "제조사",
-      appearance: "string",
-      dosageForm: "string",
-      description: null,
-      image: "string",
-      category: "string",
-      formCodeName: "string",
-      thicknessMm: "string",
-    },
-    {
-      productName: "아스피린",
-      extraInfo: "string",
-      dosage: "dosage",
-      manufacturer: "제조사",
-      appearance: "string",
-      dosageForm: "string",
-      description: null,
-      image: "string",
-      category: "string",
-      formCodeName: "string",
-      thicknessMm: "string",
-    },
-    {
-      productName: "아스피린",
-      extraInfo: "string",
-      dosage: "dosage",
-      manufacturer: "제조사",
-      appearance: "string",
-      dosageForm: "string",
-      description: null,
-      image: "string",
-      category: "string",
-      formCodeName: "string",
-      thicknessMm: "string",
-    },
-  ],
-  total_found: 3,
-};
-
-export interface DrugDetectResult {
-  drug_candidates: DrugInfo[];
-  drug_summary: DrugSummaryInfo[];
-}
-export interface DrugSummaryInfo {
-  name: string;
-  capacity: string;
 }
