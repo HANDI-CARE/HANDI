@@ -4,6 +4,7 @@ Drug LLM Test Router 전용 LangSmith 트레이싱 서비스
 """
 import time
 import json
+import random
 from typing import Dict, Any
 from langsmith import traceable
 from app.core.config.config import settings
@@ -23,6 +24,19 @@ class DrugLLMTestService:
     def __init__(self):
         # 기존 drug_analysis_service를 래핑
         self.base_service = drug_analysis_service
+        # 랜덤 노인 환자 노트 샘플 데이터
+        self.elderly_notes = [
+            "규칙적인 산책을 즐기심",
+            "혈압약을 장기 복용 중이시며 어지러움을 자주 호소하심",
+            "당뇨가 있어 혈당 관리가 필요하시며 단 음식을 피하려 노력하심", 
+            "관절염으로 무릎 통증이 심하여 계단 이용이 어려우심",
+            "치매 초기 증상으로 기억력 저하와 혼동이 종종 있으심",
+            "위장이 약하여 매운 음식과 찬 음식을 피하시고 소화제를 자주 복용하심",
+            "불면증으로 밤에 잠들기 어려워하시며 수면제 복용 경험이 있으심",
+            "심장질환으로 격한 운동을 피하시고 정기 검진을 받고 계심",
+            "낙상 경험이 있어 보행 시 조심스러우시며 지팡이를 사용하심",
+            "우울감을 자주 호소하시며 가족과의 대화를 선호하심"
+        ]
     
     @traceable(
         name="drug_analysis_stuff_llm_processing",
@@ -71,8 +85,9 @@ class DrugLLMTestService:
         try:
             total_start_time = time.time()
             
-            # DrugInfoAnalysisRequest로 변환
-            analysis_request = DrugInfoAnalysisRequest(drug_summary=request.drug_summary)
+            # DrugInfoAnalysisRequest로 변환 (note 정보 포함)
+            current_note = getattr(self, '_current_note', None)
+            analysis_request = DrugInfoAnalysisRequest(drug_summary=request.drug_summary, note=current_note)
             
             from app.schemas.drug_analysis import MethodResult
             stuff_result = MethodResult(success=False)
@@ -171,9 +186,15 @@ class DrugLLMTestService:
                 from app.schemas.drug_analysis import DrugSummaryItem
                 drug_items = [DrugSummaryItem(name=drug['name'], capacity=drug['capacity']) for drug in random_drugs]
                 
-                # 성능 비교 요청 생성
+                # 랜덤 노인 환자 노트 선택 (50% 확률로 추가)
+                random_note = random.choice(self.elderly_notes) if random.random() < 0.5 else None
+                
+                # 성능 비교 요청 생성 (note는 내부적으로 처리)
                 from app.schemas.drug_analysis import PerformanceComparisonRequest
                 test_request = PerformanceComparisonRequest(drug_summary=drug_items)
+                
+                # note 정보를 임시로 저장하여 성능 비교 시 사용
+                self._current_note = random_note
                 
                 # 트레이싱된 성능 비교 실행
                 comparison_result = await self.compare_performance_traced(test_request)
@@ -190,29 +211,31 @@ class DrugLLMTestService:
                     langchain_evaluation=None  # 초기값
                 )
                 
-                # LangChain 방식이 성공한 경우 groundedness 평가 실행
+                # LangChain 방식이 성공한 경우 groundedness 평가 실행 (note 포함)
                 if comparison_result.langchain_result.success:
                     try:
-                        # drug_analysis_service의 컨텍스트 수집 함수 사용
+                        # drug_analysis_service의 컨텍스트 수집 함수 사용 (note 포함)
                         from app.schemas.drug_analysis import DrugInfoAnalysisRequest
-                        eval_request = DrugInfoAnalysisRequest(drug_summary=drug_items)
+                        eval_request = DrugInfoAnalysisRequest(drug_summary=drug_items, note=random_note)
                         context_data = await self.base_service._collect_context_for_evaluation(eval_request)
                         
-                        # evaluation_service를 직접 호출 (이미 @traceable 설정됨)
+                        # evaluation_service를 직접 호출 (이미 @traceable 설정됨, note 포함)
                         test_round.langchain_evaluation = await evaluation_service.evaluate_drug_analysis(
                             drug_summary=drug_items,
                             analysis_result=comparison_result.langchain_result.result,
-                            context_data=context_data
+                            context_data=context_data,
+                            note=random_note
                         )
                     except Exception as eval_error:
                         test_round.langchain_evaluation = None
                 test_rounds.append(test_round)
                 
-                # 깔끔한 한 줄 로그 출력
+                # 깔끔한 한 줄 로그 출력 (note 정보 포함)
                 drug_names = [f"{drug['name']}({drug['capacity']})" for drug in random_drugs]
                 stuff_time_str = f"{test_round.stuff_time:.0f}초" if test_round.stuff_success else "실패"
                 langchain_time_str = f"{test_round.langchain_time:.0f}초" if test_round.langchain_success else "실패"
-                logger.info(f"[ {round_num:2d} / {request.test_count} ] : {drug_names} | Stuff: {stuff_time_str} | Parallel: {langchain_time_str}")
+                note_info = f" (환자노트: {random_note[:15]}...)" if random_note else ""
+                logger.info(f"[ {round_num:2d} / {request.test_count} ] : {drug_names}{note_info} | Stuff: {stuff_time_str} | Parallel: {langchain_time_str}")
             
             # 통계 계산
             successful_stuff_times = [r.stuff_time for r in test_rounds if r.stuff_success and r.stuff_time is not None]
