@@ -57,25 +57,6 @@ services:
       timeout: 20s
       retries: 3
 
-  # RabbitMQ
-  rabbitmq:
-    image: rabbitmq:3-management
-    container_name: handi-rabbitmq-prod
-    restart: unless-stopped
-    
-    environment:
-      RABBITMQ_DEFAULT_USER: handi
-      RABBITMQ_DEFAULT_PASS: ${PASS}
-    volumes:
-      - rabbitmq_data:/var/lib/rabbitmq
-    networks:
-      - handi-network
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "ping"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
   # Backend Application (Production)
   backend:
     image: kyngmn/handi-backend:${BUILD_TAG:-latest}
@@ -94,6 +75,8 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${PASS}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
+      
+      # RabbitMQ
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: handi
@@ -123,8 +106,6 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
       minio:
         condition: service_healthy
     networks:
@@ -135,7 +116,6 @@ volumes:
   redis_data:
   postgres_data:
   minio_data:
-  rabbitmq_data:
 
 networks:
   handi-network:
