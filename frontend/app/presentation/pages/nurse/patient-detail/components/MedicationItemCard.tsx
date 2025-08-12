@@ -5,7 +5,7 @@ import type { TodayMedicationSchedule } from "~/features/patient/domain/Patient"
 import MedicationCheckTag from "./MedicationCheckTag";
 import AddMedicationPhotoModal from "./modal/AddMedicationPhotoModal";
 
-const { Text } = Typography;
+const { Text, Title } = Typography;
 
 interface MedicationItemCardProps {
   /**
@@ -37,7 +37,9 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
         type="inner"
         title={
           <div className="flex flex-col py-2">
-            <Text strong>{items[0].medicationName}</Text>
+            <Title level={5} className="!mb-0">
+              {items[0].medicationName}
+            </Title>
             <Text type="secondary" style={{ fontWeight: 400 }}>
               {`${items[0].medicationDate} ~ ${items[0].medicationDate}`}
             </Text>
