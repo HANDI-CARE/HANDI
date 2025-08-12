@@ -1165,11 +1165,9 @@ export class PatientService {
   /**
    * 보호자용 환자 데이터 조회
    */
-  async getPatientsForGuardian(guardianId?: string): Promise<PatientData[]> {
+  async getPatientsForGuardian(guardianId?: number): Promise<PatientData[]> {
     try {
-      const response = await patientApi.getPatientsForGuardian(
-        guardianId || "mock-guardian-id"
-      );
+      const response = await patientApi.getPatientsForGuardian(guardianId || 1);
       return response.map((dto: PatientDataDto) => this.mapDtoToEntity(dto));
     } catch (error) {
       console.warn("Patients for guardian API not available, using mock data");

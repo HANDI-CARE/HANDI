@@ -1,9 +1,26 @@
-import { Typography, Avatar, Space, Card, Row, Col, Button, Tag, List, Badge, Empty, Skeleton } from "antd";
-import { UserOutlined, MedicineBoxOutlined, CheckCircleOutlined, ClockCircleOutlined, ExclamationCircleOutlined } from "@ant-design/icons";
-import { AppLayout } from "../../components/templates/AppLayout";
-import { useAuthStore } from "../../stores/authStore";
+import {
+  CheckCircleOutlined,
+  ClockCircleOutlined,
+  ExclamationCircleOutlined,
+  MedicineBoxOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  Col,
+  List,
+  Row,
+  Space,
+  Tag,
+  Typography,
+} from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
+import AppLayout from "~/presentation/components/templates/AppLayout";
+import { useUserStore } from "~/presentation/stores/userStore";
 
 const { Title, Text } = Typography;
 
@@ -60,7 +77,7 @@ const mockMedications = [
 ];
 
 export default function MedicationCheck() {
-  const { user } = useAuthStore();
+  const { user } = useUserStore();
   const [loading, setLoading] = useState(false);
 
   const getStatusColor = (status: string) => {

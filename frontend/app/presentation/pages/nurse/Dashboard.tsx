@@ -27,7 +27,7 @@ export default function NurseDashboard() {
 
   // 훅을 사용하여 모든 데이터 가져오기
   const { data: tasksData, isLoading: tasksLoading } =
-    useTodayTasksForDashboard(user?.id || "mock-nurse-id");
+    useTodayTasksForDashboard(user?.id || 1);
   const {
     data: todayMedicationSchedulesData,
     isLoading: todayMedicationSchedulesLoading,

@@ -96,11 +96,10 @@ export const useMedicationSchedule = (id: number) => {
 /**
  * 보호자용 환자 데이터 조회 훅
  */
-export const usePatientsForGuardian = (guardianId?: string) => {
+export const usePatientsForGuardian = (guardianId?: number) => {
   return useQuery({
     queryKey: ["patientsForGuardian", guardianId],
-    queryFn: () =>
-      patientService.getPatientsForGuardian(guardianId || "mock-guardian-id"),
+    queryFn: () => patientService.getPatientsForGuardian(guardianId || 1),
     enabled: true, // guardianId가 없어도 mock 데이터를 위해 실행
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분

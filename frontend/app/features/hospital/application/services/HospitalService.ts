@@ -40,7 +40,7 @@ export class HospitalService {
   /**
    * 보호자용 병원 일정 목록 조회 (calendar)
    */
-  async getHospitalsForGuardian(guardianId: string): Promise<Hospital[]> {
+  async getHospitalsForGuardian(guardianId: number): Promise<Hospital[]> {
     // API가 없는 경우 mock 데이터 반환
     console.warn("Hospitals for guardian API not available, using mock data");
     return this.getMockHospitals();

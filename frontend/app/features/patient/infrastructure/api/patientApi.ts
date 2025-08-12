@@ -114,7 +114,7 @@ export const patientApi = {
    * 보호자용 환자 데이터 조회 API
    * GET /patients/guardian
    */
-  async getPatientsForGuardian(guardianId: string): Promise<PatientDataDto[]> {
+  async getPatientsForGuardian(guardianId: number): Promise<PatientDataDto[]> {
     const response = await httpClient.get<PatientDataDto[]>(
       `/patients/guardian`,
       {

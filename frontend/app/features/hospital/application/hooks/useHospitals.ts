@@ -16,11 +16,10 @@ export const useHospitals = () => {
 };
 
 // 보호자용 (guardian/hospital-schedules)
-export const useHospitalsForGuardian = (guardianId?: string) => {
+export const useHospitalsForGuardian = (guardianId?: number) => {
   return useQuery({
     queryKey: ["hospitalsForGuardian", guardianId],
-    queryFn: () =>
-      hospitalService.getHospitalsForGuardian(guardianId || "mock-guardian-id"),
+    queryFn: () => hospitalService.getHospitalsForGuardian(guardianId || 1),
     enabled: true,
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분

@@ -19,7 +19,7 @@ export default function GuardianDashboard() {
 
   // 훅을 사용하여 모든 데이터 가져오기
   const { data: patientsData, isLoading: patientsLoading } =
-    usePatientsForGuardian(user?.id || "mock-guardian-id");
+    usePatientsForGuardian(user?.id || 1);
   const { data: hospitalSchedulesData, isLoading: hospitalSchedulesLoading } =
     useHospitals();
   const {
