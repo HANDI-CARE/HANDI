@@ -6,9 +6,9 @@ import lombok.Data;
 @Schema(description = "약물 간단 정보")
 @Data
 public class DrugInfoSimple {
-    @Schema(description = "약물 이름", example = "녹색영양제")
+    @Schema(description = "약물 이름", example = "팜시버정")
     private String name;
     
-    @Schema(description = "용량", example = "1일 2정, 1정당 500mg")
+    @Schema(description = "용량", example = "250mg")
     private String capacity;
 }

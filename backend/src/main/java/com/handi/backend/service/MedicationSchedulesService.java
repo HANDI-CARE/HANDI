@@ -4,7 +4,7 @@ import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.ai.drug.DrugSummaryRequest;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.medicationSchedules.CreateMedicationSchedulesRequestDto;
-import com.handi.backend.dto.medicationSchedules.UpdateMedicatonSchedulesRequestDto;
+import com.handi.backend.dto.medicationSchedules.UpdateMedicationSchedulesRequestDto;
 import com.handi.backend.dto.medicationSchedules.MedicationSchedulesResponseDto;
 import com.handi.backend.entity.MedicationSchedules;
 import com.handi.backend.entity.Seniors;
@@ -101,13 +101,16 @@ public class MedicationSchedulesService {
         DrugSummaryRequest drugInfoList = new DrugSummaryRequest();
         drugInfoList.setId(med.getId());
         drugInfoList.setDrug_summary(requestDto.getDrug_summary());
+        drugInfoList.setNote(senior.getNote());
         rabbitMQService.sendDrugSummaryRequest(drugInfoList);
+
+        log.info("RabbitMQ에 의약품 분석 정보 생성 요청 전송 : " + drugInfoList);
 
 
         return dto;
     }
 
-    public MedicationSchedulesResponseDto updateBySeniorId(Integer id, UpdateMedicatonSchedulesRequestDto requestDto) {
+    public MedicationSchedulesResponseDto updateBySeniorId(Integer id, UpdateMedicationSchedulesRequestDto requestDto) {
         MedicationSchedules med = medicationSchedulesRepository.findById(id).orElseThrow(
                 () -> new NotFoundException("해당 일정을 찾을 수 없습니다."));
 
@@ -136,6 +139,15 @@ public class MedicationSchedulesService {
         dto.setMedicationTimes(med.getMedicationTime());
         dto.setCreatedAt(dateTimeConverter.localDateTimeToString(med.getCreatedAt()));
         dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(med.getUpdatedAt()));
+
+        // AI 한테 보내기
+        DrugSummaryRequest drugInfoList = new DrugSummaryRequest();
+        drugInfoList.setId(id);
+        drugInfoList.setDrug_summary(requestDto.getDrug_summary());
+        drugInfoList.setNote(senior.getNote());
+        rabbitMQService.sendDrugSummaryRequest(drugInfoList);
+
+        log.info("RabbitMQ에 의약품 분석 정보 수정 요청 전송 : " + drugInfoList);
 
         return dto;
     }
@@ -190,5 +202,11 @@ public class MedicationSchedulesService {
         return PageResponseDto.from("투약일정 조회 완료", page, convertList);
 
 
+    }
+
+    public void deleteById(Integer id) {
+        MedicationSchedules med = medicationSchedulesRepository.findById(id).orElseThrow(() -> new NotFoundException("해당 일정을 찾을 수 없습니다."));
+        med.setIsDeleted(true);
+        medicationSchedulesRepository.save(med);
     }
 }
