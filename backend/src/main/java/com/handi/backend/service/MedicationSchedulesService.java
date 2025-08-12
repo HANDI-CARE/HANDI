@@ -101,7 +101,10 @@ public class MedicationSchedulesService {
         DrugSummaryRequest drugInfoList = new DrugSummaryRequest();
         drugInfoList.setId(med.getId());
         drugInfoList.setDrug_summary(requestDto.getDrug_summary());
+        drugInfoList.setNote(senior.getNote());
         rabbitMQService.sendDrugSummaryRequest(drugInfoList);
+
+        log.info("RabbitMQ에 의약품 분석 정보 생성 요청 전송 : " + drugInfoList);
 
 
         return dto;
@@ -136,6 +139,15 @@ public class MedicationSchedulesService {
         dto.setMedicationTimes(med.getMedicationTime());
         dto.setCreatedAt(dateTimeConverter.localDateTimeToString(med.getCreatedAt()));
         dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(med.getUpdatedAt()));
+
+        // AI 한테 보내기
+        DrugSummaryRequest drugInfoList = new DrugSummaryRequest();
+        drugInfoList.setId(id);
+        drugInfoList.setDrug_summary(requestDto.getDrug_summary());
+        drugInfoList.setNote(senior.getNote());
+        rabbitMQService.sendDrugSummaryRequest(drugInfoList);
+
+        log.info("RabbitMQ에 의약품 분석 정보 수정 요청 전송 : " + drugInfoList);
 
         return dto;
     }
