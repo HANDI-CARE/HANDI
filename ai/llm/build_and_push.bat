@@ -8,7 +8,7 @@ set TAG=%1
 if "%TAG%"=="" set TAG=latest
 
 set DOCKER_USER=%2
-if "%DOCKER_USER%"=="" set DOCKER_USER=chane00
+if "%DOCKER_USER%"=="" set DOCKER_USER=kyngmn
 
 set LOCAL_IMAGE=handi-llm:%TAG%
 set REMOTE_IMAGE=%DOCKER_USER%/handi-llm:%TAG%

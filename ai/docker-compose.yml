@@ -12,7 +12,7 @@ services:
     restart: unless-stopped
 
   handi-pharmguard:
-    image: chane00/handi-pharmguard:latest
+    image: kyngmn/handi-pharmguard:latest
     container_name: handi-pharmguard
     ports:
       - "5500:5500"
@@ -32,7 +32,7 @@ services:
     #   - pharm_torch:/tmp/torch_cache
 
   handi-llm:
-    image: chane00/handi-llm:latest
+    image: kyngmn/handi-llm:latest
     container_name: handi-llm
     ports:
       - "5501:5501"
