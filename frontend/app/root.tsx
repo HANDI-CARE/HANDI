@@ -23,7 +23,12 @@ import DevSettings from "./presentation/components/organisms/DevSettings";
 import MiniVideoCall from "./presentation/pages/video-call/MiniVideoCall";
 import { useUserStore } from "./presentation/stores/userStore";
 import { useVideoCallStore } from "./presentation/stores/videoCallStore";
-import { adminRoutes, guardianRoutes, nurseRoutes } from "./routes";
+import {
+  adminRoutes,
+  guardianRoutes,
+  nurseRoutes,
+  onboardingRoutes,
+} from "./routes";
 import { LIVEKIT_URL } from "./shared/constants/url";
 
 // QueryClient 인스턴스 생성
@@ -127,9 +132,16 @@ export default function App() {
       authStore.isAuthenticated &&
       !authStore.user?.needsAdditionalInfo
     ) {
-      // 로그인 되어 있고 정보 입력도 다 되어 있는데 다른 역할의 페이지에 접근하려 한 경우
+      // 로그인 되어 있고 정보 입력도 다 되어 있는데 다른 역할의 페이지나 로그인, 온보딩 관련 페이지에 접근하려 한 경우
       const role = authStore.user?.role;
       const currentPath = location.pathname;
+
+      const isOnboardingRoute = onboardingRoutes.some(
+        (route) => route.path && matchPath(route.path, currentPath)
+      );
+      if (isOnboardingRoute) {
+        window.location.href = "/";
+      }
 
       const isNurseRoute = nurseRoutes.some(
         (route) => route.path && matchPath(route.path, currentPath)
@@ -165,8 +177,8 @@ export default function App() {
     // 강제로 이동시킬 필요도 없으므로 굳이 강제 이동 로직을 넣지 않기로 결정함.
     /* else if (authStore.isAuthenticated && !authStore.user?.isApproved) {
       // 로그인 되어 있는데 승인이 아직 안 돼서 코드를 입력해야 할 경우
-      if (location.pathname !== "/setup/organization-code") {
-        window.location.href = "/setup/organization-code";
+      if (location.pathname !== "/onboarding/organization-code") {
+        window.location.href = "/onboarding/organization-code";
       }
     } else if (
       authStore.isAuthenticated &&
@@ -174,8 +186,8 @@ export default function App() {
       authStore.user?.needsAdditionalInfo
     ) {
       // 로그인 되어 있고 승인도 됐는데 추가정보 입력이 안 됐을 경우
-      if (location.pathname !== "/setup/additional-info") {
-        window.location.href = "/setup/additional-info";
+      if (location.pathname !== "/onboarding/additional-info") {
+        window.location.href = "/onboarding/additional-info";
       }
     } */
   }, [

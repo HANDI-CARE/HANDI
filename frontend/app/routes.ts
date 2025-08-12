@@ -3,17 +3,22 @@ import { type RouteConfig, index, route } from "@react-router/dev/routes";
 // 공용 라우트
 export const commonRoutes = [
   index("presentation/pages/home/Home.tsx"),
-  route("login", "presentation/pages/login/SocialLogin.tsx"),
-
-  // 회원가입 관련 라우트 (login 폴더로 이동)
-  route(
-    "setup/organization-code",
-    "presentation/pages/login/OrganizationCode.tsx"
-  ),
-  route("setup/additional-info", "presentation/pages/login/AdditionalInfo.tsx"),
 
   // 화상 통화
   route("video-call/:roomName", "presentation/pages/video-call/VideoCall.tsx"),
+] satisfies RouteConfig;
+
+// 로그인, 온보딩 라우트
+export const onboardingRoutes = [
+  route("login", "presentation/pages/login/SocialLogin.tsx"),
+  route(
+    "onboarding/organization-code",
+    "presentation/pages/login/OrganizationCode.tsx"
+  ),
+  route(
+    "onboarding/additional-info",
+    "presentation/pages/login/AdditionalInfo.tsx"
+  ),
 ] satisfies RouteConfig;
 
 // 간호사 모드 라우트
@@ -76,6 +81,7 @@ export const adminRoutes = [
 
 export default [
   ...commonRoutes,
+  ...onboardingRoutes,
   ...nurseRoutes,
   ...guardianRoutes,
   ...adminRoutes,

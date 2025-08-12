@@ -33,14 +33,11 @@ export default function OrganizationCode() {
       const verify = await userService.verifyOrganizationCode(
         values.organizationCode
       );
-      // 2) 성공 시 사용자 정보 조회 및 userStore 저장
-      // const me = await userService.getCurrentUser();
-      // setUser(me);
-      // 3) 온보딩 임시 값 저장(기관/역할)
+      // 2) 온보딩 임시 값 저장(기관/역할)
       setOrganizationId(verify.organizationId);
       setRoleDto(verify.role);
-      // 4) 자동 리다이렉트 (라우터 설정 상 /setup/additional-info)
-      navigate("/setup/additional-info");
+      // 3) 리다이렉트
+      navigate("/onboarding/additional-info");
     } catch (e: any) {
       console.error(e);
       setError("기관코드 검증에 실패했습니다. 다시 시도해주세요.");

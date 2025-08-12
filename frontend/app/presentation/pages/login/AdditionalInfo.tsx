@@ -45,7 +45,7 @@ export default function AdditionalInfo() {
   useEffect(() => {
     if (!organizationId || !roleDto) {
       // 온보딩 정보가 없으면 1단계로 되돌림
-      navigate("/setup/organization-code");
+      navigate("/onboarding/organization-code");
     }
   }, [organizationId, roleDto, navigate]);
 
