@@ -126,11 +126,16 @@ export default function PatientDetail() {
   const employeeConsultationRecords = allEmployeeSchedulesData?.result || [];
 
   // 문서보관함 목록
-  const [docPage, setDocPage] = useState(0);
-  const [docSize] = useState(9);
+  const [docPage, setDocPage] = useState(1);
+  const [docSize] = useState(6);
   const { data: documents, isLoading: documentsLoading } = useDocuments(
     patientId,
-    { page: docPage, size: docSize }
+    {
+      page: docPage,
+      size: docSize,
+      sortBy: "uploadedAt",
+      sortDirection: "DESC",
+    }
   );
 
   const { data: vitalSigns, isLoading: vitalSignsLoading } =

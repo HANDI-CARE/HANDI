@@ -1,3 +1,4 @@
+import type { OffsetPaginatedRequestParams } from "~/shared/infrastructure/api/dto";
 import { httpClient } from "~/shared/infrastructure/api/httpClient";
 import type {
   GetDocumentResponseDto,
@@ -25,7 +26,10 @@ export const documentApi = {
 
   async getDocuments(
     patientId: number,
-    params: { page: number; size: number }
+    params: OffsetPaginatedRequestParams & {
+      sortBy: "documentName" | "uploadedAt";
+      sortDirection: "ASC" | "DESC";
+    }
   ): Promise<GetDocumentsResponseDto> {
     const response = await httpClient.get<GetDocumentsResponseDto>(
       `/api/v1/documents/senior/${patientId}`,

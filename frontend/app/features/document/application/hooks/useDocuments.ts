@@ -9,7 +9,12 @@ const service = DocumentService.getInstance();
 
 export const useDocuments = (
   patientId: number,
-  params: { page: number; size: number }
+  params: {
+    page: number;
+    size: number;
+    sortBy: "documentName" | "uploadedAt";
+    sortDirection: "ASC" | "DESC";
+  }
 ) => {
   return useQuery<PatientDocumentList>({
     queryKey: ["documents", patientId, params],

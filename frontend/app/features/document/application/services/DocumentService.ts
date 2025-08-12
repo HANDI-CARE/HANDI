@@ -76,7 +76,12 @@ export class DocumentService {
 
   async getDocuments(
     patientId: number,
-    params: { page: number; size: number }
+    params: {
+      page: number;
+      size: number;
+      sortBy: "documentName" | "uploadedAt";
+      sortDirection: "ASC" | "DESC";
+    }
   ): Promise<PatientDocumentList> {
     const res = await documentApi.getDocuments(patientId, params);
     return {
