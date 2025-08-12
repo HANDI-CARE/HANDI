@@ -322,7 +322,9 @@ pipeline {
                         }
                     }
                     steps {
-                        withCredentials([file(credentialsId: 'AI_PROD_ENV', variable: 'ENV_FILE')]) {
+                        withCredentials([
+                            string(credentialsId: 'PASS', variable: 'PASS')
+                        ]) {
                             dir('ai') {
                                 sh '''
                                     set -e
