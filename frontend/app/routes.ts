@@ -13,7 +13,6 @@ export default [
 
   // 간호사 모드 라우트
   route("nurse/dashboard", "presentation/pages/nurse/Dashboard.tsx"),
-  route("nurse/today-tasks", "presentation/pages/nurse/TodayTasks.tsx"),
   route("nurse/schedule", "presentation/pages/nurse/Schedule.tsx"),
   route("nurse/consultation", "presentation/pages/nurse/Consultation.tsx"),
   route(
