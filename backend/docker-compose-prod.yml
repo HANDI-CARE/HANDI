@@ -1,8 +1,6 @@
 # docker-compose -f docker-compose-prod.yml up -d
 # 이 파일은 Docker Compose를 사용하여 Handi 애플리케이션의 프로덕션 환경을 설정하는 데 사용됩니다
 
- 
-
 services:
   # Redis Cache
   redis:
@@ -29,7 +27,6 @@ services:
       POSTGRES_DB: handi
       POSTGRES_USER: handi
       POSTGRES_PASSWORD: ${PASS}
-    
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -102,9 +99,9 @@ services:
       SPRING_RABBITMQ_USERNAME: handi
       SPRING_RABBITMQ_PASSWORD: ${PASS}
 
-      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
-      SPRING_JPA_SHOW_SQL: "false"
-      SPRING_SQL_INIT_MODE: never
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update # validate
+      SPRING_JPA_SHOW_SQL: false
+      SPRING_SQL_INIT_MODE: always # 초기 실행하고 never로 돌리기
       
       NAVER_ID: ${NAVER_ID}
       NAVER_SECRET: ${NAVER_SECRET}
