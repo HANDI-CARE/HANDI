@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/meetings")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "✅ Meeting API", description = "화상 상담 일정 API")
+@Tag(name = "✅ Meeting", description = "화상 상담 일정 API")
 public class MeetingController {
 
     private final MeetingMatchesService meetingMatchesService;
