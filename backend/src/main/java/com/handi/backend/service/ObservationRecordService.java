@@ -6,10 +6,7 @@ import com.handi.backend.dto.observation.record.*;
 import com.handi.backend.entity.*;
 import com.handi.backend.enums.Role;
 import com.handi.backend.exception.NotFoundException;
-import com.handi.backend.repository.MeetingMatchesRepository;
-import com.handi.backend.repository.ObservationRecordsRepository;
-import com.handi.backend.repository.SeniorUserRelationsRepository;
-import com.handi.backend.repository.SeniorsRepository;
+import com.handi.backend.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -30,6 +27,7 @@ public class ObservationRecordService {
     private final SeniorsRepository seniorsRepository;
     private final SeniorUserRelationsRepository seniorUserRelationsRepository;
     private final MeetingMatchesRepository meetingMatchesRepository;
+    private final UsersRepository usersRepository;
 
     public ObservationRecordResponseFullDto createOne(Integer seniorId, ObservationRecordRequestDto requestDto) {
         // 환자 정보를 찾을 수 없는 경우
@@ -231,53 +229,57 @@ public class ObservationRecordService {
 
         log.info("조회 기간 : {} ~ {}", startDate, endDate);
 
-        List<ObservationRecords> observationRecords = observationRecordsRepository.findBySeniorIdInAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(seniorIds, startDate, endDate);
-
-        log.info("조회된 관찰일지 수 : {}", observationRecords.size());
-
         List<RecentObservationRecordResponseDto> result = new ArrayList<>();
+        for(Integer seniorId : seniorIds) {
+            Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElse(null);
+            if(senior == null) {
+                log.info("해당 시니어 ID에 해당하는 환자가 존재하지 않습니다.");
+            }
 
-        for (ObservationRecords ol : observationRecords) {
-            Seniors senior = ol.getSenior();
+            // 조건에 맞는 일지 조회
+            ObservationRecords observationRecords = observationRecordsRepository.findBySeniorAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(senior, startDate, endDate);
 
+            // 환자 dto 넣기
             Senior nowSenior = new Senior();
-            nowSenior.setId(ol.getId());
+            nowSenior.setId(senior.getId());
             nowSenior.setName(senior.getName());
             nowSenior.setGender(senior.getGender());
             nowSenior.setNote(senior.getNote());
-            nowSenior.setNote(senior.getNote());
             nowSenior.setAge(LocalDate.now().getYear() - senior.getBirthDate().getYear() + 1);
 
-            MeetingMatches recentMatch = meetingMatchesRepository.findTopBySeniorAndMeetingTypeOrderByMeetingTimeDesc(senior, "withDoctor");
-
-            RecentObservationRecordResponseDto dto = new RecentObservationRecordResponseDto();
-            dto.setId(ol.getId());
-            dto.setSenior(nowSenior);
-            dto.setContent(ol.getContent());
-            dto.setLevel(ol.getLevel());
-            dto.setCreatedAt(dateTimeConverter.localDateTimeToString(ol.getCreatedAt()));
-
-            // 최근 의사 진료 시간
-            if (recentMatch != null) dto.setLastHospitalVisit(dateTimeConverter.localDateTimeToString(recentMatch.getMeetingTime()));
-            else dto.setLastHospitalVisit(null);
-
-            Users nurse = findRelatedUser(ol.getSenior(), Role.EMPLOYEE);
+            // 간호사 조회
+            Users nurse =  findRelatedUser(senior, Role.EMPLOYEE);
             Nurse nowNurse = new Nurse();
             nowNurse.setId(nurse.getId());
             nowNurse.setName(nurse.getName());
             nowNurse.setEmail(nurse.getEmail());
             nowNurse.setPhoneNumber(nurse.getPhoneNumber());
-            dto.setNurse(nowNurse);
 
-            Users guardian = findRelatedUser(ol.getSenior(), Role.GUARDIAN);
+            // 보호자 조회
+            Users guardian = findRelatedUser(senior, Role.GUARDIAN);
             Guardian nowGuardian = new Guardian();
             nowGuardian.setId(guardian.getId());
             nowGuardian.setName(guardian.getName());
             nowGuardian.setEmail(guardian.getEmail());
             nowGuardian.setPhoneNumber(guardian.getPhoneNumber());
+
+            // dto 만들기
+            RecentObservationRecordResponseDto dto = new  RecentObservationRecordResponseDto();
+            dto.setNurse(nowNurse);
             dto.setGuardian(nowGuardian);
-
-
+            dto.setSenior(nowSenior);
+            if(observationRecords != null){
+                dto.setId(observationRecords.getId());
+                dto.setContent(observationRecords.getContent());
+                dto.setLevel(observationRecords.getLevel());
+                dto.setCreatedAt(dateTimeConverter.localDateTimeToString(observationRecords.getCreatedAt()));
+                dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(observationRecords.getUpdatedAt()));
+                dto.setIsDeleted(observationRecords.getIsDeleted());
+            }
+            // 최근 의사 진료 시간
+            MeetingMatches recentMatch = meetingMatchesRepository.findTopBySeniorAndMeetingTypeOrderByMeetingTimeDesc(senior, "withDoctor");
+            if (recentMatch != null) dto.setLastHospitalVisit(dateTimeConverter.localDateTimeToString(recentMatch.getMeetingTime()));
+            else dto.setLastHospitalVisit(null);
             result.add(dto);
         }
 
