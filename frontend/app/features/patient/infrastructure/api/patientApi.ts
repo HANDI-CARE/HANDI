@@ -247,6 +247,28 @@ export const patientApi = {
   },
 
   /**
+   * 활력 징후 수정 API
+   * PUT /api/v1/vitals/seniors/:patientId?date=YYYYMMDD
+   */
+  async updateVitalSign(
+    patientId: number,
+    params: { date: string },
+    data: {
+      systolic?: number;
+      diastolic?: number;
+      bloodGlucose?: number;
+      temperature?: number;
+    }
+  ): Promise<VitalSignResponseDto> {
+    const response = await httpClient.put<ApiResponse<VitalSignResponseDto>>(
+      `/api/v1/vitals/seniors/${patientId}`,
+      data,
+      { params }
+    );
+    return response.data.result;
+  },
+
+  /**
    * 환자 관찰 일지 조회 API
    */
   async getPatientObservationRecord(

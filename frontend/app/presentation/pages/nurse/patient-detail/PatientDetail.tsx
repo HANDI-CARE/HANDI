@@ -2,22 +2,29 @@ import {
   Card,
   Col,
   ConfigProvider,
+  DatePicker,
   Empty,
+  Form,
   Input,
+  InputNumber,
   Modal,
   Row,
   Skeleton,
   Space,
   Spin,
+  Tabs,
   Typography,
 } from "antd";
 import type { TextAreaRef } from "antd/es/input/TextArea";
-import { useEffect, useRef, useState } from "react";
+import dayjs from "dayjs";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { useDocuments } from "~/features/document/application/hooks/useDocuments";
 import {
   usePatientMemo,
   useUpdatePatientMemo,
+  useUpdateVitalSign,
+  useVitalSignByDate,
 } from "~/features/patient/application/hooks/usePatients";
 import { PatientService } from "~/features/patient/application/services/PatientService";
 import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
@@ -233,6 +240,55 @@ export default function PatientDetail() {
     loadTodayMedications();
   }, [patientId]);
 
+  // 탭 상태: 모아보기 / 날짜별 보기
+  const [activeTab, setActiveTab] = useState<"summary" | "byDate">("summary");
+  const handleTabChange = (key: string) => {
+    setActiveTab(key === "byDate" ? "byDate" : "summary");
+  };
+
+  // 날짜별 보기 상태: 선택 날짜와 편집 모드
+  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
+  const { data: vitalByDate, isLoading: vitalByDateLoading } =
+    useVitalSignByDate(patientId, selectedDate);
+  const [isEditingVital, setIsEditingVital] = useState(false);
+  const [vitalForm] = Form.useForm<{
+    systolic?: number;
+    diastolic?: number;
+    bloodGlucose?: number;
+    temperature?: number;
+  }>();
+  useEffect(() => {
+    if (vitalByDate && !isEditingVital) {
+      vitalForm.setFieldsValue({
+        systolic: vitalByDate.systolic,
+        diastolic: vitalByDate.diastolic,
+        bloodGlucose: vitalByDate.bloodGlucose,
+        temperature: vitalByDate.temperature,
+      });
+    }
+  }, [vitalByDate, isEditingVital, vitalForm]);
+  const { mutateAsync: updateVital, isPending: updatingVital } =
+    useUpdateVitalSign();
+  const lastUpdatedText = useMemo(() => {
+    if (!vitalByDate?.updatedAt) return "-";
+    try {
+      return vitalByDate.updatedAt.toLocaleString("ko-KR");
+    } catch {
+      return "-";
+    }
+  }, [vitalByDate?.updatedAt]);
+
+  // 날짜별 관찰 일지 (byDate 모드에서 사용)
+  const {
+    data: observationRecordsByDate,
+    isLoading: observationRecordsByDateLoading,
+  } = usePatientObservationRecords(patientId, {
+    startDate: selectedDate,
+    endDate: selectedDate,
+    page: 1,
+    size: 99999,
+  });
+
   // 에러 상태
   if (patientError) {
     return (
@@ -267,60 +323,183 @@ export default function PatientDetail() {
             <Skeleton active paragraph={false} title={{ width: "192px" }} />
           </ConfigProvider>
         )}
+        <Tabs
+          activeKey={activeTab}
+          onChange={handleTabChange}
+          items={[
+            { key: "summary", label: "모아보기" },
+            {
+              key: "byDate",
+              label: (
+                <div className="flex items-center gap-2">
+                  <span>날짜별 보기</span>
+                  {activeTab === "byDate" && (
+                    <DatePicker
+                      allowClear={false}
+                      value={dayjs(selectedDate)}
+                      onChange={(v) => {
+                        if (v) setSelectedDate(v.toDate());
+                      }}
+                      size="small"
+                    />
+                  )}
+                </div>
+              ),
+            },
+          ]}
+        />
 
-        {/* 건강 지표 섹션 */}
-        <Row gutter={[16, 16]}>
-          <Col xs={24} sm={8}>
-            <Card>
-              <VitalSignCard
-                records={vitalSigns ?? []}
-                dataKey={["systolic", "diastolic"]}
-                title={
-                  <div className="flex flex-row gap-2 items-center">
-                    <Title level={4}>혈압</Title>
-                    <Text type="secondary">mmHg</Text>
-                  </div>
-                }
-                lineColor="#1890ff"
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={8}>
-            <Card>
-              <VitalSignCard
-                records={vitalSigns ?? []}
-                dataKey={["bloodGlucose"]}
-                title={
-                  <div className="flex flex-row gap-2 items-center">
-                    <Title level={4}>혈당</Title>
-                    <Text type="secondary">mg/dL</Text>
-                  </div>
-                }
-                lineColor="#fa8c16"
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={8}>
-            <Card>
-              <VitalSignCard
-                records={vitalSigns ?? []}
-                dataKey={["temperature"]}
-                title={
-                  <div className="flex flex-row gap-2 items-center">
-                    <Title level={4}>체온</Title>
-                    <Text type="secondary">°C</Text>
-                  </div>
-                }
-                lineColor="#f5222d"
-              />
-            </Card>
-          </Col>
-        </Row>
+        {/* 건강 지표 섹션: 탭에 따라 다르게 렌더 */}
+        {activeTab === "summary" ? (
+          <Row gutter={[16, 16]}>
+            <Col xs={24} sm={8}>
+              <Card>
+                <VitalSignCard
+                  records={vitalSigns ?? []}
+                  dataKey={["systolic", "diastolic"]}
+                  title={
+                    <div className="flex flex-row gap-2 items-center">
+                      <Title level={4}>혈압</Title>
+                      <Text type="secondary">mmHg</Text>
+                    </div>
+                  }
+                  lineColor="#1890ff"
+                />
+              </Card>
+            </Col>
+            <Col xs={24} sm={8}>
+              <Card>
+                <VitalSignCard
+                  records={vitalSigns ?? []}
+                  dataKey={["bloodGlucose"]}
+                  title={
+                    <div className="flex flex-row gap-2 items-center">
+                      <Title level={4}>혈당</Title>
+                      <Text type="secondary">mg/dL</Text>
+                    </div>
+                  }
+                  lineColor="#fa8c16"
+                />
+              </Card>
+            </Col>
+            <Col xs={24} sm={8}>
+              <Card>
+                <VitalSignCard
+                  records={vitalSigns ?? []}
+                  dataKey={["temperature"]}
+                  title={
+                    <div className="flex flex-row gap-2 items-center">
+                      <Title level={4}>체온</Title>
+                      <Text type="secondary">°C</Text>
+                    </div>
+                  }
+                  lineColor="#f5222d"
+                />
+              </Card>
+            </Col>
+          </Row>
+        ) : (
+          <Card
+            title={<span>활력 징후</span>}
+            extra={
+              !isEditingVital ? (
+                <TypographyLink
+                  onClick={() => setIsEditingVital(true)}
+                  disabled={vitalByDateLoading || updatingVital}
+                >
+                  수정
+                </TypographyLink>
+              ) : (
+                <Space size="middle">
+                  <TypographyLink
+                    onClick={() => {
+                      setIsEditingVital(false);
+                      vitalForm.resetFields();
+                    }}
+                    disabled={updatingVital}
+                  >
+                    취소
+                  </TypographyLink>
+                  <TypographyLink
+                    onClick={async () => {
+                      const values = await vitalForm.validateFields();
+                      await updateVital({
+                        patientId,
+                        date: selectedDate,
+                        data: values,
+                      });
+                      setIsEditingVital(false);
+                    }}
+                    strong
+                    disabled={updatingVital}
+                  >
+                    저장
+                  </TypographyLink>
+                </Space>
+              )
+            }
+          >
+            <Spin spinning={vitalByDateLoading || updatingVital}>
+              <Form
+                form={vitalForm}
+                layout="vertical"
+                disabled={!isEditingVital}
+              >
+                <Row gutter={[16, 0]}>
+                  <Col xs={24} md={12} lg={6}>
+                    <Form.Item label="최근 수정일">
+                      <Text>{lastUpdatedText}</Text>
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12} lg={6}>
+                    <Form.Item name="systolic" label="수축기(mmHg)">
+                      <InputNumber
+                        style={{ width: "100%" }}
+                        placeholder="예: 120"
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12} lg={6}>
+                    <Form.Item name="diastolic" label="이완기(mmHg)">
+                      <InputNumber
+                        style={{ width: "100%" }}
+                        placeholder="예: 80"
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12} lg={6}>
+                    <Form.Item name="bloodGlucose" label="혈당(mg/dL)">
+                      <InputNumber
+                        style={{ width: "100%" }}
+                        placeholder="예: 100"
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col xs={24} md={12} lg={6}>
+                    <Form.Item name="temperature" label="체온(°C)">
+                      <InputNumber
+                        style={{ width: "100%" }}
+                        step={0.1}
+                        placeholder="예: 36.5"
+                      />
+                    </Form.Item>
+                  </Col>
+                </Row>
+              </Form>
+            </Spin>
+          </Card>
+        )}
 
         {/* 관찰 일지와 메모 섹션 */}
         <Row gutter={[16, 16]}>
           <Col xs={24} lg={12}>
-            <Spin spinning={observationRecordsLoading}>
+            <Spin
+              spinning={
+                activeTab === "byDate"
+                  ? observationRecordsByDateLoading
+                  : observationRecordsLoading
+              }
+            >
               <Card
                 title="관찰 일지"
                 extra={
@@ -338,11 +517,18 @@ export default function PatientDetail() {
               >
                 <Space direction="vertical" className="w-full" size="middle">
                   {/* 관찰 일지가 비어있을 경우 비어있음을 표시 */}
-                  {!observationRecords?.data?.length ? (
+                  {!(
+                    (activeTab === "byDate"
+                      ? observationRecordsByDate?.data
+                      : observationRecords?.data) || []
+                  ).length ? (
                     <Empty description="작성된 관찰 일지가 없어요." />
                   ) : (
                     // 관찰 일지가 존재할 경우 표시
-                    observationRecords?.data?.map((record) => (
+                    (activeTab === "byDate"
+                      ? observationRecordsByDate?.data
+                      : observationRecords?.data
+                    )?.map((record) => (
                       <ObservationRecordCard
                         key={record.id}
                         record={record}
@@ -518,7 +704,7 @@ export default function PatientDetail() {
           extra={
             <div className="flex flex-row gap-4">
               <TypographyLink onClick={showAddDocumentModal}>
-                추가
+                추가하기
               </TypographyLink>
               <TypographyLink>더보기</TypographyLink>
             </div>

@@ -1080,6 +1080,35 @@ export class PatientService {
   }
 
   /**
+   * 활력 징후 수정 (지정 날짜)
+   */
+  async updateVitalSign(
+    patientId: number,
+    date: Date,
+    data: {
+      systolic?: number;
+      diastolic?: number;
+      bloodGlucose?: number;
+      temperature?: number;
+    }
+  ): Promise<VitalSign> {
+    try {
+      const response = await patientApi.updateVitalSign(
+        patientId,
+        { date: formatDate(date) },
+        data
+      );
+      return {
+        ...response,
+        updateAt: parseDateTime(response.updateAt),
+        createdAt: parseDateTime(response.createdAt),
+        updatedAt: parseDateTime(response.updatedAt),
+      };
+    } catch (error) {
+      throw new Error("Failed to update patient vital sign");
+    }
+  }
+  /**
    * 특정 날짜 활력 징후 조회
    */
   async getPatientVitalSignsByRange(

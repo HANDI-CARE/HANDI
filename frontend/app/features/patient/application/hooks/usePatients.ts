@@ -229,6 +229,46 @@ export const useVitalSignsByRange = (
 };
 
 /**
+ * 지정 날짜의 활력 징후 조회 훅
+ */
+export const useVitalSignByDate = (patientId: number, date: Date) => {
+  return useQuery({
+    queryKey: ["vitalSignByDate", patientId, date],
+    queryFn: () => patientService.getPatientVitalSign(patientId, date),
+    enabled: !!patientId && !!date,
+  });
+};
+
+/**
+ * 지정 날짜의 활력 징후 수정 뮤테이션 훅
+ */
+export const useUpdateVitalSign = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      patientId,
+      date,
+      data,
+    }: {
+      patientId: number;
+      date: Date;
+      data: {
+        systolic?: number;
+        diastolic?: number;
+        bloodGlucose?: number;
+        temperature?: number;
+      };
+    }) => patientService.updateVitalSign(patientId, date, data),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["vitalSignByDate", variables.patientId, variables.date],
+      });
+      queryClient.invalidateQueries({ queryKey: ["vitalSigns"], exact: false });
+    },
+  });
+};
+
+/**
  * 환자 관찰 일지 조회 훅
  */
 export const usePatientObservationRecord = (recordId: number) => {
