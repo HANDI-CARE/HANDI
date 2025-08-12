@@ -15,7 +15,7 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
-    show-sql: true
+    show-sql: false
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     # Hibernate가 스키마를 만든 뒤 data.sql(seed.sql)이 실행되도록 지연 초기화
     defer-datasource-initialization: true
