@@ -1,6 +1,6 @@
 package com.handi.backend.controller;
 
-import com.handi.backend.dto.ai.video.request.VideoSummaryRequest;
+import com.handi.backend.dto.ai.video.VideoSummaryRequest;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.meeting.*;
 import com.handi.backend.entity.MeetingMatches;
@@ -27,12 +27,10 @@ import retrofit2.Response;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/video")
@@ -47,7 +45,7 @@ public class VideoController {
     @Value("${livekit.api.secret}")
     private String LIVEKIT_API_SECRET;
 
-    @Value("${livekit.http-url}")
+    @Value("${livekit.api.http-url}")
     private String LIVEKIT_HTTP_URL;
 
     private EgressServiceClient egressClient; // final 제거, 초기화 제거

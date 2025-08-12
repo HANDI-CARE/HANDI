@@ -1,7 +1,6 @@
 package com.handi.backend.controller;
 
 import com.handi.backend.dto.common.CommonResponseDto;
-import com.handi.backend.dto.vital.signs.VitalSignsRangeResponseDto;
 import com.handi.backend.dto.vital.signs.VitalSignsResponseDto;
 import com.handi.backend.dto.vital.signs.VitalSignsUpdateRequest;
 import com.handi.backend.service.VitalSignsService;

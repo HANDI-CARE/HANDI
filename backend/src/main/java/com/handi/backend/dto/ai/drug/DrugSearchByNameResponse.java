@@ -1,6 +1,5 @@
-package com.handi.backend.dto.ai.drug.response;
+package com.handi.backend.dto.ai.drug;
 
-import com.handi.backend.dto.ai.drug.DrugInfoBasic;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

@@ -1,4 +1,4 @@
-package com.handi.backend.util;
+package com.handi.backend.converter;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
