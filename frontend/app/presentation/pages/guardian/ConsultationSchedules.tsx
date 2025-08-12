@@ -10,21 +10,29 @@ import GenericStatistics from "../../components/organisms/GenericStatistics";
 import { AppLayout } from "../../components/templates/AppLayout";
 import { useAuthStore } from "../../stores/authStore";
 import BackToDashboardButton from "./components/BackToDashboardButton";
+import { useAllSchedules } from "~/features/hospital/application/hooks/useHospitals";
+import type { AllSchedules } from "~/features/hospital/domain/Hospital";
 
 export default function GuardianConsultationSchedules() {
   const { user } = useAuthStore();
-  const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs("2024-01-23"));
+  const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
   const { data: consultations, isLoading } = useConsultations();
+  const { data: allSchedules, isLoading: isAllSchedulesLoading } = useAllSchedules({
+    meetingType: "withEmployee",
+  }, {
+    page: 1,
+    size: 9999,
+  });
 
   const selectedDateConsultations =
-    consultations?.filter(
+    allSchedules?.result?.filter(
       (c) =>
         dayjs(c.meetingTime).format("YYYY-MM-DD") ===
         selectedDate.format("YYYY-MM-DD"),
     ) || [];
 
   const currentMonthConsultations =
-    consultations?.filter(
+    allSchedules?.result?.filter(
       (c) =>
         dayjs(c.meetingTime).format("YYYY-MM") ===
         selectedDate.format("YYYY-MM"),
@@ -35,11 +43,11 @@ export default function GuardianConsultationSchedules() {
   };
 
   // 상담 추가 정보 렌더링 함수
-  const renderConsultationInfo = (consultation: Consultation) => (
+  const renderConsultationInfo = (consultation: AllSchedules) => (
     <>
       <p className="text-gray-700 text-sm mb-1">{consultation.title}</p>
       <p className="text-gray-500 text-xs">
-        보호자: {consultation.guardianName}
+        {consultation.content}
       </p>
     </>
   );
@@ -82,9 +90,16 @@ export default function GuardianConsultationSchedules() {
               <h1 className="text-2xl font-bold text-gray-900 mb-1">
                 상담 일정 전체보기
               </h1>
-              <p className="text-base text-gray-600">
-                고보호자님의 등록된 환자 상담 일정
-              </p>
+              {user && (
+                <p className="text-base text-gray-600">
+                  {user.name}님의 등록된 환자 상담 일정
+                </p>
+              )}
+              {!user && (
+                <p className="text-base text-gray-600">
+                  고보호자님의 등록된 환자 상담 일정
+                </p>
+              )}
             </div>
             <BackToDashboardButton />
           </div>
@@ -98,7 +113,7 @@ export default function GuardianConsultationSchedules() {
               styles={{ body: { padding: "16px" } }}
             >
               <GenericCalendar
-                items={consultations || []}
+                items={allSchedules?.result || []}
                 selectedDate={selectedDate}
                 onDateSelect={handleDateSelect}
                 className="consultation-calendar"

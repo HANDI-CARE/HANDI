@@ -1,25 +1,16 @@
 import { Card, Spin } from "antd";
 import type { Dayjs } from "dayjs";
 import DetailItem from "../molecules/DetailItem";
+import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
 
 interface GenericDetailListProps {
   selectedDate: Dayjs;
-  items: Array<{
-    id: number;
-    patientName: string;
-    title?: string;
-    guardianName?: string;
-    employeeName?: string;
-    meetingTime?: string;
-    appointmentTime?: string;
-    dateTime?: string;
-    [key: string]: any;
-  }>;
+  items: AllSchedules[];
   title: string;
   emptyMessage: string;
   emptyIcon: string;
   isLoading?: boolean;
-  renderAdditionalInfo?: (item: any) => React.ReactNode;
+  renderAdditionalInfo?: (item: AllSchedules) => React.ReactNode;
   primaryButtonText?: string;
   secondaryButtonText?: string;
 }
@@ -32,8 +23,8 @@ export default function GenericDetailList({
   emptyIcon,
   isLoading = false,
   renderAdditionalInfo,
-  primaryButtonText = "상세보기",
-  secondaryButtonText = "수정",
+  primaryButtonText,
+  secondaryButtonText
 }: GenericDetailListProps) {
   return (
     <Card

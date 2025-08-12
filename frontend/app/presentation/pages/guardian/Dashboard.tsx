@@ -224,7 +224,7 @@ export default function GuardianDashboard() {
             <ConsultationScheduleCard
               schedules={filteredConsultationSchedules}
               isLoading={consultationSchedulesLoading}
-              linkTo="/guardian/consultation-schedules"
+              linkTo="/guardian/consultation"
               useGuardianItem={false}
             />
           </Col>

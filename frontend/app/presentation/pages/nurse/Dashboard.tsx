@@ -108,7 +108,7 @@ export default function NurseDashboard() {
               schedules={allDoctorSchedules}
               isLoading={allDoctorSchedulesLoading}
               useGuardianItem={false}
-              linkTo="/nurse/consultation-schedules"
+              linkTo="/nurse/consultation"
             />
           </Col>
         </Row>
