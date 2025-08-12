@@ -1,6 +1,8 @@
 package com.handi.backend.service;
 
+import com.handi.backend.enums.Role;
 import com.handi.backend.util.JwtTokenProvider;
+import com.handi.backend.util.PhoneNumberUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,8 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-// Redis 코드 중앙화
-// JWT, 사용자 관련 코드만 우선 이관함
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -21,17 +22,16 @@ public class RedisService {
 
     private final RedisTemplate<String, Object> redisTemplate;
     private final JwtTokenProvider jwtTokenProvider;
+    private final PhoneNumberUtil phoneNumberUtil;
 
     // 키 네이밍 상수
     private static final String REFRESH_TOKEN_PREFIX = "refresh_token:";
-    private static final String VERIFICATION_CODE_PREFIX = "verification:";
 
     private static final String ORG_CODE_PREFIX = "org:";
     private static final String HEALTH_CHECK_KEY = "health:check";
 
     // TTL 상수
     private static final long REFRESH_TOKEN_EXPIRE_TIME = 7; // 7일
-    private static final long VERIFICATION_CODE_EXPIRE_TIME = 5; // 5분
     private static final long ORG_CODE_EXPIRE_TIME = 30; // 30분
 
     // ==================== JWT/Auth 관련 ====================
@@ -71,92 +71,61 @@ public class RedisService {
         log.debug("Redis에서 Refresh Token 삭제: oauthUserId={}, key={}", oauthUserId, tokenKey);
     }
 
-    /**
-     * SMS 인증 코드를 Redis에 저장
-     */
-    public void storeVerificationCode(Integer organizationId, String phoneNumber, String code) {
-        String key = buildVerificationKey(organizationId, phoneNumber);
-
-        try {
-            // 기존에 코드가 남아있으면 삭제
-            String storedCode = (String) redisTemplate.opsForValue().get(key);
-            if (storedCode != null) {
-                redisTemplate.delete(key);
-            }
-
-            // 후 저장
-            redisTemplate.opsForValue().set(key, code, VERIFICATION_CODE_EXPIRE_TIME, TimeUnit.MINUTES);
-            log.debug("Redis에 인증 코드 저장: key={}", key);
-        } catch (Exception e) {
-            log.error("Redis 저장 실패: key={}, error={}", key, e.getMessage());
-            throw new RuntimeException("시스템 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
-        }
-    }
+    // ==================== 기관 발행 코드 관련 ====================
 
     /**
-     * SMS 기관 코드를 Redis에 저장
+     * 기관 발행 코드를 Redis에 저장
      */
-    public void storeOrgCode(String code, String phoneNumber, Integer organizationId) {
-        String key = buildOrgKey(code, phoneNumber);
+    public void storeOrgCode(String code, String phoneNumber, Integer organizationId, Role role) {
+        String key = buildOrgCodeKey(code);
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("phoneNumber", phoneNumber);
+        data.put("organizationId", organizationId);
+        data.put("role", role);
 
         try {
             // 덮어쓰기 방식으로 바로 저장 (존재 여부 확인/삭제 불필요)
-            redisTemplate.opsForValue().set(key, organizationId, ORG_CODE_EXPIRE_TIME, TimeUnit.MINUTES);
-            log.debug("Redis에 기관 코드 저장: code={}, phone={}", code, maskPhoneNumber(phoneNumber));
+            redisTemplate.opsForValue().set(key, data, ORG_CODE_EXPIRE_TIME, TimeUnit.MINUTES);
+            log.debug("Redis에 기관 발행 코드 저장: code={}, phone={}, role={}", code, phoneNumberUtil.maskPhoneNumber(phoneNumber), role);
         } catch (Exception e) {
-            log.error("Redis 저장 실패: code={}, phone={}, error={}", code, maskPhoneNumber(phoneNumber), e.getMessage());
+            log.error("Redis 저장 실패: code={}, phone={}, role={}, error={}", code, phoneNumberUtil.maskPhoneNumber(phoneNumber), role, e.getMessage());
             throw new RuntimeException("시스템 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
         }
     }
 
-    /**
-     * SMS 인증 코드 검증
-     */
-    public Map<String, Object> validateVerificationCode(Integer organizationId, String phoneNumber, String inputCode) {
-        Map<String, Object> res = new HashMap<>();
-        res.put("result", false);
 
-        String key = buildVerificationKey(organizationId, phoneNumber);
+    /**
+     * 기관 발행 코드를 Redis에서 찾아 꺼냄
+     */
+    public Object getOrgCode(String userInputCode) {
+        // code 중복 발생해도 전화번호와 함께 저장하여 식별하게끔 함
+        String key = buildOrgCodeKey(userInputCode);
 
         try {
-            String storedCode = (String) redisTemplate.opsForValue().get(key);
-
-            if (storedCode == null) {
-                log.warn("인증 코드 없음 또는 만료: key={}", key);
-                res.put("result", false);
-                res.put("reason", "인증 코드가 없거나 만료되었습니다");
-                return res;
+            Object orgCode = get(key);
+            
+            if (orgCode == null) {
+                log.debug("존재하지 않거나 만료된 인증 코드: userInputCode={}", userInputCode);
+                throw new RuntimeException("유효하지 않은 인증 코드입니다.");
             }
 
-
-            boolean isValid = storedCode.trim().equals(inputCode.trim());
-            res.put("result", isValid);
-
-            log.debug("인증 코드 검증: key={}, valid={}", key, isValid);
-            if (!isValid) {
-                res.put("reason", "인증 코드가 일치하지 않습니다");
-            }
-
-            // 검증 성공시 코드 삭제
-            if (isValid) {
-                res.put("reason", "인증 코드가 일치합니다");
-                redisTemplate.delete(key);
-                log.debug("검증 성공으로 인증 코드 삭제: key={}", key);
-            }
-
-            return res;
+            log.debug("Redis에 기관 발행 코드 가져옴: userInputCode={}", userInputCode);
+            return orgCode;
+        } catch (RuntimeException e) {
+            throw e; // 이미 처리된 예외는 그대로 전파
         } catch (Exception e) {
-            log.error("인증 코드 검증 실패: key={}, error={}", key, e.getMessage());
-            res.put("reason", "인증 코드 검증에 실패하였습니다");
-            return res;
+            log.error("Redis 불러오기 실패: userInputCode={}, error={}", userInputCode, e.getMessage());
+            throw new RuntimeException("시스템 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
         }
     }
+
 
     /**
      * SMS 인증 코드 삭제 (SMS 전송 실패시 등)
      */
-    public void deleteVerificationCode(Integer organizationId, String phoneNumber) {
-        String key = buildVerificationKey(organizationId, phoneNumber);
+    public void deleteOrgCode(String code) {
+        String key = buildOrgCodeKey(code);
         redisTemplate.delete(key);
         log.debug("인증 코드 삭제: key={}", key);
     }
@@ -244,25 +213,8 @@ public class RedisService {
         return REFRESH_TOKEN_PREFIX + oauthUserId + ":" + refreshId;
     }
 
-    private String buildVerificationKey(Integer organizationId, String phoneNumber) {
-        // 기존 AuthService와 동일한 방식으로 통일
-        String cleanPhoneNumber = phoneNumber.replace("+", "").replace("-", "");
-        return VERIFICATION_CODE_PREFIX + organizationId + ":" + cleanPhoneNumber;
+    private String buildOrgCodeKey(String code) {
+        return ORG_CODE_PREFIX + code;
     }
 
-    private String buildOrgKey(String code, String phoneNumber) {
-        String cleanPhoneNumber = phoneNumber.replace("+", "").replace("-", "");
-        return ORG_CODE_PREFIX + code + ":" + cleanPhoneNumber;
-    }
-
-    private String maskPhoneNumber(String phoneNumber) {
-        String digits = phoneNumber == null ? "" : phoneNumber.replaceAll("[^0-9]", "");
-        if (digits.length() <= 4) {
-            return "****";
-        }
-        int length = digits.length();
-        String prefix = digits.substring(0, Math.min(3, length));
-        String suffix = digits.substring(length - Math.min(2, length));
-        return prefix + "****" + suffix;
-    }
 }

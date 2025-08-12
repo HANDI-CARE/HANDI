@@ -1,7 +1,6 @@
 package com.handi.backend.dto.medicationSchedules;
 
 import com.handi.backend.dto.ai.drug.DrugInfoSimple;
-import com.handi.backend.enums.MedicationTime;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -20,10 +19,10 @@ public class CreateMedicationSchedulesRequestDto {
     @Schema(description = "약물 이름", example = "녹색영양제")
     private String medicationName;
 
-    @Schema(description = "시작 날짜 (yyyy-MM-dd)", example = "2025-08-10")
+    @Schema(description = "시작 날짜", example = "20250810")
     private String startDate;
 
-    @Schema(description = "종료 날짜 (yyyy-MM-dd)", example = "2025-08-17")
+    @Schema(description = "종료 날짜", example = "20250817")
     private String endDate;
 
     @Schema(

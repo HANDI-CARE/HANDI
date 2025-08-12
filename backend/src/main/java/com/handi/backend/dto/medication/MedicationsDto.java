@@ -7,8 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
-
 @Schema(description = "투약 내역 정보")
 @Getter
 @Setter
@@ -22,18 +20,18 @@ public class MedicationsDto {
    @Schema(description = "투약 사진 경로", example = "https://example.com/medication-photo.jpg", nullable = true)
    private String medicationPhotoPath;
    
-   @Schema(description = "투약 시간", example = "2025-08-03 09:00:00", nullable = true)
+   @Schema(description = "투약 시간", example = "20250803090000", nullable = true)
    private String medicatedAt;
    
    @Schema(description = "투약 시간대", example = "AFTER_BREAKFAST")
    private MedicationTime medicationTime;
    
-   @Schema(description = "투약 날짜", example = "2025-08-03")
+   @Schema(description = "투약 날짜", example = "20250803")
    private String medicationDate;
 
-    @Schema(description = "생성일자", example = "2025-08-03T09:00:00")
-    private LocalDateTime createdAt;
+    @Schema(description = "생성일자", example = "20250803090000")
+    private String createdAt;
 
-    @Schema(description = "수정일자", example = "2025-08-03T09:10:00")
-    private LocalDateTime updatedAt;
+    @Schema(description = "수정일자", example = "20250803091000")
+    private String updatedAt;
 }

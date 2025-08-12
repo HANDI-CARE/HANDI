@@ -8,8 +8,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
-
 @Schema(description = "문서 응답")
 @Getter
 @Setter
@@ -28,12 +26,12 @@ public class DocumentResponseDto {
     @Schema(description = "원본 사진 경로", example = "http://localhost:9000/handi-documents/senior_1/documents_68/20250806_214959_travi_1.png")
     private String originalPhotoPaths;
 
-    @Schema(description = "업로드 시간", example = "2025-08-03 01:52:45")
+    @Schema(description = "업로드 시간", example = "20250803015245")
     private String uploadedAt;
 
-    @Schema(description = "생성일자")
-    private LocalDateTime createdAt;
+    @Schema(description = "생성일자", example = "20250803015245")
+    private String createdAt;
 
-    @Schema(description = "수정일자")
-    private LocalDateTime updatedAt;
+    @Schema(description = "수정일자", example = "20250803015245")
+    private String updatedAt;
 }

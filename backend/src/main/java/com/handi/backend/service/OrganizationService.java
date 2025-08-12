@@ -1,12 +1,16 @@
 package com.handi.backend.service;
 
+import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.organization.OrganizationRequestDto;
 import com.handi.backend.dto.organization.OrganizationResponseDto;
+import com.handi.backend.dto.senior.SeniorResponseDto;
+import com.handi.backend.dto.user.UserResponseDto;
 import com.handi.backend.entity.Organizations;
 import com.handi.backend.mapper.OrganizationMapper;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.Users;
 import com.handi.backend.exception.NotFoundException;
+import com.handi.backend.mapper.UserMapper;
 import com.handi.backend.repository.OrganizationsRepository;
 import com.handi.backend.repository.SeniorsRepository;
 import com.handi.backend.repository.UsersRepository;
@@ -17,7 +21,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.Period;
 
 @Service
 @RequiredArgsConstructor
@@ -25,10 +31,12 @@ import java.time.LocalTime;
 @Transactional
 public class OrganizationService {
 
+    private final DateTimeConverter dateTimeConverter;
     private final OrganizationsRepository organizationsRepository;
     private final UsersRepository usersRepository;
     private final SeniorsRepository seniorsRepository;
     private final OrganizationMapper organizationMapper;
+    private final UserMapper userMapper;
 
     /**
      * 기관 생성 (Admin 전용)
@@ -45,13 +53,13 @@ public class OrganizationService {
 
         // 시간 유효성 검증
         if (requestDto.getBreakfastTime() != null) {
-            validateMealTimeRange(requestDto.getBreakfastTime());
+            validateMealTimeRange(dateTimeConverter.stringToLocalTime(requestDto.getBreakfastTime()));
         }
         if (requestDto.getLunchTime() != null) {
-            validateMealTimeRange(requestDto.getLunchTime());
+            validateMealTimeRange(dateTimeConverter.stringToLocalTime(requestDto.getLunchTime()));
         }
         if (requestDto.getDinnerTime() != null) {
-            validateMealTimeRange(requestDto.getDinnerTime());
+            validateMealTimeRange(dateTimeConverter.stringToLocalTime(requestDto.getDinnerTime()));
         }
 
         // DTO → Entity 변환
@@ -102,13 +110,13 @@ public class OrganizationService {
 
         // 3. 시간 유효성 검증
         if (requestDto.getBreakfastTime() != null) {
-            validateMealTimeRange(requestDto.getBreakfastTime());
+            validateMealTimeRange(dateTimeConverter.stringToLocalTime(requestDto.getBreakfastTime()));
         }
         if (requestDto.getLunchTime() != null) {
-            validateMealTimeRange(requestDto.getLunchTime());
+            validateMealTimeRange(dateTimeConverter.stringToLocalTime(requestDto.getLunchTime()));
         }
         if (requestDto.getDinnerTime() != null) {
-            validateMealTimeRange(requestDto.getDinnerTime());
+            validateMealTimeRange(dateTimeConverter.stringToLocalTime(requestDto.getDinnerTime()));
         }
 
         // 4. 엔티티 업데이트
@@ -168,12 +176,15 @@ public class OrganizationService {
      * @param pageable page 정보
      * @return 사용자 목록
      */
-    public Page<Users> getUserList(Integer id, String keyword, Pageable pageable) {
+    public Page<UserResponseDto> getUserList(Integer id, String keyword, Pageable pageable) {
         log.info("기관 사용자 목록 조회 서비스 시작");
+        Page<Users> page;
         if (keyword == null || keyword.trim().isEmpty()) {
-            return usersRepository.findByOrganizationIdAndIsDeletedFalse(id, pageable);
+            page = usersRepository.findByOrganizationIdAndIsDeletedFalse(id, pageable);
         }
-        return usersRepository.findByOrganizationIdAndNameContainingAndIsDeletedFalse(id, keyword, pageable);
+        page = usersRepository.findByOrganizationIdAndNameContainingAndIsDeletedFalse(id, keyword, pageable);
+
+        return page.map(userMapper::toResponseDto);
     }
 
     /**
@@ -184,12 +195,15 @@ public class OrganizationService {
      * @param pageable page 정보
      * @return Page<Seniors>
      */
-    public Page<Seniors> getSeniorList(Integer id, String keyword, Pageable pageable) {
+    public Page<SeniorResponseDto> getSeniorList(Integer id, String keyword, Pageable pageable) {
         log.info("기관 환자 목록 조회 서비스 시작 (활성 환자만)");
+        Page<Seniors> page;
         if (keyword == null || keyword.trim().isEmpty()) {
-            return seniorsRepository.findByOrganizationIdAndIsActiveTrueAndIsDeletedFalse(id, pageable);
+            page = seniorsRepository.findByOrganizationIdAndIsActiveTrueAndIsDeletedFalse(id, pageable);
         }
-        return seniorsRepository.findByOrganizationIdAndNameContainingAndIsActiveTrueAndIsDeletedFalse(id, keyword, pageable);
+        page = seniorsRepository.findByOrganizationIdAndNameContainingAndIsActiveTrueAndIsDeletedFalse(id, keyword, pageable);
+
+        return page.map(this::convertToResponseDto);
     }
 
     /**
@@ -214,5 +228,28 @@ public class OrganizationService {
         if (mealTime.isBefore(LocalTime.of(5, 0)) || mealTime.isAfter(LocalTime.of(22, 0))) {
             throw new IllegalArgumentException("식사시간은 05:00~22:00 사이여야 합니다: " + mealTime);
         }
+    }
+
+    private Integer calculateAge(LocalDate birthDate) {
+        if (birthDate == null) return null;
+        return Period.between(birthDate, LocalDate.now()).getYears();
+    }
+
+    private SeniorResponseDto convertToResponseDto(Seniors senior) {
+        return SeniorResponseDto.builder()
+                .id(senior.getId())
+                .organizationId(senior.getOrganization() != null ? senior.getOrganization().getId() : null)
+                .organizationName(senior.getOrganization() != null ? senior.getOrganization().getName() : null)
+                .name(senior.getName())
+                .birthDate(dateTimeConverter.localDateToString(senior.getBirthDate()))
+                .gender(senior.getGender())
+                .admissionDate(dateTimeConverter.localDateToString(senior.getAdmissionDate()))
+                .dischargeDate(dateTimeConverter.localDateToString(senior.getDischargeDate()))
+                .note(senior.getNote())
+                .isActive(senior.getIsActive())
+                .createdAt(dateTimeConverter.localDateTimeToString(senior.getCreatedAt()))
+                .updatedAt(dateTimeConverter.localDateTimeToString(senior.getUpdatedAt()))
+                .age(calculateAge(senior.getBirthDate()))
+                .build();
     }
 }

@@ -22,7 +22,9 @@ public class CorsConfig implements WebMvcConfigurer {
                         "http://70.12.247.69:8080",
                         "http://localhost:5173",
                         "http://70.12.247.69:5173",
-                        "http://70.12.247.73:5173/"
+                        "http://70.12.247.73:5173",
+                        "https://api.brewprint.xyz",
+                        "https://web.brewprint.xyz"
                 )
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
@@ -41,8 +43,9 @@ public class CorsConfig implements WebMvcConfigurer {
         configuration.addAllowedOrigin("http://localhost:5173");
         configuration.addAllowedOrigin("http://70.12.247.69:8080");
         configuration.addAllowedOrigin("http://70.12.247.69:5173");
-        configuration.addAllowedOrigin("http://70.12.247.73:5173/");
-
+        configuration.addAllowedOrigin("http://70.12.247.73:5173");
+        configuration.addAllowedOrigin("https://api.brewprint.xyz");
+        configuration.addAllowedOrigin("https://web.brewprint.xyz");
 
         configuration.addAllowedMethod("*");
         configuration.addAllowedHeader("*");

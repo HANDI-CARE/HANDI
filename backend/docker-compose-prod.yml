@@ -1,19 +1,32 @@
 # docker-compose -f docker-compose-prod.yml up -d
 # 이 파일은 Docker Compose를 사용하여 Handi 애플리케이션의 프로덕션 환경을 설정하는 데 사용됩니다
 
-version: '3.8'
-
 services:
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: handi-redis-prod
+    restart: unless-stopped
+    
+    volumes:
+      - redis_data:/data
+    networks:
+      - handi-network
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   # PostgreSQL Database
   postgres:
-    image: postgres:15
+    image: postgres:15-alpine
     container_name: handi-postgres-prod
+    restart: unless-stopped
     environment:
       POSTGRES_DB: handi
       POSTGRES_USER: handi
-      POSTGRES_PASSWORD: ssafyhandia306
-    ports:
-      - "5432:5432"
+      POSTGRES_PASSWORD: ${PASS}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -24,32 +37,55 @@ services:
       timeout: 5s
       retries: 5
 
-  # Redis Cache
-  redis:
-    image: redis:7-alpine
-    container_name: handi-redis-prod
-    ports:
-      - "6379:6379"
+  # MinIO
+  minio:
+    image: minio/minio:latest
+    container_name: handi-minio-db
+    restart: unless-stopped
+    
+    environment:
+      MINIO_ROOT_USER: handi            # 관리자 사용자명
+      MINIO_ROOT_PASSWORD: ${PASS}     # 관리자 비밀번호
+    command: server /data --console-address ":9001"
     volumes:
-      - redis_data:/data
+      - minio_data:/data               # 데이터 저장 경로
     networks:
       - handi-network
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
 
   # Backend Application (Production)
   backend:
     image: kyngmn/handi-backend:${BUILD_TAG:-latest}
     container_name: handi-backend-prod
     environment:
+      # LIVEKIT_URL: ws://caddy-proxy:7880
+      LIVEKIT_HTTP_URL: http://caddy-proxy:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: handi
+      MINIO_SECRET_KEY: ${PASS}
+
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/handi
       SPRING_DATASOURCE_USERNAME: handi
-      SPRING_DATASOURCE_PASSWORD: ssafyhandia306
+      SPRING_DATASOURCE_PASSWORD: ${PASS}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
+      
+      # RabbitMQ
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: handi
+      SPRING_RABBITMQ_PASSWORD: ${PASS}
+
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update # validate
+      SPRING_JPA_SHOW_SQL: false
+      SPRING_SQL_INIT_MODE: always # 초기 실행하고 never로 돌리기
+      
       NAVER_ID: ${NAVER_ID}
       NAVER_SECRET: ${NAVER_SECRET}
       NAVER_URI: ${NAVER_URI}
@@ -59,21 +95,29 @@ services:
       KAKAO_ID: ${KAKAO_ID}
       KAKAO_URI: ${KAKAO_URI}
       JWT_SECRET: ${JWT_SECRET}
+      TWILIO_VERIFY_SERVICE_SID: ${TWILIO_VERIFY_SERVICE_SID}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN}
+      TWILIO_FROM_NUMBER: ${TWILIO_FROM_NUMBER}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      minio:
         condition: service_healthy
     networks:
       - handi-network
     restart: unless-stopped
 
 volumes:
-  postgres_data:
   redis_data:
+  postgres_data:
+  minio_data:
 
 networks:
   handi-network:
-    driver: bridge
+    external: true
+    name: handi-network

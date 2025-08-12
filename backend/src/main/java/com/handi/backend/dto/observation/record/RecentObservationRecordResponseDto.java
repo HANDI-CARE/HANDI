@@ -26,10 +26,10 @@ public class RecentObservationRecordResponseDto {
     @Schema(description = "중요도 (HIGH:위험, MEDIUM:경고, LOW:안전)", example = "HIGH")
     private Level level;
 
-    @Schema(description = "생성 시각", example = "2025-08-06 17:14:06")
+    @Schema(description = "생성 시각", example = "20250806171406")
     private String createdAt;
 
-    @Schema(description = "수정 시각", example = "2025-08-06 17:14:06")
+    @Schema(description = "수정 시각", example = "20250806171406")
     private String updatedAt;
 
     @Schema(description = "삭제 여부", example = "false")
@@ -41,6 +41,6 @@ public class RecentObservationRecordResponseDto {
     @Schema(description = "보호자 정보")
     private Guardian guardian;
 
-    @Schema(description = "마지막 병원 방문일자", example = "2025-07-30 17:14:06")
+    @Schema(description = "마지막 병원 방문일자", example = "20250730171406")
     private String lastHospitalVisit;
 }

@@ -16,6 +16,7 @@ import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.ConstraintViolation;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 
 /**
  * 예외 핸들러
@@ -159,6 +160,45 @@ public class GlobalExceptionHandler {
                 e.getMessage(),
                 e);
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(CommonResponseDto.error(errorMessage));
+    }
+
+    /**
+     * JSON 파싱 에러 핸들러
+     * HttpMessageNotReadableException -> JSON 요청을 파싱할 수 없을 때 발생하는 예외
+     *
+     * @param e       HttpMessageNotReadableException
+     * @param request 요청 타입을 찾기 위한 매개 변수
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<?> handleHttpMessageNotReadable(HttpMessageNotReadableException e, WebRequest request) {
+        log.warn("[HttpMessageNotReadableException] {}", e.getMessage());
+
+
+        String errorMessage = "JSON 형식이 올바르지 않습니다";
+
+        // 원인 체인을 따라가면서 IllegalArgumentException 찾기
+        Throwable cause = e.getCause();
+        while (cause != null) {
+            log.debug("Cause: {} - {}", cause.getClass().getSimpleName(), cause.getMessage());
+            if (cause instanceof IllegalArgumentException) {
+                errorMessage = cause.getMessage();
+                break;
+            }
+            cause = cause.getCause();
+        }
+
+        // IllegalArgumentException을 찾지 못한 경우 기본 메시지
+        if (cause == null && e.getMessage().contains("Cannot deserialize")) {
+            errorMessage = "요청 데이터 형식이 올바르지 않습니다";
+        }
+
+        if (isPageRequest(request)) {
+            return ResponseEntity.badRequest()
+                    .body(PageResponseDto.error(errorMessage));
+        }
+
+        return ResponseEntity.badRequest()
+                .body(CommonResponseDto.error(errorMessage));
     }
 
     /**

@@ -3,7 +3,7 @@ package com.handi.backend.controller;
 import com.handi.backend.dto.observation.record.*;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
-import com.handi.backend.entity.ObservationRecords;
+import com.handi.backend.entity.Users;
 import com.handi.backend.enums.SortDirection;
 import com.handi.backend.service.ObservationRecordService;
 import com.handi.backend.util.PageableUtils;
@@ -12,12 +12,12 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -104,7 +104,7 @@ public class ObservationRecordController {
     @DeleteMapping("/{id}")
     @Operation(summary = "✅ 관찰일지 삭제", description = "관찰일지 삭제")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "삭제 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "관찰일지를 찾을 수 없음")})
-    public ResponseEntity<CommonResponseDto<ObservationRecords>> deleteObservationRecord(
+    public ResponseEntity<CommonResponseDto<?>> deleteObservationRecord(
             @Parameter(description = "ID", example = "1")
             @PathVariable Integer id) {
 
@@ -119,17 +119,13 @@ public class ObservationRecordController {
     @GetMapping("/recent")
     @Operation(summary = "✅ 최근 7일 위험 관찰일지 조회", description = "현재 간호사 담당 환자의 관찰일지 중 최근 7일의 관찰일지 중 가장 위험한 1개의 관찰일지을 조회한다.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "401", description = "인증 실패 - 로그인 필요"), @ApiResponse(responseCode = "403", description = "권한 없음")})
-    public ResponseEntity<CommonResponseDto<List<RecentObservationRecordResponseDto>>> getRecentObservationRecord(HttpServletRequest request) {
-        Integer userId = (Integer) request.getAttribute("userId");
+    public ResponseEntity<CommonResponseDto<List<RecentObservationRecordResponseDto>>> getRecentObservationRecord(
+            @AuthenticationPrincipal Users user
+    ) {
 
-        if (userId == null) {
-            log.warn("인증되지 않은 사용자");
-            return ResponseEntity.status(401).body(CommonResponseDto.error("로그인이 필요합니다."));
-        }
+        log.info("자신 담당 환자의 최근 7일 중 위험 관찰일지 1개씩 조회 : userId={}", user.getId());
 
-        log.info("자신 담당 환자의 최근 7일 중 위험 관찰일지 1개씩 조회 : userId={}", userId);
-
-        List<RecentObservationRecordResponseDto> recentObservationRecord = observationRecordService.getRecentList(userId);
+        List<RecentObservationRecordResponseDto> recentObservationRecord = observationRecordService.getRecentList(user);
 
         return ResponseEntity.ok().body(CommonResponseDto.success("최근 환자별 관찰일지 조회 완료", recentObservationRecord));
     }

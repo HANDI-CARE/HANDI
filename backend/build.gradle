@@ -19,6 +19,11 @@ configurations {
 	}
 }
 
+// prod 환경에서 spring-jcl 권고에 따라 commons-logging 충돌 방지
+configurations.all {
+    exclude group: 'commons-logging', module: 'commons-logging'
+}
+
 repositories {
 	mavenCentral()
 }

@@ -1,6 +1,5 @@
-package com.handi.backend.dto.ai.document.response;
+package com.handi.backend.dto.ai.document;
 
-import com.handi.backend.dto.ai.document.WordBox;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

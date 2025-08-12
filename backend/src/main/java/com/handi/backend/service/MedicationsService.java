@@ -2,21 +2,12 @@ package com.handi.backend.service;
 
 import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.common.PageResponseDto;
-import com.handi.backend.dto.medication.MedicationOneResponseDto;
-import com.handi.backend.dto.medication.MedicationUploadRequestDto;
-import com.handi.backend.dto.medication.MedicationsDto;
-import com.handi.backend.dto.medication.MedicationsResponseDto;
+import com.handi.backend.dto.medication.*;
 import com.handi.backend.dto.medicationSchedules.CreateMedicationSchedulesRequestDto;
-import com.handi.backend.entity.MedicationSchedules;
-import com.handi.backend.entity.Medications;
-import com.handi.backend.entity.Seniors;
-import com.handi.backend.entity.Users;
+import com.handi.backend.entity.*;
 import com.handi.backend.enums.MedicationTime;
 import com.handi.backend.exception.NotFoundException;
-import com.handi.backend.repository.MedicationSchedulesRepository;
-import com.handi.backend.repository.MedicationsRepository;
-import com.handi.backend.repository.SeniorsRepository;
-import com.handi.backend.repository.UsersRepository;
+import com.handi.backend.repository.*;
 import com.handi.backend.util.MinioUtil;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
@@ -32,7 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -52,6 +42,7 @@ public class MedicationsService {
     private final MinioUtil minioUtil;
     private final SeniorsRepository seniorsRepository;
     private final MinioClient minioClient;
+    private final OrganizationsRepository organizationsRepository;
 
     // 투약 내역 전체 조회
     public MedicationsResponseDto findBySchedulesId(Integer schedulesId) {
@@ -71,18 +62,15 @@ public class MedicationsService {
         result.setSeniorName(senior.getName());
         result.setMedicationName(med.getMedicationName());
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
         for(Medications medications : list) {
             MedicationsDto dto = new MedicationsDto();
             dto.setId(medications.getId());
 
             // 복용전이면 NULL
             LocalDateTime medicatedAt = medications.getMedicatedAt();
-            dto.setMedicatedAt(medicatedAt != null ? medicatedAt.format(dateTimeFormatter) : null);
+            dto.setMedicatedAt(medicatedAt != null ? dateTimeConverter.localDateTimeToString(medicatedAt) : null);
 
-            dto.setMedicationDate(medications.getMedicationDate().format(formatter));
+            dto.setMedicationDate(dateTimeConverter.localDateToString(medications.getMedicationDate()));
 
             if(medications.getMedicationPhotoPath() != null) {
                 String presignedUrl;
@@ -102,8 +90,8 @@ public class MedicationsService {
                 dto.setMedicationPhotoPath(presignedUrl);
             }
             dto.setMedicationTime(medications.getMedicationSchedule());
-            dto.setCreatedAt(medications.getCreatedAt());
-            dto.setUpdatedAt(medications.getUpdatedAt());
+            dto.setCreatedAt(dateTimeConverter.localDateTimeToString(medications.getCreatedAt()));
+            dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(medications.getUpdatedAt()));
             result.getMedications().add(dto);
         }
 
@@ -120,9 +108,8 @@ public class MedicationsService {
         );
 
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        LocalDate startDate = LocalDate.parse(requestDto.getStartDate(), formatter);
-        LocalDate endDate = LocalDate.parse(requestDto.getEndDate(), formatter).plusDays(1);
+        LocalDate startDate = dateTimeConverter.stringToLocalDate(requestDto.getStartDate());
+        LocalDate endDate = dateTimeConverter.stringToLocalDate(requestDto.getEndDate()).plusDays(1);
 
         // 날짜 늘려가면서 생성
         while (startDate.isBefore(endDate)) {
@@ -133,12 +120,9 @@ public class MedicationsService {
                 medications.setMedicationPhotoPath(null);
                 medications.setMedicatedAt(null);
                 medications.setMedicationDate(startDate);
-                log.info(timeStr);
                 medications.setMedicationSchedule(MedicationTime.valueOf(timeStr));
-
                 medicationsRepository.save(medications); // 저장
             }
-
             startDate = startDate.plusDays(1); // 다음 날짜로 이동
         }
 
@@ -171,9 +155,6 @@ public class MedicationsService {
         MedicationSchedules schedule = medications.getMedicationSchedules();
         Seniors senior = schedule.getSenior();
 
-        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
         MedicationOneResponseDto dto = new MedicationOneResponseDto();
 
         if(medications.getMedicationPhotoPath() != null) {
@@ -201,23 +182,21 @@ public class MedicationsService {
         dto.setSeniorName(senior.getName());
 
         if (medications.getMedicatedAt() != null) {
-            dto.setMedicatedAt(medications.getMedicatedAt().format(dateTimeFormatter));
+            dto.setMedicatedAt(dateTimeConverter.localDateTimeToString(medications.getMedicatedAt()));
         }
 
         if (medications.getMedicationDate() != null) {
-            dto.setMedicationDate(medications.getMedicationDate().format(dateFormatter));
+            dto.setMedicationDate(dateTimeConverter.localDateToString(medications.getMedicationDate()));
         }
 
         dto.setMedicationTime(medications.getMedicationSchedule());
-        dto.setCreatedAt(medications.getCreatedAt());
-        dto.setUpdatedAt(medications.getUpdatedAt());
+        dto.setCreatedAt(dateTimeConverter.localDateTimeToString(medications.getCreatedAt()));
+        dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(medications.getUpdatedAt()));
 
         return dto;
     }
 
-
-
-    public PageResponseDto<MedicationOneResponseDto> getTodayMedications(Users user, Pageable pageable) {
+    public PageResponseDto<MedicationTodayResponseDto> getTodayMedications(Users user, Pageable pageable) {
         LocalDate today = LocalDate.now();
 
         // 간호사 담당 환자 조회
@@ -245,13 +224,13 @@ public class MedicationsService {
             }
         }
 
-        List<MedicationOneResponseDto> result = new ArrayList<>();
+        List<MedicationTodayResponseDto> result = new ArrayList<>();
 
         for(Medications med : TodayMedications) {
             MedicationSchedules schedules = med.getMedicationSchedules();
             Seniors senior = schedules.getSenior();
 
-            MedicationOneResponseDto dto = new MedicationOneResponseDto();
+            MedicationTodayResponseDto dto = new MedicationTodayResponseDto();
             dto.setId(med.getId());
             dto.setSchedulesId(schedules.getId());
             dto.setSeniorId(senior.getId());
@@ -283,11 +262,19 @@ public class MedicationsService {
             dto.setMedicationDate(dateTimeConverter.localDateToString(med.getMedicationDate()));
             dto.setMedicationTime(med.getMedicationSchedule());
 
+            Organizations org = organizationsRepository.findById(user.getOrganizationId()).orElseThrow(()->new NotFoundException("해당 간호사가 속한 기관이 없습니다."));
+            if(med.getMedicationSchedule().equals(MedicationTime.BEFORE_BREAKFAST)) dto.setMedicationExactTime(dateTimeConverter.localTimeToString(org.getBreakfastTime().minusMinutes(30)));
+            else if(med.getMedicationSchedule().equals(MedicationTime.AFTER_BREAKFAST)) dto.setMedicationExactTime(dateTimeConverter.localTimeToString(org.getBreakfastTime().plusMinutes(30)));
+            else if(med.getMedicationSchedule().equals(MedicationTime.BEFORE_LUNCH)) dto.setMedicationExactTime(dateTimeConverter.localTimeToString(org.getLunchTime().minusMinutes(30)));
+            else if(med.getMedicationSchedule().equals(MedicationTime.AFTER_LUNCH)) dto.setMedicationExactTime(dateTimeConverter.localTimeToString(org.getLunchTime().plusMinutes(30)));
+            else if(med.getMedicationSchedule().equals(MedicationTime.BEFORE_DINNER)) dto.setMedicationExactTime(dateTimeConverter.localTimeToString(org.getDinnerTime().minusMinutes(30)));
+            else if(med.getMedicationSchedule().equals(MedicationTime.AFTER_DINNER)) dto.setMedicationExactTime(dateTimeConverter.localTimeToString(org.getDinnerTime().plusMinutes(30)));
+            else if(med.getMedicationSchedule().equals(MedicationTime.BEDTIME)) dto.setMedicationExactTime(dateTimeConverter.localTimeToString(org.getSleepTime().minusMinutes(30)));
             result.add(dto);
 
         }
 
-        Page<MedicationOneResponseDto> page = new PageImpl<>(result, pageable, result.size());
+        Page<MedicationTodayResponseDto> page = new PageImpl<>(result, pageable, result.size());
         return PageResponseDto.from("오늘 복약 내역 조회 성공", page, result);
     }
 }

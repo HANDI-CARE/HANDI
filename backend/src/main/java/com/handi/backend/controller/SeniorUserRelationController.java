@@ -20,13 +20,13 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/senior-relations")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "SeniorUserRelation", description = "시니어-사용자 관계 관리")
+@Tag(name = "✅ SeniorUserRelation", description = "시니어-사용자 관계 관리")
 public class SeniorUserRelationController {
 
     private final SeniorService seniorService;
 
     @PostMapping("/{seniorId}/employees")
-    @Operation(summary = "시니어-직원 관계 생성", description = "시니어와 여러 직원 간의 관계를 일괄 생성합니다.")
+    @Operation(summary = "✅ 시니어-직원 관계 생성", description = "시니어와 여러 직원 간의 관계를 일괄 생성합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "직원 관계 생성 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청"),
@@ -38,7 +38,7 @@ public class SeniorUserRelationController {
             @Parameter(description = "요청 데이터")
             @Valid @RequestBody SeniorEmployeeRelationRequestDto request) {
 
-        log.info("시니어-직원 관계 생성 요청: seniorId={}, employeeIds={}", 
+        log.info("✅ 시니어-직원 관계 생성 요청: seniorId={}, employeeIds={}",
                 seniorId, request.getEmployeeIds());
         seniorService.createSeniorEmployeeRelation(seniorId, request);
 
@@ -47,7 +47,7 @@ public class SeniorUserRelationController {
     }
 
     @PostMapping("/{seniorId}/guardians")
-    @Operation(summary = "시니어-보호자 관계 생성", description = "시니어와 여러 보호자 간의 관계를 일괄 생성합니다.")
+    @Operation(summary = "✅ 시니어-보호자 관계 생성", description = "시니어와 여러 보호자 간의 관계를 일괄 생성합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "보호자 관계 생성 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 요청"),
@@ -68,7 +68,7 @@ public class SeniorUserRelationController {
     }
 
     @DeleteMapping("/{seniorId}/user/{userId}")
-    @Operation(summary = "시니어-사용자 관계 삭제", description = "시니어와 사용자 간의 관계를 삭제합니다.")
+    @Operation(summary = "✅ 시니어-사용자 관계 삭제", description = "시니어와 사용자 간의 관계를 삭제합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "관계 삭제 성공"),
             @ApiResponse(responseCode = "404", description = "관계를 찾을 수 없음")

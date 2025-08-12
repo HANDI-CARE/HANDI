@@ -1,6 +1,6 @@
 package com.handi.backend.controller;
 
-import com.handi.backend.dto.ai.video.request.VideoSummaryRequest;
+import com.handi.backend.dto.ai.video.VideoSummaryRequest;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.meeting.*;
 import com.handi.backend.entity.MeetingMatches;
@@ -27,18 +27,16 @@ import retrofit2.Response;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/video")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Video Meeting", description = "LiveKit 화상 상담")
+@Tag(name = "✅ Video", description = "LiveKit 화상 상담")
 public class VideoController {
 
     @Value("${livekit.api.key}")
@@ -47,7 +45,8 @@ public class VideoController {
     @Value("${livekit.api.secret}")
     private String LIVEKIT_API_SECRET;
 
-    private static final String LIVEKIT_URL = "http://localhost:7880";
+    @Value("${livekit.api.http-url}")
+    private String LIVEKIT_HTTP_URL;
 
     private EgressServiceClient egressClient; // final 제거, 초기화 제거
 
@@ -58,12 +57,12 @@ public class VideoController {
     // 의존성 주입 후 실행 ( @Value 받고 실행 )
     @PostConstruct
     private void initEgressClient() {
-        this.egressClient = EgressServiceClient.createClient(LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
+        this.egressClient = EgressServiceClient.createClient(LIVEKIT_HTTP_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
     }
 
 
     @PostMapping("/token")
-    @Operation(summary = "화상채팅을 위한 Token 발급 API")
+    @Operation(summary = "✅ 화상채팅을 위한 Token 발급 API", description = "roomName을 기반으로 토큰 발급")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "토큰 발급 성공"),
         @ApiResponse(responseCode = "400", description = "잘못된 요청"),
@@ -99,6 +98,7 @@ public class VideoController {
         return ResponseEntity.ok().body(CommonResponseDto.success("토큰이 발급되었습니다.",  tokenResponseDto));
     }
 
+    @Operation(summary = "✅ livekit webhook receiver", description = "WebhookReceiver의 livekit event 응답 확인, ")
     @PostMapping(value = "/livekit/webhook", consumes = "application/webhook+json")
     public ResponseEntity<String> receiveWebhook(@RequestHeader("Authorization") String authHeader, @RequestBody String body) {
         log.info("livekit/webhook API 시작");
@@ -145,7 +145,7 @@ public class VideoController {
     }
 
 
-
+    @Operation(summary = "✅ 녹음 시작", description = "녹음 시작")
     @PostMapping("/start")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "녹화 시작 성공"),
@@ -222,6 +222,7 @@ public class VideoController {
 
     }
 
+    @Operation(summary = "✅ 녹음 종료", description = "녹음 종료")
     @PostMapping("/stop")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "녹화 중지 성공"),

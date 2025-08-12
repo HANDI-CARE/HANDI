@@ -1,7 +1,7 @@
 package com.handi.backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.handi.backend.util.StringArrayConverter;
+import com.handi.backend.converter.StringArrayConverter;
 import com.vladmihalcea.hibernate.type.json.JsonType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
@@ -14,9 +14,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import jakarta.persistence.Convert;
-import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.Type;
-import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -78,7 +76,7 @@ public class MedicationSchedules {
     private Map<String, Object> description;
 
     // 해당 약을 먹어야하는 시간
-    @Schema(description = "투약 시간 배열", example = "[\"09:00\", \"21:00\"]")
+    @Schema(description = "투약 시간 배열", example = "[\"BEFORE_LUNCH\", \"AFTER_DINNER\"]")
     @Convert(converter = StringArrayConverter.class)
     @Column(name = "medication_times")
     private String[] medicationTime;

@@ -1,6 +1,5 @@
 package com.handi.backend.dto.document.library;
 
-import com.handi.backend.dto.ai.document.WordBox;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -8,7 +7,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
 
 @Schema(description = "문서 업로드 요청")
 @Getter

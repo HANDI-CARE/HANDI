@@ -1,14 +1,12 @@
 package com.handi.backend.service;
 
+import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.observation.record.*;
 import com.handi.backend.entity.*;
 import com.handi.backend.enums.Role;
 import com.handi.backend.exception.NotFoundException;
-import com.handi.backend.repository.MeetingMatchesRepository;
-import com.handi.backend.repository.ObservationRecordsRepository;
-import com.handi.backend.repository.SeniorUserRelationsRepository;
-import com.handi.backend.repository.SeniorsRepository;
+import com.handi.backend.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -17,7 +15,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,10 +22,12 @@ import java.util.List;
 @RequiredArgsConstructor
 @Slf4j
 public class ObservationRecordService {
+    private final DateTimeConverter dateTimeConverter;
     private final ObservationRecordsRepository observationRecordsRepository;
     private final SeniorsRepository seniorsRepository;
     private final SeniorUserRelationsRepository seniorUserRelationsRepository;
     private final MeetingMatchesRepository meetingMatchesRepository;
+    private final UsersRepository usersRepository;
 
     public ObservationRecordResponseFullDto createOne(Integer seniorId, ObservationRecordRequestDto requestDto) {
         // 환자 정보를 찾을 수 없는 경우
@@ -58,7 +57,7 @@ public class ObservationRecordService {
         dto.setSenior(nowSenior);
         dto.setContent(observationLog.getContent());
         dto.setLevel(observationLog.getLevel());
-        dto.setCreatedAt(observationLog.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+        dto.setCreatedAt(dateTimeConverter.localDateTimeToString(observationLog.getCreatedAt()));
 
 
         Users nurse = findRelatedUser(observationLog.getSenior(), Role.EMPLOYEE);
@@ -135,7 +134,7 @@ public class ObservationRecordService {
         dto.setSenior(nowSenior);
         dto.setContent(observation.getContent());
         dto.setLevel(observation.getLevel());
-        dto.setCreatedAt(observation.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+        dto.setCreatedAt(dateTimeConverter.localDateTimeToString(observation.getCreatedAt()));
 
 
         Users nurse = findRelatedUser(observation.getSenior(), Role.EMPLOYEE);
@@ -161,7 +160,8 @@ public class ObservationRecordService {
     public PageResponseDto<ObservationRecordResponseFullDto> getList(Integer seniorId, Pageable pageable) {
         Page<ObservationRecords> page = observationRecordsRepository.findBySeniorIdAndIsDeletedFalse(seniorId, pageable);
 
-        Seniors seniors = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(() -> new NotFoundException("해당 환자가 존재하지 않습니다."));
+        Seniors seniors = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(
+                () -> new NotFoundException("해당 환자가 존재하지 않습니다."));
 
         Senior nowSenior = new Senior();
         nowSenior.setId(seniorId);
@@ -177,7 +177,7 @@ public class ObservationRecordService {
             dto.setSenior(nowSenior);
             dto.setContent(observationLog.getContent());
             dto.setLevel(observationLog.getLevel());
-            dto.setCreatedAt(observationLog.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+            dto.setCreatedAt(dateTimeConverter.localDateTimeToString(observationLog.getCreatedAt()));
 
 
             Users nurse = findRelatedUser(observationLog.getSenior(), Role.EMPLOYEE);
@@ -213,11 +213,11 @@ public class ObservationRecordService {
 
 
     // 7일 조회
-    public List<RecentObservationRecordResponseDto> getRecentList(Integer userId) {
-        List<Integer> seniorIds = seniorUserRelationsRepository.findSeniorIdsByUserId(userId);
+    public List<RecentObservationRecordResponseDto> getRecentList(Users user) {
+        List<Integer> seniorIds = seniorUserRelationsRepository.findSeniorIdsByUserId(user.getId());
 
         if (seniorIds.isEmpty()) {
-            log.info("사용자와 연결된 환자가 없습니다. : userId={}", userId);
+            log.info("사용자와 연결된 환자가 없습니다. : userId={}", user.getId());
             return new ArrayList<>();
         }
 
@@ -229,55 +229,57 @@ public class ObservationRecordService {
 
         log.info("조회 기간 : {} ~ {}", startDate, endDate);
 
-        List<ObservationRecords> observationRecords = observationRecordsRepository.findBySeniorIdInAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(seniorIds, startDate, endDate);
-
-        log.info("조회된 관찰일지 수 : {}", observationRecords.size());
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
         List<RecentObservationRecordResponseDto> result = new ArrayList<>();
+        for(Integer seniorId : seniorIds) {
+            Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElse(null);
+            if(senior == null) {
+                log.info("해당 시니어 ID에 해당하는 환자가 존재하지 않습니다.");
+            }
 
-        for (ObservationRecords ol : observationRecords) {
-            Seniors senior = ol.getSenior();
+            // 조건에 맞는 일지 조회
+            ObservationRecords observationRecords = observationRecordsRepository.findBySeniorAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(senior, startDate, endDate);
 
+            // 환자 dto 넣기
             Senior nowSenior = new Senior();
-            nowSenior.setId(ol.getId());
+            nowSenior.setId(senior.getId());
             nowSenior.setName(senior.getName());
             nowSenior.setGender(senior.getGender());
             nowSenior.setNote(senior.getNote());
-            nowSenior.setNote(senior.getNote());
             nowSenior.setAge(LocalDate.now().getYear() - senior.getBirthDate().getYear() + 1);
 
-            MeetingMatches recentMatch = meetingMatchesRepository.findTopBySeniorAndMeetingTypeOrderByMeetingTimeDesc(senior, "withDoctor");
-
-            RecentObservationRecordResponseDto dto = new RecentObservationRecordResponseDto();
-            dto.setId(ol.getId());
-            dto.setSenior(nowSenior);
-            dto.setContent(ol.getContent());
-            dto.setLevel(ol.getLevel());
-            dto.setCreatedAt(ol.getCreatedAt().format(formatter));
-
-            // 최근 의사 진료 시간
-            if (recentMatch != null) dto.setLastHospitalVisit(recentMatch.getMeetingTime().format(formatter));
-            else dto.setLastHospitalVisit(null);
-
-            Users nurse = findRelatedUser(ol.getSenior(), Role.EMPLOYEE);
+            // 간호사 조회
+            Users nurse =  findRelatedUser(senior, Role.EMPLOYEE);
             Nurse nowNurse = new Nurse();
             nowNurse.setId(nurse.getId());
             nowNurse.setName(nurse.getName());
             nowNurse.setEmail(nurse.getEmail());
             nowNurse.setPhoneNumber(nurse.getPhoneNumber());
-            dto.setNurse(nowNurse);
 
-            Users guardian = findRelatedUser(ol.getSenior(), Role.GUARDIAN);
+            // 보호자 조회
+            Users guardian = findRelatedUser(senior, Role.GUARDIAN);
             Guardian nowGuardian = new Guardian();
             nowGuardian.setId(guardian.getId());
             nowGuardian.setName(guardian.getName());
             nowGuardian.setEmail(guardian.getEmail());
             nowGuardian.setPhoneNumber(guardian.getPhoneNumber());
+
+            // dto 만들기
+            RecentObservationRecordResponseDto dto = new  RecentObservationRecordResponseDto();
+            dto.setNurse(nowNurse);
             dto.setGuardian(nowGuardian);
-
-
+            dto.setSenior(nowSenior);
+            if(observationRecords != null){
+                dto.setId(observationRecords.getId());
+                dto.setContent(observationRecords.getContent());
+                dto.setLevel(observationRecords.getLevel());
+                dto.setCreatedAt(dateTimeConverter.localDateTimeToString(observationRecords.getCreatedAt()));
+                dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(observationRecords.getUpdatedAt()));
+                dto.setIsDeleted(observationRecords.getIsDeleted());
+            }
+            // 최근 의사 진료 시간
+            MeetingMatches recentMatch = meetingMatchesRepository.findTopBySeniorAndMeetingTypeOrderByMeetingTimeDesc(senior, "withDoctor");
+            if (recentMatch != null) dto.setLastHospitalVisit(dateTimeConverter.localDateTimeToString(recentMatch.getMeetingTime()));
+            else dto.setLastHospitalVisit(null);
             result.add(dto);
         }
 
@@ -287,10 +289,8 @@ public class ObservationRecordService {
     // startDate - endDate 조회
     public PageResponseDto<ObservationRecordResponseFullDto> getListByDate(Integer seniorId, String startDate, String endDate, Pageable pageable) {
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
-
-        LocalDate start = LocalDate.parse(startDate, formatter);
-        LocalDate end = LocalDate.parse(endDate, formatter);
+        LocalDate start = dateTimeConverter.stringToLocalDate(startDate);
+        LocalDate end = dateTimeConverter.stringToLocalDate(endDate);
 
         LocalDateTime startDateTime = start.atStartOfDay();
         LocalDateTime endDateTime = end.atTime(23, 59, 59);
@@ -313,7 +313,7 @@ public class ObservationRecordService {
             dto.setSenior(nowSenior);
             dto.setContent(observation.getContent());
             dto.setLevel(observation.getLevel());
-            dto.setCreatedAt(observation.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+            dto.setCreatedAt(dateTimeConverter.localDateTimeToString(observation.getCreatedAt()));
 
             Users nurse = findRelatedUser(observation.getSenior(), Role.EMPLOYEE);
             Nurse nowNurse = new Nurse();

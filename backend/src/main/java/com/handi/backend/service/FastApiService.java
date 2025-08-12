@@ -1,12 +1,13 @@
 package com.handi.backend.service;
 
-import com.handi.backend.dto.ai.document.request.DocumentMaskRequest;
-import com.handi.backend.dto.ai.document.response.DocumentDetectFromImageResponse;
-import com.handi.backend.dto.ai.document.response.DocumentMaskResponse;
-import com.handi.backend.dto.ai.drug.request.DrugSearchRequest;
-import com.handi.backend.dto.ai.drug.response.DrugDetectByImageResponse;
-import com.handi.backend.dto.ai.drug.response.DrugSearchByNameResponse;
+import com.handi.backend.dto.ai.document.DocumentMaskRequest;
+import com.handi.backend.dto.ai.document.DocumentDetectFromImageResponse;
+import com.handi.backend.dto.ai.document.DocumentMaskResponse;
+import com.handi.backend.dto.ai.drug.DrugSearchRequest;
+import com.handi.backend.dto.ai.drug.DrugDetectByImageResponse;
+import com.handi.backend.dto.ai.drug.DrugSearchByNameResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -25,11 +26,12 @@ import java.util.List;
 public class FastApiService {
     private final RestTemplate restTemplate = new RestTemplate();
 
-    private static final String FastApiUrl = "http://localhost:9990/api/v1";
+    @Value("${fastapi.http-url}")
+    private String FastApiUrl;
 
     public DrugSearchByNameResponse searchByName(DrugSearchRequest request) {
         String endpoint = FastApiUrl + "/drug/search";
-        
+
         log.info("FastAPI 요청 데이터 - query: '{}', limit: {}", request.getQuery(), request.getLimit());
 
         HttpHeaders headers = new HttpHeaders();
@@ -86,7 +88,7 @@ public class FastApiService {
 
         String endpoint = FastApiUrl + "/document";
 
-        if(all) endpoint += "/detect-all-from-image";
+        if (all) endpoint += "/detect-all-from-image";
         else endpoint += "/detect-entities-from-image";
 
         ByteArrayResource fileResource = new ByteArrayResource(file.getBytes()) {
