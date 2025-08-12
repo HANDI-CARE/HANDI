@@ -335,7 +335,7 @@ pipeline {
                                         echo "✅ rabbitmq 이미 존재. 스킵"
                                     else
                                         echo "🚀 rabbitmq 기동"
-                                        docker-compose -f docker-compose-prod.yml --env-file "$ENV_FILE" up -d rabbitmq
+                                        docker-compose -f docker-compose-prod.yml up -d rabbitmq
                                     fi
                                 '''
                             }
