@@ -13,4 +13,7 @@ public class DrugSummaryRequest {
 
     @Schema(description = "약물 요약 정보 목록")
     private List<DrugInfoSimple> drug_summary;
+
+    @Schema(description = "시니어 관련 정보")
+    private String note;
 }
