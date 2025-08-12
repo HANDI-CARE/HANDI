@@ -76,7 +76,7 @@ public class MedicationSchedules {
     private Map<String, Object> description;
 
     // 해당 약을 먹어야하는 시간
-    @Schema(description = "투약 시간 배열", example = "[\"09:00\", \"21:00\"]")
+    @Schema(description = "투약 시간 배열", example = "[\"BEFORE_LUNCH\", \"AFTER_DINNER\"]")
     @Convert(converter = StringArrayConverter.class)
     @Column(name = "medication_times")
     private String[] medicationTime;
