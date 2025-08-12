@@ -1,11 +1,13 @@
 package com.handi.backend.dto.medicationSchedules;
 
+import com.handi.backend.dto.ai.drug.DrugInfoSimple;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
 import java.util.Map;
 
 @Schema(description = "투약 스케줄 수정 요청")
@@ -14,7 +16,7 @@ import java.util.Map;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class UpdateMedicatonSchedulesRequestDto {
+public class UpdateMedicationSchedulesRequestDto {
     @Schema(description = "약물 이름", example = "고혈압 치료제")
     private String medicationName;
 
@@ -39,4 +41,7 @@ public class UpdateMedicatonSchedulesRequestDto {
                     "}"
     )
     private Map<String, Object> description;
+
+    @Schema(description = "약물 요약 정보 배열")
+    private List<DrugInfoSimple> drug_summary;
 }

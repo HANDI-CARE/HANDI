@@ -3,7 +3,7 @@ package com.handi.backend.service;
 import com.handi.backend.dto.ai.drug.request.DrugSummaryRequest;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.medicationSchedules.CreateMedicationSchedulesRequestDto;
-import com.handi.backend.dto.medicationSchedules.UpdateMedicatonSchedulesRequestDto;
+import com.handi.backend.dto.medicationSchedules.UpdateMedicationSchedulesRequestDto;
 import com.handi.backend.dto.medicationSchedules.MedicationSchedulesResponseDto;
 import com.handi.backend.entity.MedicationSchedules;
 import com.handi.backend.entity.Seniors;
@@ -112,7 +112,7 @@ public class MedicationSchedulesService {
         return dto;
     }
 
-    public MedicationSchedulesResponseDto updateBySeniorId(Integer id, UpdateMedicatonSchedulesRequestDto requestDto) {
+    public MedicationSchedulesResponseDto updateBySeniorId(Integer id, UpdateMedicationSchedulesRequestDto requestDto) {
         MedicationSchedules med = medicationSchedulesRepository.findById(id).orElseThrow(
                 () -> new NotFoundException("해당 일정을 찾을 수 없습니다."));
 

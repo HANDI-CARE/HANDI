@@ -4,7 +4,7 @@ package com.handi.backend.controller;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.medicationSchedules.CreateMedicationSchedulesRequestDto;
-import com.handi.backend.dto.medicationSchedules.UpdateMedicatonSchedulesRequestDto;
+import com.handi.backend.dto.medicationSchedules.UpdateMedicationSchedulesRequestDto;
 import com.handi.backend.dto.medicationSchedules.MedicationSchedulesResponseDto;
 import com.handi.backend.enums.SortDirection;
 import com.handi.backend.service.MedicationSchedulesService;
@@ -69,7 +69,7 @@ public class MedicationSchedulesController {
             @Parameter(description = "ID", example = "1")
             @PathVariable Integer id,
             @Parameter(description = "요청 데이터")
-            @RequestBody UpdateMedicatonSchedulesRequestDto requestDto) {
+            @RequestBody UpdateMedicationSchedulesRequestDto requestDto) {
 
         log.info("투약 스케줄 수정 요청 : {}", id);
 
