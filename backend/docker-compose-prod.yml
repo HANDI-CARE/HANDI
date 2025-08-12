@@ -7,7 +7,8 @@ services:
     image: redis:7-alpine
     container_name: handi-redis-prod
     restart: unless-stopped
-    
+    ports:
+      - 127.0.0.1:6379:6379
     volumes:
       - redis_data:/data
     networks:
@@ -27,6 +28,8 @@ services:
       POSTGRES_DB: handi
       POSTGRES_USER: handi
       POSTGRES_PASSWORD: ${PASS}
+    ports:
+      - 127.0.0.1:5432:5432
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -42,11 +45,12 @@ services:
     image: minio/minio:latest
     container_name: handi-minio-db
     restart: unless-stopped
-    
     environment:
       MINIO_ROOT_USER: handi            # 관리자 사용자명
       MINIO_ROOT_PASSWORD: ${PASS}     # 관리자 비밀번호
     command: server /data --console-address ":9001"
+    ports:
+      - 127.0.0.1:9000:9000
     volumes:
       - minio_data:/data               # 데이터 저장 경로
     networks:
@@ -100,7 +104,7 @@ services:
       TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN}
       TWILIO_FROM_NUMBER: ${TWILIO_FROM_NUMBER}
     ports:
-      - "127.0.0.1:8080:8080"
+      - 127.0.0.1:8080:8080
     depends_on:
       postgres:
         condition: service_healthy
