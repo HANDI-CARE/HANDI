@@ -283,6 +283,35 @@ pipeline {
                         '''
                     }
                 }
+                // AI용 ChromaDB 보장 단계 (없으면 기동 및 초기화)
+                stage('AI ChromaDB Ensure') {
+                    when {
+                        anyOf {
+                            branch 'ai-prod'
+                            expression { return env.GIT_BRANCH?.endsWith('ai-prod') }
+                            changeRequest(target: 'ai-prod')
+                        }
+                    }
+                    steps {
+                        withCredentials([file(credentialsId: 'AI_PROD_ENV', variable: 'ENV_FILE')]) {
+                            dir('ai') {
+                                sh '''
+                                    set -e
+                                    export PATH="/usr/local/bin:$DOCKER_PATH"
+                                    echo "🔎 chromadb 컨테이너 존재 여부 확인"
+                                    docker network create handi-network || true
+                                    if docker ps -a --format "{{.Names}}" | grep -w chromadb >/dev/null 2>&1; then
+                                        echo "✅ chromadb 이미 존재. 스킵"
+                                    else
+                                        echo "🚀 chromadb 기동 및 초기화"
+                                        docker-compose -f docker-compose-prod.yml --env-file "$ENV_FILE" up -d chromadb
+                                        docker-compose -f docker-compose-prod.yml --env-file "$ENV_FILE" run --rm vectordb-init
+                                    fi
+                                '''
+                            }
+                        }
+                    }
+                }
                 stage('Deploy') {
                     parallel {
                         // OpenVidu 배포 (be-prod 브랜치에서만) - docker-compose 기반
@@ -806,6 +835,50 @@ pipeline {
                                         }
                                     }
                                 }
+                                // LLM 전용 컨테이너 교체 (푸시된 새 태그로)
+                                withCredentials([
+                                    file(credentialsId: 'AI_PROD_ENV', variable: 'ENV_FILE'),
+                                    usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')
+                                ]) {
+                                    sh '''
+                                        set -e
+                                        export PATH="/usr/local/bin:$DOCKER_PATH"
+                                        echo "🔐 Docker Hub 로그인 (LLM Deploy)"
+                                        echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
+
+                                        export APP_TAG="${BUILD_TAG}"
+                                        REPO_LLM="$DOCKER_USER/handi-llm:${APP_TAG}"
+
+                                        echo "⏳ 레지스트리 반영 확인 (LLM)"
+                                        for i in {1..18}; do
+                                            if docker manifest inspect "$REPO_LLM" >/dev/null 2>&1; then
+                                                echo "✅ 이미지 사용 가능: $REPO_LLM"
+                                                break
+                                            fi
+                                            echo "⏳ 재시도 $i/18..."
+                                            sleep 5
+                                            if [ "$i" -eq 18 ]; then
+                                                echo "❌ 새 태그가 레지스트리에 아직 없습니다: $REPO_LLM"
+                                                exit 1
+                                            fi
+                                        done
+
+                                        echo "🛑 기존 LLM 컨테이너 정지/제거"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" stop handi-llm || true
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" rm -f handi-llm || true
+
+                                        echo "📥 LLM 이미지 Pull (APP_TAG=${APP_TAG})"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" pull handi-llm
+
+                                        echo "🚀 LLM 컨테이너 재기동"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" up -d --no-deps handi-llm
+
+                                        echo "📋 상태 확인"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" ps
+
+                                        docker logout || true
+                                    '''
+                                }
                             }
                         }
                         stage('AI Deploy - Pharmguard') {
@@ -855,19 +928,7 @@ pipeline {
                                         }
                                     }
                                 }
-                            }
-                        }
-
-                        // AI Compose Deploy: build된 이미지를 사용해 두 서비스만 업데이트 (chromadb는 변경하지 않음)
-                        stage('AI Compose Deploy') {
-                            when {
-                                anyOf {
-                                    branch 'ai-prod'
-                                    expression { return env.GIT_BRANCH?.endsWith('ai-prod') }
-                                    changeRequest(target: 'ai-prod')
-                                }
-                            }
-                            steps {
+                                // Pharmguard 전용 컨테이너 교체 (푸시된 새 태그로)
                                 withCredentials([
                                     file(credentialsId: 'AI_PROD_ENV', variable: 'ENV_FILE'),
                                     usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')
@@ -875,40 +936,35 @@ pipeline {
                                     sh '''
                                         set -e
                                         export PATH="/usr/local/bin:$DOCKER_PATH"
-                                        echo "🔐 Docker Hub 로그인 (AI Compose Deploy)"
+                                        echo "🔐 Docker Hub 로그인 (Pharmguard Deploy)"
                                         echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
 
-                                        # Compose 변수 주입 (이번 빌드 태그로 고정 배포)
                                         export APP_TAG="${BUILD_TAG}"
+                                        REPO_PHARM="$DOCKER_USER/handi-pharmguard:${APP_TAG}"
 
-                                        REPO_LLM="$DOCKER_USER/handi-llm:${BUILD_TAG}"
-                                        REPO_PHARM="$DOCKER_USER/handi-pharmguard:${BUILD_TAG}"
-
-                                        echo "⏳ 레지스트리 전파 대기 및 이미지 가용성 확인"
+                                        echo "⏳ 레지스트리 반영 확인 (Pharmguard)"
                                         for i in {1..18}; do
-                                            echo "🔄 레지스트리에서 최신 태그(빌드 태그) 확인 시도 $i/18..."
-                                            LATEST_LLM=$(docker manifest inspect "$REPO_LLM" >/dev/null 2>&1 && echo ok || echo nok)
-                                            LATEST_PHARM=$(docker manifest inspect "$REPO_PHARM" >/dev/null 2>&1 && echo ok || echo nok)
-                                            if [ "$LATEST_LLM" = "ok" ] && [ "$LATEST_PHARM" = "ok" ]; then
-                                                echo "✅ 두 이미지 모두 ${APP_TAG} 태그로 사용 가능"
+                                            if docker manifest inspect "$REPO_PHARM" >/dev/null 2>&1; then
+                                                echo "✅ 이미지 사용 가능: $REPO_PHARM"
                                                 break
                                             fi
+                                            echo "⏳ 재시도 $i/18..."
                                             sleep 5
                                             if [ "$i" -eq 18 ]; then
-                                                echo "❌ 새 태그가 레지스트리에 아직 반영되지 않았습니다 (LLM=$REPO_LLM, PHARM=$REPO_PHARM)"
+                                                echo "❌ 새 태그가 레지스트리에 아직 없습니다: $REPO_PHARM"
                                                 exit 1
                                             fi
                                         done
 
-                                        echo "🛑 기존 컨테이너 정지 및 제거 (handi-pharmguard, handi-llm)"
-                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" stop handi-pharmguard handi-llm || true
-                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" rm -f handi-pharmguard handi-llm || true
+                                        echo "🛑 기존 Pharmguard 컨테이너 정지/제거"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" stop handi-pharmguard || true
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" rm -f handi-pharmguard || true
 
-                                        echo "📥 최신 이미지 Pull (APP_TAG=${APP_TAG}, DOCKER_USER=${DOCKER_USER})"
-                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" pull handi-pharmguard handi-llm
+                                        echo "📥 Pharmguard 이미지 Pull (APP_TAG=${APP_TAG})"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" pull handi-pharmguard
 
-                                        echo "🚀 컨테이너 재기동 (no-deps)"
-                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" up -d --no-deps handi-pharmguard handi-llm
+                                        echo "🚀 Pharmguard 컨테이너 재기동"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" up -d --no-deps handi-pharmguard
 
                                         echo "📋 상태 확인"
                                         docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" ps
@@ -918,6 +974,8 @@ pipeline {
                                 }
                             }
                         }
+
+                        // (참고) 통합 배포 스테이지는 제거되었습니다. 서비스별로 개별 배포합니다.
                     }
                 }
             }

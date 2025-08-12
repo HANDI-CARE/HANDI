@@ -10,6 +10,8 @@ services:
     volumes:
       - ./vectordb/chroma_db_path:/chroma/chroma
     restart: unless-stopped
+    networks:
+      - handi-network
 
   handi-pharmguard:
     image: kyngmn/handi-pharmguard:latest
@@ -25,6 +27,8 @@ services:
     restart: unless-stopped
     depends_on:
       - chromadb
+    networks:
+      - handi-network
 
     # 모델/토치 캐시를 영속화하려면 아래 볼륨을 활성화하세요.
     # volumes:
@@ -44,6 +48,8 @@ services:
     depends_on:
       - chromadb
     restart: unless-stopped
+    networks:
+      - handi-network
 
   vectordb-init:
     build:
@@ -67,9 +73,16 @@ services:
     depends_on:
       - chromadb
     restart: "no"
+    networks:
+      - handi-network
 
 # volumes:
 #   pharm_hf:
 #   pharm_torch:
+
+networks:
+  handi-network:
+    external: true
+    name: handi-network
 
 
