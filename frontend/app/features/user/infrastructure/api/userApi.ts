@@ -1,9 +1,10 @@
 import { httpClient } from "../../../../shared/infrastructure/api/httpClient";
-import { UserRole } from "../../domain/User";
 import type {
   SetUserInfoRequestDto,
   UpdateUserRequestDto,
   UserResponseDto,
+  VerifyOrganizationCodeRequestDto,
+  VerifyOrganizationCodeResultDto,
 } from "../dto/UserDto";
 
 interface ApiResponse<T> {
@@ -63,44 +64,15 @@ export const userApi = {
   },
 
   // 기관코드 검증
-  async verifyOrganizationCode(code: string): Promise<{
-    isValid: boolean;
-    role?: UserRole;
-  }> {
-    try {
-      // TODO: kykint: 기관코드 검증 로직이 확정되지 않아 일단 가짜 데이터로 남겨놓음
-
-      // 임시로 모의 데이터 사용 (백엔드 서버가 없을 때)
-      console.log("Validating organization code:", code);
-      console.log("Code type:", typeof code);
-      console.log("Code length:", code.length);
-
-      // 1초 지연으로 실제 API 호출 시뮬레이션
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      // 테스트용 기관코드: "TEST123", "HOSPITAL456"
-      if (code === "TEST123" || code === "HOSPITAL456") {
-        console.log("Code is valid, returning success response");
-        return {
-          isValid: true,
-          role: UserRole.NURSE,
-        };
-      } else {
-        console.log("Code is invalid, returning error response");
-        return {
-          isValid: false,
-        };
-      }
-
-      // 실제 API 호출 (백엔드 서버가 있을 때)
-      // const response = await httpClient.post('/auth/verify-organization', { code });
-      // return response.data;
-    } catch (error: any) {
-      console.error("Error in verifyOrganizationCode:", error);
-      return {
-        isValid: false,
-      };
-    }
+  async verifyOrganizationCode(
+    request: VerifyOrganizationCodeRequestDto
+  ): Promise<VerifyOrganizationCodeResultDto> {
+    const response = await httpClient.post<{
+      success: boolean;
+      message: string;
+      result: VerifyOrganizationCodeResultDto;
+    }>("/api/v1/users/code/verify", request);
+    return response.data.result;
   },
 
   /**

@@ -9,6 +9,13 @@ interface UserStore extends UserState {
   removeUser: () => void;
   setLoading: (loading: boolean) => void;
   loadUser: () => Promise<void>;
+  // 온보딩 중 임시로 저장할 값들
+  setOnboardingOrganizationId: (organizationId: number) => void;
+  setOnboardingRoleDto: (role: "EMPLOYEE" | "GUARDIAN" | "ADMIN") => void;
+  onboarding?: {
+    organizationId?: number;
+    role?: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
+  };
 }
 
 export const useUserStore = create<UserStore>()(
@@ -23,6 +30,11 @@ export const useUserStore = create<UserStore>()(
           set({ isLoading: true });
           const userService = UserService.getInstance();
           const user = await userService.getCurrentUser();
+          // 추가정보 입력이 안 됐으면 아직 사용자 계정 생성이 완료되지 않은 것이므로
+          // 사용자 정보를 받지 않은 것으로 간주
+          if (user.needsAdditionalInfo) {
+            return;
+          }
           set({ user, isAuthenticated: true });
         } catch (error) {
           console.error("Failed to load user:", error);
@@ -61,12 +73,22 @@ export const useUserStore = create<UserStore>()(
       setLoading: (loading: boolean) => {
         set({ isLoading: loading });
       },
+
+      setOnboardingOrganizationId: (organizationId: number) => {
+        set((prev) => ({
+          onboarding: { ...(prev.onboarding || {}), organizationId },
+        }));
+      },
+      setOnboardingRoleDto: (role: "EMPLOYEE" | "GUARDIAN" | "ADMIN") => {
+        set((prev) => ({ onboarding: { ...(prev.onboarding || {}), role } }));
+      },
     }),
     {
       name: "auth-storage",
       partialize: (state) => ({
         user: state.user,
         isAuthenticated: state.isAuthenticated,
+        onboarding: state.onboarding,
       }),
     }
   )

@@ -47,7 +47,6 @@ export default function DevSettings() {
         id: values.id ?? 0,
         oauthUserId: values.oauthUserId ?? 0,
         organizationId: values.organizationId ?? 0,
-        isApproved: Boolean(values.isApproved),
         role: values.role ?? UserRole.GUARDIAN,
         name: values.name ?? "",
         email: values.email ?? "",
@@ -147,14 +146,6 @@ export default function DevSettings() {
             </Form.Item>
             <Form.Item<User> label="FCM Token" name="fcmToken">
               <Input />
-            </Form.Item>
-
-            <Form.Item<User>
-              label="승인 여부 (isApproved)"
-              name="isApproved"
-              valuePropName="checked"
-            >
-              <Switch />
             </Form.Item>
             <Form.Item<User>
               label="추가정보 필요 (needsAdditionalInfo)"

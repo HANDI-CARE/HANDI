@@ -112,7 +112,6 @@ export default function App() {
     if (
       location.pathname === "/" &&
       authStore.isAuthenticated &&
-      authStore.user?.isApproved &&
       !authStore.user?.needsAdditionalInfo
     ) {
       // 로그인 되어 있고 정보 입력도 다 되어 있는데 온보딩 페이지로 올 경우 대시보드로 이동
@@ -126,7 +125,6 @@ export default function App() {
       }
     } else if (
       authStore.isAuthenticated &&
-      authStore.user?.isApproved &&
       !authStore.user?.needsAdditionalInfo
     ) {
       // 로그인 되어 있고 정보 입력도 다 되어 있는데 다른 역할의 페이지에 접근하려 한 경우
@@ -159,10 +157,16 @@ export default function App() {
           window.location.href = "/admin/hospital";
         }
       }
-    } else if (authStore.isAuthenticated && !authStore.user?.isApproved) {
+    }
+    // 백에서 사용자 정보는 추가정보(초기정보) 입력까지 완료되어야 생기므로,
+    // 그 전에 사용자 정보를 조회함으로써 기관코드나 추가정보 입력이 완료되었는지
+    // 여부를 확인할 수는 없음.
+    // 그리고 생각해보면 굳이 가입을 진행하다가 그만 둔 경우에 다시 가입 절차를 밟도록
+    // 강제로 이동시킬 필요도 없으므로 굳이 강제 이동 로직을 넣지 않기로 결정함.
+    /* else if (authStore.isAuthenticated && !authStore.user?.isApproved) {
       // 로그인 되어 있는데 승인이 아직 안 돼서 코드를 입력해야 할 경우
-      if (location.pathname !== "/organization-code") {
-        window.location.href = "/organization-code";
+      if (location.pathname !== "/setup/organization-code") {
+        window.location.href = "/setup/organization-code";
       }
     } else if (
       authStore.isAuthenticated &&
@@ -170,14 +174,13 @@ export default function App() {
       authStore.user?.needsAdditionalInfo
     ) {
       // 로그인 되어 있고 승인도 됐는데 추가정보 입력이 안 됐을 경우
-      if (location.pathname !== "/additional-info") {
-        window.location.href = "/additional-info";
+      if (location.pathname !== "/setup/additional-info") {
+        window.location.href = "/setup/additional-info";
       }
-    }
+    } */
   }, [
     location.pathname,
     authStore.isAuthenticated,
-    authStore.user?.isApproved,
     authStore.user?.needsAdditionalInfo,
     authStore.user?.role,
     navigate,

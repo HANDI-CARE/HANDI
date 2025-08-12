@@ -2,7 +2,6 @@ export interface User {
   id: number;
   oauthUserId: number;
   organizationId: number;
-  isApproved: boolean;
   role: UserRole;
   name: string;
   email: string;

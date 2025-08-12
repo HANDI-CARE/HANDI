@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { UserRole } from "../../domain/User";
+import { UserRole, type User } from "../../domain/User";
 import { UserService } from "../services/UserService";
 
 const userService = UserService.getInstance();
@@ -54,6 +54,36 @@ export const useLogout = () => {
     onSuccess: () => {
       // 로그아웃 시 모든 쿼리 캐시 클리어
       queryClient.clear();
+    },
+  });
+};
+
+export const useVerifyOrganizationCodeMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userInputCode: string) =>
+      userService.verifyOrganizationCode(userInputCode),
+    onSuccess: () => {
+      // 인증 관련 캐시 무효화 (필요시 확장)
+      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+    },
+  });
+};
+
+export const useSetUserInfoMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: {
+      name: string;
+      phoneNumber: string;
+      organizationId: number;
+      role: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
+      profileImageUrl: string;
+      address: string;
+    }) => userService.setUserInfo(payload),
+    onSuccess: (user: User) => {
+      // 사용자 캐시 갱신
+      queryClient.setQueryData(["currentUser"], user);
     },
   });
 };

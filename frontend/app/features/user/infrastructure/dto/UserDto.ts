@@ -34,3 +34,15 @@ export interface UpdateUserRequestDto {
   department?: string;
   profile_image_url?: string;
 }
+
+// 기관 코드 검증 요청 DTO
+export interface VerifyOrganizationCodeRequestDto {
+  userInputCode: string;
+}
+
+// 기관 코드 검증 결과 DTO
+export interface VerifyOrganizationCodeResultDto {
+  phoneNumber: string;
+  organizationId: number;
+  role: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
+}

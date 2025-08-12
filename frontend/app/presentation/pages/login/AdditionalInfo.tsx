@@ -1,46 +1,80 @@
-import { Button, Form, Input, message, Modal } from "antd";
 import { CheckCircleOutlined } from "@ant-design/icons";
-import { useState } from "react";
+import {
+  Button,
+  Card,
+  Descriptions,
+  Form,
+  Input,
+  message,
+  Modal,
+  Typography,
+} from "antd";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { useOrganization } from "~/features/organization/application/hooks/useOrganization";
+import { UserService } from "~/features/user/application/services/UserService";
+import type { User } from "~/features/user/domain/User";
+import { useUserStore } from "~/presentation/stores/userStore";
+
+const { Text } = Typography;
 
 interface AdditionalInfoForm {
   name: string;
-  phone: string;
+  phoneNumber: string;
+  address: string;
 }
 
 export default function AdditionalInfo() {
-  const [form] = Form.useForm();
+  const [form] = Form.useForm<AdditionalInfoForm>();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
+  // 온보딩 저장값
+  const onboarding = useUserStore((s) => s.onboarding);
+  const user = useUserStore((s) => s.user);
+  const setUser = useUserStore((s) => s.setUser);
+
+  const organizationId = onboarding?.organizationId;
+  const roleDto = onboarding?.role; // EMPLOYEE | GUARDIAN | ADMIN
+
+  const { data: organization } = useOrganization(organizationId);
+
+  const savedUserRef = useRef<User>(null);
+
+  useEffect(() => {
+    if (!organizationId || !roleDto) {
+      // 온보딩 정보가 없으면 1단계로 되돌림
+      navigate("/setup/organization-code");
+    }
+  }, [organizationId, roleDto, navigate]);
+
+  const roleLabel = useMemo(() => {
+    if (!roleDto) return "";
+    if (roleDto === "EMPLOYEE") return "근로자";
+    if (roleDto === "GUARDIAN") return "보호자";
+    if (roleDto === "ADMIN") return "관리자";
+    return roleDto;
+  }, [roleDto]);
+
   const handleSubmit = async (values: AdditionalInfoForm) => {
     setIsLoading(true);
-
     try {
-      const organizationCode = localStorage.getItem("organizationCode");
-      const selectedRole = localStorage.getItem("selectedRole") || "nurse";
-
-      // 로컬 스토리지에 추가 정보 저장
-      localStorage.setItem(
-        "additionalInfo",
-        JSON.stringify({
-          ...values,
-          role: selectedRole,
-          organizationCode: organizationCode || undefined,
-          completedAt: new Date().toISOString(),
-        }),
-      );
-
+      const userService = UserService.getInstance();
+      const payload = {
+        name: values.name,
+        phoneNumber: values.phoneNumber,
+        organizationId: organizationId!,
+        role: roleDto!,
+        profileImageUrl: user?.profileImageUrl || "",
+        address: values.address,
+      };
+      savedUserRef.current = await userService.setUserInfo(payload);
       message.success("정보가 성공적으로 저장되었습니다!");
-      
-      // 성공 모달 표시
       setShowSuccessModal(true);
     } catch (error) {
       console.error("Error saving additional info:", error);
       message.error("정보 저장 중 오류가 발생했습니다.");
-      // 에러가 발생해도 대시보드로 이동
-      navigate("/nurse/dashboard");
     } finally {
       setIsLoading(false);
     }
@@ -48,23 +82,15 @@ export default function AdditionalInfo() {
 
   const handleSuccessConfirm = () => {
     setShowSuccessModal(false);
-    // 바로 근로자 대시보드로 이동
-    navigate("/nurse/dashboard");
+    setUser(savedUserRef.current!);
   };
 
-  const handleLogoClick = () => {
-    navigate("/");
-  };
+  const handleLogoClick = () => navigate("/");
 
   return (
     <>
-      <div 
-        className="min-h-screen flex items-center justify-center" 
-        style={{ background: "linear-gradient(to bottom, #ffffff, #E4F2F2)" }}
-      >
-        {/* 중앙 흰색 카드 */}
-        <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-sm mx-4">
-          {/* 로고와 제목 */}
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-white to-teal-100 p-4">
+        <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-lg mx-4">
           <div className="text-center mb-8">
             <div
               className="flex justify-center items-center mb-4 cursor-pointer"
@@ -79,7 +105,17 @@ export default function AdditionalInfo() {
             <p className="text-gray-600 text-sm">필수 정보를 입력해주세요.</p>
           </div>
 
-          {/* 입력 폼 */}
+          <Card className="mb-6">
+            <Descriptions title="가입 정보" column={1} size="small" bordered>
+              <Descriptions.Item label="기관명">
+                {organization?.name || "로딩중"}
+              </Descriptions.Item>
+              <Descriptions.Item label="가입 역할">
+                {roleLabel}
+              </Descriptions.Item>
+            </Descriptions>
+          </Card>
+
           <Form
             form={form}
             onFinish={handleSubmit}
@@ -89,28 +125,15 @@ export default function AdditionalInfo() {
           >
             <Form.Item
               name="name"
-              label={
-                <span>
-                  이름
-                </span>
-              }
-              rules={[
-                { required: true, message: "이름을 입력해주세요" },
-              ]}
+              label={<span>이름</span>}
+              rules={[{ required: true, message: "이름을 입력해주세요" }]}
             >
-              <Input 
-                placeholder="홍길동" 
-                className="h-12 rounded-lg"
-              />
+              <Input placeholder="홍길동" className="h-12 rounded-lg" />
             </Form.Item>
 
             <Form.Item
-              name="phone"
-              label={
-                <span>
-                  전화번호
-                </span>
-              }
+              name="phoneNumber"
+              label={<span>전화번호</span>}
               rules={[
                 { required: true, message: "전화번호를 입력해주세요" },
                 {
@@ -119,10 +142,15 @@ export default function AdditionalInfo() {
                 },
               ]}
             >
-              <Input 
-                placeholder="01012345555" 
-                className="h-12 rounded-lg"
-              />
+              <Input placeholder="01012345678" className="h-12 rounded-lg" />
+            </Form.Item>
+
+            <Form.Item
+              name="address"
+              label={<span>주소</span>}
+              rules={[{ required: true, message: "주소를 입력해주세요" }]}
+            >
+              <Input placeholder="서울시 강남구" className="h-12 rounded-lg" />
             </Form.Item>
 
             <Form.Item className="mb-0">
@@ -134,24 +162,26 @@ export default function AdditionalInfo() {
                 size="large"
                 className="h-12 rounded-lg bg-cyan-600 border-cyan-600 hover:bg-cyan-700 hover:border-cyan-700"
               >
-                계속
+                저장
               </Button>
             </Form.Item>
           </Form>
 
-          {/* 하단 저작권 정보 */}
           <div className="text-center text-xs text-gray-500 space-y-1">
             <p>© 2025 Handi, All Right reserved</p>
             <p>
-              <a href="#" className="hover:text-gray-700">Terms of Use</a>
+              <a href="#" className="hover:text-gray-700">
+                Terms of Use
+              </a>
               {" · "}
-              <a href="#" className="hover:text-gray-700">Privacy Policy</a>
+              <a href="#" className="hover:text-gray-700">
+                Privacy Policy
+              </a>
             </p>
           </div>
         </div>
       </div>
 
-      {/* 회원가입 완료 성공 모달 */}
       <Modal
         open={showSuccessModal}
         footer={null}
@@ -159,33 +189,25 @@ export default function AdditionalInfo() {
         maskClosable={false}
         width={400}
         centered
-        className="success-modal"
       >
         <div className="text-center py-8">
-          {/* 체크마크 아이콘 */}
           <div className="mb-6">
-            <div 
+            <div
               className="w-20 h-20 mx-auto rounded-full flex items-center justify-center"
               style={{ backgroundColor: "#f0f8ff" }}
             >
-              <CheckCircleOutlined 
+              <CheckCircleOutlined
                 className="text-4xl"
                 style={{ color: "#1890ff" }}
               />
             </div>
           </div>
-
-          {/* 성공 메시지 */}
           <h2 className="text-xl font-semibold text-gray-800 mb-3">
             회원가입이 완료되었습니다!
           </h2>
-          
-          {/* 안내 문구 */}
           <p className="text-gray-600 text-sm mb-8">
             Handi의 서비스를 편하게 이용해보세요.
           </p>
-
-          {/* 확인 버튼 */}
           <Button
             type="primary"
             size="large"

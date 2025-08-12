@@ -79,19 +79,13 @@ export class UserService {
   }
 
   // 기관코드 검증
-  async verifyOrganizationCode(code: string): Promise<{
-    isValid: boolean;
-    organization?: {
-      id: string;
-      name: string;
-      code: string;
-      type: string;
-      address: string;
-      phone: string;
-    };
+  async verifyOrganizationCode(userInputCode: string): Promise<{
+    phoneNumber: string;
+    organizationId: number;
+    role: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
   }> {
     try {
-      return await userApi.verifyOrganizationCode(code);
+      return await userApi.verifyOrganizationCode({ userInputCode });
     } catch (error) {
       throw new Error("기관코드 검증에 실패했습니다.");
     }
