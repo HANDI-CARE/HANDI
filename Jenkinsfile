@@ -39,6 +39,7 @@ pipeline {
         LIVEKIT_API_KEY    = credentials('LIVEKIT_API_KEY')
         LIVEKIT_API_SECRET = credentials('LIVEKIT_API_SECRET')
         PASS               = credentials('PASS')
+        FASTAPI_HTTP_URL = 'http://handi-pharmguard:5500/api/v1'
     }
 
     stages {
