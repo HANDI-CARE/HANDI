@@ -7,7 +7,6 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:handi}
     password: ${SPRING_DATASOURCE_PASSWORD:ssafyhandia306}
     driver-class-name: org.postgresql.Driver
-
   
   jpa:
     hibernate:
@@ -49,10 +48,10 @@ spring:
           min-idle: 0
 
   rabbitmq:
-    host: localhost
-    port: 5672
-    username: user
-    password: pass
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:user}
+    password: ${SPRING_RABBITMQ_PASSWORD:pass}
     exchange:
       name: handi.exchange
     queue:
@@ -122,7 +121,6 @@ spring:
       enabled: true
       max-file-size: -1  # 파일 크기 제한 없음
       max-request-size: -1  # 요청 크기 제한 없음
-
 
 minio:
   endpoint: ${MINIO_ENDPOINT:http://localhost:9100}
