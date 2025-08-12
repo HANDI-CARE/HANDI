@@ -37,27 +37,6 @@ public class GuardianController {
 
     private final GuardianService guardianService;
 
-    @PostMapping
-    @Operation(summary = "✅ 보호자 등록 신청", description = "보호자로 등록을 신청합니다.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "신청 성공"),
-            @ApiResponse(responseCode = "400", description = "잘못된 요청 - 중복 휴대폰 번호 등"),
-            @ApiResponse(responseCode = "401", description = "인증 실패"),
-            @ApiResponse(responseCode = "403", description = "권한 없음")
-    })
-    public ResponseEntity<CommonResponseDto<UserResponseDto>> applyAsGuardian(
-            @AuthenticationPrincipal Users user,
-            @Parameter(description = "요청 데이터")
-            @Valid
-            @RequestBody
-            UserCreateRequestDto requestDto) {
-        log.info("보호자 등록 신청: {}", requestDto);
-
-        UserResponseDto savedUser = guardianService.applyAsGuardian(user.getEmail(), requestDto);
-
-        return ResponseEntity.ok().body(CommonResponseDto.success("보호자 등록 신청이 완료되었습니다", savedUser));
-    }
-
     @GetMapping("/family-members")
     @Operation(summary = "✅ 가족 구성원 조회", description = "보호하고 있는 가족 구성원(환자)들을 조회합니다.")
     @ApiResponses({
