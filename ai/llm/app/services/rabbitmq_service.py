@@ -139,7 +139,9 @@ class RabbitMQConsumer:
                 return
             
             drug_items = [DrugSummaryItem(**item) for item in drug_summary_data]
-            request = DrugInfoAnalysisRequest(drug_summary=drug_items)
+            # note 정보 추가
+            note = data.get('note', '')
+            request = DrugInfoAnalysisRequest(drug_summary=drug_items, note=note)
             
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
