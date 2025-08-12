@@ -13,19 +13,33 @@ export default [
 
   // 간호사 모드 라우트
   route("nurse/dashboard", "presentation/pages/nurse/Dashboard.tsx"),
+  route("nurse/today-tasks", "presentation/pages/nurse/TodayTasks.tsx"),
+  route("nurse/schedule", "presentation/pages/nurse/Schedule.tsx"),
   route("nurse/consultation", "presentation/pages/nurse/Consultation.tsx"),
   route(
     "nurse/consultation-schedules",
-    "presentation/pages/nurse/ConsultationSchedules.tsx",
+    "presentation/pages/nurse/ConsultationSchedules.tsx"
+  ),
+  route(
+    "nurse/consultation-schedule-management",
+    "presentation/pages/nurse/ConsultationScheduleManagement.tsx"
   ),
   route(
     "nurse/hospital-schedules",
-    "presentation/pages/nurse/HospitalSchedules.tsx",
+    "presentation/pages/nurse/HospitalSchedules.tsx"
   ),
   route("nurse/patients", "presentation/pages/nurse/Patients.tsx"),
   route(
     "nurse/patients/:patientId",
-    "presentation/pages/nurse/patient-detail/PatientDetail.tsx",
+    "presentation/pages/nurse/patient-detail/PatientDetail.tsx"
+  ),
+  route(
+    "nurse/medication-check",
+    "presentation/pages/nurse/MedicationCheck.tsx"
+  ),
+  route(
+    "nurse/document-archive",
+    "presentation/pages/nurse/DocumentArchive.tsx"
   ),
   route("nurse/video-call", "presentation/pages/nurse/VideoCall.tsx"),
 
@@ -38,11 +52,11 @@ export default [
   route("guardian/patients", "presentation/pages/guardian/Patients.tsx"),
   route(
     "guardian/hospital-schedules",
-    "presentation/pages/guardian/HospitalSchedules.tsx",
+    "presentation/pages/guardian/HospitalSchedules.tsx"
   ),
   route(
     "guardian/consultation-schedules",
-    "presentation/pages/guardian/ConsultationSchedules.tsx",
+    "presentation/pages/guardian/ConsultationSchedules.tsx"
   ),
 
   // 화상 통화

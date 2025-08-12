@@ -1,4 +1,4 @@
-import { CalendarOutlined, ClockCircleOutlined } from "@ant-design/icons";
+import { CalendarOutlined, ClockCircleOutlined, UserOutlined, FileTextOutlined } from "@ant-design/icons";
 import type { CalendarProps } from "antd";
 import {
   Button as AntButton,
@@ -7,211 +7,215 @@ import {
   Table,
   Tag,
   Typography,
+  Card,
+  Row,
+  Col,
+  Badge,
+  List,
+  Avatar,
+  Space,
+  Select,
+  Divider,
+  notification,
 } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
-import { useState } from "react";
+import isBetween from "dayjs/plugin/isBetween";
+import { useState, useEffect } from "react";
+
+dayjs.extend(isBetween);
 import type { ConsultationSchedule } from "../../../features/patient/domain/Patient";
-import { Card } from "../../components/atoms";
 import { AppLayout } from "../../components/templates/AppLayout";
+import { ConsultationService } from "../../../features/consultation/application/services/ConsultationService";
+import type { Consultation } from "../../../features/consultation/domain/Consultation";
 
 const { Title, Text } = Typography;
+const { Option } = Select;
 
-// 목업 스케줄 데이터
-const mockSchedules: ConsultationSchedule[] = [
+// 목업 상담 일정 데이터 (fallback용)
+const mockConsultationSchedules = [
   {
     id: "1",
-    nurseId: "nurse-user-1",
-    date: new Date(),
-    timeSlot: "09:00-09:30",
-    isAvailable: true,
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    date: "2025-08-11",
+    time: "10:30",
+    patientName: "박현자",
+    guardianName: "박아들",
+    type: "생활 상담",
+    status: "상담 완료",
+    hospital: null,
   },
   {
     id: "2",
-    nurseId: "nurse-user-1",
-    date: new Date(),
-    timeSlot: "10:00-10:30",
-    isAvailable: false,
-    patientId: "1",
-    notes: "김환자 정기 상담",
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    date: "2025-08-11",
+    time: "10:30",
+    patientName: "박현자",
+    guardianName: "박아들",
+    type: "생활 상담",
+    status: "상담 대기",
+    hospital: null,
   },
   {
     id: "3",
-    nurseId: "nurse-user-1",
-    date: new Date(),
-    timeSlot: "14:00-14:30",
-    isAvailable: true,
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    date: "2025-08-11",
+    time: "10:30",
+    patientName: "박현자",
+    guardianName: "박아들",
+    type: "생활 상담",
+    status: "상담 예약",
+    hospital: null,
+  },
+  {
+    id: "4",
+    date: "2025-08-11",
+    time: "10:30",
+    patientName: "박현자",
+    guardianName: "박아들",
+    type: "생활 상담",
+    status: "상담 취소",
+    hospital: null,
+  },
+  {
+    id: "5",
+    date: "2025-08-11",
+    time: "10:30",
+    patientName: "박현자",
+    guardianName: "박아들",
+    type: "의료 상담",
+    status: "의료 상담",
+    hospital: "ㅇㅇㅇ병원",
   },
 ];
 
-// 9:00부터 17:30까지 30분 단위로 시간 슬롯 생성
-const timeSlots = [
-  "09:00",
-  "09:30",
-  "10:00",
-  "10:30",
-  "11:00",
-  "11:30",
-  "12:00",
-  "12:30",
-  "13:00",
-  "13:30",
-  "14:00",
-  "14:30",
-  "15:00",
-  "15:30",
-  "16:00",
-  "16:30",
-  "17:00",
-  "17:30",
+// 목업 상담 일지 데이터 (fallback용)
+const mockConsultationLogs = [
+  {
+    id: "1",
+    date: "2025-08-11 12:00",
+    type: "생활 상담",
+    content: [
+      "최근 기력이 없으심",
+      "수박을 먹고 싶다고 하심",
+      "가족들이 보고 싶다고 하심",
+      "낙상에 주의",
+    ],
+  },
+  {
+    id: "2",
+    date: "2025-08-10 15:30",
+    type: "의료 상담",
+    content: [
+      "혈압이 높으심",
+      "약 복용을 잊으시는 경우가 있음",
+      "정기 검진 필요",
+      "식이 조절 권고",
+    ],
+  },
+  {
+    id: "3",
+    date: "2025-08-09 09:15",
+    type: "생활 상담",
+    content: [
+      "잠을 잘 못 주무심",
+      "밤에 자주 깨심",
+      "낮잠을 많이 주무심",
+      "수면 패턴 조정 필요",
+    ],
+  },
 ];
 
 export default function Consultation() {
-  const [selectedDates, setSelectedDates] = useState<Dayjs[]>([dayjs()]);
-  const [schedules, setSchedules] =
-    useState<ConsultationSchedule[]>(mockSchedules);
-  const [selectedTimeSlotsPerDate, setSelectedTimeSlotsPerDate] = useState<{
-    [key: string]: string[];
-  }>({ [dayjs().format("YYYY-MM-DD")]: [] });
+  const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
+  const [viewType, setViewType] = useState<string>("Month");
+  const [consultationSchedules, setConsultationSchedules] = useState(mockConsultationSchedules);
+  const [consultationLogs, setConsultationLogs] = useState(mockConsultationLogs);
+  const [consultations, setConsultations] = useState<Consultation[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  // 한글 요일 변환 함수
-  const getKoreanDayOfWeek = (date: Dayjs): string => {
-    const dayOfWeek = date.day();
-    const koreanDays = ["일", "월", "화", "수", "목", "금", "토"];
-    return koreanDays[dayOfWeek];
-  };
-
-  const handleDateSelect = (date: Dayjs) => {
-    const dateString = date.format("YYYY-MM-DD");
-
-    if (selectedDates.some((d) => d.format("YYYY-MM-DD") === dateString)) {
-      // 이미 선택된 날짜면 제거
-      setSelectedDates((prev) =>
-        prev.filter((d) => d.format("YYYY-MM-DD") !== dateString),
-      );
-      setSelectedTimeSlotsPerDate((prev) => {
-        const newSlots = { ...prev };
-        delete newSlots[dateString];
-        return newSlots;
-      });
-    } else {
-      // 새로운 날짜 추가
-      if (selectedDates.length >= 30) {
-        message.warning("일자는 한 번에 30개까지만 선택 가능합니다");
-        return;
+  // 상담 데이터 로드
+  useEffect(() => {
+    const loadConsultations = async () => {
+      setLoading(true);
+      try {
+        const consultationService = ConsultationService.getInstance();
+        const data = await consultationService.getConsultations();
+        setConsultations(data);
+        
+        // 실제 상담 데이터를 기반으로 상담 일정 데이터 생성
+        const schedules = data.map((consultation, index) => ({
+          id: String(index + 1),
+          date: dayjs(consultation.meetingTime).format("YYYY-MM-DD"),
+          time: dayjs(consultation.meetingTime).format("HH:mm"),
+          patientName: consultation.patientName,
+          guardianName: consultation.guardianName,
+          type: "생활 상담",
+          status: "상담 예약",
+          hospital: null,
+        }));
+        
+        if (schedules.length > 0) {
+          setConsultationSchedules(schedules);
+        }
+      } catch (error) {
+        console.error("Failed to load consultations:", error);
+        message.error("상담 데이터를 불러오는데 실패했습니다.");
+      } finally {
+        setLoading(false);
       }
+    };
 
-      setSelectedDates((prev) => [...prev, date]);
+    loadConsultations();
+  }, []);
 
-      // 선택된 날짜의 기존 스케줄을 selectedTimeSlotsPerDate에 반영
-      const existingSchedules = schedules.filter(
-        (s) =>
-          dayjs(s.date).format("YYYY-MM-DD") === dateString && s.isAvailable,
-      );
-      setSelectedTimeSlotsPerDate((prev) => ({
-        ...prev,
-        [dateString]: existingSchedules.map((s) => s.timeSlot),
-      }));
+  // 상담 일지 생성 시뮬레이션
+  useEffect(() => {
+    if (loading) {
+      const timer = setTimeout(() => {
+        setLoading(false);
+        notification.success({
+          message: "상담 일지 생성 완료",
+          description: "상담 일지 생성이 완료되었습니다. 상담 일지 목록에서 확인할 수 있습니다.",
+        });
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [loading]);
+
+  // 상태별 색상 매핑
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "상담 완료":
+        return "blue";
+      case "상담 대기":
+        return "green";
+      case "상담 예약":
+        return "orange";
+      case "상담 취소":
+        return "red";
+      case "의료 상담":
+        return "purple";
+      default:
+        return "default";
     }
   };
 
-  const toggleTimeSlot = (dateString: string, timeSlot: string) => {
-    setSelectedTimeSlotsPerDate((prev) => {
-      const currentSlots = prev[dateString] || [];
-      if (currentSlots.includes(timeSlot)) {
-        return {
-          ...prev,
-          [dateString]: currentSlots.filter((t) => t !== timeSlot),
-        };
-      } else {
-        return {
-          ...prev,
-          [dateString]: [...currentSlots, timeSlot],
-        };
-      }
-    });
-  };
-
-  const saveSchedule = () => {
-    // 기존 스케줄에서 선택된 날짜들의 것들을 제거
-    const selectedDateStrings = selectedDates.map((d) =>
-      d.format("YYYY-MM-DD"),
-    );
-    const filteredSchedules = schedules.filter(
-      (s) =>
-        !selectedDateStrings.includes(dayjs(s.date).format("YYYY-MM-DD")) ||
-        !s.isAvailable,
-    );
-
-    // 새로운 스케줄들 추가
-    const newSchedules: ConsultationSchedule[] = [];
-    selectedDates.forEach((date) => {
-      const dateString = date.format("YYYY-MM-DD");
-      const timeSlots = selectedTimeSlotsPerDate[dateString] || [];
-
-      timeSlots.forEach((timeSlot) => {
-        newSchedules.push({
-          id: Date.now().toString() + Math.random(),
-          nurseId: "nurse-user-1",
-          date: date.toDate(),
-          timeSlot,
-          isAvailable: true,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        });
-      });
-    });
-
-    setSchedules([...filteredSchedules, ...newSchedules]);
-    message.success("상담 일정이 저장되었습니다.");
-  };
-
-  const getScheduleForDate = (date: Dayjs) => {
-    const dateString = date.format("YYYY-MM-DD");
-    return schedules.filter(
-      (s) => dayjs(s.date).format("YYYY-MM-DD") === dateString,
-    );
-  };
-
-  // 선택된 날짜들에 대한 예약된 시간들 (환자가 예약한 시간)
-  const getBookedTimeSlotsForDate = (date: Dayjs) => {
-    const dateSchedules = getScheduleForDate(date);
-    return dateSchedules
-      .filter((s) => !s.isAvailable && s.patientId)
-      .map((s) => s.timeSlot);
-  };
-
+  // 달력 셀 렌더링
   const dateCellRender = (value: Dayjs) => {
-    const daySchedules = getScheduleForDate(value);
-    if (daySchedules.length === 0) return null;
-
-    const availableSchedules = daySchedules.filter((s) => s.isAvailable);
-    const bookedSchedules = daySchedules.filter(
-      (s) => !s.isAvailable && s.patientId,
+    const dateString = value.format("YYYY-MM-DD");
+    const dayConsultations = consultations.filter(
+      (c) => dayjs(c.meetingTime).format("YYYY-MM-DD") === dateString
     );
+
+    if (dayConsultations.length === 0) return null;
 
     return (
       <div className="events">
-        {availableSchedules.length > 0 && (
-          <div className="text-xs mb-1">
-            <Tag color="green" className="text-xs">
-              상담가능 {availableSchedules.length}개
-            </Tag>
+        {dayConsultations.map((consultation, index) => (
+          <div key={index} className="text-xs mb-1">
+                          <div className="text-blue-600">
+                {consultation.patientName}, {dayjs(consultation.meetingTime).format("HH:mm")}
+              </div>
           </div>
-        )}
-        {bookedSchedules.length > 0 && (
-          <div className="text-xs">
-            <Tag color="blue" className="text-xs">
-              예약 {bookedSchedules.length}개
-            </Tag>
-          </div>
-        )}
+        ))}
       </div>
     );
   };
@@ -221,175 +225,194 @@ export default function Consultation() {
     return info.originNode;
   };
 
-  const upcomingAppointments = schedules
-    .filter((s) => !s.isAvailable && s.patientId)
-    .map((s) => ({
-      key: s.id,
-      date: dayjs(s.date).format("MM/DD"),
-      time: s.timeSlot,
-      patient: s.notes?.replace(" 정기 상담", "") || "환자",
-      status: "예정",
-      notes: s.notes,
-    }));
+  // 상담 일정 리스트 필터링
+  const filteredSchedules = consultationSchedules.filter((schedule) => {
+    const scheduleDate = dayjs(schedule.date);
+    const weekStart = dayjs().startOf('week');
+    const weekEnd = dayjs().endOf('week');
+    return scheduleDate.isBetween(weekStart, weekEnd, null, '[]');
+  });
 
-  const appointmentColumns = [
-    {
-      title: "날짜",
-      dataIndex: "date",
-      key: "date",
-    },
-    {
-      title: "시간",
-      dataIndex: "time",
-      key: "time",
-    },
-    {
-      title: "환자",
-      dataIndex: "patient",
-      key: "patient",
-    },
-    {
-      title: "상태",
-      dataIndex: "status",
-      key: "status",
-      render: (status: string) => <Tag color="processing">{status}</Tag>,
-    },
-    {
-      title: "메모",
-      dataIndex: "notes",
-      key: "notes",
-    },
-  ];
+  // 상담 일정 리스트 아이템 렌더링
+  const scheduleListItems = filteredSchedules.map((schedule) => ({
+    key: schedule.id,
+    title: (
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Badge color={getStatusColor(schedule.status)} />
+          <span className="font-medium">
+            {schedule.date} {schedule.time}
+          </span>
+        </div>
+        <AntButton
+          type="text"
+          size="small"
+          className="text-gray-400 hover:text-gray-600"
+        >
+          ✕
+        </AntButton>
+      </div>
+    ),
+    description: (
+      <div className="text-sm text-gray-600">
+        {schedule.patientName} 어르신, {schedule.guardianName} 보호자
+        {schedule.hospital && `, ${schedule.hospital}`}
+        {schedule.type && `, ${schedule.type}`}
+      </div>
+    ),
+  }));
 
   return (
     <AppLayout>
       <div className="space-y-6">
+        {/* 상단 알림 배너 */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+          <Text className="text-blue-800">
+            상담 일정 리스트는 최대 50개까지 표시됩니다. 전체보기로 전체 상담 일정을 확인할 수 있습니다.
+          </Text>
+        </div>
+
+        {/* 헤더 섹션 */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">상담 관리</h1>
-            <p className="text-gray-600 mt-1">
-              상담 가능한 시간을 설정하고 예약을 관리하세요
-            </p>
+            <div className="flex items-center gap-2 mb-2">
+              <Text className="text-gray-500">원격 상담 / 상담 대시보드</Text>
+            </div>
+            <Title level={2} className="mb-1">
+              김간호사님, 안녕하세요!
+            </Title>
+            <Text className="text-gray-600">
+              상담 일정과 상담 일지를 확인할 수 있습니다.
+            </Text>
+          </div>
+          <div className="text-right">
+            <Text className="text-gray-500">
+              오늘 날짜 {dayjs().format("YYYY년 M월 D일 dddd")}
+            </Text>
           </div>
         </div>
 
-        {/* 날짜 선택 섹션 */}
-        <Card
-          title={
-            <div className="flex items-center gap-2">
-              <CalendarOutlined className="text-cyan-600" />
-              <span>상담 일자 선택</span>
-            </div>
-          }
-        >
-          {/* 캘린더 표시 */}
-          <div className="space-y-4">
-            <Calendar
-              cellRender={cellRender}
-              onSelect={handleDateSelect}
-              fullscreen={true}
-            />
-          </div>
-        </Card>
+        <Row gutter={[24, 24]}>
+          {/* 상담 달력 */}
+          <Col xs={24} lg={16}>
+            <Card
+              title={
+                <div className="flex items-center justify-between">
+                  <span>상담 달력</span>
+                  <div className="flex items-center gap-2">
+                    <Select
+                      value={viewType}
+                      onChange={setViewType}
+                      style={{ width: 120 }}
+                    >
+                      <Option value="Month">월별 보기</Option>
+                      <Option value="Year">년도 보기</Option>
+                    </Select>
+                    <AntButton type="primary" size="small">
+                      상담 신청
+                    </AntButton>
+                    <AntButton size="small">
+                      일정 관리
+                    </AntButton>
+                  </div>
+                </div>
+              }
+            >
+              <Calendar
+                cellRender={cellRender}
+                fullscreen={true}
+                value={selectedDate}
+                onSelect={setSelectedDate}
+              />
+            </Card>
+          </Col>
 
-        {/* 시간 선택 섹션 */}
+          {/* 상담 일정 리스트 */}
+          <Col xs={24} lg={8}>
+            <Card
+              title={
+                <div className="flex items-center justify-between">
+                  <span>상담 일정 리스트</span>
+                  <Select
+                    value={viewType}
+                    onChange={setViewType}
+                    style={{ width: 80 }}
+                  >
+                    <Option value="주간">주간</Option>
+                    <Option value="월간">월간</Option>
+                    <Option value="전체">전체</Option>
+                  </Select>
+                </div>
+              }
+            >
+              <List
+                dataSource={scheduleListItems}
+                renderItem={(item) => (
+                  <List.Item>
+                    <List.Item.Meta
+                      title={item.title}
+                      description={item.description}
+                    />
+                  </List.Item>
+                )}
+                locale={{ emptyText: "상담 일정이 없습니다." }}
+              />
+            </Card>
+          </Col>
+        </Row>
+
+        {/* 상담 일지 */}
         <Card
           title={
-            <div className="flex items-center gap-2">
-              <ClockCircleOutlined className="text-cyan-600" />
-              <span>상담 시간 선택</span>
+            <div className="flex items-center justify-between">
+              <span>상담 일지</span>
+              <AntButton type="primary" size="small">
+                전체보기
+              </AntButton>
             </div>
           }
         >
-          {/* 다중 선택된 날짜 */}
-          {selectedDates.length > 0 && (
-            <div className="flex flex-wrap gap-2 p-3 bg-cyan-50 rounded-lg">
-              {selectedDates.map((date) => (
-                <AntButton
-                  key={date.format("YYYY-MM-DD")}
-                  type="primary"
-                  size="small"
-                  onClick={() => handleDateSelect(date)}
-                  className="bg-cyan-600 hover:bg-cyan-700"
-                >
-                  {date.format("M/D")} ✕
-                </AntButton>
-              ))}
+          {/* 상담 일지 생성 알림 */}
+          {loading && (
+            <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+              <Text className="text-yellow-800">
+                상담 일지를 생성 중입니다. 최대 3분이 소요됩니다. 잠시만 기다려주세요.
+              </Text>
             </div>
           )}
-          <div className="space-y-6">
-            {selectedDates.length === 0 ? (
-              <div className="text-center py-8">
-                <Text type="secondary">먼저 날짜를 선택해주세요</Text>
-              </div>
-            ) : (
-              selectedDates.map((date) => {
-                const dateString = date.format("YYYY-MM-DD");
-                const selectedTimeSlots =
-                  selectedTimeSlotsPerDate[dateString] || [];
-                const bookedTimeSlots = getBookedTimeSlotsForDate(date);
 
-                return (
-                  <div key={dateString} className="rounded-lg p-2">
-                    <div className="flex items-center gap-2 mb-3">
-                      <Text strong>
-                        {date.format("YYYY. M. D.")} {getKoreanDayOfWeek(date)}
-                      </Text>
+          <Row gutter={[16, 16]}>
+            {consultationLogs.map((log) => (
+              <Col xs={24} sm={12} md={8} key={log.id}>
+                <Card
+                  size="small"
+                  title={
+                    <div className="flex items-center gap-2">
+                      <FileTextOutlined className="text-blue-600" />
+                      <span className="text-sm">{log.type}</span>
                     </div>
-
-                    {/* 시간 슬롯 버튼들 */}
-                    <div className="grid grid-cols-20 gap-1">
-                      {timeSlots.map((timeSlot) => {
-                        const isSelected = selectedTimeSlots.includes(timeSlot);
-                        const isBooked = bookedTimeSlots.includes(timeSlot);
-
-                        return (
-                          <AntButton
-                            key={timeSlot}
-                            color={isSelected ? "cyan" : "default"}
-                            variant={isSelected ? "filled" : "outlined"}
-                            disabled={isBooked}
-                            size="small"
-                            onClick={() => toggleTimeSlot(dateString, timeSlot)}
-                            className={`text-xs px-1 ${
-                              isBooked ? "opacity-50 cursor-not-allowed" : ""
-                            }`}
-                          >
-                            {timeSlot}
-                          </AntButton>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })
-            )}
-
-            {/* 저장 버튼 */}
-            {selectedDates.length > 0 && (
-              <div className="flex justify-center mt-6">
-                <AntButton
-                  type="primary"
-                  size="large"
-                  onClick={saveSchedule}
-                  className="bg-cyan-600 hover:bg-cyan-700"
+                  }
+                  extra={<Text className="text-xs text-gray-500">{log.date}</Text>}
                 >
-                  일정 등록하기
-                </AntButton>
-              </div>
-            )}
-          </div>
+                  <div className="space-y-1">
+                    {log.content.map((item, index) => (
+                      <div key={index} className="text-xs text-gray-700">
+                        • {item}
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              </Col>
+            ))}
+          </Row>
         </Card>
 
-        {/* 예정된 상담 목록 */}
-        <Card title="예정된 상담 목록">
-          <Table
-            columns={appointmentColumns}
-            dataSource={upcomingAppointments}
-            pagination={false}
-            locale={{ emptyText: "예정된 상담이 없습니다." }}
-          />
-        </Card>
+        {/* 펼치기 버튼 */}
+        <div className="text-center">
+          <AntButton type="text" size="large">
+            펼치기
+          </AntButton>
+        </div>
       </div>
     </AppLayout>
   );
