@@ -1,0 +1,75 @@
+services:
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: chromadb
+    ports:
+      - "8000:8000"
+    environment:
+      IS_PERSISTENT: "TRUE"
+      ANONYMIZED_TELEMETRY: "TRUE"
+    volumes:
+      - ./vectordb/chroma_db_path:/chroma/chroma
+    restart: unless-stopped
+
+  handi-pharmguard:
+    image: ${DOCKER_USER:-kyngmn}/handi-pharmguard:${APP_TAG:-latest}
+    container_name: handi-pharmguard
+    ports:
+      - "5500:5500"
+    env_file:
+      - .env.prod
+    environment:
+      CHROMADB_HOST: chromadb
+      CHROMADB_PORT: "8000"
+    depends_on:
+      - chromadb
+    restart: unless-stopped
+    # 모델/토치 캐시를 영속화하려면 아래 볼륨을 활성화하세요.
+    # volumes:
+    #   - pharm_hf:/tmp/hf_cache
+    #   - pharm_torch:/tmp/torch_cache
+
+  handi-llm:
+    image: ${DOCKER_USER:-kyngmn}/handi-llm:${APP_TAG:-latest}
+    container_name: handi-llm
+    ports:
+      - "5501:5501"
+    env_file:
+      - .env.prod
+    environment:
+      CHROMADB_HOST: chromadb
+      CHROMADB_PORT: "8000"
+    depends_on:
+      - chromadb
+    restart: unless-stopped
+
+  vectordb-init:
+    build:
+      context: ./pharmguard
+      dockerfile: Dockerfile
+    container_name: vectordb-init
+    working_dir: /app
+    command: >-
+      bash -c "
+      /opt/venv/bin/python vectordb/wait_for_chromadb.py && \
+      /opt/venv/bin/python vectordb/script/medicine_total_info_ingestor.py && \
+      /opt/venv/bin/python vectordb/script/medicine_detail_info_ingestor.py && \
+      /opt/venv/bin/python vectordb/script/senior_danger_medicine_ingestor.py && \
+      /opt/venv/bin/python vectordb/script/senior_danger_ingredient_ingestor.py
+      "
+    env_file:
+      - .env.prod
+    environment:
+      CHROMADB_HOST: chromadb
+      CHROMADB_PORT: "8000"
+    volumes:
+      - ./:/app:ro
+    depends_on:
+      - chromadb
+    restart: "no"
+
+# volumes:
+#   pharm_hf:
+#   pharm_torch:
+
+

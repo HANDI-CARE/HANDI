@@ -5,7 +5,7 @@ set -Eeuo pipefail
 #   ./build_and_push.sh [TAG] [DOCKER_USER] [EXTRA_TAG ...]
 # Defaults:
 #   TAG=latest
-#   DOCKER_USER=${DOCKER_USER:-chane00}
+#   DOCKER_USER=${DOCKER_USER:-kyngmn}
 # Env overrides:
 #   DOCKER_PLATFORM   -> if set, passed to docker build as --platform "$DOCKER_PLATFORM"
 #   DOCKERFILE        -> defaults to "Dockerfile"
@@ -18,7 +18,7 @@ cd "$SCRIPT_DIR"
 trap 'echo "❌ Build failed (LLM)." >&2' ERR
 
 TAG="${1:-latest}"
-DOCKER_USER="${2:-${DOCKER_USER:-chane00}}"
+DOCKER_USER="${2:-${DOCKER_USER:-kyngmn}}"
 shift || true
 shift || true
 EXTRA_TAGS=("${@:-}")

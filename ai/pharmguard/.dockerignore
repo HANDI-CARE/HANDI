@@ -1,3 +1,22 @@
+# Exclude local virtualenvs and caches from Docker build context
+venv/
+.venv/
+env/
+.env
+.env.*
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+.git/
+.gitignore
+node_modules/
+dist/
+build/
+*.log
 # Ignore everything that isn't needed to run the app
 .git
 .gitignore
