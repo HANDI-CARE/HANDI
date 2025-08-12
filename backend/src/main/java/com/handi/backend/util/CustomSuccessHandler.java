@@ -39,6 +39,9 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         // localhost나 127.0.0.1인 경우 스웨거로, 그 외에는 정적 페이지로 리다이렉트
         if (host.contains("localhost") || host.contains("127.0.0.1")) {
             frontendUrl += "/swagger-ui/index.html";
+        } else {
+            // if (host.contains("web.brewprint.xyz"))
+            frontendUrl += "/oauth-redirect.html";
         }
 
         String targetUrl = UriComponentsBuilder
@@ -79,18 +82,18 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
             // accessToken
             String accessToken = Jwts.builder()
-                                     .subject(email)                   // subject : JWT 토큰이 누구것인지 확인
-                                     .claim("type", "access")
-                                     .claim("oauthUserId", oauthUserId)
-                                     .claim("userId", userId)
-                                     .claim("name", name)
-                                     .claim("phoneNumber", phoneNumber)
-                                     .claim("profileImageUrl", profileImageUrl)
-                                     .claim("needsAdditionalInfo", needsAdditionalInfo)
-                                     .issuedAt(now)
-                                     .expiration(expiration)
-                                     .signWith(jwtTokenProvider.getSecretKey())
-                                     .compact();
+                    .subject(email)                   // subject : JWT 토큰이 누구것인지 확인
+                    .claim("type", "access")
+                    .claim("oauthUserId", oauthUserId)
+                    .claim("userId", userId)
+                    .claim("name", name)
+                    .claim("phoneNumber", phoneNumber)
+                    .claim("profileImageUrl", profileImageUrl)
+                    .claim("needsAdditionalInfo", needsAdditionalInfo)
+                    .issuedAt(now)
+                    .expiration(expiration)
+                    .signWith(jwtTokenProvider.getSecretKey())
+                    .compact();
             String refreshToken = jwtTokenProvider.generateRefreshToken(oauthUserId);
 
             // redis에 저장
