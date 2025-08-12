@@ -278,7 +278,7 @@ pipeline {
                     }
                 }
                 stage('Deploy') {
-                    parallel {
+                    stages {
                         // OpenVidu 배포 (be-prod 브랜치에서만) - docker-compose 기반
                         stage('OpenVidu Deploy') {
                             when {
