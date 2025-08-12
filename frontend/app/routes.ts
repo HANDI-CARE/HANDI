@@ -13,10 +13,16 @@ export default [
 
   // 간호사 모드 라우트
   route("nurse/dashboard", "presentation/pages/nurse/Dashboard.tsx"),
+  route("nurse/today-tasks", "presentation/pages/nurse/TodayTasks.tsx"),
+  route("nurse/schedule", "presentation/pages/nurse/Schedule.tsx"),
   route("nurse/consultation", "presentation/pages/nurse/Consultation.tsx"),
   route(
     "nurse/consultation-schedules",
     "presentation/pages/nurse/ConsultationSchedules.tsx",
+  ),
+  route(
+    "nurse/consultation-schedule-management",
+    "presentation/pages/nurse/ConsultationScheduleManagement.tsx",
   ),
   route(
     "nurse/hospital-schedules",
@@ -27,7 +33,11 @@ export default [
     "nurse/patients/:patientId",
     "presentation/pages/nurse/patient-detail/PatientDetail.tsx",
   ),
+  route("nurse/medication-check", "presentation/pages/nurse/MedicationCheck.tsx"),
+  route("nurse/document-archive", "presentation/pages/nurse/DocumentArchive.tsx"),
   route("nurse/video-call", "presentation/pages/nurse/VideoCall.tsx"),
+  route("nurse/settings/institution", "presentation/pages/nurse/InstitutionSettings.tsx"),
+  route("nurse/settings/environment", "presentation/pages/nurse/EnvironmentSettings.tsx"),
 
   // 관리자 모드 라우트
   route("admin/hospital", "presentation/pages/admin/Hospital.tsx"),
