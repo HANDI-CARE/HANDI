@@ -3,7 +3,6 @@ import { type RouteConfig, index, route } from "@react-router/dev/routes";
 // 공용 라우트
 export const commonRoutes = [
   index("presentation/pages/home/Home.tsx"),
-  route("login", "presentation/pages/login/Login.tsx"),
   route("social-login", "presentation/pages/login/SocialLogin.tsx"),
 
   // 온보딩 관련 라우트 (login 폴더로 이동)
