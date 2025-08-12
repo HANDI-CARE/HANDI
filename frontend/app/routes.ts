@@ -3,13 +3,14 @@ import { type RouteConfig, index, route } from "@react-router/dev/routes";
 // 공용 라우트
 export const commonRoutes = [
   index("presentation/pages/home/Home.tsx"),
-  route("social-login", "presentation/pages/login/SocialLogin.tsx"),
+  route("login", "presentation/pages/login/SocialLogin.tsx"),
 
-  // 온보딩 관련 라우트 (login 폴더로 이동)
-  route("role-selection", "presentation/pages/login/RoleSelection.tsx"),
-  route("organization-code", "presentation/pages/login/OrganizationCode.tsx"),
-  route("additional-info", "presentation/pages/login/AdditionalInfo.tsx"),
-  route("profile", "presentation/pages/login/Profile.tsx"),
+  // 회원가입 관련 라우트 (login 폴더로 이동)
+  route(
+    "setup/organization-code",
+    "presentation/pages/login/OrganizationCode.tsx"
+  ),
+  route("setup/additional-info", "presentation/pages/login/AdditionalInfo.tsx"),
 
   // 화상 통화
   route("video-call/:roomName", "presentation/pages/video-call/VideoCall.tsx"),
