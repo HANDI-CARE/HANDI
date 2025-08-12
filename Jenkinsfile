@@ -283,6 +283,35 @@ pipeline {
                         '''
                     }
                 }
+                // AI용 ChromaDB 보장 단계 (없으면 기동 및 초기화)
+                stage('AI ChromaDB Ensure') {
+                    when {
+                        anyOf {
+                            branch 'ai-prod'
+                            expression { return env.GIT_BRANCH?.endsWith('ai-prod') }
+                            changeRequest(target: 'ai-prod')
+                        }
+                    }
+                    steps {
+                        withCredentials([file(credentialsId: 'AI_PROD_ENV', variable: 'ENV_FILE')]) {
+                            dir('ai') {
+                                sh '''
+                                    set -e
+                                    export PATH="/usr/local/bin:$DOCKER_PATH"
+                                    echo "🔎 chromadb 컨테이너 존재 여부 확인"
+                                    docker network create handi-network || true
+                                    if docker ps -a --format "{{.Names}}" | grep -w chromadb >/dev/null 2>&1; then
+                                        echo "✅ chromadb 이미 존재. 스킵"
+                                    else
+                                        echo "🚀 chromadb 기동 및 초기화"
+                                        docker-compose -f docker-compose-prod.yml --env-file "$ENV_FILE" up -d chromadb
+                                        docker-compose -f docker-compose-prod.yml --env-file "$ENV_FILE" run --rm vectordb-init
+                                    fi
+                                '''
+                            }
+                        }
+                    }
+                }
                 stage('Deploy') {
                     parallel {
                         // OpenVidu 배포 (be-prod 브랜치에서만) - docker-compose 기반
