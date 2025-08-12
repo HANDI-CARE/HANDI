@@ -21,6 +21,7 @@ import "./app.css";
 import { UserRole } from "./features/user/domain/User";
 import DevSettings from "./presentation/components/organisms/DevSettings";
 import MiniVideoCall from "./presentation/pages/video-call/MiniVideoCall";
+import { useDevSettingsStore } from "./presentation/stores/devSettingsStore";
 import { useUserStore } from "./presentation/stores/userStore";
 import { useVideoCallStore } from "./presentation/stores/videoCallStore";
 import {
@@ -105,6 +106,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   const location = useLocation();
   const authStore = useUserStore();
+  const { routeGuardEnabled } = useDevSettingsStore();
   const navigate = useNavigate();
 
   // 최초 앱 실행 시 사용자 정보 로드
@@ -114,6 +116,11 @@ export default function App() {
 
   // 역할 기반 라우트 보호
   useLayoutEffect(() => {
+    // 개발자 도구에서 라우트 보호가 비활성화된 경우 리다이렉트하지 않음
+    if (!routeGuardEnabled) {
+      return;
+    }
+
     if (
       location.pathname === "/" &&
       authStore.isAuthenticated &&
@@ -195,6 +202,7 @@ export default function App() {
     authStore.isAuthenticated,
     authStore.user?.needsAdditionalInfo,
     authStore.user?.role,
+    routeGuardEnabled,
     navigate,
   ]);
 
