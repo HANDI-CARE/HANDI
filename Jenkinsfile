@@ -838,6 +838,48 @@ pipeline {
                                 }
                             }
                         }
+
+                        // AI Compose Deploy: build된 이미지를 사용해 두 서비스만 업데이트 (chromadb는 변경하지 않음)
+                        stage('AI Compose Deploy') {
+                            when {
+                                anyOf {
+                                    branch 'ai-prod'
+                                    expression { return env.GIT_BRANCH?.endsWith('ai-prod') }
+                                    changeRequest(target: 'ai-prod')
+                                }
+                            }
+                            steps {
+                                withCredentials([
+                                    file(credentialsId: 'AI_PROD_ENV', variable: 'ENV_FILE'),
+                                    usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')
+                                ]) {
+                                    sh '''
+                                        set -e
+                                        export PATH="/usr/local/bin:$DOCKER_PATH"
+                                        echo "🔐 Docker Hub 로그인 (AI Compose Deploy)"
+                                        echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
+
+                                        # Compose 변수 주입 (이미지 리포지토리/태그)
+                                        export APP_TAG="${BUILD_TAG}"
+
+                                        echo "🛑 기존 컨테이너 정지 및 제거 (handi-pharmguard, handi-llm)"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" stop handi-pharmguard handi-llm || true
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" rm -f handi-pharmguard handi-llm || true
+
+                                        echo "📥 최신 이미지 Pull (APP_TAG=${APP_TAG}, DOCKER_USER=${DOCKER_USER})"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" pull handi-pharmguard handi-llm
+
+                                        echo "🚀 컨테이너 재기동 (no-deps)"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" up -d --no-deps handi-pharmguard handi-llm
+
+                                        echo "📋 상태 확인"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" ps
+
+                                        docker logout || true
+                                    '''
+                                }
+                            }
+                        }
                     }
                 }
             }
