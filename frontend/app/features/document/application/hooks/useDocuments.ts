@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import type {
   PatientDocument,
   PatientDocumentList,
@@ -12,8 +17,8 @@ export const useDocuments = (
   params: {
     page: number;
     size: number;
-    sortBy: "documentName" | "uploadedAt";
-    sortDirection: "ASC" | "DESC";
+    sortBy?: "documentName" | "uploadedAt";
+    sortDirection?: "ASC" | "DESC";
   }
 ) => {
   return useQuery<PatientDocumentList>({
@@ -21,6 +26,7 @@ export const useDocuments = (
     queryFn: () => service.getDocuments(patientId, params),
     enabled: !!patientId,
     staleTime: 60 * 1000,
+    placeholderData: keepPreviousData,
   });
 };
 

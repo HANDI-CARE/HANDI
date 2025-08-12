@@ -47,6 +47,7 @@ import AddDocumentModal from "./components/modal/AddDocumentModal";
 import AddPrescriptionModal from "./components/modal/AddPrescriptionModal";
 import ConsultationDetailModal from "./components/modal/ConsultationDetailModal";
 import ConsultationRecordHistory from "./components/modal/ConsultationRecordHistory";
+import DocumentHistory from "./components/modal/DocumentHistory";
 import ObservationRecordDetail from "./components/modal/ObservationRecordDetail";
 import ObservationRecordHistory from "./components/modal/ObservationRecordHistory";
 
@@ -186,6 +187,8 @@ export default function PatientDetail() {
   const showAddDocumentModal = () => {
     setIsAddDocumentModalOpen(true);
   };
+  const [isDocumentHistoryModalOpen, setIsDocumentHistoryModalOpen] =
+    useState(false);
 
   // 진료 내용 요약 모달
   const [isConsultationDetailModalOpen, setIsConsultationDetailModalOpen] =
@@ -711,7 +714,11 @@ export default function PatientDetail() {
               <TypographyLink onClick={showAddDocumentModal}>
                 추가하기
               </TypographyLink>
-              <TypographyLink>더보기</TypographyLink>
+              <TypographyLink
+                onClick={() => setIsDocumentHistoryModalOpen(true)}
+              >
+                더보기
+              </TypographyLink>
             </div>
           }
         >
@@ -770,6 +777,21 @@ export default function PatientDetail() {
         onClose={() => setIsAddDocumentModalOpen(false)}
         seniorId={patientId}
       />
+
+      {/* 문서 더보기 모달 */}
+      <ConfigProvider theme={{ token: { motion: false } }}>
+        <Modal
+          title="문서보관함"
+          open={isDocumentHistoryModalOpen}
+          onCancel={() => setIsDocumentHistoryModalOpen(false)}
+          onOk={() => setIsDocumentHistoryModalOpen(false)}
+          destroyOnHidden
+          footer={null}
+          width={960}
+        >
+          <DocumentHistory patientId={patientId} />
+        </Modal>
+      </ConfigProvider>
 
       {/* 진료 내용 요약 모달 */}
       <ConsultationDetailModal

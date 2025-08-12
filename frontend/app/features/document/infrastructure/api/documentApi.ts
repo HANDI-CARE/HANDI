@@ -27,8 +27,8 @@ export const documentApi = {
   async getDocuments(
     patientId: number,
     params: OffsetPaginatedRequestParams & {
-      sortBy: "documentName" | "uploadedAt";
-      sortDirection: "ASC" | "DESC";
+      sortBy?: "documentName" | "uploadedAt";
+      sortDirection?: "ASC" | "DESC";
     }
   ): Promise<GetDocumentsResponseDto> {
     const response = await httpClient.get<GetDocumentsResponseDto>(
