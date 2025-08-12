@@ -859,8 +859,8 @@ pipeline {
                                         echo "🔐 Docker Hub 로그인 (AI Compose Deploy)"
                                         echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
 
-                                        # Compose 변수 주입 (이미지 리포지토리/태그)
-                                        export APP_TAG="${BUILD_TAG}"
+                                        # Compose 변수 주입 (항상 latest 사용)
+                                        export APP_TAG="latest"
 
                                         echo "🛑 기존 컨테이너 정지 및 제거 (handi-pharmguard, handi-llm)"
                                         docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" stop handi-pharmguard handi-llm || true
