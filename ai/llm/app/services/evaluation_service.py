@@ -258,7 +258,8 @@ class DrugAnalysisEvaluationService:
         self, 
         drug_summary: list, 
         analysis_result: str,
-        context_data: Optional[str] = None
+        context_data: Optional[str] = None,
+        note: Optional[str] = None
     ) -> EvaluationResult:
         """약물 분석 결과에 대한 환각 방지 중심 평가 (각 약물별 근거성 평가)"""
         evaluation = EvaluationResult()
@@ -267,10 +268,10 @@ class DrugAnalysisEvaluationService:
             # 1. JSON 스키마 검증
             evaluation.json_schema_valid = self._validate_json_schema(analysis_result)
             
-            # 2. 각 약물별 Groundedness 평가 (LLM과 컨텍스트가 있을 때만)
+            # 2. 각 약물별 Groundedness 평가 (LLM과 컨텍스트가 있을 때만, note 포함)
             if self.llm and context_data:
                 evaluation.drug_groundedness_scores = await self._per_drug_groundedness_evaluation(
-                    drug_summary, analysis_result, context_data
+                    drug_summary, analysis_result, context_data, note
                 )
             
         except Exception as e:
@@ -344,7 +345,8 @@ class DrugAnalysisEvaluationService:
         self, 
         drug_summary: list, 
         analysis_result: str, 
-        context_data: str
+        context_data: str,
+        note: Optional[str] = None
     ) -> Optional[list[DrugGroundednessResult]]:
         """각 약물별 근거성 평가 (환각 방지)"""
         try:
@@ -369,9 +371,9 @@ class DrugAnalysisEvaluationService:
                 # 해당 약물의 개별 컨텍스트 추출
                 single_drug_context = await self._get_single_drug_context(drug_item, context_data)
                 
-                # 개별 약물 근거성 평가 수행 (개별 컨텍스트 사용)
+                # 개별 약물 근거성 평가 수행 (개별 컨텍스트 + note 사용)
                 evaluation_result = await self._single_drug_groundedness_evaluation(
-                    drug_name, drug_analysis, single_drug_context
+                    drug_name, drug_analysis, single_drug_context, note
                 )
                 
                 # 딕셔너리에서 점수 추출
@@ -406,7 +408,8 @@ class DrugAnalysisEvaluationService:
         self, 
         drug_name: str, 
         drug_analysis: dict, 
-        context_data: str
+        context_data: str,
+        note: Optional[str] = None
     ) -> Optional[float]:
         """단일 약물에 대한 근거성 평가 (환각 방지)"""
         try:
@@ -437,11 +440,21 @@ class DrugAnalysisEvaluationService:
             # 약물 분석 내용을 문자열로 변환
             drug_analysis_str = json.dumps(drug_analysis, ensure_ascii=False, indent=2)
             
+            # note 정보가 있는 경우 추가
+            note_section = ""
+            if note and note.strip():
+                note_section = f"""
+
+환자 개인정보 (참고용):
+{note.strip()}
+(이 정보는 복약 지도에서 참고로 활용될 수 있으나, 컨텍스트 정보에 없는 새로운 약물 정보를 만들어내면 안 됩니다.)
+"""
+
             user_content = f"""
 평가 대상 약물: {drug_name}
 
 컨텍스트 정보:
-{context_data}
+{context_data}{note_section}
 
 해당 약물의 분석 결과:
 {drug_analysis_str}
