@@ -203,4 +203,10 @@ public class MedicationSchedulesService {
 
 
     }
+
+    public void deleteById(Integer id) {
+        MedicationSchedules med = medicationSchedulesRepository.findById(id).orElseThrow(() -> new NotFoundException("해당 일정을 찾을 수 없습니다."));
+        med.setIsDeleted(true);
+        medicationSchedulesRepository.save(med);
+    }
 }
