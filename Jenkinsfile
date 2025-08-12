@@ -31,6 +31,9 @@ pipeline {
         NODE_OPTIONS = '--max_old_space_size=4096'
 
         LAN_DOMAIN = 'rtc.brewprint.xyz'
+        // AI image push success flags (gate for compose deploy)
+        AI_LLM_PUSHED = 'false'
+        AI_PHARM_PUSHED = 'false'
     }
 
     stages {
@@ -782,17 +785,25 @@ pipeline {
                                 '''
                                 dir('ai/llm') {
                                     withCredentials([usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
-                                        sh '''
-                                            set -e
-                                            echo "🔐 Docker Hub 로그인 (LLM)"
-                                            echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
-                                            echo "🔧 실행 권한 설정"
-                                            chmod +x build_and_push.sh || true
-                                            export DOCKER_PLATFORM=linux/amd64
-                                            echo "🏷️ 태그: ${BUILD_TAG} (추가 태그: latest)"
-                                            ./build_and_push.sh "${BUILD_TAG}" "$DOCKER_USER" latest
-                                            docker logout
-                                        '''
+                                        script {
+                                            try {
+                                                sh '''
+                                                    set -e
+                                                    echo "🔐 Docker Hub 로그인 (LLM)"
+                                                    echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
+                                                    echo "🔧 실행 권한 설정"
+                                                    chmod +x build_and_push.sh || true
+                                                    export DOCKER_PLATFORM=linux/amd64
+                                                    echo "🏷️ 태그: ${BUILD_TAG} (추가 태그: latest)"
+                                                    ./build_and_push.sh "${BUILD_TAG}" "$DOCKER_USER" latest
+                                                    docker logout || true
+                                                '''
+                                                env.AI_LLM_PUSHED = 'true'
+                                            } catch (Exception e) {
+                                                env.AI_LLM_PUSHED = 'false'
+                                                error("LLM 이미지 푸시 실패")
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -823,17 +834,25 @@ pipeline {
                                 '''
                                 dir('ai/pharmguard') {
                                     withCredentials([usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
-                                        sh '''
-                                            set -e
-                                            echo "🔐 Docker Hub 로그인 (Pharmguard)"
-                                            echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
-                                            echo "🔧 실행 권한 설정"
-                                            chmod +x build_and_push.sh || true
-                                            export DOCKER_PLATFORM=linux/amd64
-                                            echo "🏷️ 태그: ${BUILD_TAG} (추가 태그: latest)"
-                                            ./build_and_push.sh "${BUILD_TAG}" "$DOCKER_USER" latest
-                                            docker logout
-                                        '''
+                                        script {
+                                            try {
+                                                sh '''
+                                                    set -e
+                                                    echo "🔐 Docker Hub 로그인 (Pharmguard)"
+                                                    echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
+                                                    echo "🔧 실행 권한 설정"
+                                                    chmod +x build_and_push.sh || true
+                                                    export DOCKER_PLATFORM=linux/amd64
+                                                    echo "🏷️ 태그: ${BUILD_TAG} (추가 태그: latest)"
+                                                    ./build_and_push.sh "${BUILD_TAG}" "$DOCKER_USER" latest
+                                                    docker logout || true
+                                                '''
+                                                env.AI_PHARM_PUSHED = 'true'
+                                            } catch (Exception e) {
+                                                env.AI_PHARM_PUSHED = 'false'
+                                                error("Pharmguard 이미지 푸시 실패")
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -853,6 +872,11 @@ pipeline {
                                     file(credentialsId: 'AI_PROD_ENV', variable: 'ENV_FILE'),
                                     usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')
                                 ]) {
+                                    script {
+                                        if (env.AI_LLM_PUSHED != 'true' || env.AI_PHARM_PUSHED != 'true') {
+                                            error("이미지 푸시가 모두 성공한 경우에만 배포를 진행합니다 (LLM=${env.AI_LLM_PUSHED}, PHARM=${env.AI_PHARM_PUSHED})")
+                                        }
+                                    }
                                     sh '''
                                         set -e
                                         export PATH="/usr/local/bin:$DOCKER_PATH"
