@@ -278,9 +278,9 @@ pipeline {
                     }
                 }
                 stage('Deploy') {
-                    stages {
-                        // OpenVidu 배포 (be-prod 브랜치에서만) - docker-compose 기반
-                        stage('OpenVidu Deploy') {
+                    parallel {
+                        // be-prod: OpenVidu -> Backend 직렬 실행 묶음
+                        stage('BE Prod Deploy') {
                             when {
                                 anyOf {
                                     branch 'be-prod'
@@ -289,6 +289,7 @@ pipeline {
                             }
                             steps {
                                 script {
+                                    // 1) OpenVidu Deploy
                                     dir('openvidu/community') {
                                         withCredentials([
                                             string(credentialsId: 'LIVEKIT_API_KEY', variable: 'LIVEKIT_API_KEY'),
@@ -361,19 +362,8 @@ pipeline {
                                             }
                                         }
                                     }
-                                }
-                            }
-                        }
-                        // Backend 배포 (be-prod 브랜치에서만)
-                        stage('Backend Deploy') {
-                            when {
-                                anyOf {
-                                    branch 'be-prod'
-                                    expression { return env.GIT_BRANCH?.endsWith('be-prod') }
-                                }
-                            }
-                            steps {
-                                script {
+
+                                    // 2) Backend Deploy (Build -> Docker Build/Push -> Compose Deploy)
                                     // Backend Build & Test (빠른 실행)
                                     dir('backend') {
                                         sh '''
@@ -417,7 +407,7 @@ pipeline {
                                             fi
                                         '''
                                     }
-                                    
+
                                     // Backend Docker Build & Push
                                     dir('backend') {
                                         sh '''
@@ -513,7 +503,7 @@ pipeline {
                                             '''
                                         }
                                     }
-                                    
+
                                     // Deploy with Docker Compose (롤백 지원)
                                     dir('backend') {
                                         withCredentials([
@@ -591,8 +581,7 @@ pipeline {
                                 }
                             }
                         }
-                        
-                
+
                         // Frontend 배포 (fe-prod 브랜치에서만) - Direct S3+CloudFront 배포
                         stage('Frontend Deploy') {
                             when {
