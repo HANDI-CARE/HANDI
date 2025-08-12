@@ -30,7 +30,10 @@ pipeline {
         GRADLE_OPTS = '-Dorg.gradle.daemon=true -Dorg.gradle.parallel=true -Dorg.gradle.caching=true -Xmx2g'
         NODE_OPTIONS = '--max_old_space_size=4096'
 
+        // OpenVidu 환경변수
         LAN_DOMAIN = 'rtc.brewprint.xyz'
+        LAN_MODE = false
+        LAN_PRIVATE_IP = 'none'
     }
 
     stages {
