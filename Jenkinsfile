@@ -872,19 +872,33 @@ pipeline {
                                     file(credentialsId: 'AI_PROD_ENV', variable: 'ENV_FILE'),
                                     usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')
                                 ]) {
-                                    script {
-                                        if (env.AI_LLM_PUSHED != 'true' || env.AI_PHARM_PUSHED != 'true') {
-                                            error("이미지 푸시가 모두 성공한 경우에만 배포를 진행합니다 (LLM=${env.AI_LLM_PUSHED}, PHARM=${env.AI_PHARM_PUSHED})")
-                                        }
-                                    }
                                     sh '''
                                         set -e
                                         export PATH="/usr/local/bin:$DOCKER_PATH"
                                         echo "🔐 Docker Hub 로그인 (AI Compose Deploy)"
                                         echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
 
-                                        # Compose 변수 주입 (항상 latest 사용)
-                                        export APP_TAG="latest"
+                                        # Compose 변수 주입 (이번 빌드 태그로 고정 배포)
+                                        export APP_TAG="${BUILD_TAG}"
+
+                                        REPO_LLM="$DOCKER_USER/handi-llm:${BUILD_TAG}"
+                                        REPO_PHARM="$DOCKER_USER/handi-pharmguard:${BUILD_TAG}"
+
+                                        echo "⏳ 레지스트리 전파 대기 및 이미지 가용성 확인"
+                                        for i in {1..18}; do
+                                            echo "🔄 레지스트리에서 최신 태그(빌드 태그) 확인 시도 $i/18..."
+                                            LATEST_LLM=$(docker manifest inspect "$REPO_LLM" >/dev/null 2>&1 && echo ok || echo nok)
+                                            LATEST_PHARM=$(docker manifest inspect "$REPO_PHARM" >/dev/null 2>&1 && echo ok || echo nok)
+                                            if [ "$LATEST_LLM" = "ok" ] && [ "$LATEST_PHARM" = "ok" ]; then
+                                                echo "✅ 두 이미지 모두 ${APP_TAG} 태그로 사용 가능"
+                                                break
+                                            fi
+                                            sleep 5
+                                            if [ "$i" -eq 18 ]; then
+                                                echo "❌ 새 태그가 레지스트리에 아직 반영되지 않았습니다 (LLM=$REPO_LLM, PHARM=$REPO_PHARM)"
+                                                exit 1
+                                            fi
+                                        done
 
                                         echo "🛑 기존 컨테이너 정지 및 제거 (handi-pharmguard, handi-llm)"
                                         docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" stop handi-pharmguard handi-llm || true
