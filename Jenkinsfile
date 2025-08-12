@@ -756,7 +756,7 @@ pipeline {
 
 
                         // AI 배포 (ai-prod 브랜치 또는 ai-prod 대상 MR에서만)
-                        stage('AI Deploy') {
+                        stage('AI Deploy - LLM') {
                             when {
                                 anyOf {
                                     branch 'ai-prod'
@@ -764,73 +764,76 @@ pipeline {
                                     changeRequest(target: 'ai-prod')
                                 }
                             }
-                            parallel {
-                                stage('LLM Image') {
-                                    steps {
+                            steps {
+                                sh '''
+                                    export PATH="/usr/local/bin:$DOCKER_PATH"
+                                    echo "🐳 Docker 환경 확인 중 (LLM)..."
+                                    if ! which docker > /dev/null 2>&1; then
+                                        echo "❌ Docker not found in PATH"
+                                        exit 1
+                                    fi
+                                    echo "✅ Docker binary: $(which docker)"
+                                    DOCKER_VERSION=$(docker --version 2>/dev/null || echo "")
+                                    if [ -z "$DOCKER_VERSION" ]; then
+                                        echo "❌ Docker version check failed"
+                                        exit 1
+                                    fi
+                                    echo "✅ Docker version: $DOCKER_VERSION"
+                                '''
+                                dir('ai/llm') {
+                                    withCredentials([usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                                         sh '''
-                                            export PATH="/usr/local/bin:$DOCKER_PATH"
-                                            echo "🐳 Docker 환경 확인 중 (LLM)..."
-                                            if ! which docker > /dev/null 2>&1; then
-                                                echo "❌ Docker not found in PATH"
-                                                exit 1
-                                            fi
-                                            echo "✅ Docker binary: $(which docker)"
-                                            DOCKER_VERSION=$(docker --version 2>/dev/null || echo "")
-                                            if [ -z "$DOCKER_VERSION" ]; then
-                                                echo "❌ Docker version check failed"
-                                                exit 1
-                                            fi
-                                            echo "✅ Docker version: $DOCKER_VERSION"
+                                            set -e
+                                            echo "🔐 Docker Hub 로그인 (LLM)"
+                                            echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
+                                            echo "🔧 실행 권한 설정"
+                                            chmod +x build_and_push.sh || true
+                                            export DOCKER_PLATFORM=linux/amd64
+                                            echo "🏷️ 태그: ${BUILD_TAG} (추가 태그: latest)"
+                                            ./build_and_push.sh "${BUILD_TAG}" "$DOCKER_USER" latest
+                                            docker logout
                                         '''
-                                        dir('ai/llm') {
-                                            withCredentials([usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
-                                                sh '''
-                                                    set -e
-                                                    echo "🔐 Docker Hub 로그인 (LLM)"
-                                                    echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
-                                                    echo "🔧 실행 권한 설정"
-                                                    chmod +x build_and_push.sh || true
-                                                    export DOCKER_PLATFORM=linux/amd64
-                                                    echo "🏷️ 태그: ${BUILD_TAG} (추가 태그: latest)"
-                                                    ./build_and_push.sh "${BUILD_TAG}" "$DOCKER_USER" latest
-                                                    docker logout
-                                                '''
-                                            }
-                                        }
                                     }
                                 }
-                                stage('Pharmguard Image') {
-                                    steps {
+                            }
+                        }
+                        stage('AI Deploy - Pharmguard') {
+                            when {
+                                anyOf {
+                                    branch 'ai-prod'
+                                    expression { return env.GIT_BRANCH?.endsWith('ai-prod') }
+                                    changeRequest(target: 'ai-prod')
+                                }
+                            }
+                            steps {
+                                sh '''
+                                    export PATH="/usr/local/bin:$DOCKER_PATH"
+                                    echo "🐳 Docker 환경 확인 중 (Pharmguard)..."
+                                    if ! which docker > /dev/null 2>&1; then
+                                        echo "❌ Docker not found in PATH"
+                                        exit 1
+                                    fi
+                                    echo "✅ Docker binary: $(which docker)"
+                                    DOCKER_VERSION=$(docker --version 2>/dev/null || echo "")
+                                    if [ -z "$DOCKER_VERSION" ]; then
+                                        echo "❌ Docker version check failed"
+                                        exit 1
+                                    fi
+                                    echo "✅ Docker version: $DOCKER_VERSION"
+                                '''
+                                dir('ai/pharmguard') {
+                                    withCredentials([usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                                         sh '''
-                                            export PATH="/usr/local/bin:$DOCKER_PATH"
-                                            echo "🐳 Docker 환경 확인 중 (Pharmguard)..."
-                                            if ! which docker > /dev/null 2>&1; then
-                                                echo "❌ Docker not found in PATH"
-                                                exit 1
-                                            fi
-                                            echo "✅ Docker binary: $(which docker)"
-                                            DOCKER_VERSION=$(docker --version 2>/dev/null || echo "")
-                                            if [ -z "$DOCKER_VERSION" ]; then
-                                                echo "❌ Docker version check failed"
-                                                exit 1
-                                            fi
-                                            echo "✅ Docker version: $DOCKER_VERSION"
+                                            set -e
+                                            echo "🔐 Docker Hub 로그인 (Pharmguard)"
+                                            echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
+                                            echo "🔧 실행 권한 설정"
+                                            chmod +x build_and_push.sh || true
+                                            export DOCKER_PLATFORM=linux/amd64
+                                            echo "🏷️ 태그: ${BUILD_TAG} (추가 태그: latest)"
+                                            ./build_and_push.sh "${BUILD_TAG}" "$DOCKER_USER" latest
+                                            docker logout
                                         '''
-                                        dir('ai/pharmguard') {
-                                            withCredentials([usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
-                                                sh '''
-                                                    set -e
-                                                    echo "🔐 Docker Hub 로그인 (Pharmguard)"
-                                                    echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
-                                                    echo "🔧 실행 권한 설정"
-                                                    chmod +x build_and_push.sh || true
-                                                    export DOCKER_PLATFORM=linux/amd64
-                                                    echo "🏷️ 태그: ${BUILD_TAG} (추가 태그: latest)"
-                                                    ./build_and_push.sh "${BUILD_TAG}" "$DOCKER_USER" latest
-                                                    docker logout
-                                                '''
-                                            }
-                                        }
                                     }
                                 }
                             }
