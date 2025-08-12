@@ -17,10 +17,9 @@ services:
     image: rabbitmq:3-management
     container_name: handi-rabbitmq-prod
     restart: unless-stopped
-    env_file:
-      - ${ENV_FILE:-.env.prod}
     environment:
       RABBITMQ_DEFAULT_USER: handi
+      RABBITMQ_DEFAULT_PASS: ${PASS}
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     networks:
