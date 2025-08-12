@@ -6,8 +6,6 @@ import com.handi.backend.dto.organization.OrganizationRequestDto;
 import com.handi.backend.dto.organization.OrganizationResponseDto;
 import com.handi.backend.dto.senior.SeniorResponseDto;
 import com.handi.backend.dto.user.UserResponseDto;
-import com.handi.backend.entity.Seniors;
-import com.handi.backend.entity.Users;
 import com.handi.backend.enums.SortDirection;
 import com.handi.backend.service.OrganizationService;
 import com.handi.backend.util.PageableUtils;

@@ -1,4 +1,4 @@
-package com.handi.backend.dto.ai.drug.request;
+package com.handi.backend.dto.ai.drug;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

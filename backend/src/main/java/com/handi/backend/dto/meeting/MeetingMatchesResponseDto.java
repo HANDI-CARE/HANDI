@@ -4,13 +4,10 @@ import com.handi.backend.dto.observation.record.Guardian;
 import com.handi.backend.dto.observation.record.Nurse;
 import com.handi.backend.dto.observation.record.Senior;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
 
 @Getter
 @Setter

@@ -1,4 +1,4 @@
-package com.handi.backend.dto.ai.video.request;
+package com.handi.backend.dto.ai.video;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

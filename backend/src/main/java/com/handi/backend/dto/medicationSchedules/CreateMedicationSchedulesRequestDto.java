@@ -1,7 +1,6 @@
 package com.handi.backend.dto.medicationSchedules;
 
 import com.handi.backend.dto.ai.drug.DrugInfoSimple;
-import com.handi.backend.enums.MedicationTime;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

@@ -1,11 +1,11 @@
 package com.handi.backend.service;
 
-import com.handi.backend.dto.ai.document.request.DocumentMaskRequest;
-import com.handi.backend.dto.ai.document.response.DocumentDetectFromImageResponse;
-import com.handi.backend.dto.ai.document.response.DocumentMaskResponse;
-import com.handi.backend.dto.ai.drug.request.DrugSearchRequest;
-import com.handi.backend.dto.ai.drug.response.DrugDetectByImageResponse;
-import com.handi.backend.dto.ai.drug.response.DrugSearchByNameResponse;
+import com.handi.backend.dto.ai.document.DocumentMaskRequest;
+import com.handi.backend.dto.ai.document.DocumentDetectFromImageResponse;
+import com.handi.backend.dto.ai.document.DocumentMaskResponse;
+import com.handi.backend.dto.ai.drug.DrugSearchRequest;
+import com.handi.backend.dto.ai.drug.DrugDetectByImageResponse;
+import com.handi.backend.dto.ai.drug.DrugSearchByNameResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;

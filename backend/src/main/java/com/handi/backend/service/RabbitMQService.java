@@ -1,10 +1,10 @@
 package com.handi.backend.service;
 
 import com.handi.backend.config.RabbitMQConfig;
-import com.handi.backend.dto.ai.drug.request.DrugRabbitMQRequest;
-import com.handi.backend.dto.ai.drug.request.DrugSummaryRequest;
-import com.handi.backend.dto.ai.video.request.VideoRabbitMQRequest;
-import com.handi.backend.dto.ai.video.request.VideoSummaryRequest;
+import com.handi.backend.dto.ai.drug.DrugRabbitMQRequest;
+import com.handi.backend.dto.ai.drug.DrugSummaryRequest;
+import com.handi.backend.dto.ai.video.VideoRabbitMQRequest;
+import com.handi.backend.dto.ai.video.VideoSummaryRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
