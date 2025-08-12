@@ -1,28 +1,18 @@
-import {
-  ArrowRightOutlined,
-  CheckCircleOutlined,
-  HomeOutlined,
-  PhoneOutlined,
-  UserOutlined,
-} from "@ant-design/icons";
-import { Button, Card, Form, Input, Space, Typography, message } from "antd";
+import { Button, Form, Input, message, Modal } from "antd";
+import { CheckCircleOutlined } from "@ant-design/icons";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { LoginSteps } from "../../components/atoms/LoginSteps";
-
-const { Title, Text } = Typography;
 
 interface AdditionalInfoForm {
   name: string;
   phone: string;
-  address?: string;
 }
 
 export default function AdditionalInfo() {
   const [form] = Form.useForm();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
-  const [currentStep, setCurrentStep] = useState(0);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   const handleSubmit = async (values: AdditionalInfoForm) => {
     setIsLoading(true);
@@ -43,10 +33,9 @@ export default function AdditionalInfo() {
       );
 
       message.success("정보가 성공적으로 저장되었습니다!");
-
-      console.log("Navigating to nurse dashboard...");
-      // 바로 근로자 대시보드로 이동
-      navigate("/nurse/dashboard");
+      
+      // 성공 모달 표시
+      setShowSuccessModal(true);
     } catch (error) {
       console.error("Error saving additional info:", error);
       message.error("정보 저장 중 오류가 발생했습니다.");
@@ -57,12 +46,10 @@ export default function AdditionalInfo() {
     }
   };
 
-  const handleComplete = () => {
+  const handleSuccessConfirm = () => {
+    setShowSuccessModal(false);
+    // 바로 근로자 대시보드로 이동
     navigate("/nurse/dashboard");
-  };
-
-  const handleGuardianDashboard = () => {
-    navigate("/guardian/dashboard");
   };
 
   const handleLogoClick = () => {
@@ -70,153 +57,146 @@ export default function AdditionalInfo() {
   };
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center p-4"
-      style={{ background: "linear-gradient(to bottom, #ffffff, #b5f5ec)" }}
-    >
-      <div className="w-full max-w-2xl">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div
-            className="flex justify-center items-center mb-4 cursor-pointer"
-            onClick={handleLogoClick}
-          >
-            <img
-              src="/images/handi-logo.png"
-              alt="Handi Logo"
-              className="h-12 w-auto"
-            />
+    <>
+      <div 
+        className="min-h-screen flex items-center justify-center" 
+        style={{ background: "linear-gradient(to bottom, #ffffff, #E4F2F2)" }}
+      >
+        {/* 중앙 흰색 카드 */}
+        <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-sm mx-4">
+          {/* 로고와 제목 */}
+          <div className="text-center mb-8">
+            <div
+              className="flex justify-center items-center mb-4 cursor-pointer"
+              onClick={handleLogoClick}
+            >
+              <img
+                src="/images/handi-logo.png"
+                alt="Handi Logo"
+                className="h-12 w-auto"
+              />
+            </div>
+            <p className="text-gray-600 text-sm">필수 정보를 입력해주세요.</p>
           </div>
-          <Text type="secondary">추가 정보를 입력하여 서비스를 완료하세요</Text>
-        </div>
 
-        {/* Steps */}
-        <div className="mb-8">
-          <LoginSteps current={currentStep === 0 ? 2 : 3} size="small" />
-        </div>
+          {/* 입력 폼 */}
+          <Form
+            form={form}
+            onFinish={handleSubmit}
+            layout="vertical"
+            size="large"
+            className="mb-8"
+          >
+            <Form.Item
+              name="name"
+              label={
+                <span>
+                  이름
+                </span>
+              }
+              rules={[
+                { required: true, message: "이름을 입력해주세요" },
+              ]}
+            >
+              <Input 
+                placeholder="홍길동" 
+                className="h-12 rounded-lg"
+              />
+            </Form.Item>
 
-        {/* Main Content */}
-        <Card className="shadow-lg">
-          {currentStep === 0 ? (
-            <div>
-              <div className="text-center mb-6">
-                <Title level={4}>추가 정보를 입력해주세요</Title>
-                <Text type="secondary">
-                  서비스 이용을 위해 필요한 정보를 입력해주세요
-                </Text>
-              </div>
+            <Form.Item
+              name="phone"
+              label={
+                <span>
+                  전화번호
+                </span>
+              }
+              rules={[
+                { required: true, message: "전화번호를 입력해주세요" },
+                {
+                  pattern: /^[0-9-]+$/,
+                  message: "올바른 전화번호를 입력해주세요",
+                },
+              ]}
+            >
+              <Input 
+                placeholder="01012345555" 
+                className="h-12 rounded-lg"
+              />
+            </Form.Item>
 
-              <Form
-                form={form}
-                onFinish={handleSubmit}
-                layout="vertical"
+            <Form.Item className="mb-0">
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={isLoading}
+                block
                 size="large"
+                className="h-12 rounded-lg bg-cyan-600 border-cyan-600 hover:bg-cyan-700 hover:border-cyan-700"
               >
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Form.Item
-                    name="name"
-                    label="이름 *"
-                    rules={[
-                      { required: true, message: "이름을 입력해주세요" },
-                      { min: 2, message: "이름은 2자리 이상이어야 합니다" },
-                    ]}
-                  >
-                    <Input placeholder="홍길동" prefix={<UserOutlined />} />
-                  </Form.Item>
+                계속
+              </Button>
+            </Form.Item>
+          </Form>
 
-                  <Form.Item
-                    name="phone"
-                    label="핸드폰 번호 *"
-                    rules={[
-                      { required: true, message: "핸드폰 번호를 입력해주세요" },
-                      {
-                        pattern: /^[0-9-]+$/,
-                        message: "올바른 핸드폰 번호를 입력해주세요",
-                      },
-                    ]}
-                  >
-                    <Input
-                      placeholder="010-1234-5678"
-                      prefix={<PhoneOutlined />}
-                    />
-                  </Form.Item>
-                </div>
-
-                <Form.Item name="address" label="주소 (선택)">
-                  <Input
-                    placeholder="서울시 강남구 테헤란로 123"
-                    prefix={<HomeOutlined />}
-                  />
-                </Form.Item>
-
-                <Form.Item className="mb-0">
-                  <Button
-                    type="primary"
-                    htmlType="submit"
-                    loading={isLoading}
-                    block
-                    size="large"
-                    icon={<ArrowRightOutlined />}
-                  >
-                    완료
-                  </Button>
-                </Form.Item>
-              </Form>
-            </div>
-          ) : (
-            <div className="text-center">
-              <div className="mb-6">
-                <CheckCircleOutlined className="text-6xl text-green-500 mb-4" />
-                <Title level={4} className="text-green-600">
-                  정보 입력 완료!
-                </Title>
-                <Text type="secondary">
-                  모든 정보가 성공적으로 저장되었습니다. 이제 Handi 서비스를
-                  이용하실 수 있습니다.
-                </Text>
-              </div>
-
-              <Space direction="vertical" className="w-full">
-                <Button
-                  type="primary"
-                  size="large"
-                  block
-                  onClick={handleComplete}
-                  icon={<ArrowRightOutlined />}
-                >
-                  간호사 대시보드로 이동
-                </Button>
-                <Button
-                  type="default"
-                  size="large"
-                  block
-                  onClick={handleGuardianDashboard}
-                  className="bg-white border-gray-300 hover:bg-gray-50"
-                >
-                  보호자 대시보드로 이동
-                </Button>
-                <Button
-                  size="large"
-                  block
-                  onClick={() => {
-                    setCurrentStep(0);
-                    form.resetFields();
-                  }}
-                >
-                  정보 다시 입력
-                </Button>
-              </Space>
-            </div>
-          )}
-        </Card>
-
-        {/* Footer */}
-        <div className="text-center mt-8">
-          <Text type="secondary" className="text-sm">
-            © 2024 Handi. 모든 권리 보유.
-          </Text>
+          {/* 하단 저작권 정보 */}
+          <div className="text-center text-xs text-gray-500 space-y-1">
+            <p>© 2025 Handi, All Right reserved</p>
+            <p>
+              <a href="#" className="hover:text-gray-700">Terms of Use</a>
+              {" · "}
+              <a href="#" className="hover:text-gray-700">Privacy Policy</a>
+            </p>
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* 회원가입 완료 성공 모달 */}
+      <Modal
+        open={showSuccessModal}
+        footer={null}
+        closable={false}
+        maskClosable={false}
+        width={400}
+        centered
+        className="success-modal"
+      >
+        <div className="text-center py-8">
+          {/* 체크마크 아이콘 */}
+          <div className="mb-6">
+            <div 
+              className="w-20 h-20 mx-auto rounded-full flex items-center justify-center"
+              style={{ backgroundColor: "#f0f8ff" }}
+            >
+              <CheckCircleOutlined 
+                className="text-4xl"
+                style={{ color: "#1890ff" }}
+              />
+            </div>
+          </div>
+
+          {/* 성공 메시지 */}
+          <h2 className="text-xl font-semibold text-gray-800 mb-3">
+            회원가입이 완료되었습니다!
+          </h2>
+          
+          {/* 안내 문구 */}
+          <p className="text-gray-600 text-sm mb-8">
+            Handi의 서비스를 편하게 이용해보세요.
+          </p>
+
+          {/* 확인 버튼 */}
+          <Button
+            type="primary"
+            size="large"
+            block
+            onClick={handleSuccessConfirm}
+            className="h-12 rounded-lg bg-cyan-600 border-cyan-600 hover:bg-cyan-700 hover:border-cyan-700"
+          >
+            확인
+          </Button>
+        </div>
+      </Modal>
+    </>
   );
 }
