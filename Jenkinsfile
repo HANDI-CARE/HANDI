@@ -34,6 +34,11 @@ pipeline {
         LAN_DOMAIN = 'rtc.brewprint.xyz'
         LAN_MODE = false
         LAN_PRIVATE_IP = 'none'
+
+        // 백엔드 배포 환경변수
+        LIVEKIT_API_KEY    = credentials('LIVEKIT_API_KEY')
+        LIVEKIT_API_SECRET = credentials('LIVEKIT_API_SECRET')
+        PASS               = credentials('PASS')
     }
 
     stages {
@@ -295,8 +300,6 @@ pipeline {
                                     // 1) OpenVidu Deploy
                                     dir('openvidu/community') {
                                         withCredentials([
-                                            string(credentialsId: 'LIVEKIT_API_KEY', variable: 'LIVEKIT_API_KEY'),
-                                            string(credentialsId: 'LIVEKIT_API_SECRET', variable: 'LIVEKIT_API_SECRET'),
                                             string(credentialsId: 'DASHBOARD_ADMIN_USERNAME', variable: 'DASHBOARD_ADMIN_USERNAME'),
                                             string(credentialsId: 'DASHBOARD_ADMIN_PASSWORD', variable: 'DASHBOARD_ADMIN_PASSWORD'),
                                             string(credentialsId: 'MINIO_ACCESS_KEY', variable: 'MINIO_ACCESS_KEY'),
@@ -313,8 +316,6 @@ pipeline {
                                                     export USE_HTTPS=true
                                                     export LAN_MODE=false
                                                     export LAN_DOMAIN=''' + "${LAN_DOMAIN}" + '''
-                                                    export LIVEKIT_API_KEY="$LIVEKIT_API_KEY"
-                                                    export LIVEKIT_API_SECRET="$LIVEKIT_API_SECRET"
                                                     export DASHBOARD_ADMIN_USERNAME="$DASHBOARD_ADMIN_USERNAME"
                                                     export DASHBOARD_ADMIN_PASSWORD="$DASHBOARD_ADMIN_PASSWORD"
                                                     export MINIO_ACCESS_KEY="$MINIO_ACCESS_KEY"
@@ -526,8 +527,6 @@ pipeline {
                                             string(credentialsId: 'twilio_account_sid', variable: 'TWILIO_ACCOUNT_SID'),
                                             string(credentialsId: 'twilio_auth_token', variable: 'TWILIO_AUTH_TOKEN'),
                                             string(credentialsId: 'twilio_from_number', variable: 'TWILIO_FROM_NUMBER'),
-                                            // 
-                                            string(credentialsId: 'PASS', variable: 'PASS'),
                                         ]) {
                                             script {
                                                 try {
