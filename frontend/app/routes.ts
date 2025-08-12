@@ -18,26 +18,30 @@ export default [
   route("nurse/consultation", "presentation/pages/nurse/Consultation.tsx"),
   route(
     "nurse/consultation-schedules",
-    "presentation/pages/nurse/ConsultationSchedules.tsx",
+    "presentation/pages/nurse/ConsultationSchedules.tsx"
   ),
   route(
     "nurse/consultation-schedule-management",
-    "presentation/pages/nurse/ConsultationScheduleManagement.tsx",
+    "presentation/pages/nurse/ConsultationScheduleManagement.tsx"
   ),
   route(
     "nurse/hospital-schedules",
-    "presentation/pages/nurse/HospitalSchedules.tsx",
+    "presentation/pages/nurse/HospitalSchedules.tsx"
   ),
   route("nurse/patients", "presentation/pages/nurse/Patients.tsx"),
   route(
     "nurse/patients/:patientId",
-    "presentation/pages/nurse/patient-detail/PatientDetail.tsx",
+    "presentation/pages/nurse/patient-detail/PatientDetail.tsx"
   ),
-  route("nurse/medication-check", "presentation/pages/nurse/MedicationCheck.tsx"),
-  route("nurse/document-archive", "presentation/pages/nurse/DocumentArchive.tsx"),
+  route(
+    "nurse/medication-check",
+    "presentation/pages/nurse/MedicationCheck.tsx"
+  ),
+  route(
+    "nurse/document-archive",
+    "presentation/pages/nurse/DocumentArchive.tsx"
+  ),
   route("nurse/video-call", "presentation/pages/nurse/VideoCall.tsx"),
-  route("nurse/settings/institution", "presentation/pages/nurse/InstitutionSettings.tsx"),
-  route("nurse/settings/environment", "presentation/pages/nurse/EnvironmentSettings.tsx"),
 
   // 관리자 모드 라우트
   route("admin/hospital", "presentation/pages/admin/Hospital.tsx"),
@@ -48,11 +52,11 @@ export default [
   route("guardian/patients", "presentation/pages/guardian/Patients.tsx"),
   route(
     "guardian/hospital-schedules",
-    "presentation/pages/guardian/HospitalSchedules.tsx",
+    "presentation/pages/guardian/HospitalSchedules.tsx"
   ),
   route(
     "guardian/consultation-schedules",
-    "presentation/pages/guardian/ConsultationSchedules.tsx",
+    "presentation/pages/guardian/ConsultationSchedules.tsx"
   ),
 
   // 화상 통화
