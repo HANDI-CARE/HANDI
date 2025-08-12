@@ -29,10 +29,14 @@ public class ObservationRecordService {
     private final MeetingMatchesRepository meetingMatchesRepository;
     private final UsersRepository usersRepository;
 
-    public ObservationRecordResponseFullDto createOne(Integer seniorId, ObservationRecordRequestDto requestDto) {
+    public ObservationRecordResponseFullDto createOne(Integer seniorId, ObservationRecordRequestDto requestDto, Users user) {
         // 환자 정보를 찾을 수 없는 경우
         Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(() ->
                 new NotFoundException("환자를 찾을 수 없습니다."));
+
+        // 해당 사용자가 담당하는 환자가 맞는지 확인
+        boolean hasPermission = seniorUserRelationsRepository.existsByUserIdAndSeniorIdAndIsDeletedFalse(user.getId(), seniorId);
+        if(!hasPermission) throw new NotFoundException("해당 간호사는 해당 환자에 연관되어 있지 않습니다.");
 
         //환자 정보가 있는 경우 추가
         ObservationRecords observationRecords = new ObservationRecords();
@@ -205,10 +209,12 @@ public class ObservationRecordService {
 
     private Users findRelatedUser(Seniors senior, Role role) {
         return senior.getSeniorUserRelations().stream()
-                .filter(rel -> rel.getRole() == role)
+                .filter(rel -> rel.getRole() == role && !rel.getIsDeleted())
                 .map(SeniorUserRelations::getUser)
                 .findFirst()
-                .orElse(null);
+                .orElseThrow(() -> new NotFoundException(
+                        role == Role.EMPLOYEE ? "담당 간호사를 찾을 수 없습니다."
+                                : "담당 보호자를 찾을 수 없습니다."));
     }
 
 

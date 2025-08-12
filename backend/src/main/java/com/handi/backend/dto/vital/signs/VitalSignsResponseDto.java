@@ -39,7 +39,7 @@ public class VitalSignsResponseDto {
     private BigDecimal weight;
 
     @Schema(description = "업데이트 시간", example = "20250806230538")
-    private String updateAt;
+    private String updatedAt;
 
     @Schema(description = "생성일자", example = "20250806100000")
     private String createdAt;

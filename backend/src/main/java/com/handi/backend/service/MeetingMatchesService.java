@@ -33,9 +33,16 @@ public class MeetingMatchesService {
     private final UsersRepository usersRepository;
     private final SeniorsRepository seniorsRepository;
 
-    public MeetingMatchesResponseDto findById(Integer id) {
+    public MeetingMatchesResponseDto findById(Integer id, Users user) {
         MeetingMatches meetingMatches = meetingMatchesRepository.findById(id).orElseThrow(
                 () -> new NotFoundException("해당 상담 정보가 없습니다."));
+
+        boolean hasPermission = meetingMatches.getEmployee().getId().equals(user.getId()) ||
+                meetingMatches.getGuardian().getId().equals(user.getId());
+
+        if (!hasPermission) {
+            throw new NotFoundException("해당 상담에 대한 접근 권한이 없습니다.");
+        }
 
         Seniors nowSeniors = seniorsRepository.findById(meetingMatches.getSenior().getId()).orElseThrow(
                 () -> new NotFoundException("해당 환자가 없습니다."));
@@ -232,7 +239,7 @@ public class MeetingMatchesService {
         MeetingMatches meetingMatches = meetingMatchesRepository.findById(id).orElseThrow(
                 ()->new NotFoundException("해당 상담이 존재하지 않습니다."));
         meetingMatches.setClassification(requestDto.getClassification());
-        meetingMatches.setHospitalName(requestDto.getHosipitalName());
+        meetingMatches.setHospitalName(requestDto.getHospitalName());
         meetingMatches.setDoctorName(requestDto.getDoctorName());
         meetingMatchesRepository.save(meetingMatches);
     }
