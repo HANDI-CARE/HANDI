@@ -13,8 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-// Redis 코드 중앙화
-// JWT, 사용자 관련 코드만 우선 이관함
+
 @Service
 @RequiredArgsConstructor
 @Slf4j

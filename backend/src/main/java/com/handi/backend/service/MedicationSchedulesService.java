@@ -1,7 +1,7 @@
 package com.handi.backend.service;
 
 import com.handi.backend.converter.DateTimeConverter;
-import com.handi.backend.dto.ai.drug.request.DrugSummaryRequest;
+import com.handi.backend.dto.ai.drug.DrugSummaryRequest;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.medicationSchedules.CreateMedicationSchedulesRequestDto;
 import com.handi.backend.dto.medicationSchedules.UpdateMedicatonSchedulesRequestDto;
@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 

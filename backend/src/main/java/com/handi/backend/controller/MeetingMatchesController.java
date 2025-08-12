@@ -7,8 +7,6 @@ import com.handi.backend.enums.ConsultationStatus;
 import com.handi.backend.repository.MeetingMatchesRepository;
 import com.handi.backend.repository.UsersRepository;
 import com.handi.backend.repository.SeniorsRepository;
-import com.handi.backend.service.MeetingMatchesService;
-import com.handi.backend.service.MeetingMatchingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;

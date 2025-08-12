@@ -1,8 +1,8 @@
 package com.handi.backend.controller;
 
-import com.handi.backend.dto.ai.document.request.DocumentMaskRequest;
-import com.handi.backend.dto.ai.document.response.DocumentDetectFromImageResponse;
-import com.handi.backend.dto.ai.document.response.DocumentMaskResponse;
+import com.handi.backend.dto.ai.document.DocumentMaskRequest;
+import com.handi.backend.dto.ai.document.DocumentDetectFromImageResponse;
+import com.handi.backend.dto.ai.document.DocumentMaskResponse;
 import com.handi.backend.service.FastApiService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
