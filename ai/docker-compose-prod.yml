@@ -13,6 +13,24 @@ services:
     networks:
       - handi-network
 
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: handi-rabbitmq-prod
+    restart: unless-stopped
+    env_file:
+      - ${ENV_FILE:-.env.prod}
+    environment:
+      RABBITMQ_DEFAULT_USER: handi
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - handi-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
   handi-pharmguard:
     image: ${DOCKER_USER:-kyngmn}/handi-pharmguard:${APP_TAG:-latest}
     container_name: handi-pharmguard
@@ -45,6 +63,7 @@ services:
       CHROMADB_PORT: "8000"
     depends_on:
       - chromadb
+      - rabbitmq
     restart: unless-stopped
     networks:
       - handi-network
@@ -76,9 +95,10 @@ services:
     networks:
       - handi-network
 
-# volumes:
-#   pharm_hf:
-#   pharm_torch:
+volumes:
+  rabbitmq_data:
+  # pharm_hf:
+  # pharm_torch:
 
 networks:
   handi-network:
