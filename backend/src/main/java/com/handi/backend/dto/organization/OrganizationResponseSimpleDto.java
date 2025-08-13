@@ -19,8 +19,8 @@ public class OrganizationResponseSimpleDto {
     private String name;
 
     @Schema(description = "생성일자")
-    private LocalDateTime createdAt;
+    private String createdAt;
 
     @Schema(description = "수정일자")
-    private LocalDateTime updatedAt;
+    private String updatedAt;
 }

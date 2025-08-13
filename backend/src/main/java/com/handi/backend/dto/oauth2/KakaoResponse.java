@@ -40,7 +40,11 @@ public class KakaoResponse implements OAuth2Response {
 
     @Override
     public String getPhoneNumber() {
-        return (String) kakaoAccount.get("phone_number");
+        Object phoneNumber = kakaoAccount.get("phone_number");
+        if (phoneNumber != null) {
+            return phoneNumber.toString();
+        }
+        return null;
     }
 
     @Override

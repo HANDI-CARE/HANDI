@@ -3,6 +3,7 @@ package com.handi.backend.service;
 import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.organization.OrganizationRequestDto;
 import com.handi.backend.dto.organization.OrganizationResponseDto;
+import com.handi.backend.dto.organization.OrganizationResponseSimpleDto;
 import com.handi.backend.dto.senior.SeniorResponseDto;
 import com.handi.backend.dto.user.UserResponseDto;
 import com.handi.backend.entity.Organizations;
@@ -87,6 +88,21 @@ public class OrganizationService {
                 .orElseThrow(() -> new NotFoundException("기관을 찾을 수 없습니다: " + id));
         log.info("기관 조회 완료: ID={}, 기관명={}", id, org.getName());
         return organizationMapper.toResponseDto(org);
+    }
+
+    /**
+     * 기관 조회 (공개)
+     * 인증없이 접근 가능
+     *
+     * @param id 기관 ID
+     * @return 조회된 기관
+     */
+    public OrganizationResponseSimpleDto getSimpleOne(Integer id) {
+        log.info("기관 조회 서비스 시작: ID={}", id);
+        Organizations org = organizationsRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new NotFoundException("기관을 찾을 수 없습니다: " + id));
+        log.info("기관 조회 완료: ID={}, 기관명={}", id, org.getName());
+        return organizationMapper.toResponseSimpleDto(org);
     }
 
     /**
