@@ -64,18 +64,18 @@ httpClient.interceptors.response.use(
           } else {
             // Refresh Token도 만료된 경우 사용자 정보 삭제하고 로그인 페이지로 이동
             userStore.removeUser();
-            window.location.href = "/";
+            // window.location.href = "/";
             return Promise.reject(new Error("Refresh token expired"));
           }
         } else {
           // 사용자 정보가 없는 경우 로그인 페이지로 이동
-          window.location.href = "/";
+          // window.location.href = "/";
           return Promise.reject(new Error("User not authenticated"));
         }
       } catch (refreshError) {
         // 토큰 갱신 중 오류 발생 시 사용자 정보 삭제하고 로그인 페이지로 이동
         userStore.removeUser();
-        window.location.href = "/";
+        // window.location.href = "/";
         return Promise.reject(refreshError);
       }
     }
