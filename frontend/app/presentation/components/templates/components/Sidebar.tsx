@@ -139,13 +139,10 @@ export const Sidebar: React.FC = () => {
       label: <Link to="/">홈</Link>,
     },
     {
-      key: "/social-login",
+      key: "/login",
       icon: <UserOutlined />,
       label: (
-        <Link
-          to="/social-login"
-          state={{ previousLocation: location.pathname }}
-        >
+        <Link to="/login" state={{ previousLocation: location.pathname }}>
           로그인
         </Link>
       ),

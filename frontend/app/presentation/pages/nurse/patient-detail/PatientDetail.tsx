@@ -50,6 +50,7 @@ import ConsultationRecordHistory from "./components/modal/ConsultationRecordHist
 import DocumentHistory from "./components/modal/DocumentHistory";
 import ObservationRecordDetail from "./components/modal/ObservationRecordDetail";
 import ObservationRecordHistory from "./components/modal/ObservationRecordHistory";
+import { useUserStore } from "~/presentation/stores/userStore";
 
 const { Title, Text, Link: TypographyLink } = Typography;
 const { TextArea } = Input;
@@ -65,6 +66,8 @@ export default function PatientDetail() {
     throw new Error("patientId is undefined");
   }
   const patientId = parseInt(patientIdStr);
+
+  const userStore = useUserStore();
 
   // 서버에서 메모 불러오기 / 업데이트 훅
   const { data: memoData, isLoading: memoLoading } = usePatientMemo(patientId);

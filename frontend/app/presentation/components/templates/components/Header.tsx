@@ -211,7 +211,7 @@ export const Header: React.FC = () => {
           <Button
             type="link"
             onClick={() =>
-              navigate("/social-login", {
+              navigate("/login", {
                 state: { previousLocation: location.pathname },
               })
             }
