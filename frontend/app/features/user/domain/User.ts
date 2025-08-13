@@ -1,14 +1,16 @@
 export interface User {
-  id: number;
+  id: number | null;
   oauthUserId: number;
-  organizationId: number;
-  role: UserRole;
+  organizationId: number | null;
+  role: UserRole | null;
   name: string;
   email: string;
-  phoneNumber: string;
-  profileImageUrl: string;
-  address: string;
-  fcmToken: string;
+  phoneNumber: string | null;
+  profileImageUrl: string | null;
+  address: string | null;
+  fcmToken: string | null;
+  createdAt: Date;
+  updatedAt: Date | null;
   needsAdditionalInfo: boolean;
 }
 

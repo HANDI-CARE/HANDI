@@ -62,6 +62,8 @@ export default function DevSettings() {
         address: values.address ?? "",
         fcmToken: values.fcmToken ?? "",
         needsAdditionalInfo: Boolean(values.needsAdditionalInfo),
+        createdAt: new Date(),
+        updatedAt: new Date(),
       };
       setUser(updatedUser);
       message.success("유저 정보가 저장되었습니다.");

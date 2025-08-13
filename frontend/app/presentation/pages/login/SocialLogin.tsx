@@ -6,6 +6,7 @@ import { useUserStore } from "~/presentation/stores/userStore";
 
 const { Title, Text } = Typography;
 
+// TODO: FIX AFTER DEPLOY
 const BASE_URL = "https://api.brewprint.xyz";
 
 export default function SocialLogin() {
@@ -65,7 +66,7 @@ export default function SocialLogin() {
 
         // needsAdditionalInfo 확인
         if (user.needsAdditionalInfo) {
-          navigate("/additional-info", { replace: true });
+          navigate("/onboarding/organization-code", { replace: true });
         } else {
           // 이전에 있던 페이지로 이동
           const previousLocation = location.state?.previousLocation;

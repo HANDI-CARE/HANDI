@@ -43,6 +43,12 @@ httpClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
+    // refresh 요청 자체는 인터셉터에서 제외하여 무한 루프 방지
+    // TODO: FIX AFTER DEPLOY
+    if (originalRequest.url?.includes("/auth/refresh")) {
+      return Promise.reject(error);
+    }
+
     // 401 에러이고, 재시도하지 않은 요청인 경우
     if (
       error.response?.status === HttpStatusCode.Unauthorized &&
