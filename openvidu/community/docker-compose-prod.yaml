@@ -17,13 +17,17 @@ services:
       - DASHBOARD_ADMIN_PASSWORD=${DASHBOARD_ADMIN_PASSWORD:-}
       - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-}
       - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:-}
+      - HTTP_PORT=8080
+      - HTTPS_PORT=8443
     volumes:
       - ./custom-layout:/var/www/custom-layout
     ports:
+      - 8080:8080
+      - 8443:8443
+      - 7880:7880
       # - 5443:5443 # 제거해도 될듯
       # - 6443:6443 # 제거해도 될듯
       # - 7443:7443
-      - 7880:7880
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:7880"]
       interval: 30s

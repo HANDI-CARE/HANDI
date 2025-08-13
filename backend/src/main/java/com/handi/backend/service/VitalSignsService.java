@@ -59,7 +59,7 @@ public class VitalSignsService {
         result.setTemperature(existingVitalSigns.getTemperature());
         result.setHeight(existingVitalSigns.getHeight());
         result.setWeight(existingVitalSigns.getWeight());
-        result.setUpdateAt(dateTimeConverter.localDateTimeToString(existingVitalSigns.getUpdatedAt()));
+        result.setUpdatedAt(dateTimeConverter.localDateTimeToString(existingVitalSigns.getUpdatedAt()));
         result.setCreatedAt(dateTimeConverter.localDateTimeToString(existingVitalSigns.getCreatedAt()));
 
         return result;
@@ -117,7 +117,7 @@ public class VitalSignsService {
             dto.setTemperature(vitalSigns.getTemperature());
             dto.setHeight(vitalSigns.getHeight());
             dto.setWeight(vitalSigns.getWeight());
-            dto.setUpdateAt(dateTimeConverter.localDateTimeToString(vitalSigns.getUpdatedAt()));
+            dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(vitalSigns.getUpdatedAt()));
             dto.setCreatedAt(dateTimeConverter.localDateTimeToString(vitalSigns.getCreatedAt()));
             result.add(dto);
         }
@@ -136,6 +136,11 @@ public class VitalSignsService {
                 .orElseThrow(() -> new NotFoundException("환자를 찾을 수 없습니다"));
 
         VitalSigns vitalSigns = vitalSignsRepository.findBySeniorIdAndMeasuredDate(senior.getId(), nowDay);
+        if(vitalSigns == null) {
+            vitalSigns = createEmptyVitalSigns(senior);
+            vitalSigns.setSenior(senior);
+            log.info("해당 날짜 활력징후가 없어 새로 생성했습니다");
+        }
 
         if(vitalSignsUpdateRequest.getSystolic() != null) vitalSigns.setSystolic(vitalSignsUpdateRequest.getSystolic());
         if(vitalSignsUpdateRequest.getDiastolic() != null) vitalSigns.setDiastolic(vitalSignsUpdateRequest.getDiastolic());
@@ -143,7 +148,6 @@ public class VitalSignsService {
         if(vitalSignsUpdateRequest.getTemperature() != null) vitalSigns.setTemperature(vitalSignsUpdateRequest.getTemperature());
         if(vitalSignsUpdateRequest.getHeight() != null) vitalSigns.setHeight(vitalSignsUpdateRequest.getHeight());
         if(vitalSignsUpdateRequest.getWeight() != null) vitalSigns.setWeight(vitalSignsUpdateRequest.getWeight());
-        vitalSigns.setMeasuredDate(LocalDate.now());
         vitalSigns.setUpdatedAt(LocalDateTime.now());
 
         VitalSigns existingVitalSigns = vitalSignsRepository.save(vitalSigns);
@@ -158,7 +162,7 @@ public class VitalSignsService {
         result.setTemperature(existingVitalSigns.getTemperature());
         result.setHeight(existingVitalSigns.getHeight());
         result.setWeight(existingVitalSigns.getWeight());
-        result.setUpdateAt(dateTimeConverter.localDateTimeToString(existingVitalSigns.getUpdatedAt()));
+        result.setUpdatedAt(dateTimeConverter.localDateTimeToString(existingVitalSigns.getUpdatedAt()));
         result.setCreatedAt(dateTimeConverter.localDateTimeToString(existingVitalSigns.getCreatedAt()));
 
         return result;

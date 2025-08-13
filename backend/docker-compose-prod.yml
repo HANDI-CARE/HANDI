@@ -66,6 +66,8 @@ services:
     image: kyngmn/handi-backend:${BUILD_TAG:-latest}
     container_name: handi-backend-prod
     environment:
+      JPA_HIBERNATE_DDL_AUTO: none
+
       # LIVEKIT_URL: ws://caddy-proxy:7880
       LIVEKIT_HTTP_URL: http://caddy-proxy:7880
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
