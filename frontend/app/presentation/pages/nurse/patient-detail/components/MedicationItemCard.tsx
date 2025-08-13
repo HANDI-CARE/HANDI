@@ -1,6 +1,8 @@
 import { InfoCircleOutlined } from "@ant-design/icons";
-import { Card, Tooltip, Typography } from "antd";
+import type { TableColumnsType } from "antd";
+import { Button, Card, Table, Tooltip, Typography } from "antd";
 import { useMemo, useState } from "react";
+import { useMedicationSchedule } from "~/features/patient/application/hooks/usePatients";
 import type { TodayMedicationSchedule } from "~/features/patient/domain/Patient";
 import MedicationCheckTag from "./MedicationCheckTag";
 import AddMedicationPhotoModal from "./modal/AddMedicationPhotoModal";
@@ -31,6 +33,15 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
     setIsAddMedicationPhotoModalOpen(true);
   };
 
+  // 설명(키워드/상세) 토글
+  const [showDetail, setShowDetail] = useState(false);
+
+  // 동일 처방 스케줄 ID로 상세 스케줄 조회 (description 표시용)
+  const scheduleId = items[0]?.schedulesId;
+  const { data: schedule, isLoading: scheduleLoading } = useMedicationSchedule(
+    scheduleId ?? 0
+  );
+
   return (
     <>
       <Card
@@ -47,6 +58,68 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
         }
       >
         <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-row items-center justify-between">
+              <Text strong>설명</Text>
+              {!scheduleLoading &&
+                schedule?.description?.drug_candidates?.[0]?.description && (
+                  <Button
+                    type="link"
+                    size="small"
+                    onClick={() => setShowDetail((v) => !v)}
+                  >
+                    {showDetail ? "간단히 보기" : "자세히 보기"}
+                  </Button>
+                )}
+            </div>
+            {scheduleLoading ? (
+              <Text type="secondary">설명을 불러오는 중...</Text>
+            ) : schedule?.description?.drug_candidates?.[0]?.description ? (
+              (() => {
+                const desc =
+                  schedule.description.drug_candidates[0].description;
+
+                type KVRow = { key: number; name: string; value: string };
+                const columns: TableColumnsType<KVRow> = [
+                  { title: "키", dataIndex: "name", key: "name" },
+                  { title: "값", dataIndex: "value", key: "value" },
+                ];
+
+                const keywordRows: KVRow[] = desc?.["키워드"]
+                  ? Object.entries(desc["키워드"]).map(([k, v], idx) => ({
+                      key: idx,
+                      name: k,
+                      value: String(v ?? ""),
+                    }))
+                  : [];
+
+                const detailRows: KVRow[] = desc?.상세
+                  ? Object.entries(desc.상세).map(([k, v], idx) => ({
+                      key: idx,
+                      name: k,
+                      value: String(v ?? ""),
+                    }))
+                  : [];
+
+                const dataSource = showDetail ? detailRows : keywordRows;
+
+                return dataSource.length ? (
+                  <Table<KVRow>
+                    size="small"
+                    columns={columns}
+                    dataSource={dataSource}
+                    pagination={false}
+                    rowKey="key"
+                    showHeader={false}
+                  />
+                ) : (
+                  <Text type="secondary">설명 정보가 없어요.</Text>
+                );
+              })()
+            ) : (
+              <Text type="secondary">설명 정보가 없어요.</Text>
+            )}
+          </div>
           <div className="flex flex-col gap-2">
             <div className="flex flex-row gap-2">
               <Text strong>복용 시간</Text>

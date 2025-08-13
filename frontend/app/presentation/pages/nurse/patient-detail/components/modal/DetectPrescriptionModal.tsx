@@ -298,6 +298,7 @@ const mockDrugList = {
       category: "기타의화학요법제",
       formCodeName: "필름코팅정",
       thicknessMm: "4",
+      similarity_score: 1,
     },
     {
       productName: "화록소정",
@@ -312,6 +313,7 @@ const mockDrugList = {
       category: "해열.진통.소염제",
       formCodeName: "나정",
       thicknessMm: "3.5",
+      similarity_score: 1,
     },
     {
       productName: "라니드정",
@@ -325,6 +327,7 @@ const mockDrugList = {
       category: "소화성궤양용제",
       formCodeName: "필름코팅정",
       thicknessMm: "3.3",
+      similarity_score: 1,
     },
     {
       productName: "부스코판당의정",
@@ -338,6 +341,7 @@ const mockDrugList = {
       category: "진경제",
       formCodeName: "당의정",
       thicknessMm: "3.5",
+      similarity_score: 1,
     },
     {
       productName: "화록소정",
@@ -352,6 +356,7 @@ const mockDrugList = {
       category: "해열.진통.소염제",
       formCodeName: "나정",
       thicknessMm: "3.5",
+      similarity_score: 1,
     },
     {
       productName: "라니드정",
@@ -365,6 +370,7 @@ const mockDrugList = {
       category: "소화성궤양용제",
       formCodeName: "필름코팅정",
       thicknessMm: "3.3",
+      similarity_score: 1,
     },
     {
       productName: "부스코판당의정",
@@ -378,6 +384,7 @@ const mockDrugList = {
       category: "진경제",
       formCodeName: "당의정",
       thicknessMm: "3.5",
+      similarity_score: 1,
     },
   ],
   drug_summary: [

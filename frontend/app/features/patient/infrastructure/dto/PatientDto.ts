@@ -1,3 +1,4 @@
+import type { DrugInfoDto } from "~/features/drug/infrastructure/dto/DrugDto";
 import type { ObservationRecordLevel } from "../../domain/ObservationRecord";
 
 // 복약 시간 분류 타입
@@ -19,13 +20,8 @@ export interface MedicationScheduleDto {
   startDate: string;
   endDate: string;
   description: {
-    상세: {
-      [key: string]: string;
-    };
-    키워드: {
-      [key: string]: string;
-    };
-  } | null;
+    drug_candidates: DrugInfoDto[];
+  };
   medicationInfo: string;
   // 변경: 시간 분류와 정확한 시간을 함께 저장
   medicationTimes: MedicationTimeCategory[]; // ["BEFORE_BREAKFAST", "AFTER_DINNER"]

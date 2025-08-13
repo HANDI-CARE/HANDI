@@ -17,4 +17,5 @@ export interface DrugInfo {
   category: string;
   formCodeName: string;
   thicknessMm: string;
+  similarity_score: number;
 }
