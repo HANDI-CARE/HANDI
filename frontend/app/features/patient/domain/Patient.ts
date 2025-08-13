@@ -170,17 +170,19 @@ export interface SeniorEmployee {
 }
 
 export interface ObservationRecords {
-  id: number;
+  id: number | null;
   senior: Senior;
-  content: string;
-  level: string;
-  createdAt: Date;
-  updatedAt: Date;
-  isDeleted: boolean;
+  content: string | null;
+  level: string | null;
+  createdAt: Date | null;
+  updatedAt: Date | null;
+  isDeleted: boolean | null;
   nurse: Nurse;
   guardian: Guardian;
   lastHospitalVisit: Date;
 }
+
+export type ObservationRecordResponse = ObservationRecords[]
 
 export interface SeniorEmployeeWithObservationRecord extends SeniorEmployee {
   observationRecord?: ObservationRecords;

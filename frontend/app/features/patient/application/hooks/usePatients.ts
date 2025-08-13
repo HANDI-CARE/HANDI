@@ -444,3 +444,12 @@ export const useSeniorEmployeesWithObservationRecords = () => {
     gcTime: 10 * 60 * 1000, // 10분
   });
 };
+
+export const useRecentObservationRecord = () => {
+  return useQuery({
+    queryKey: ["recentObservationRecord"],
+    queryFn: () => patientService.getRecentObservationRecord(),
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  });
+};

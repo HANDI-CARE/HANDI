@@ -32,7 +32,7 @@ export default function GenericCalendar({
 
   return (
     <Card
-      className={`h-full shadow-lg ${className}`}
+      className={`h-full ${className}`}
       styles={{ body: { padding: "16px" } }}
     >
       <AntCalendar

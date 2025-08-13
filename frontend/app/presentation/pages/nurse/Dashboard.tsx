@@ -2,6 +2,7 @@ import { Col, Row } from "antd";
 import { useConsultations } from "../../../features/consultation/application/hooks/useConsultations";
 import { useHospitals } from "../../../features/hospital/application/hooks/useHospitals";
 import {
+  useRecentObservationRecord,
   useSeniorEmployeesWithObservationRecords,
   useTodayMedicationSchedulesNew,
 } from "../../../features/patient/application/hooks/usePatients";
@@ -27,6 +28,8 @@ export default function NurseDashboard() {
     useTodayMedicationSchedules();
   const { data: patientsData, isLoading: patientsLoading } =
     useSeniorEmployeesWithObservationRecords();
+  const { data: recentObservationRecordData, isLoading: recentObservationRecordLoading } =
+    useRecentObservationRecord();
   const {
     data: medicationSchedulesData,
     isLoading: medicationSchedulesLoading,
@@ -53,6 +56,7 @@ export default function NurseDashboard() {
   const consultationSchedules = consultationSchedulesData || [];
   const allEmployeeSchedules = allEmployeeSchedulesData?.result || [];
   const allDoctorSchedules = allDoctorSchedulesData?.result || [];
+  const recentObservationRecord = recentObservationRecordData || [];
 
   return (
     <AppLayout>
@@ -89,7 +93,7 @@ export default function NurseDashboard() {
 
           {/* 내 환자 목록 - 아래쪽 전체 너비 */}
           <Col xs={24}>
-            <PatientListCard patients={patients} isLoading={patientsLoading} />
+            <PatientListCard patients={recentObservationRecord} isLoading={recentObservationRecordLoading} />
           </Col>
 
           {/* 병원 일정 */}

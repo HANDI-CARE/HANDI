@@ -182,7 +182,7 @@ export default function TodayWorkListCard({
               <div className="flex items-center gap-2 mb-4">
                 <ClockCircleOutlined className="text-blue-600" />
                 <h3 className="text-lg font-semibold text-gray-800">
-                  시간별 일정
+                  병원 및 상담 일정
                 </h3>
               </div>
 
@@ -216,7 +216,7 @@ export default function TodayWorkListCard({
                               {schedules.map((schedule, index: number) => (
                                 <div
                                   key={index}
-                                  className={`relative overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm hover:shadow-lg transition-all duration-200 ${
+                                  className={`relative overflow-hidden rounded-xl border border-gray-100 transition-all duration-200 ${
                                     schedule.type === "hospital"
                                       ? "hover:border-blue-200"
                                       : "hover:border-green-200"
@@ -352,19 +352,21 @@ export default function TodayWorkListCard({
                         children: (
                           <div className="mb-4">
                             <div className="flex items-center justify-between mb-3">
-                              <div className="flex items-center gap-3">
-                                <span className="text-2xl">
+                              <div className="flex items-center gap-3 w-full">
+                                <span className="text-2xl flex-shrink-0">
                                   {category.icon}
                                 </span>
-                                <div>
-                                  <span className="font-semibold text-gray-700 text-base">
-                                    {category.label}
-                                  </span>
-                                  <div className="text-xs text-gray-500">
-                                    {schedulesForCategory.length > 0 
-                                      ? dayjs(schedulesForCategory[0].medicationExactTime).format("HH:mm")
-                                      : "복약 없음"
-                                    }
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <span className="font-semibold text-gray-700 text-base whitespace-nowrap">
+                                      {category.label}
+                                    </span>
+                                    <span className="text-xs text-gray-500">
+                                      {schedulesForCategory.length > 0 
+                                        ? dayjs(schedulesForCategory[0].medicationExactTime).format("HH:mm")
+                                        : "복약 없음"
+                                      }
+                                    </span>
                                   </div>
                                 </div>
                               </div>
@@ -416,6 +418,7 @@ export default function TodayWorkListCard({
                                         </div>
 
                                         {/* 버튼 */}
+                                        {!schedule.medicatedAt && (
                                         <div className="ml-4">
                                           <Button
                                             onClick={() => {
@@ -430,6 +433,7 @@ export default function TodayWorkListCard({
                                             복용등록
                                           </Button>
                                         </div>
+                                        )}
                                       </div>
                                     </div>
                                   </div>

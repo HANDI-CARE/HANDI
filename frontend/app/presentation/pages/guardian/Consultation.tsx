@@ -1,4 +1,4 @@
-import { Card, Col, Row } from "antd";
+import { Col, Row } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { useState } from "react";
@@ -17,12 +17,10 @@ export default function GuardianConsultationSchedules() {
   const { user } = useAuthStore();
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
   const { data: consultations, isLoading } = useConsultations();
-  const { data: allSchedules, isLoading: isAllSchedulesLoading } = useAllSchedules({
-    meetingType: "withEmployee",
-  }, {
-    page: 1,
-    size: 9999,
-  });
+  const { data: allSchedules } = useAllSchedules(
+    { meetingType: "withEmployee" },
+    { page: 1, size: 9999 },
+  );
 
   const selectedDateConsultations =
     allSchedules?.result?.filter(
@@ -42,27 +40,18 @@ export default function GuardianConsultationSchedules() {
     setSelectedDate(date);
   };
 
-  // 상담 추가 정보 렌더링 함수
   const renderConsultationInfo = (consultation: AllSchedules) => (
     <>
       <p className="text-gray-700 text-sm mb-1">{consultation.title}</p>
-      <p className="text-gray-500 text-xs">
-        {consultation.content}
-      </p>
+      <p className="text-gray-500 text-xs">{consultation.content}</p>
     </>
   );
 
-  // 상담 통계 계산
   const consultationStatistics = [
-    {
-      title: "총 상담 건수",
-      value: currentMonthConsultations.length,
-      color: "#1f2937",
-    },
+    { title: "총 상담 건수", value: currentMonthConsultations.length, color: "#1f2937" },
     {
       title: "질병 관리",
-      value: currentMonthConsultations.filter((c) => c.title.includes("관리"))
-        .length,
+      value: currentMonthConsultations.filter((c) => c.title.includes("관리")).length,
       color: "#059669",
     },
     {
@@ -74,54 +63,43 @@ export default function GuardianConsultationSchedules() {
     },
     {
       title: "지도 상담",
-      value: currentMonthConsultations.filter((c) => c.title.includes("지도"))
-        .length,
+      value: currentMonthConsultations.filter((c) => c.title.includes("지도")).length,
       color: "#7c3aed",
     },
   ];
 
   return (
     <AppLayout>
-      <div className="max-w-6xl mx-auto px-4 py-6">
+      {/* 컨테이너 폭 제한 제거 + 좌우 카드가 화면을 채우도록 높이 부여 */}
+      <div className="w-full">
         {/* Header */}
         <div className="mb-6">
           <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-1">
-                상담 일정 전체보기
-              </h1>
-              {user && (
-                <p className="text-base text-gray-600">
-                  {user.name}님의 등록된 환자 상담 일정
-                </p>
-              )}
-              {!user && (
-                <p className="text-base text-gray-600">
-                  고보호자님의 등록된 환자 상담 일정
-                </p>
+              <h1 className="text-2xl font-bold text-gray-900 mb-1">상담 일정 전체보기</h1>
+              {user ? (
+                <p className="text-base text-gray-600">{user.name}님의 등록된 환자 상담 일정</p>
+              ) : (
+                <p className="text-base text-gray-600">보호자님의 등록된 환자 상담 일정</p>
               )}
             </div>
             <BackToDashboardButton />
           </div>
         </div>
 
-        <Row gutter={[24, 24]}>
-          {/* Calendar Section */}
-          <Col xs={24} lg={16}>
-            <Card
-              className="h-full shadow-lg"
-              styles={{ body: { padding: "16px" } }}
-            >
-              <GenericCalendar
-                items={allSchedules?.result || []}
-                selectedDate={selectedDate}
-                onDateSelect={handleDateSelect}
-                className="consultation-calendar"
-              />
-            </Card>
+        {/* 좌: 달력 / 우: 리스트 - 화면 높이를 크게 사용 */}
+        <Row gutter={[24, 24]} className="items-stretch">
+          {/* Calendar Section: 이중 Card 제거, 컬럼 고정 높이 */}
+          <Col xs={24} lg={16} >
+            <GenericCalendar
+              items={allSchedules?.result || []}
+              selectedDate={selectedDate}
+              onDateSelect={handleDateSelect}
+              className="h-full"
+            />
           </Col>
 
-          {/* Selected Date Details */}
+          {/* Selected Date Details: 리스트 컬럼도 동일 높이로 맞추고 내부 카드가 꽉 차도록 */}
           <Col xs={24} lg={8}>
             <GenericDetailList
               selectedDate={selectedDate}
@@ -131,17 +109,14 @@ export default function GuardianConsultationSchedules() {
               emptyIcon="📅"
               isLoading={isLoading}
               renderAdditionalInfo={renderConsultationInfo}
-              primaryButtonText="상세보기"
-              secondaryButtonText="수정"
+              primaryButtonText="환자 상세보기"
+              secondaryButtonText="일정 수정하기"
             />
           </Col>
         </Row>
 
-        {/* Statistics Section */}
-        <GenericStatistics
-          title="이번 달 통계 (등록된 환자)"
-          statistics={consultationStatistics}
-        />
+          <GenericStatistics title="이번 달 통계 (등록된 환자)" statistics={consultationStatistics} />
+
       </div>
     </AppLayout>
   );

@@ -344,7 +344,7 @@ export interface SeniorEmployeeResponseDto {
 
 
 export interface ObservationRecordsDto {
-  id: number;
+  id: number | null;
   senior: {
     id: number;
     name: string;
@@ -352,11 +352,11 @@ export interface ObservationRecordsDto {
     note: string;
     age: number;
   };
-  content: string;
-  level: string;
-  createdAt: string;
-  updatedAt: string;
-  isDeleted: boolean;
+  content: string | null;
+  level: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  isDeleted: boolean | null;
   nurse: {
     id: number;
     name: string;
@@ -372,6 +372,4 @@ export interface ObservationRecordsDto {
   lastHospitalVisit: string;
 }
 
-export interface ObservationRecordResponseDto {
-  observationRecords: ObservationRecordsDto[];
-}
+export type ObservationRecordResponseDto = ObservationRecordsDto[]

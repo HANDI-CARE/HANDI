@@ -161,7 +161,7 @@ export class HospitalService {
       {
         id: 1,
         title: "병원 정기 상담",
-        meetingTime: new Date("2025-01-01T09:30:00+09:00"),
+        meetingTime: new Date("2025-08-13T09:30:00+09:00"),
         status: "CONDUCTED" as const,
         meetingType: "withDoctor" as const,
         content: "정기 상담입니다",
@@ -186,7 +186,7 @@ export class HospitalService {
       {
         id: 2,
         title: "심장 검사 상담",
-        meetingTime: new Date("2025-08-12T10:00:00+09:00"),
+        meetingTime: new Date("2025-08-13T10:00:00+09:00"),
         status: "CONDUCTED" as const,
         meetingType: "withDoctor" as const,
         content: "심장 기능 검사 결과 상담",
@@ -211,7 +211,7 @@ export class HospitalService {
       {
         id: 3,
         title: "관절 치료 상담",
-        meetingTime: new Date("2025-08-12T14:30:00+09:00"),
+        meetingTime: new Date("2025-08-13T14:30:00+09:00"),
         status: "CONDUCTED" as const,
         meetingType: "withEmployee" as const,
         content: "무릎 관절 통증 치료 상담",
@@ -236,7 +236,7 @@ export class HospitalService {
       {
         id: 4,
         title: "호흡기 검사 상담",
-        meetingTime: new Date("2025-08-11T11:00:00+09:00"),
+        meetingTime: new Date("2025-08-13T10:30:00+09:00"),
         status: "CONDUCTED" as const,
         meetingType: "withDoctor" as const,
         content: "폐 기능 검사 및 상담",

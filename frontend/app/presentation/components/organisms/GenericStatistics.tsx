@@ -20,7 +20,6 @@ export default function GenericStatistics({
     <div className="mt-8">
       <Card
         title={<span className="text-lg font-semibold">{title}</span>}
-        className="shadow-lg"
         styles={{ body: { padding: "24px" } }}
       >
         <Row gutter={[24, 24]}>

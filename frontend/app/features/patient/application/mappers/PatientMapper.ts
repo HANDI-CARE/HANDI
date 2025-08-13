@@ -367,7 +367,7 @@ export class PatientMapper {
 
   static observationRecordsToEntity(dto: ObservationRecordsDto): ObservationRecords {
     return {
-      id: dto.id,
+      id: dto.id || 0,
       senior: {
         id: dto.senior.id,
         name: dto.senior.name,
@@ -377,9 +377,9 @@ export class PatientMapper {
       },
       content: dto.content,
       level: dto.level,
-      createdAt: parseDateTime(dto.createdAt),
-      updatedAt: parseDateTime(dto.updatedAt),
-      isDeleted: dto.isDeleted,
+      createdAt: dto.createdAt ? parseDateTime(dto.createdAt) : null,
+      updatedAt: dto.updatedAt ? parseDateTime(dto.updatedAt) : null,
+      isDeleted: dto.isDeleted || false,
       nurse: PatientMapper.nurseToEntity(dto.nurse),
       guardian: PatientMapper.guardianToEntity(dto.guardian),
       lastHospitalVisit: parseDate(dto.lastHospitalVisit),
@@ -388,7 +388,7 @@ export class PatientMapper {
 
   static observationRecordsToDto(entity: ObservationRecords): ObservationRecordsDto {
     return {
-      id: entity.id,
+      id: entity.id || 0,
       senior: {
         id: entity.senior.id,
         name: entity.senior.name,
@@ -398,8 +398,8 @@ export class PatientMapper {
       },
       content: entity.content,
       level: entity.level,
-      createdAt: formatDateTime(entity.createdAt),
-      updatedAt: formatDateTime(entity.updatedAt),
+      createdAt: entity.createdAt ? formatDateTime(entity.createdAt) : null,
+      updatedAt: entity.updatedAt ? formatDateTime(entity.updatedAt) : null,
       isDeleted: entity.isDeleted,
       nurse: {
         id: entity.nurse.id,
@@ -448,7 +448,7 @@ export class PatientMapper {
       content: entity.observationRecord?.content || "관찰일지 없음",
       level,
       levelText,
-      createdAt: entity.observationRecord?.createdAt.toISOString() || new Date().toISOString(),
+      createdAt: entity.observationRecord?.createdAt?.toISOString() || new Date().toISOString(),
       lastHospitalVisit: entity.observationRecord?.lastHospitalVisit.toISOString() || "정보 없음",
       nurse: entity.observationRecord?.nurse || {
         id: 0,

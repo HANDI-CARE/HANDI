@@ -12,7 +12,7 @@ export default function CalendarItem({
 }: CalendarItemProps) {
   return (
     <AntBadge
-      status="default"
+      status="processing"
       text={<span className="text-xs">{item.senior.name}</span>}
     />
   );
