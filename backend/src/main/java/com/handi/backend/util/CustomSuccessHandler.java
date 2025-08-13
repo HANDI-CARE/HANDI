@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
@@ -15,7 +16,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
 import java.util.Date;
-
 
 // 인증 성공 후 프론트엔드로 리다이렉트
 @Component
@@ -26,6 +26,9 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
     private final AuthService authService;
     private final JwtTokenProvider jwtTokenProvider;
     private final CookieUtil cookieUtil;
+
+    @Value("${frontend.redirect-url}")
+    private String redirectUrl;
 
     public void onAuthenticationSuccess(HttpServletRequest request,
                                         HttpServletResponse response,
@@ -40,8 +43,7 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         if (host.contains("localhost") || host.contains("127.0.0.1")) {
             frontendUrl += "/swagger-ui/index.html";
         } else {
-            // if (host.contains("web.brewprint.xyz"))
-            frontendUrl += "/oauth-redirect.html";
+            frontendUrl = redirectUrl;
         }
 
         String targetUrl = UriComponentsBuilder
