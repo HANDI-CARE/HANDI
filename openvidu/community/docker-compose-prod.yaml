@@ -17,14 +17,15 @@ services:
       - DASHBOARD_ADMIN_PASSWORD=${DASHBOARD_ADMIN_PASSWORD:-}
       - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-}
       - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:-}
-      - HTTP_PORT=8080
+      - HTTP_PORT=8880
       - HTTPS_PORT=8443
     volumes:
       - ./custom-layout:/var/www/custom-layout
     ports:
-      - 8080:8080
+      - 8880:8880
       - 8443:8443
       - 7880:7880
+      - 7881:7881
       # - 5443:5443 # 제거해도 될듯
       # - 6443:6443 # 제거해도 될듯
       # - 7443:7443
