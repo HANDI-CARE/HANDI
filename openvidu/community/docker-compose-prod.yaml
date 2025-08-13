@@ -99,8 +99,8 @@ services:
     networks:
       - handi-network
     environment:
-      - MONGODB_ROOT_USER=${MONGO_ADMIN_USERNAME:-}
-      - MONGODB_ROOT_PASSWORD=${MONGO_ADMIN_PASSWORD:-}
+      - MONGODB_ROOT_USER=${MONGO_ADMIN_USERNAME:-mongoadmin}
+      - MONGODB_ROOT_PASSWORD=${MONGO_ADMIN_PASSWORD:-mongoadmin}
       - MONGODB_ADVERTISED_HOSTNAME=mongo
       - MONGODB_REPLICA_SET_MODE=primary
       - MONGODB_REPLICA_SET_NAME=rs0
@@ -136,6 +136,11 @@ services:
       - host.docker.internal:host-gateway
     environment:
       - LAN_PRIVATE_IP=${LAN_PRIVATE_IP:-}
+      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
+      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-}
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - MONGODB_ROOT_USER=${MONGODB_ROOT_USER:-}
+      - MONGODB_ROOT_PASSWORD=${MONGODB_ROOT_PASSWORD:-}
     ports:
       - 3478:3478/udp
       - 7881:7881/tcp # TCP 폴백 쓸 경우
@@ -162,6 +167,9 @@ services:
     ports: []
     environment:
       - INGRESS_CONFIG_FILE=/etc/ingress.yaml
+      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
+      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-}
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
     volumes:
       - ./ingress.yaml:/etc/ingress.yaml
     depends_on:
@@ -179,6 +187,11 @@ services:
       - host.docker.internal:host-gateway
     environment:
       - EGRESS_CONFIG_FILE=/etc/egress.yaml
+      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
+      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-}
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:-}
     volumes:
       - ./egress.yaml:/etc/egress.yaml
       - egress-data:/home/egress/tmp
