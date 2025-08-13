@@ -26,7 +26,11 @@ public class NaverResponse implements OAuth2Response {
 
     @Override
     public String getName() {
-        return attributes.get("name").toString();
+        Object picture = attributes.get("name");
+        if (picture != null) {
+            return picture.toString();
+        }
+        return null;
     }
 
     @Override

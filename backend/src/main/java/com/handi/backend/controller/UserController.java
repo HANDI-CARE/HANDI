@@ -1,9 +1,11 @@
 package com.handi.backend.controller;
 
+import com.handi.backend.dto.organization.OrganizationResponseSimpleDto;
 import com.handi.backend.dto.user.*;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.organization.OrganizationResponseDto;
 import com.handi.backend.entity.Users;
+import com.handi.backend.service.OrganizationService;
 import com.handi.backend.service.UserService;
 import com.handi.backend.service.VerificationService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,6 +14,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +34,26 @@ public class UserController {
 
     private final UserService userService;
     private final VerificationService verificationService;
+    private final OrganizationService organizationService;
+
+    @GetMapping("/{id}")
+    @Operation(summary = "기관 정보 조회", description = "기관의 정보를 조회합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "조회 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청 - 소속 기관이 설정되지 않음"),
+            @ApiResponse(responseCode = "401", description = "인증 실패"),
+            @ApiResponse(responseCode = "403", description = "권한 없음"),
+            @ApiResponse(responseCode = "404", description = "사용자 또는 기관을 찾을 수 없음")
+    })
+    public ResponseEntity<CommonResponseDto<OrganizationResponseSimpleDto>> getOrganization(
+            @Parameter(description = "ID", example = "1")
+            @PathVariable
+            @Min(value = 1, message = "ID는 1 이상이어야 합니다")
+            Integer id) {
+        log.info("기관 정보 조회: id={}", id);
+        OrganizationResponseSimpleDto org = organizationService.getSimpleOne(id);
+        return ResponseEntity.ok().body(CommonResponseDto.success("소속 기관 정보가 성공적으로 조회되었습니다", org));
+    }
 
     @GetMapping("/me")
     @Operation(summary = "✅ 내 정보 조회", description = "현재 로그인한 사용자의 정보를 조회합니다.")
