@@ -15,11 +15,7 @@ import type {
 } from "../../domain/Patient";
 import type { VitalSign } from "../../domain/VitalSign";
 import { patientApi } from "../../infrastructure/api/patientApi";
-import type {
-  CreatePatientRequestDto,
-  PatientDataDto,
-  UpdatePatientRequestDto,
-} from "../../infrastructure/dto/PatientDto";
+import type { PatientDataDto } from "../../infrastructure/dto/PatientDto";
 import { PatientMapper } from "../mappers/PatientMapper";
 
 export class PatientService {
@@ -1182,385 +1178,9 @@ export class PatientService {
   }
 
   /**
-   * 환자 목록 조회
-   */
-  async getPatients(filters?: {
-    nurseId?: string;
-    page?: number;
-    limit?: number;
-    search?: string;
-  }): Promise<{
-    patients: Patient[];
-    total: number;
-    page: number;
-    totalPages: number;
-  }> {
-    try {
-      const params: any = {};
-
-      // 페이징 파라미터는 명시적으로 전달된 경우에만 포함
-      if (filters?.page !== undefined) {
-        params.page = filters.page;
-      }
-      if (filters?.limit !== undefined) {
-        params.limit = filters.limit;
-      }
-
-      // 필터 파라미터들
-      if (filters?.nurseId) {
-        params.nurse_id = filters.nurseId;
-      }
-      if (filters?.search) {
-        params.search = filters.search;
-      }
-
-      const response = await patientApi.getPatients(params);
-
-      return {
-        patients: response.data.map((dto) => PatientMapper.toEntity(dto)),
-        total: response.total,
-        page: response.page,
-        totalPages: response.total_pages,
-      };
-    } catch (error) {
-      // API가 없는 경우 목업 데이터 반환
-      console.warn("Patients API not available, using mock data");
-
-      // 전체 환자 페이지 데이터
-      const mockPatients: any[] = [
-        {
-          id: "1",
-          name: "김환자웅",
-          age: 65,
-          gender: "male",
-          phone_number: "010-1234-5678",
-          address: "서울시 강남구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-15").toISOString(),
-          updated_at: new Date("2024-01-20").toISOString(),
-          emergency_contact: "010-1234-9999",
-          medical_history: ["고혈압", "당뇨"],
-          allergies: ["페니실린"],
-        },
-        {
-          id: "2",
-          name: "이할머니",
-          age: 78,
-          gender: "female",
-          phone_number: "010-9876-5432",
-          address: "서울시 서초구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-10").toISOString(),
-          updated_at: new Date("2024-01-18").toISOString(),
-          emergency_contact: "010-9876-1111",
-          medical_history: ["관절염"],
-          allergies: [],
-        },
-        {
-          id: "3",
-          name: "박할아버지",
-          age: 72,
-          gender: "male",
-          phone_number: "010-5555-1234",
-          address: "서울시 송파구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-08").toISOString(),
-          updated_at: new Date("2024-01-19").toISOString(),
-          emergency_contact: "010-5555-9999",
-          medical_history: ["심장병"],
-          allergies: ["아스피린"],
-        },
-        {
-          id: "4",
-          name: "최환자",
-          age: 58,
-          gender: "female",
-          phone_number: "010-7777-8888",
-          address: "서울시 마포구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-12").toISOString(),
-          updated_at: new Date("2024-01-21").toISOString(),
-          emergency_contact: "010-7777-1111",
-          medical_history: ["천식"],
-          allergies: ["황사"],
-        },
-        {
-          id: "5",
-          name: "정환자",
-          age: 45,
-          gender: "male",
-          phone_number: "010-9999-0000",
-          address: "서울시 영등포구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-05").toISOString(),
-          updated_at: new Date("2024-01-17").toISOString(),
-          emergency_contact: "010-9999-2222",
-          medical_history: ["비만"],
-          allergies: [],
-        },
-        {
-          id: "6",
-          name: "한환자",
-          age: 68,
-          gender: "male",
-          phone_number: "010-1111-2222",
-          address: "서울시 강북구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-03").toISOString(),
-          updated_at: new Date("2024-01-16").toISOString(),
-          emergency_contact: "010-1111-3333",
-          medical_history: ["고혈압"],
-          allergies: ["항생제"],
-        },
-        {
-          id: "7",
-          name: "조할머니",
-          age: 82,
-          gender: "female",
-          phone_number: "010-2222-3333",
-          address: "서울시 노원구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-02").toISOString(),
-          updated_at: new Date("2024-01-15").toISOString(),
-          emergency_contact: "010-2222-4444",
-          medical_history: ["치매"],
-          allergies: [],
-        },
-        {
-          id: "8",
-          name: "윤환자",
-          age: 55,
-          gender: "female",
-          phone_number: "010-3333-4444",
-          address: "서울시 도봉구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-01").toISOString(),
-          updated_at: new Date("2024-01-14").toISOString(),
-          emergency_contact: "010-3333-5555",
-          medical_history: ["갑상선질환"],
-          allergies: ["요오드"],
-        },
-        {
-          id: "9",
-          name: "임할아버지",
-          age: 75,
-          gender: "male",
-          phone_number: "010-4444-5555",
-          address: "서울시 성북구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-30").toISOString(),
-          updated_at: new Date("2024-01-13").toISOString(),
-          emergency_contact: "010-4444-6666",
-          medical_history: ["폐질환"],
-          allergies: ["먼지"],
-        },
-        {
-          id: "10",
-          name: "강환자",
-          age: 62,
-          gender: "male",
-          phone_number: "010-5555-6666",
-          address: "서울시 중랑구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-29").toISOString(),
-          updated_at: new Date("2024-01-12").toISOString(),
-          emergency_contact: "010-5555-7777",
-          medical_history: ["당뇨"],
-          allergies: ["설탕"],
-        },
-        {
-          id: "11",
-          name: "신할머니",
-          age: 71,
-          gender: "female",
-          phone_number: "010-6666-7777",
-          address: "서울시 광진구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-28").toISOString(),
-          updated_at: new Date("2024-01-11").toISOString(),
-          emergency_contact: "010-6666-8888",
-          medical_history: ["관절염"],
-          allergies: [],
-        },
-        {
-          id: "12",
-          name: "오환자",
-          age: 49,
-          gender: "male",
-          phone_number: "010-7777-9999",
-          address: "서울시 동대문구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-27").toISOString(),
-          updated_at: new Date("2024-01-10").toISOString(),
-          emergency_contact: "010-7777-0000",
-          medical_history: ["고지혈증"],
-          allergies: [],
-        },
-        {
-          id: "13",
-          name: "전할아버지",
-          age: 79,
-          gender: "male",
-          phone_number: "010-8888-0000",
-          address: "서울시 중구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-26").toISOString(),
-          updated_at: new Date("2024-01-09").toISOString(),
-          emergency_contact: "010-8888-1111",
-          medical_history: ["심장병"],
-          allergies: ["아스피린"],
-        },
-        {
-          id: "14",
-          name: "고환자",
-          age: 53,
-          gender: "female",
-          phone_number: "010-9999-1111",
-          address: "서울시 용산구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-25").toISOString(),
-          updated_at: new Date("2024-01-08").toISOString(),
-          emergency_contact: "010-9999-2222",
-          medical_history: ["천식"],
-          allergies: ["꽃가루"],
-        },
-        {
-          id: "15",
-          name: "문할머니",
-          age: 76,
-          gender: "female",
-          phone_number: "010-0000-2222",
-          address: "서울시 서대문구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-24").toISOString(),
-          updated_at: new Date("2024-01-07").toISOString(),
-          emergency_contact: "010-0000-3333",
-          medical_history: ["고혈압"],
-          allergies: [],
-        },
-        {
-          id: "16",
-          name: "양환자",
-          age: 67,
-          gender: "male",
-          phone_number: "010-1111-3333",
-          address: "서울시 마포구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-23").toISOString(),
-          updated_at: new Date("2024-01-06").toISOString(),
-          emergency_contact: "010-1111-4444",
-          medical_history: ["당뇨"],
-          allergies: ["인슐린"],
-        },
-        {
-          id: "17",
-          name: "백할아버지",
-          age: 81,
-          gender: "male",
-          phone_number: "010-2222-4444",
-          address: "서울시 영등포구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-22").toISOString(),
-          updated_at: new Date("2024-01-05").toISOString(),
-          emergency_contact: "010-2222-5555",
-          medical_history: ["치매"],
-          allergies: [],
-        },
-        {
-          id: "18",
-          name: "남환자",
-          age: 59,
-          gender: "female",
-          phone_number: "010-3333-5555",
-          address: "서울시 강남구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-21").toISOString(),
-          updated_at: new Date("2024-01-04").toISOString(),
-          emergency_contact: "010-3333-6666",
-          medical_history: ["갑상선질환"],
-          allergies: ["요오드"],
-        },
-        {
-          id: "19",
-          name: "구환자",
-          age: 73,
-          gender: "male",
-          phone_number: "010-4444-6666",
-          address: "서울시 서초구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-20").toISOString(),
-          updated_at: new Date("2024-01-03").toISOString(),
-          emergency_contact: "010-4444-7777",
-          medical_history: ["폐질환"],
-          allergies: ["담배연기"],
-        },
-        {
-          id: "20",
-          name: "장할머니",
-          age: 85,
-          gender: "female",
-          phone_number: "010-5555-7777",
-          address: "서울시 송파구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-19").toISOString(),
-          updated_at: new Date("2024-01-02").toISOString(),
-          emergency_contact: "010-5555-8888",
-          medical_history: ["관절염"],
-          allergies: [],
-        },
-      ];
-
-      let filteredPatients = mockPatients;
-
-      // 간호사 필터 적용
-      if (filters?.nurseId) {
-        filteredPatients = filteredPatients.filter(
-          (p) => p.nurse_id === filters.nurseId
-        );
-      }
-
-      // 검색 필터 적용
-      if (filters?.search) {
-        const searchTerm = filters.search.toLowerCase();
-        filteredPatients = filteredPatients.filter(
-          (p) =>
-            p.name.toLowerCase().includes(searchTerm) ||
-            p.phone_number.includes(searchTerm) ||
-            p.address.toLowerCase().includes(searchTerm)
-        );
-      }
-
-      // 페이징 로직 - 명시적으로 전달된 경우에만 적용
-      if (filters?.page !== undefined && filters?.limit !== undefined) {
-        const page = filters.page;
-        const limit = filters.limit;
-        const startIndex = (page - 1) * limit;
-        const endIndex = startIndex + limit;
-
-        return {
-          patients: filteredPatients
-            .slice(startIndex, endIndex)
-            .map((dto) => PatientMapper.toEntity(dto)),
-          total: filteredPatients.length,
-          page: page,
-          totalPages: Math.ceil(filteredPatients.length / limit),
-        };
-      } else {
-        // 페이징 없이 전체 데이터 반환
-        return {
-          patients: filteredPatients.map((dto) => PatientMapper.toEntity(dto)),
-          total: filteredPatients.length,
-          page: 1,
-          totalPages: 1,
-        };
-      }
-    }
-  }
-
-  /**
    * 특정 환자 조회
    */
-  async getPatient(patientId: string): Promise<Patient> {
+  async getPatient(patientId: number): Promise<Patient> {
     try {
       const response = await patientApi.getPatient(patientId);
       return PatientMapper.toEntity(response);
@@ -1569,76 +1189,156 @@ export class PatientService {
       console.warn("Patient API not available, using mock data");
 
       // patientId에 따라 다른 mock 데이터 반환
-      const mockPatients: any[] = [
+      const mockPatients: Patient[] = [
         {
-          id: "1",
-          name: "김환자",
-          age: 65,
-          gender: "male",
-          phone_number: "010-1234-5678",
-          address: "서울시 강남구 테헤란로 123",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-15").toISOString(),
-          updated_at: new Date("2024-01-20").toISOString(),
-          emergency_contact: "010-1234-9999",
-          medical_history: ["당뇨", "고혈압"],
-          allergies: ["페니실린"],
+          id: 1,
+          organizationId: 101,
+          organizationName: "서울중앙병원",
+          name: "김철수",
+          birthDate: new Date("1985-06-15"),
+          gender: "MALE",
+          admissionDate: new Date("2025-01-05"),
+          dischargeDate: new Date("2025-01-15"),
+          note: "정기 검진 후 퇴원",
+          isActive: false,
+          createdAt: new Date("2025-01-01"),
+          updatedAt: new Date("2025-01-16"),
+          age: 40,
         },
         {
-          id: "2",
-          name: "이할머니",
-          age: 78,
-          gender: "female",
-          phone_number: "010-9876-5432",
-          address: "서울시 서초구 서초대로 456",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-10").toISOString(),
-          updated_at: new Date("2024-01-18").toISOString(),
-          emergency_contact: "010-9876-1111",
-          medical_history: ["관절염"],
-          allergies: [],
+          id: 2,
+          organizationId: 102,
+          organizationName: "부산의료원",
+          name: "이영희",
+          birthDate: new Date("1992-03-22"),
+          gender: "FEMALE",
+          admissionDate: new Date("2025-02-01"),
+          dischargeDate: new Date("2025-02-10"),
+          note: "감기 치료",
+          isActive: false,
+          createdAt: new Date("2025-01-28"),
+          updatedAt: new Date("2025-02-11"),
+          age: 33,
         },
         {
-          id: "3",
-          name: "박할아버지",
-          age: 72,
-          gender: "male",
-          phone_number: "010-5555-1234",
-          address: "서울시 송파구 올림픽로 789",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-08").toISOString(),
-          updated_at: new Date("2024-01-19").toISOString(),
-          emergency_contact: "010-5555-9999",
-          medical_history: ["심장병"],
-          allergies: ["아스피린"],
+          id: 3,
+          organizationId: 103,
+          organizationName: "대구대학교병원",
+          name: "박민수",
+          birthDate: new Date("1978-11-02"),
+          gender: "MALE",
+          admissionDate: new Date("2025-03-10"),
+          dischargeDate: new Date("2025-03-25"),
+          note: "교통사고 부상",
+          isActive: false,
+          createdAt: new Date("2025-03-08"),
+          updatedAt: new Date("2025-03-26"),
+          age: 46,
         },
         {
-          id: "4",
-          name: "최환자",
-          age: 58,
-          gender: "female",
-          phone_number: "010-7777-8888",
-          address: "서울시 마포구 와우산로 321",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-12").toISOString(),
-          updated_at: new Date("2024-01-21").toISOString(),
-          emergency_contact: "010-7777-1111",
-          medical_history: ["천식"],
-          allergies: ["황사"],
+          id: 4,
+          organizationId: 104,
+          organizationName: "인천성모병원",
+          name: "최은지",
+          birthDate: new Date("2000-09-10"),
+          gender: "FEMALE",
+          admissionDate: new Date("2025-04-01"),
+          dischargeDate: new Date("2025-04-05"),
+          note: "건강검진",
+          isActive: false,
+          createdAt: new Date("2025-03-30"),
+          updatedAt: new Date("2025-04-06"),
+          age: 24,
         },
         {
-          id: "5",
-          name: "정환자",
-          age: 45,
-          gender: "male",
-          phone_number: "010-9999-0000",
-          address: "서울시 영등포구 여의대로 654",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-05").toISOString(),
-          updated_at: new Date("2024-01-17").toISOString(),
-          emergency_contact: "010-9999-2222",
-          medical_history: ["비만"],
-          allergies: [],
+          id: 5,
+          organizationId: 105,
+          organizationName: "광주한빛병원",
+          name: "정우성",
+          birthDate: new Date("1980-12-25"),
+          gender: "MALE",
+          admissionDate: new Date("2025-05-12"),
+          dischargeDate: new Date("2025-05-22"),
+          note: "수술 후 회복",
+          isActive: false,
+          createdAt: new Date("2025-05-10"),
+          updatedAt: new Date("2025-05-23"),
+          age: 44,
+        },
+        {
+          id: 6,
+          organizationId: 106,
+          organizationName: "대전선병원",
+          name: "한지민",
+          birthDate: new Date("1995-07-18"),
+          gender: "FEMALE",
+          admissionDate: new Date("2025-06-01"),
+          dischargeDate: new Date("2025-06-07"),
+          note: "피부 알레르기 치료",
+          isActive: false,
+          createdAt: new Date("2025-05-30"),
+          updatedAt: new Date("2025-06-08"),
+          age: 29,
+        },
+        {
+          id: 7,
+          organizationId: 107,
+          organizationName: "울산대학병원",
+          name: "서준호",
+          birthDate: new Date("1988-05-05"),
+          gender: "MALE",
+          admissionDate: new Date("2025-07-20"),
+          dischargeDate: new Date("2025-07-28"),
+          note: "허리 통증 치료",
+          isActive: false,
+          createdAt: new Date("2025-07-18"),
+          updatedAt: new Date("2025-07-29"),
+          age: 37,
+        },
+        {
+          id: 8,
+          organizationId: 108,
+          organizationName: "창원한마음병원",
+          name: "김수연",
+          birthDate: new Date("1999-11-11"),
+          gender: "FEMALE",
+          admissionDate: new Date("2025-08-01"),
+          dischargeDate: new Date("2025-08-05"),
+          note: "위염 치료",
+          isActive: false,
+          createdAt: new Date("2025-07-30"),
+          updatedAt: new Date("2025-08-06"),
+          age: 25,
+        },
+        {
+          id: 9,
+          organizationId: 109,
+          organizationName: "포항세명기독병원",
+          name: "장동건",
+          birthDate: new Date("1975-04-14"),
+          gender: "MALE",
+          admissionDate: new Date("2025-09-10"),
+          dischargeDate: new Date("2025-09-20"),
+          note: "심장 수술",
+          isActive: false,
+          createdAt: new Date("2025-09-08"),
+          updatedAt: new Date("2025-09-21"),
+          age: 50,
+        },
+        {
+          id: 10,
+          organizationId: 110,
+          organizationName: "제주대병원",
+          name: "오나래",
+          birthDate: new Date("1993-01-30"),
+          gender: "FEMALE",
+          admissionDate: new Date("2025-10-05"),
+          dischargeDate: new Date("2025-10-12"),
+          note: "출산",
+          isActive: true,
+          createdAt: new Date("2025-10-01"),
+          updatedAt: new Date("2025-10-12"),
+          age: 32,
         },
       ];
 
@@ -1646,45 +1346,7 @@ export class PatientService {
       const mockPatient =
         mockPatients.find((p) => p.id === patientId) || mockPatients[0];
 
-      return PatientMapper.toEntity(mockPatient);
-    }
-  }
-
-  /**
-   * 환자 생성
-   */
-  async createPatient(patientData: CreatePatientRequestDto): Promise<Patient> {
-    try {
-      const response = await patientApi.createPatient(patientData);
-      return PatientMapper.toEntity(response);
-    } catch (error) {
-      throw new Error("Failed to create patient");
-    }
-  }
-
-  /**
-   * 환자 정보 업데이트
-   */
-  async updatePatient(
-    patientId: string,
-    patientData: UpdatePatientRequestDto
-  ): Promise<Patient> {
-    try {
-      const response = await patientApi.updatePatient(patientId, patientData);
-      return PatientMapper.toEntity(response);
-    } catch (error) {
-      throw new Error("Failed to update patient");
-    }
-  }
-
-  /**
-   * 환자 삭제
-   */
-  async deletePatient(patientId: string): Promise<void> {
-    try {
-      await patientApi.deletePatient(patientId);
-    } catch (error) {
-      throw new Error("Failed to delete patient");
+      return mockPatient;
     }
   }
 
@@ -1897,25 +1559,6 @@ export class PatientService {
         averageAge: 68.3,
         genderDistribution: { male: 2, female: 1 },
       };
-    }
-  }
-
-  /**
-   * 환자 검색
-   */
-  async searchPatients(query: string, nurseId?: string): Promise<Patient[]> {
-    try {
-      const params = {
-        q: query,
-        ...(nurseId && { nurse_id: nurseId }),
-      };
-
-      const response = await patientApi.searchPatients(params);
-      return response.map((dto) => PatientMapper.toEntity(dto));
-    } catch (error) {
-      // getPatients 메서드의 검색 기능 활용
-      const result = await this.getPatients({ search: query, nurseId });
-      return result.patients;
     }
   }
 

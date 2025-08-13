@@ -27,7 +27,7 @@ const { TextArea } = Input;
 
 interface PatientFormData {
   name: string;
-  gender: "male" | "female";
+  gender: "MALE" | "FEMALE";
   age: number;
   phoneNumber: string;
   address: string;
@@ -74,7 +74,7 @@ export default function AddPatient() {
 
       // 로컬 스토리지에 저장 (실제로는 API 호출)
       const existingPatients = JSON.parse(
-        localStorage.getItem("patients") || "[]",
+        localStorage.getItem("patients") || "[]"
       );
       existingPatients.push(patientData);
       localStorage.setItem("patients", JSON.stringify(existingPatients));
@@ -141,8 +141,8 @@ export default function AddPatient() {
                   rules={[{ required: true, message: "성별을 선택해주세요" }]}
                 >
                   <Select placeholder="성별을 선택하세요">
-                    <Option value="male">남성</Option>
-                    <Option value="female">여성</Option>
+                    <Option value="MALE">남성</Option>
+                    <Option value="FEMALE">여성</Option>
                   </Select>
                 </Form.Item>
 

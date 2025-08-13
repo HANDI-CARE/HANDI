@@ -9,7 +9,6 @@ import type {
   AddObservationRecordResponseDto,
   ConsultationScheduleResponseDto,
   CreateConsultationScheduleRequestDto,
-  CreatePatientRequestDto,
   DeleteObservationRecordResponseDto,
   GetObservationRecordResponseDto,
   MedicationScheduleDto,
@@ -24,7 +23,6 @@ import type {
   UpdateObservationRecordRequestDto,
   UpdateObservationRecordResponseDto,
   UpdatePatientMemoRequestDto,
-  UpdatePatientRequestDto,
   VitalSignResponseDto,
   VitalSignsByRangeResponseDto,
 } from "../dto/PatientDto";
@@ -127,86 +125,15 @@ export const patientApi = {
   },
 
   /**
-   * 환자 목록 조회 API
-   * GET /patients
-   */
-  async getPatients(params?: {
-    nurse_id?: string;
-    page?: number;
-    limit?: number;
-    search?: string;
-    gender?: "male" | "female";
-    age_min?: number;
-    age_max?: number;
-  }): Promise<PaginatedResponseDto<PatientResponseDto>> {
-    const response = await httpClient.get<
-      PaginatedResponseDto<PatientResponseDto>
-    >("/patients", { params });
-    return response.data;
-  },
-
-  /**
    * 특정 환자 조회 API
-   * GET /patients/:id
+   * GET /api/v1/seniors/:seniorId
    */
-  async getPatient(patientId: string): Promise<PatientResponseDto> {
-    const response = await httpClient.get<PatientResponseDto>(
-      `/patients/${patientId}`
+  async getPatient(patientId: number): Promise<PatientResponseDto> {
+    const response = await httpClient.get<ApiResponse<PatientResponseDto>>(
+      `/api/v1/seniors/${patientId}`
     );
-    return response.data;
-  },
-
-  /**
-   * 환자 생성 API
-   * POST /patients
-   */
-  async createPatient(
-    patientData: CreatePatientRequestDto
-  ): Promise<PatientResponseDto> {
-    const response = await httpClient.post<PatientResponseDto>(
-      "/patients",
-      patientData
-    );
-    return response.data;
-  },
-
-  /**
-   * 환자 정보 업데이트 API
-   * PUT /patients/:id
-   */
-  async updatePatient(
-    patientId: string,
-    patientData: UpdatePatientRequestDto
-  ): Promise<PatientResponseDto> {
-    const response = await httpClient.put<PatientResponseDto>(
-      `/patients/${patientId}`,
-      patientData
-    );
-    return response.data;
-  },
-
-  /**
-   * 환자 삭제 API
-   * DELETE /patients/:id
-   */
-  async deletePatient(patientId: string): Promise<void> {
-    await httpClient.delete(`/patients/${patientId}`);
-  },
-
-  /**
-   * 환자 검색 API
-   * GET /patients/search
-   */
-  async searchPatients(params: {
-    q: string;
-    nurse_id?: string;
-    limit?: number;
-  }): Promise<PatientResponseDto[]> {
-    const response = await httpClient.get<PatientResponseDto[]>(
-      "/patients/search",
-      { params }
-    );
-    return response.data;
+    console.log(response.data);
+    return response.data.result;
   },
 
   /**

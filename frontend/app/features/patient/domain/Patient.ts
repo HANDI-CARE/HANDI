@@ -77,18 +77,19 @@ export interface ConsultationScheduleData {
 }
 
 export interface Patient {
-  id: string;
+  id: number;
+  organizationId: number;
+  organizationName: string;
   name: string;
-  age: number;
-  gender: "male" | "female";
-  phoneNumber: string;
-  address: string;
-  nurseId: string;
+  birthDate: Date;
+  gender: "FEMALE" | "MALE";
+  admissionDate: Date;
+  dischargeDate: Date;
+  note: string;
+  isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
-  emergencyContact?: string;
-  medicalHistory?: string[];
-  allergies?: string[];
+  age: number;
 }
 
 export interface ConsultationSchedule {
@@ -172,7 +173,7 @@ export interface ObservationRecords {
   lastHospitalVisit: Date;
 }
 
-export type ObservationRecordResponse = ObservationRecords[]
+export type ObservationRecordResponse = ObservationRecords[];
 
 export interface SeniorEmployeeWithObservationRecord extends SeniorEmployee {
   observationRecord?: ObservationRecords;

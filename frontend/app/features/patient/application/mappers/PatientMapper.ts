@@ -47,18 +47,12 @@ export class PatientMapper {
    */
   static toEntity(dto: PatientResponseDto): Patient {
     return {
-      id: dto.id,
-      name: dto.name,
-      age: dto.age,
-      gender: dto.gender,
-      phoneNumber: dto.phone_number,
-      address: dto.address,
-      nurseId: dto.nurse_id,
-      createdAt: new Date(dto.created_at),
-      updatedAt: new Date(dto.updated_at),
-      emergencyContact: dto.emergency_contact,
-      medicalHistory: dto.medical_history,
-      allergies: dto.allergies,
+      ...dto,
+      birthDate: parseDate(dto.birthDate),
+      admissionDate: parseDate(dto.admissionDate),
+      dischargeDate: parseDate(dto.dischargeDate),
+      createdAt: parseDateTime(dto.createdAt),
+      updatedAt: parseDateTime(dto.updatedAt),
     };
   }
 
@@ -67,18 +61,12 @@ export class PatientMapper {
    */
   static toDto(entity: Patient): PatientResponseDto {
     return {
-      id: entity.id,
-      name: entity.name,
-      age: entity.age,
-      gender: entity.gender,
-      phone_number: entity.phoneNumber,
-      address: entity.address,
-      nurse_id: entity.nurseId,
-      created_at: entity.createdAt.toISOString(),
-      updated_at: entity.updatedAt.toISOString(),
-      emergency_contact: entity.emergencyContact,
-      medical_history: entity.medicalHistory,
-      allergies: entity.allergies,
+      ...entity,
+      birthDate: formatDate(entity.birthDate),
+      admissionDate: formatDate(entity.admissionDate),
+      dischargeDate: formatDate(entity.dischargeDate),
+      createdAt: formatDateTime(entity.createdAt),
+      updatedAt: formatDateTime(entity.updatedAt),
     };
   }
 

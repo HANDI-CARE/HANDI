@@ -49,18 +49,19 @@ export interface TodayMedicationScheduleDto {
 
 // API 응답용 Patient DTO
 export interface PatientResponseDto {
-  id: string;
+  id: number;
+  organizationId: number;
+  organizationName: string;
   name: string;
+  birthDate: string;
+  gender: "FEMALE" | "MALE";
+  admissionDate: string;
+  dischargeDate: string;
+  note: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
   age: number;
-  gender: "male" | "female";
-  phone_number: string;
-  address: string;
-  nurse_id: string;
-  created_at: string;
-  updated_at: string;
-  emergency_contact?: string;
-  medical_history?: string[];
-  allergies?: string[];
 }
 
 // 대시보드용 환자 데이터 DTO
@@ -97,7 +98,7 @@ export interface ConsultationScheduleDataDto {
 export interface CreatePatientRequestDto {
   name: string;
   age: number;
-  gender: "male" | "female";
+  gender: "MALE" | "FEMALE";
   phone_number: string;
   address: string;
   nurse_id: string;

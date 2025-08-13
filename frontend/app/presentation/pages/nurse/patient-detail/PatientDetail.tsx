@@ -109,7 +109,11 @@ export default function PatientDetail() {
     data: patient,
     isLoading: patientLoading,
     error: patientError,
-  } = usePatient(patientId.toString());
+  } = usePatient(patientId);
+
+  useEffect(() => {
+    console.log(patient);
+  }, [patient]);
 
   // 최근 진료 내역 조회 (useAllSchedules 훅 사용)
   const { data: allSchedulesData, isLoading: consultationLoading } =
