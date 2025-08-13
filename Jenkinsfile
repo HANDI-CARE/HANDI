@@ -326,13 +326,21 @@ pipeline {
                                                     export MONGO_ADMIN_PASSWORD="$MONGO_ADMIN_PASSWORD"
 
                                                     # 네트워크 존재 보장
-                                                    docker network create handi-network || true
+										docker network create handi-network || true
 
-                                                    # 기존 서비스 중지
-                                                    docker-compose -f docker-compose-prod.yaml down || true
+										# 실행 중일 수 있는 컨테이너 강제 종료/삭제 (충돌 방지)
+										for c in openvidu-caddy-proxy-prod openvidu-redis-prod openvidu-minio-prod openvidu-mongo-prod openvidu-dashboard-prod openvidu-server-prod openvidu-ingress-prod openvidu-egress-prod openvidu-operator-prod openvidu-ready-check-prod openvidu-setup-prod; do
+										  docker rm -f "$c" 2>/dev/null || true
+										done
+										# 혹시 남은 orphans까지 정리 (데이터 볼륨은 보존)
+										docker-compose -f docker-compose-prod.yaml down --remove-orphans || true
 
-                                                    # 신규 서비스 시작
-                                                    docker-compose -f docker-compose-prod.yaml up -d
+										# 신규 서비스 시작 (충돌 시 한 번 더 정리 후 재시도)
+										if ! docker-compose -f docker-compose-prod.yaml up -d; then
+										  echo "⚠️ up 실패: 잠재적 네임 충돌 정리 후 재시도..."
+										  docker ps -a --format '{{.ID}} {{.Names}}' | awk '/openvidu-.*-prod/{print $1}' | xargs -r docker rm -f || true
+										  docker-compose -f docker-compose-prod.yaml up -d
+										fi
 
                                                     echo "🔍 OpenVidu 헬스체크 진행 중..."
                                                     for i in {1..18}; do
