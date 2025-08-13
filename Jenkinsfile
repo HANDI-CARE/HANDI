@@ -178,6 +178,7 @@ pipeline {
                             }
                         }
                     }
+                }
                 
                 // AI Basic CI (ai-prod 대상 MR에서만): Python 구문 검증 및 경량 정적 검사
                 stage('AI Basic CI') {
@@ -210,7 +211,6 @@ pipeline {
                             echo "✅ AI Basic CI 완료"
                         '''
                     }
-                }
                 }
             }
         }
