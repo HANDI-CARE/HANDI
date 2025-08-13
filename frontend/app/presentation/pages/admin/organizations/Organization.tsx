@@ -8,8 +8,7 @@ import { Card } from "../../../components/atoms";
 import { AppLayout } from "../../../components/templates/AppLayout";
 
 export default function AdminOrganizationPage() {
-  const orgId = 1; // 필요 시 라우트 파라미터로 변경
-  const { data: organization, isLoading } = useOrganization(orgId);
+  const { data: organization, isLoading } = useOrganization();
   const updateOrg = useUpdateOrganization();
   const [form] = Form.useForm();
 
@@ -38,7 +37,7 @@ export default function AdminOrganizationPage() {
             form={form}
             layout="vertical"
             onFinish={async (values) => {
-              await updateOrg.mutateAsync({ id: orgId, body: values });
+              await updateOrg.mutateAsync({ id: 0, body: values });
               message.success("저장되었습니다");
             }}
           >

@@ -74,6 +74,7 @@ export const useAdminUsers = (params: {
   sortBy?: string;
   sortDirection?: "ASC" | "DESC";
   includeDeleted?: boolean;
+  role?: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
 }) => {
   return useQuery<{ users: AdminUser[]; pageInfo: PageInfoDto }>({
     queryKey: ["adminUsers", params],
@@ -201,11 +202,11 @@ export const useSearchSeniors = (params: {
 };
 
 // Organizations
-export const useOrganization = (id: number) => {
+export const useOrganization = (id?: number) => {
   return useQuery<Organization>({
-    queryKey: ["organization", id],
+    queryKey: ["organization", id ?? "info"],
     queryFn: () => adminService.getOrganization(id),
-    enabled: !!id,
+    enabled: true,
     staleTime: 10 * 60 * 1000,
   });
 };
@@ -229,13 +230,14 @@ export const useUpdateOrganization = () => {
 };
 
 export const useOrganizationUsers = (params: {
-  organizationId: number;
   page: number;
   size: number;
   sort: string | string[];
   keyword?: string;
   sortBy?: string;
   sortDirection?: "ASC" | "DESC";
+  includeDeleted?: boolean;
+  role?: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
 }) => {
   return useQuery<{ users: AdminUser[]; pageInfo: PageInfoDto }>({
     queryKey: ["organizationUsers", params],
@@ -246,7 +248,6 @@ export const useOrganizationUsers = (params: {
 };
 
 export const useOrganizationSeniors = (params: {
-  organizationId: number;
   page: number;
   size: number;
   sort: string | string[];

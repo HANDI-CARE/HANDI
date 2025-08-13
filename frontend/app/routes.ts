@@ -70,6 +70,7 @@ export const guardianRoutes = [
 // 관리자 모드 라우트
 export const adminRoutes = [
   route("admin/users", "presentation/pages/admin/users/Users.tsx"),
+  route("admin/users/:id", "presentation/pages/admin/users/UserDetail.tsx"),
   route("admin/seniors", "presentation/pages/admin/seniors/Seniors.tsx"),
   route(
     "admin/organization",
