@@ -45,6 +45,7 @@ pipeline {
                     changeRequest(target: 'fe-dev')
                     changeRequest(target: 'be-prod')
                     changeRequest(target: 'fe-prod')
+                    changeRequest(target: 'ai-prod')
                 }
             }
             parallel {
@@ -176,6 +177,39 @@ pipeline {
                                 '''
                             }
                         }
+                    }
+                }
+                
+                // AI Basic CI (ai-prod 대상 MR에서만): Python 구문 검증 및 경량 정적 검사
+                stage('AI Basic CI') {
+                    when {
+                        anyOf {
+                            changeRequest(target: 'ai-prod')
+                        }
+                    }
+                    steps {
+                        sh '''
+                            export PATH="/usr/local/bin:$DOCKER_PATH"
+                            echo "🐳 Docker 환경 확인 (AI Basic CI)..."
+                            if ! which docker > /dev/null 2>&1; then
+                                echo "❌ Docker not found in PATH"
+                                exit 1
+                            fi
+                            docker --version || exit 1
+
+                            set -e
+                            for dir in ai/llm ai/pharmguard; do
+                                if [ -d "$dir" ]; then
+                                    echo "🔎 Syntax compile & lightweight lint: $dir"
+                                    docker run --rm -v "$PWD/$dir":/app -w /app python:3.11-slim /bin/sh -lc "\
+                                        python -m compileall -q . && \
+                                        pip install --no-cache-dir ruff && \
+                                        ruff check --select E9,F63,F7,F82 .
+                                    "
+                                fi
+                            done
+                            echo "✅ AI Basic CI 완료"
+                        '''
                     }
                 }
             }
