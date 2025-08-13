@@ -53,7 +53,7 @@ public class OrganizationController {
             @ApiResponse(responseCode = "403", description = "권한 없음"),
             @ApiResponse(responseCode = "404", description = "사용자 또는 기관을 찾을 수 없음")
     })
-    @PreAuthorize("hasRole('EMPLOYEE') or hasRole('GUARDIAN')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('EMPLOYEE') or hasRole('GUARDIAN')")
     public ResponseEntity<CommonResponseDto<OrganizationResponseSimpleDto>> getOrganization(
             @Parameter(description = "ID", example = "1")
             @PathVariable
