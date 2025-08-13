@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
@@ -104,11 +105,15 @@ public class MeetingController {
             @PageableDefault(size = 10, page = 1) Pageable pageable,
             @Parameter(description = "정렬 기준 필드 (createdAt: 생성일시)", example = "createdAt") @RequestParam(defaultValue = "createdAt") String sortBy,
             @Parameter(description = "정렬 방향", example = "asc") @RequestParam(defaultValue = "asc") SortDirection sortDirection,
+            @Parameter(description = "시작 날짜 (yyyyMMdd)", example = "20250801")
+            @RequestParam @Pattern(regexp = "^\\d{8}$", message = "날짜는 yyyyMMdd 형식이어야 합니다") String startDate,
+            @Parameter(description = "종료 날짜 (yyyyMMdd)", example = "20250807")
+            @RequestParam @Pattern(regexp = "^\\d{8}$", message = "날짜는 yyyyMMdd 형식이어야 합니다") String endDate,
             @AuthenticationPrincipal Users user
     ){
         log.info("{} 의 {} 타입 상담 전체 조회", user.getId(), meetingType);
 
-        PageResponseDto<MeetingMatchesResponseDto> response = meetingMatchesService.findByMeetingType(user, meetingType, pageable);
+        PageResponseDto<MeetingMatchesResponseDto> response = meetingMatchesService.findByMeetingType(user, meetingType, pageable, startDate, endDate);
 
         return ResponseEntity.ok().body(response);
     }

@@ -96,5 +96,7 @@ public interface MeetingMatchesRepository extends JpaRepository<MeetingMatches, 
 
     List<MeetingMatches> findByGuardianAndStartedAtLessThanEqualAndEndedAtGreaterThanEqual(Users guardian, LocalDateTime now, LocalDateTime end);
 
-    Page<MeetingMatches> findByGuardianAndMeetingTypeAndMeetingTimeAfter(Users user, String meetingType, LocalDateTime now, Pageable pageable);
+    Page<MeetingMatches> findByEmployeeAndMeetingTypeAndMeetingTimeBetween(Users user, String meetingType, LocalDateTime start, LocalDateTime end, Pageable pageable);
+
+    Page<MeetingMatches> findByGuardianAndMeetingTypeAndMeetingTimeBetween(Users user, String meetingType, LocalDateTime start, LocalDateTime end, Pageable pageable);
 }

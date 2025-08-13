@@ -237,12 +237,13 @@ public class MeetingMatchesService {
         meetingMatchesRepository.save(meetingMatches);
     }
 
-    public PageResponseDto<MeetingMatchesResponseDto> findByMeetingType(Users user, String meetingType, Pageable pageable) {
-        LocalDateTime now = LocalDateTime.now();
+    public PageResponseDto<MeetingMatchesResponseDto> findByMeetingType(Users user, String meetingType, Pageable pageable, String startDate, String endDate) {
+        LocalDateTime start = dateTimeConverter.stringToLocalDate(startDate).atStartOfDay();
+        LocalDateTime end = dateTimeConverter.stringToLocalDate(endDate).atTime(23,59,59);
 
         Page<MeetingMatches> page;
-        if(user.getRole().equals(Role.EMPLOYEE)) page = meetingMatchesRepository.findByEmployeeAndMeetingTypeAndMeetingTimeAfter(user, meetingType, now, pageable);
-        else if(user.getRole().equals(Role.GUARDIAN)) page = meetingMatchesRepository.findByGuardianAndMeetingTypeAndMeetingTimeAfter(user,meetingType, now, pageable);
+        if(user.getRole().equals(Role.EMPLOYEE)) page = meetingMatchesRepository.findByEmployeeAndMeetingTypeAndMeetingTimeBetween(user, meetingType, start, end, pageable);
+        else if(user.getRole().equals(Role.GUARDIAN)) page = meetingMatchesRepository.findByGuardianAndMeetingTypeAndMeetingTimeBetween(user,meetingType, start, end, pageable);
         else throw new IllegalArgumentException("지원되지 않는 역할입니다.");
 
         List<MeetingMatchesResponseDto> dtoList = page.getContent().stream().map(meetingMatches -> {
