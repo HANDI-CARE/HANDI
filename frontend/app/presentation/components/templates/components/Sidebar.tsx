@@ -27,21 +27,7 @@ export const Sidebar: React.FC = () => {
     {
       key: "dashboard",
       icon: <ClockCircleOutlined />,
-      label: "대시보드",
-      children: [
-        {
-          key: "overview",
-          label: <Link to="/nurse/dashboard">모아보기</Link>,
-        },
-        {
-          key: "today-tasks",
-          label: <Link to="/nurse/today-tasks">오늘 할 일</Link>,
-        },
-        {
-          key: "schedule",
-          label: <Link to="/nurse/schedule">일정 보기</Link>,
-        },
-      ],
+      label: <Link to="/nurse/dashboard">대시보드</Link>,
     },
     {
       key: "patients",

@@ -12,8 +12,6 @@ import BackToDashboardButton from "./components/BackToDashboardButton";
 import dayjs from "dayjs";
 import type { ColumnsType } from "antd/es/table";
 
-const { Search } = AntInput;
-
 export default function Patients() {
   const [searchText, setSearchText] = useState("");
   const [viewMode, setViewMode] = useState<"card" | "table">("card");

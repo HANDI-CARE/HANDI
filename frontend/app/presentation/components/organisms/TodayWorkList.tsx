@@ -2,6 +2,7 @@ import { ClockCircleOutlined, MedicineBoxOutlined } from "@ant-design/icons";
 import { Button, Card, Divider, Spin, Timeline } from "antd";
 import dayjs from "dayjs";
 import { Link, useNavigate } from "react-router";
+import { useEffect, useRef } from "react";
 import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
 import type { TodayMedicationSchedule } from "../../../features/task/domain/Task";
 
@@ -85,6 +86,8 @@ export default function TodayWorkListCard({
   const timeSlots = generateTimeSlots();
   const today = dayjs();
   const navigate = useNavigate();
+  const medicationScrollRef = useRef<HTMLDivElement>(null);
+
   // 오늘 일정 필터링
   const todayHospitalSchedules = hospitalSchedules.filter(
     (schedule) =>
@@ -148,24 +151,41 @@ export default function TodayWorkListCard({
     );
   };
 
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "위험":
-        return "red";
-      case "주의":
-        return "orange";
-      case "양호":
-        return "green";
-      default:
-        return "blue";
+  // 복약 관리 섹션에서 첫 번째 복용 대기 상태인 복약 찾기
+  const findFirstPendingMedication = () => {
+    for (const category of medicationTimeCategories) {
+      const schedulesForCategory = getSchedulesForMedicationCategory(category.category);
+      const pendingSchedule = schedulesForCategory.find(schedule => !schedule.medicatedAt);
+      if (pendingSchedule) {
+        return { category, schedule: pendingSchedule };
+      }
     }
+    return null;
   };
+
+  // 복약 관리 섹션이 로드된 후 자동 스크롤
+  useEffect(() => {
+    if (!isLoading && medicationSchedules.length > 0) {
+      const firstPending = findFirstPendingMedication();
+      if (firstPending && medicationScrollRef.current) {
+        // 해당 카테고리로 스크롤
+        const categoryElement = medicationScrollRef.current.querySelector(
+          `[data-category="${firstPending.category.category}"]`
+        );
+        if (categoryElement) {
+          categoryElement.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'start' 
+          });
+        }
+      }
+    }
+  }, [isLoading, medicationSchedules]);
 
   return (
     <Card
       title={<span className="text-xl font-semibold">오늘 할 일</span>}
-      className="h-full shadow-lg"
+      className="h-full"
       styles={{ body: { padding: "24px" } }}
     >
       {isLoading ? (
@@ -216,7 +236,7 @@ export default function TodayWorkListCard({
                               {schedules.map((schedule, index: number) => (
                                 <div
                                   key={index}
-                                  className={`relative overflow-hidden rounded-xl border border-gray-100 transition-all duration-200 ${
+                                  className={`relative overflow-hidden rounded-xl border border-gray-100 shadow-sm transition-all duration-200 ${
                                     schedule.type === "hospital"
                                       ? "hover:border-blue-200"
                                       : "hover:border-green-200"
@@ -301,7 +321,7 @@ export default function TodayWorkListCard({
                                             schedule.type === "hospital"
                                               ? "bg-blue-600 hover:bg-blue-700"
                                               : "bg-green-600 hover:bg-green-700"
-                                          } border-0 shadow-sm`}
+                                          } border-0`}
                                         >
                                           <Link
                                             to={
@@ -336,21 +356,23 @@ export default function TodayWorkListCard({
                 </h3>
               </div>
 
-              <div className="max-h-[500px] overflow-y-auto">
+              <div ref={medicationScrollRef} className="max-h-[500px] overflow-y-auto">
                 <Timeline
                   mode="left"
                   items={medicationTimeCategories.map(
                     (category, index: number) => {
                       const schedulesForCategory =
                         getSchedulesForMedicationCategory(category.category);
-                      // console.log(schedulesForCategory[0]);
                       return {
                         color:
                           schedulesForCategory.length > 0
                             ? (category.color as any)
                             : "gray",
                         children: (
-                          <div className="mb-4">
+                          <div 
+                            className="mb-4"
+                            data-category={category.category}
+                          >
                             <div className="flex items-center justify-between mb-3">
                               <div className="flex items-center gap-3 w-full">
                                 <span className="text-2xl flex-shrink-0">
@@ -375,68 +397,68 @@ export default function TodayWorkListCard({
                             {schedulesForCategory.length > 0 ? (
                               <div className="space-y-3">
                                 {schedulesForCategory.map((schedule) => (
-                                  <div
+                                  <Card
                                     key={`${schedule.id}-${schedule.schedulesId}`}
-                                    className="relative overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm hover:shadow-lg transition-all duration-200 hover:border-green-200"
+                                    className="relative overflow-hidden border border-gray-100 bg-white shadow-sm transition-all duration-200 hover:border-green-200"
+                                    styles={{
+                                      body: { 
+                                        background: "linear-gradient(to right, rgba(240, 253, 244, 0.5), rgba(220, 252, 231, 0.3))",
+                                      }
+                                    }}
                                   >
-                                    {/* 그라데이션 배경 */}
-                                    <div className="absolute inset-0 bg-gradient-to-r from-green-50 to-green-100/30 opacity-50" />
+                                    <div className="flex items-start justify-between">
+                                      <div className="flex-1">
+                                        {/* 상단: 환자명만 */}
+                                        <div className="mb-3">
+                                          <span className="font-semibold text-gray-900 text-base">
+                                            {schedule.seniorName}
+                                          </span>
+                                        </div>
 
-                                    <div className="relative p-4">
-                                      <div className="flex items-start justify-between">
-                                        <div className="flex-1">
-                                          {/* 상단: 환자명만 */}
-                                          <div className="mb-3">
-                                            <span className="font-semibold text-gray-900 text-base">
-                                              {schedule.seniorName}
+                                        {/* 하단: 복용 상태 */}
+                                        <div className="flex items-center gap-3">
+                                          <div className="flex items-center gap-2">
+                                            <div className="w-2 h-2 bg-gray-400 rounded-full" />
+                                            <span className="text-xs text-gray-500">
+                                              {schedule.medicatedAt
+                                                ? "복용 완료"
+                                                : "복용 대기"}
                                             </span>
                                           </div>
-
-                                          {/* 하단: 복용 상태 */}
-                                          <div className="flex items-center gap-3">
-                                            <div className="flex items-center gap-2">
-                                              <div className="w-2 h-2 bg-gray-400 rounded-full" />
+                                          {schedule.medicatedAt && (
+                                            <div className="flex items-center gap-1">
                                               <span className="text-xs text-gray-500">
-                                                {schedule.medicatedAt
-                                                  ? "복용 완료"
-                                                  : "복용 대기"}
+                                                복용시간
+                                              </span>
+                                              <span className="text-xs font-medium text-gray-700">
+                                                {dayjs(
+                                                  schedule.medicatedAt,
+                                                ).format("HH:mm")}
                                               </span>
                                             </div>
-                                            {schedule.medicatedAt && (
-                                              <div className="flex items-center gap-1">
-                                                <span className="text-xs text-gray-500">
-                                                  복용시간
-                                                </span>
-                                                <span className="text-xs font-medium text-gray-700">
-                                                  {dayjs(
-                                                    schedule.medicatedAt,
-                                                  ).format("HH:mm")}
-                                                </span>
-                                              </div>
-                                            )}
-                                          </div>
+                                          )}
                                         </div>
-
-                                        {/* 버튼 */}
-                                        {!schedule.medicatedAt && (
-                                        <div className="ml-4">
-                                          <Button
-                                            onClick={() => {
-                                              navigate(
-                                                `/nurse/patients/${schedule.seniorId}`,
-                                              );
-                                            }}
-                                            size="small"
-                                            type="primary"
-                                            className="bg-green-600 hover:bg-green-700 border-0 shadow-sm"
-                                          >
-                                            복용등록
-                                          </Button>
-                                        </div>
-                                        )}
                                       </div>
+
+                                      {/* 버튼 */}
+                                      {!schedule.medicatedAt && (
+                                      <div className="ml-4">
+                                        <Button
+                                          onClick={() => {
+                                            navigate(
+                                              `/nurse/patients/${schedule.seniorId}`,
+                                            );
+                                          }}
+                                          size="small"
+                                          type="primary"
+                                          className="bg-green-600 hover:bg-green-700 border-0 shadow-sm"
+                                        >
+                                          복용등록
+                                        </Button>
+                                      </div>
+                                      )}
                                     </div>
-                                  </div>
+                                  </Card>
                                 ))}
                               </div>
                             ) : (

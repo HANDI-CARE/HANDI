@@ -6,10 +6,8 @@ import { Link, useNavigate } from "react-router";
 import { useConsultations } from "../../../features/consultation/application/hooks/useConsultations";
 import {
   useAllSchedules,
-  useHospitals,
 } from "../../../features/hospital/application/hooks/useHospitals";
 import {
-  usePatientsForGuardian,
   useRecentObservationRecord,
 } from "../../../features/patient/application/hooks/usePatients";
 import ConsultationScheduleCard from "../../components/organisms/ConsultationScheduleCard";
@@ -24,14 +22,6 @@ export default function GuardianDashboard() {
   const [selectedPatientId, setSelectedPatientId] = useState<string>("all");
 
   // 훅을 사용하여 모든 데이터 가져오기
-  const { data: patientsData, isLoading: patientsLoading } =
-    usePatientsForGuardian(user?.id || 1);
-  const { data: hospitalSchedulesData, isLoading: hospitalSchedulesLoading } =
-    useHospitals();
-  const {
-    data: consultationSchedulesData,
-    isLoading: consultationSchedulesLoading,
-  } = useConsultations();
   const {
     data: allEmployeeSchedulesData,
     isLoading: allEmployeeSchedulesLoading,
@@ -43,9 +33,6 @@ export default function GuardianDashboard() {
     isLoading: recentObservationRecordLoading,
   } = useRecentObservationRecord();
 
-  const patients = patientsData || [];
-  const hospitalSchedules = hospitalSchedulesData || [];
-  const consultationSchedules = consultationSchedulesData || [];
   const allEmployeeSchedules = allEmployeeSchedulesData?.result || [];
   const allDoctorSchedules = allDoctorSchedulesData?.result || [];
   const recentObservationRecord = recentObservationRecordData || [];
@@ -194,7 +181,7 @@ export default function GuardianDashboard() {
             <Col xs={24}>
               <PatientListCard
                 patients={recentObservationRecord}
-                isLoading={patientsLoading}
+                isLoading={recentObservationRecordLoading}
                 title="등록된 환자"
                 linkTo="/guardian/patients"
                 useGuardianItem={false}
@@ -207,7 +194,7 @@ export default function GuardianDashboard() {
           <Col xs={24} lg={selectedPatientId === "all" ? 12 : 24}>
             <HospitalScheduleCard
               schedules={filteredHospitalSchedules}
-              isLoading={hospitalSchedulesLoading}
+              isLoading={allDoctorSchedulesLoading}
               linkTo="/guardian/hospital-schedules"
               useGuardianItem={false}
             />
@@ -217,7 +204,7 @@ export default function GuardianDashboard() {
           <Col xs={24} lg={selectedPatientId === "all" ? 12 : 24}>
             <ConsultationScheduleCard
               schedules={filteredConsultationSchedules}
-              isLoading={consultationSchedulesLoading}
+              isLoading={allEmployeeSchedulesLoading}
               linkTo="/guardian/consultation"
               useGuardianItem={false}
             />

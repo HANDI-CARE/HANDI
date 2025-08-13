@@ -64,6 +64,4 @@ export interface AllSchedules {
   endedAt: Date;
 }
 
-export interface AllSchedulesResponse {
-  allSchedules: AllSchedules[];
-}
+export type AllSchedulesResponse = AllSchedules[];
