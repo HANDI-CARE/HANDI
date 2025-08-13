@@ -1,14 +1,15 @@
 export interface User {
-  id: string;
+  id: number;
+  oauthUserId: number;
+  organizationId: number;
+  role: UserRole;
   name: string;
   email: string;
-  role: UserRole;
-  createdAt: Date;
-  updatedAt: Date;
-  profileImageUrl?: string;
-  phoneNumber?: string;
-  department?: string;
-  needsAdditionalInfo?: boolean;
+  phoneNumber: string;
+  profileImageUrl: string;
+  address: string;
+  fcmToken: string;
+  needsAdditionalInfo: boolean;
 }
 
 export enum UserRole {
@@ -17,13 +18,7 @@ export enum UserRole {
   ADMIN = "admin",
 }
 
-export interface LoginCredentials {
-  email: string;
-  password: string;
-  role: UserRole;
-}
-
-export interface AuthState {
+export interface UserState {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;

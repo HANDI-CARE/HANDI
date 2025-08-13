@@ -11,7 +11,7 @@ export const taskApi = {
   /**
    * 오늘 할 일 목록 조회
    */
-  getTodayTasks: async (nurseId: string): Promise<TaskDto[]> => {
+  getTodayTasks: async (nurseId: number): Promise<TaskDto[]> => {
     const response = await httpClient.get(`/tasks/today`, {
       params: { nurse_id: nurseId },
     });

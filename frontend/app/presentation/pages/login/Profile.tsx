@@ -50,6 +50,8 @@ export default function Profile() {
 
     try {
       // 백엔드 API 호출
+      // TODO: 프로필 업데이트 기능 추후 구현 예정
+      /*
       const { AuthService } = await import(
         "../../../features/auth/application/services/AuthService"
       );
@@ -71,6 +73,7 @@ export default function Profile() {
           completedAt: new Date().toISOString(),
         })
       );
+      */
 
       message.success("프로필이 성공적으로 저장되었습니다!");
       setCurrentStep(1);

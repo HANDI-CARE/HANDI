@@ -36,7 +36,7 @@ export class ConsultationService {
    * 보호자용 상담 일정 목록 조회 (calendar)
    */
   async getConsultationsForGuardian(
-    guardianId: string,
+    guardianId: number
   ): Promise<Consultation[]> {
     // API가 없는 경우 mock 데이터 반환
     console.warn(

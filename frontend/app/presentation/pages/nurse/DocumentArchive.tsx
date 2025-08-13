@@ -1,10 +1,38 @@
-import { Typography, Avatar, Space, Card, Row, Col, Button, Tag, Input, Upload, Modal, message, Form, notification, Tooltip, Pagination, DatePicker } from "antd";
-import { UserOutlined, FileTextOutlined, UploadOutlined, InfoCircleOutlined, DeleteOutlined, CheckCircleOutlined, PlusOutlined, EyeOutlined, DownloadOutlined, SearchOutlined, DownOutlined, CalendarOutlined } from "@ant-design/icons";
-import { AppLayout } from "../../components/templates/AppLayout";
-import { useAuthStore } from "../../stores/authStore";
+import {
+  CheckCircleOutlined,
+  DeleteOutlined,
+  DownloadOutlined,
+  DownOutlined,
+  EyeOutlined,
+  FileTextOutlined,
+  InfoCircleOutlined,
+  PlusOutlined,
+  SearchOutlined,
+  UploadOutlined,
+} from "@ant-design/icons";
+import {
+  Avatar,
+  Button,
+  Card,
+  Col,
+  DatePicker,
+  Form,
+  Input,
+  message,
+  Modal,
+  notification,
+  Pagination,
+  Row,
+  Space,
+  Tooltip,
+  Typography,
+  Upload,
+} from "antd";
 import dayjs from "dayjs";
 import isBetween from "dayjs/plugin/isBetween";
 import { useState } from "react";
+import { useUserStore } from "~/presentation/stores/userStore";
+import { AppLayout } from "../../components/templates/AppLayout";
 
 // dayjs 플러그인 확장
 dayjs.extend(isBetween);
@@ -198,7 +226,7 @@ const mockDocuments = [
 ];
 
 export default function DocumentArchive() {
-  const { user } = useAuthStore();
+  const { user } = useUserStore();
   const [form] = Form.useForm();
   const [isUploadModalVisible, setIsUploadModalVisible] = useState(false);
   const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);

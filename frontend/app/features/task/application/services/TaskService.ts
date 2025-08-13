@@ -81,7 +81,7 @@ export class TaskService {
   /**
    * 오늘 할 일 목록 조회 (TaskType 형태로 반환)
    */
-  async getTodayTasksForDashboard(nurseId: string): Promise<TaskType[]> {
+  async getTodayTasksForDashboard(nurseId: number): Promise<TaskType[]> {
     try {
       const response = await taskApi.getTodayTasks(nurseId);
       return response.map((dto) => this.mapDtoToTaskType(dto));
@@ -154,7 +154,7 @@ export class TaskService {
   /**
    * 오늘 할 일 목록 조회 (기존 Task 형태로 반환)
    */
-  async getTodayTasks(nurseId: string): Promise<Task[]> {
+  async getTodayTasks(nurseId: number): Promise<Task[]> {
     try {
       const response = await taskApi.getTodayTasks(nurseId);
       return response.map((dto) => this.mapDtoToEntity(dto));

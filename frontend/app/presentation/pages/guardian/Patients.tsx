@@ -1,16 +1,15 @@
 import { Col, Input, Row } from "antd";
 import { useState } from "react";
-import { usePatientsForGuardian, useRecentObservationRecord } from "../../../features/patient/application/hooks/usePatients";
-import type { PatientList } from "../../../features/patient/domain/Patient";
+import { useRecentObservationRecord } from "../../../features/patient/application/hooks/usePatients";
 import RegisteredPatientsCard from "../../components/organisms/RegisteredPatientsCard";
 import { AppLayout } from "../../components/templates/AppLayout";
-import { useAuthStore } from "../../stores/authStore";
+import { useUserStore } from "../../stores/userStore";
 import BackToDashboardButton from "./components/BackToDashboardButton";
 
 const { Search } = Input;
 
 export default function GuardianPatients() {
-  const { user } = useAuthStore();
+  const { user } = useUserStore();
   const [searchTerm, setSearchTerm] = useState("");
   const { data: patientsData, isLoading } = useRecentObservationRecord();
 
@@ -18,7 +17,7 @@ export default function GuardianPatients() {
 
   const filteredPatients =
     patients.filter((patient) =>
-      patient.senior.name.toLowerCase().includes(searchTerm.toLowerCase()),
+      patient.senior.name.toLowerCase().includes(searchTerm.toLowerCase())
     ) || [];
 
   const handleSearch = (value: string) => {
@@ -66,10 +65,7 @@ export default function GuardianPatients() {
         {/* 환자 목록 */}
         <Row gutter={[24, 24]}>
           <Col xs={24}>
-            <RegisteredPatientsCard
-              patients={patients}
-              isLoading={isLoading}
-            />
+            <RegisteredPatientsCard patients={patients} isLoading={isLoading} />
           </Col>
         </Row>
       </div>

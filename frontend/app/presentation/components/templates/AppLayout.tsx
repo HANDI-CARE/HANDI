@@ -1,5 +1,5 @@
 import { Layout } from "antd";
-import { useAuthStore } from "../../stores/authStore";
+import { useUserStore } from "../../stores/userStore";
 import { Header } from "./components/Header";
 import { Sidebar } from "./components/Sidebar";
 
@@ -10,7 +10,7 @@ interface AppLayoutProps {
 }
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated } = useUserStore();
 
   return (
     <Layout className="min-h-screen">

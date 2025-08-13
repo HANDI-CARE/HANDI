@@ -1,9 +1,5 @@
 import { UserRole, type User } from "../../domain/User";
 import { userApi } from "../../infrastructure/api/userApi";
-import type {
-  CreateUserRequestDto,
-  UpdateUserRequestDto,
-} from "../../infrastructure/dto/UserDto";
 import { UserMapper } from "../mappers/UserMapper";
 
 export class UserService {
@@ -23,87 +19,12 @@ export class UserService {
   // 생성자를 private으로 만들어 외부에서 new로 생성 불가
   private constructor() {}
 
-  /**
-   * 사용자 로그인
-   */
-  async login(
-    email: string,
-    password: string,
-    role: UserRole,
-  ): Promise<{
-    user: User;
-    accessToken: string;
-    refreshToken: string;
-  }> {
-    try {
-      const loginRequest = {
-        email,
-        password,
-        role,
-      };
-
-      const response = await userApi.login(loginRequest);
-      const { user: userDto, access_token, refresh_token } = response;
-
-      // 토큰을 로컬 스토리지에 저장
-      localStorage.setItem("access_token", access_token);
-      localStorage.setItem("refresh_token", refresh_token);
-
-      const userEntity = UserMapper.toEntity(userDto);
-
-      return {
-        user: userEntity,
-        accessToken: access_token,
-        refreshToken: refresh_token,
-      };
-    } catch (error) {
-      // API가 없는 경우 목업 데이터 반환
-      console.warn("Login API not available, using mock data");
-
-      const mockUserDto: any = {
-        // Assuming UserResponseDto is not directly imported here, so using 'any' for now
-        id: `${role}-user-1`,
-        name:
-          role === UserRole.NURSE
-            ? "김간호사"
-            : role === UserRole.GUARDIAN
-              ? "고보호자"
-              : "박관리자",
-        email,
-        role,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        department:
-          role === UserRole.NURSE
-            ? "간호부"
-            : role === UserRole.GUARDIAN
-              ? "보호자"
-              : "관리부",
-      };
-
-      const mockToken = "mock-access-token";
-      localStorage.setItem("access_token", mockToken);
-
-      return {
-        user: UserMapper.toEntity(mockUserDto),
-        accessToken: mockToken,
-        refreshToken: "mock-refresh-token",
-      };
-    }
-  }
-
-  /**
-   * 사용자 로그아웃
-   */
+  // 로그아웃
   async logout(): Promise<void> {
     try {
       await userApi.logout();
     } catch (error) {
-      console.warn("Logout API not available");
-    } finally {
-      // 토큰 제거
-      localStorage.removeItem("access_token");
-      localStorage.removeItem("refresh_token");
+      console.error("로그아웃 중 오류:", error);
     }
   }
 
@@ -113,9 +34,60 @@ export class UserService {
   async getCurrentUser(): Promise<User> {
     try {
       const response = await userApi.getCurrentUser();
-      return UserMapper.toEntity(response);
+      return {
+        ...response.result,
+        role: UserMapper.userRoleToEntity(response.result.role),
+      };
     } catch (error) {
       throw new Error("Failed to get current user");
+    }
+  }
+
+  // 초기 정보 등록
+  async setUserInfo(userData: {
+    name: string;
+    phoneNumber: string;
+    organizationId: number;
+    role: string;
+    profileImageUrl: string;
+    address: string;
+  }): Promise<User> {
+    try {
+      const response = await userApi.setUserInfo(userData);
+      return {
+        ...response.result,
+        role: UserMapper.userRoleToEntity(response.result.role),
+      };
+    } catch (error) {
+      throw new Error("초기 정보 등록에 실패했습니다.");
+    }
+  }
+
+  /**
+   * 토큰 갱신
+   *
+   * 갱신 실패 시 다시 로그인해야 함
+   */
+  async refreshToken(): Promise<boolean> {
+    try {
+      return await userApi.refreshToken();
+    } catch (error) {
+      // 토큰 갱신 실패 시 로그아웃 처리
+      console.error(error);
+      return false;
+    }
+  }
+
+  // 기관코드 검증
+  async verifyOrganizationCode(userInputCode: string): Promise<{
+    phoneNumber: string;
+    organizationId: number;
+    role: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
+  }> {
+    try {
+      return await userApi.verifyOrganizationCode({ userInputCode });
+    } catch (error) {
+      throw new Error("기관코드 검증에 실패했습니다.");
     }
   }
 
@@ -127,7 +99,12 @@ export class UserService {
       const params = role ? { role } : {};
       const response = await userApi.getUsers(params);
 
-      return UserMapper.toEntityList(response.data);
+      return response.data.map((data) => {
+        return {
+          ...data,
+          role: UserMapper.userRoleToEntity(data.role),
+        };
+      });
     } catch (error) {
       // API가 없는 경우 목업 데이터 반환
       console.warn("Users API not available, using mock data");
@@ -185,63 +162,25 @@ export class UserService {
         ? mockUsers.filter((user) => user.role === role)
         : mockUsers;
 
-      return UserMapper.toEntityList(filteredUsers);
-    }
-  }
-
-  /**
-   * 사용자 생성 (관리자 전용)
-   */
-  async createUser(userData: CreateUserRequestDto): Promise<User> {
-    try {
-      const response = await userApi.createUser(userData);
-      return UserMapper.toEntity(response);
-    } catch (error) {
-      throw new Error("Failed to create user");
-    }
-  }
-
-  /**
-   * 사용자 정보 업데이트
-   */
-  async updateUser(
-    userId: string,
-    userData: UpdateUserRequestDto,
-  ): Promise<User> {
-    try {
-      const response = await userApi.updateUser(userId, userData);
-      return UserMapper.toEntity(response);
-    } catch (error) {
-      throw new Error("Failed to update user");
+      return filteredUsers.map((user) => {
+        return {
+          ...user,
+          role: UserMapper.userRoleToEntity(user.role),
+        };
+      });
     }
   }
 
   /**
    * 사용자 삭제 (관리자 전용)
+   *
+   * TODO: 관리자 모드에서 필요한 지 검토 후 필요 없으면 삭제
    */
   async deleteUser(userId: string): Promise<void> {
     try {
       await userApi.deleteUser(userId);
     } catch (error) {
       throw new Error("Failed to delete user");
-    }
-  }
-
-  /**
-   * 비밀번호 변경
-   */
-  async changePassword(
-    userId: string,
-    currentPassword: string,
-    newPassword: string,
-  ): Promise<void> {
-    try {
-      await userApi.changePassword(userId, {
-        current_password: currentPassword,
-        new_password: newPassword,
-      });
-    } catch (error) {
-      throw new Error("Failed to change password");
     }
   }
 }
