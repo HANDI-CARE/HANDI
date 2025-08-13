@@ -3,8 +3,12 @@ package com.handi.backend.controller;
 import com.handi.backend.dto.admin.*;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
+import com.handi.backend.dto.organization.OrganizationRequestDto;
+import com.handi.backend.dto.organization.OrganizationResponseDto;
+import com.handi.backend.dto.senior.SeniorResponseDto;
 import com.handi.backend.enums.SortDirection;
 import com.handi.backend.service.AdminService;
+import com.handi.backend.service.OrganizationService;
 import com.handi.backend.service.VerificationService;
 import com.handi.backend.util.PageableUtils;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,7 +23,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,36 +31,75 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @Slf4j
 @Validated
-@Tag(name = "✅ Admin", description = "관리자 전용 기능")
-@PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "✅ Admin", description = "한디 운영자 전용 기능")
 public class AdminController {
 
     private final AdminService adminService;
-    private final VerificationService verificationService;
+    private final OrganizationService organizationService;
 
-    @PostMapping("/users/code/send")
-    @Operation(summary = "✅ 기관 발행 코드 전송", description = "소속기관, 역할, 휴대폰 번호를 입력하면 인증 번호가 SMS로 전송됩니다.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "인증 코드 전송 성공"),
-            @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터"),
-            @ApiResponse(responseCode = "401", description = "인증 실패"),
-            @ApiResponse(responseCode = "404", description = "기관을 찾을 수 없음")
-    })
-    public ResponseEntity<CommonResponseDto<CodeSendResponseDto>> sendCode(
-            @Parameter(description = "기관 발행 코드 요청 정보")
+
+    @PostMapping
+    @Operation(summary = "✅ 기관 생성 (관리자 전용)", description = "기관을 생성합니다.")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "등록 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "관리자 권한 필요")})
+    public ResponseEntity<CommonResponseDto<OrganizationResponseDto>> createOrganization(
+            @Parameter(description = "요청 데이터")
             @Valid
             @RequestBody
-            CodeSendRequestDto requestDto
+            OrganizationRequestDto requestDto) {
+        log.info("기관 생성 요청: {}", requestDto);
+
+        OrganizationResponseDto savedOrganization = organizationService.createOne(requestDto);
+
+        return ResponseEntity.ok().body(CommonResponseDto.success("기관이 성공적으로 생성되었습니다", savedOrganization));
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "✅ 기관 정보 조회 (by id)", description = "기관 정보(이름, 식사시간, 취침시간)를 조회합니다.")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "404", description = "기관을 찾을 수 없음")})
+    public ResponseEntity<CommonResponseDto<OrganizationResponseDto>> getOrganization(
+            @Parameter(description = "ID", example = "1")
+            @PathVariable
+            @Min(value = 1, message = "ID는 1 이상이어야 합니다")
+            Integer id) {
+        log.info("기관 조회 요청: {}", id);
+        OrganizationResponseDto org = organizationService.getOne(id);
+        return ResponseEntity.ok(CommonResponseDto.success(org));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "✅ 기관 삭제 (관리자 전용)", description = "기관을 삭제합니다.")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "삭제 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "관리자 권한 필요"), @ApiResponse(responseCode = "404", description = "기관을 찾을 수 없음"), @ApiResponse(responseCode = "409", description = "삭제할 수 없음 (관련 데이터 존재)")})
+
+    public ResponseEntity<CommonResponseDto<Integer>> deleteOrganization(
+            @Parameter(description = "ID", example = "1")
+            @PathVariable
+            @Min(value = 1, message = "ID는 1 이상이어야 합니다")
+            Integer id) {
+        log.info("기관 삭제 요청: id={}", id);
+        organizationService.deleteOne(id);
+        return ResponseEntity.ok().body(CommonResponseDto.success("기관이 성공적으로 삭제되었습니다", id));
+    }
+
+    @GetMapping
+    @Operation(summary = "✅ 기관 목록 조회", description = "전체 기관 목록을 페이징하여 조회합니다. 키워드로 기관명 검색이 가능합니다.")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "500", description = "서버 오류")})
+    public ResponseEntity<PageResponseDto<OrganizationResponseDto>> getOrganizations(
+            Pageable pageable,
+            @Parameter(description = "검색 키워드 (기관명에 포함된 문자열 검색)", example = "대한병원")
+            @RequestParam(required = false)
+            String keyword,
+            @Parameter(description = "정렬 기준 필드 (name: 기관명, createdAt: 생성일시)", example = "name")
+            @RequestParam(defaultValue = "name")
+            String sortBy,
+            @Parameter(description = "정렬 방향", example = "asc")
+            @RequestParam(defaultValue = "asc")
+            SortDirection sortDirection
     ) {
-        log.info("기관 발행 코드 요청: organizationId={}, phoneNumber={}, role={}", requestDto.getOrganizationId(), requestDto.getPhoneNumber(), requestDto.getRole());
+        log.info("기관 목록 조회 요청: pageable={}, keyword={}, sortBy={}, sortDirection={}", pageable, keyword, sortBy, sortDirection);
 
-        CodeSendResponseDto dto = verificationService.sendOrgCode(
-                requestDto.getOrganizationId(),
-                requestDto.getPhoneNumber(),
-                requestDto.getRole()
-        );
+        Page<OrganizationResponseDto> organizationsPage = organizationService.getList(keyword, PageableUtils.addSort(pageable, sortBy, sortDirection));
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("기관 발행 코드가 성공적으로 전송되었습니다.", dto));
+        return ResponseEntity.ok().body(PageResponseDto.success("기관 목록이 성공적으로 조회되었습니다", organizationsPage));
     }
 
     @PostMapping("/users")
@@ -100,6 +142,36 @@ public class AdminController {
 
         return ResponseEntity.ok().body(PageResponseDto.success("전체 사용자 목록이 성공적으로 조회되었습니다", usersPage));
     }
+
+    @GetMapping("/{id}/seniors")
+    @Operation(summary = "✅ 기관 환자 목록 조회", description = "해당 기관에 소속된 환자 목록을 페이징하여 조회합니다.")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "조회 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "404", description = "기관을 찾을 수 없음")})
+    public ResponseEntity<PageResponseDto<SeniorResponseDto>> getOrganizationSeniors(
+            @Parameter(description = "기관 ID", example = "1")
+            @PathVariable
+            @Min(value = 1, message = "ID는 1 이상이어야 합니다")
+            Integer id,
+            Pageable pageable,
+            @Parameter(description = "검색 키워드 (환자명에 포함된 문자열 검색)", example = "이영희")
+            @RequestParam(required = false)
+            String keyword,
+            @Parameter(description = "정렬 기준 필드 (name: 이름, createdAt: 생성일시)", example = "name")
+            @RequestParam(defaultValue = "name")
+            String sortBy,
+            @Parameter(description = "정렬 방향", example = "asc")
+            @RequestParam(defaultValue = "asc")
+            SortDirection sortDirection,
+            @Parameter(description = "삭제된 사용자 포함 여부", example = "false")
+            @RequestParam(defaultValue = "false")
+            boolean includeDeleted
+    ) {
+        log.info("기관 환자 목록 조회 요청: pageable={}, keyword={}, sortBy={}, sortDirection={}", pageable, keyword, sortBy, sortDirection);
+
+        Page<SeniorResponseDto> seniorsPage = organizationService.getSeniorList(id, keyword, PageableUtils.addSort(pageable, sortBy, sortDirection), includeDeleted);
+
+        return ResponseEntity.ok().body(PageResponseDto.success(seniorsPage));
+    }
+
 
     @GetMapping("/users/{id}")
     @Operation(summary = "✅ 사용자 상세 조회", description = "관리자가 특정 사용자의 상세 정보를 조회합니다.")

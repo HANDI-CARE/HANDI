@@ -89,8 +89,7 @@ public class OrganizationService {
     }
 
     /**
-     * 기관 수정 (Admin 전용)
-     * Controller에서 @PreAuthorize("hasRole('ADMIN')") 로 접근 제한
+     * 기관 수정
      *
      * @param id         기관 ID
      * @param requestDto 기관 수정 요청 DTO
@@ -176,13 +175,23 @@ public class OrganizationService {
      * @param pageable page 정보
      * @return 사용자 목록
      */
-    public Page<UserResponseDto> getUserList(Integer id, String keyword, Pageable pageable) {
+    public Page<UserResponseDto> getUserList(Integer id, String keyword, Pageable pageable, Boolean includeDeleted) {
         log.info("기관 사용자 목록 조회 서비스 시작");
+
         Page<Users> page;
         if (keyword == null || keyword.trim().isEmpty()) {
-            page = usersRepository.findByOrganizationIdAndIsDeletedFalse(id, pageable);
+            if (includeDeleted) {
+                page = usersRepository.findByOrganizationId(id, pageable);
+            } else {
+                page = usersRepository.findByOrganizationIdAndIsDeletedFalse(id, pageable);
+            }
+        } else {
+            if (includeDeleted) {
+                page = usersRepository.findByOrganizationIdAndNameContaining(id, keyword, pageable);
+            } else {
+                page = usersRepository.findByOrganizationIdAndNameContainingAndIsDeletedFalse(id, keyword, pageable);
+            }
         }
-        page = usersRepository.findByOrganizationIdAndNameContainingAndIsDeletedFalse(id, keyword, pageable);
 
         return page.map(userMapper::toResponseDto);
     }
@@ -195,13 +204,23 @@ public class OrganizationService {
      * @param pageable page 정보
      * @return Page<Seniors>
      */
-    public Page<SeniorResponseDto> getSeniorList(Integer id, String keyword, Pageable pageable) {
+    public Page<SeniorResponseDto> getSeniorList(Integer id, String keyword, Pageable pageable, Boolean includeDeleted) {
         log.info("기관 환자 목록 조회 서비스 시작 (활성 환자만)");
+
         Page<Seniors> page;
         if (keyword == null || keyword.trim().isEmpty()) {
-            page = seniorsRepository.findByOrganizationIdAndIsActiveTrueAndIsDeletedFalse(id, pageable);
+            if (includeDeleted) {
+                page = seniorsRepository.findByOrganizationIdAndIsActiveTrue(id, pageable);
+            } else {
+                page = seniorsRepository.findByOrganizationIdAndIsActiveTrueAndIsDeletedFalse(id, pageable);
+            }
+        } else {
+            if (includeDeleted) {
+                page = seniorsRepository.findByOrganizationIdAndNameContainingAndIsActiveTrue(id, keyword, pageable);
+            } else {
+                page = seniorsRepository.findByOrganizationIdAndNameContainingAndIsActiveTrueAndIsDeletedFalse(id, keyword, pageable);
+            }
         }
-        page = seniorsRepository.findByOrganizationIdAndNameContainingAndIsActiveTrueAndIsDeletedFalse(id, keyword, pageable);
 
         return page.map(this::convertToResponseDto);
     }
