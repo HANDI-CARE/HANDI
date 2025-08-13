@@ -7,10 +7,15 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:handi}
     password: ${SPRING_DATASOURCE_PASSWORD:ssafyhandia306}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      # 풀 초기화에서 DB가 없어도 애플리케이션은 기동(지연 실패)
+      initialization-fail-timeout: 0
+      connection-timeout: 30000
+      validation-timeout: 5000
   
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${JPA_HIBERNATE_DDL_AUTO:none}
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
@@ -34,7 +39,7 @@ spring:
         default-page-size: 10
         max-page-size: 200
         one-indexed-parameters: true
-        
+
     # Redis configuration
     redis:
       host: ${SPRING_DATA_REDIS_HOST:localhost}
@@ -149,11 +154,12 @@ fastapi:
 
 server:
   port: 8080
+  forward-headers-strategy: native
 
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
   api-docs:
     path: /api-docs
- # Pageable의 sort 파라미터 숨기기
+  # Pageable의 sort 파라미터 숨기기
   show-spring-cloud-functions: true
