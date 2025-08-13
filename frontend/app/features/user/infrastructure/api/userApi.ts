@@ -22,7 +22,7 @@ export const userApi = {
    * POST /auth/logout
    */
   async logout(): Promise<void> {
-    await httpClient.post("/auth/logout");
+    await httpClient.post("/api/v1/auth/logout");
   },
 
   /**
