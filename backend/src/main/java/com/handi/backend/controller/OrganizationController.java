@@ -8,6 +8,7 @@ import com.handi.backend.dto.organization.OrganizationResponseDto;
 import com.handi.backend.dto.senior.SeniorResponseDto;
 import com.handi.backend.dto.user.UserResponseDto;
 import com.handi.backend.entity.Users;
+import com.handi.backend.enums.Role;
 import com.handi.backend.enums.SortDirection;
 import com.handi.backend.service.AdminService;
 import com.handi.backend.service.OrganizationService;
@@ -115,11 +116,14 @@ public class OrganizationController {
             SortDirection sortDirection,
             @Parameter(description = "삭제된 사용자 포함 여부", example = "false")
             @RequestParam(defaultValue = "false")
-            boolean includeDeleted
+            boolean includeDeleted,
+            @Parameter(description = "사용자 역할 ( EMPLOYEE, GUARDIAN, null )", example = "EMPLOYEE")
+            @RequestParam(defaultValue = "EMPLOYEE")
+            Role role
     ) {
         log.info("소속 기관 사용자 목록 조회 요청: pageable={}, keyword={}, sortBy={}, sortDirection={}, includeDeleted={}", pageable, keyword, sortBy, sortDirection, includeDeleted);
 
-        Page<UserResponseDto> usersPage = organizationService.getUserList(user.getOrganizationId(), keyword, PageableUtils.addSort(pageable, sortBy, sortDirection), includeDeleted);
+        Page<UserResponseDto> usersPage = organizationService.getUserList(user.getOrganizationId(), keyword, PageableUtils.addSort(pageable, sortBy, sortDirection), includeDeleted, role);
 
         return ResponseEntity.ok().body(PageResponseDto.success(usersPage));
     }

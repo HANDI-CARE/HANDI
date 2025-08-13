@@ -6,6 +6,7 @@ import com.handi.backend.dto.organization.OrganizationResponseDto;
 import com.handi.backend.dto.senior.SeniorResponseDto;
 import com.handi.backend.dto.user.UserResponseDto;
 import com.handi.backend.entity.Organizations;
+import com.handi.backend.enums.Role;
 import com.handi.backend.mapper.OrganizationMapper;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.Users;
@@ -175,21 +176,25 @@ public class OrganizationService {
      * @param pageable page 정보
      * @return 사용자 목록
      */
-    public Page<UserResponseDto> getUserList(Integer id, String keyword, Pageable pageable, Boolean includeDeleted) {
+    public Page<UserResponseDto> getUserList(Integer id, String keyword, Pageable pageable, Boolean includeDeleted, Role role) {
         log.info("기관 사용자 목록 조회 서비스 시작");
-
+        
         Page<Users> page;
         if (keyword == null || keyword.trim().isEmpty()) {
             if (includeDeleted) {
-                page = usersRepository.findByOrganizationId(id, pageable);
+                if(role == null) page = usersRepository.findByOrganizationId(id, pageable);
+                else page = usersRepository.findByOrganizationIdAndRole(id,role,pageable);
             } else {
-                page = usersRepository.findByOrganizationIdAndIsDeletedFalse(id, pageable);
+                if(role == null) page = usersRepository.findByOrganizationIdAndIsDeletedFalse(id, pageable);
+                else page = usersRepository.findByOrganizationIdAndRoleAndIsDeletedFalse(id,role,pageable);
             }
         } else {
             if (includeDeleted) {
-                page = usersRepository.findByOrganizationIdAndNameContaining(id, keyword, pageable);
+                if(role == null) page = usersRepository.findByOrganizationIdAndNameContaining(id, keyword, pageable);
+                else page = usersRepository.findByOrganizationIdAndRoleAndNameContaining(id,role,keyword,pageable);
             } else {
-                page = usersRepository.findByOrganizationIdAndNameContainingAndIsDeletedFalse(id, keyword, pageable);
+                if(role==null) page = usersRepository.findByOrganizationIdAndNameContainingAndIsDeletedFalse(id, keyword, pageable);
+                else page = usersRepository.findByOrganizationIdAndRoleAndNameContainingAndIsDeletedFalse(id,role,keyword,pageable);
             }
         }
 
