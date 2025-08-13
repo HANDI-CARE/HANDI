@@ -28,19 +28,7 @@ export class DrugService {
     try {
       const params: DrugSearchRequestDto = { query, limit };
       const res: DrugSearchResponseDto = await drugApi.searchByName(params);
-      return res.results.map((r) => ({
-        productName: r.productName,
-        extraInfo: r.extraInfo,
-        dosage: r.dosage,
-        manufacturer: r.manufacturer,
-        appearance: r.appearance,
-        dosageForm: r.dosageForm,
-        description: r.description,
-        image: r.image,
-        category: r.category,
-        formCodeName: r.formCodeName,
-        thicknessMm: r.thicknessMm,
-      }));
+      return res.results.map((r) => ({ ...r }));
     } catch (error) {
       // fallback: 빈 결과
       return [];
@@ -51,19 +39,7 @@ export class DrugService {
     try {
       const res: DrugDetectResponseDto = await drugApi.detectByImage(file);
       return {
-        drugCandidates: res.drug_candidates.map((r) => ({
-          productName: r.productName,
-          extraInfo: r.extraInfo,
-          dosage: r.dosage,
-          manufacturer: r.manufacturer,
-          appearance: r.appearance,
-          dosageForm: r.dosageForm,
-          description: r.description,
-          image: r.image,
-          category: r.category,
-          formCodeName: r.formCodeName,
-          thicknessMm: r.thicknessMm,
-        })),
+        drugCandidates: res.drug_candidates.map((r) => ({ ...r })),
         drugSummary: res.drug_summary.map((s) => ({
           name: s.name,
           capacity: s.capacity,
