@@ -27,7 +27,7 @@ turn:
     relay_range_end: 50000
 keys:
     # LIVEKIT_API_KEY
-    lk_prod_handi_livekit_api_key_over_32: ${LIVEKIT_API_SECRET}
+    ${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}
 webhook:
     api_key: ${LIVEKIT_API_KEY}
     urls:
