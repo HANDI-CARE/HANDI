@@ -308,7 +308,9 @@ class DrugAnalysisService:
 
             # 3. 각 약물별 개별 LangChain 처리 (병렬)
             llm_start_time = time.time()
-            drug_analysis_tasks = [self._analyze_single_drug_langchain(dto, i) for i, dto in enumerate(medicine_total_dtos)]
+            # note 정보를 각 약물 분석에 전달
+            note = getattr(request, 'note', None)
+            drug_analysis_tasks = [self._analyze_single_drug_langchain(dto, i, note) for i, dto in enumerate(medicine_total_dtos)]
             drug_analyses = await asyncio.gather(*drug_analysis_tasks)
             
             # 4. 결과 통합
@@ -330,31 +332,36 @@ class DrugAnalysisService:
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"LangChain 약물 정보 분석 중 오류 발생: {str(e)}")
     
-    async def _analyze_single_drug_langchain(self, medicine_dto: MedicineTotalDTO, drug_index: int) -> dict:
+    async def _analyze_single_drug_langchain(self, medicine_dto: MedicineTotalDTO, drug_index: int, note: Optional[str] = None) -> dict:
         """단일 약물에 대한 LangChain 분석 처리 (키워드 + 상세 구조)"""
         drug_start_time = datetime.datetime.now()
         
         # 약물 정보 텍스트 생성
         drug_info_text = self._build_single_drug_info_text(medicine_dto)
         
-        # GMS API 호출
-        analysis_result = await self._call_gms_api_for_single_drug_langchain(drug_info_text, medicine_dto.품목명)
+        # GMS API 호출 (note 정보 포함)
+        analysis_result = await self._call_gms_api_for_single_drug_langchain(drug_info_text, medicine_dto.품목명, note)
         
         # 불필요한 개별 약물 처리 시간 로그 제거
         
         return analysis_result
     
-    async def _call_gms_api_for_single_drug_langchain(self, drug_info_text: str, drug_name: str) -> dict:
+    async def _call_gms_api_for_single_drug_langchain(self, drug_info_text: str, drug_name: str, note: Optional[str] = None) -> dict:
         """단일 약물에 대한 GMS API 호출 (LangChain - 키워드 + 상세 구조)"""
         system_message = SystemMessage(content='''당신은 시니어 환자를 전문으로 하는 약사 또는 의약품 정보 전문가입니다. 당신은 노인 요양 시설에서 근무하는 간호사를 위한 약물 투약 지침을 작성하는 전문 약사입니다.
 제공된 약품 정보를 바탕으로, 간호사가 노인에게 약을 투약할 때 반드시 알아야 할 핵심 정보를 요약해 주세요.
 이 요약 정보는 실제 투약 과정에서 참고 자료로 사용되므로, 매우 정확하고 명료해야 합니다.
 답변은 반드시 제공된 텍스트 내용에만 근거해야 하며, 특히 '사용상의 주의사항' 항목에 있는 노인 관련 내용을 주의 깊게 살펴보고 답변에 반영하세요.''')
         
+        # 노인 환자 개인정보가 있는 경우 추가
+        patient_note_section = ""
+        if note and note.strip():
+            patient_note_section = f"\r\n**환자 개인정보 (참고용)**: {note.strip()}\r\n이 정보는 해당 노인 환자의 특성을 나타내므로, 관련이 있을 경우 복약 지도에 참고하시기 바랍니다.\r\n"
+
         user_content = f"""아래는 분석해야 할 약물 정보입니다.\r
 \r
 {drug_info_text}\r
-\r
+{patient_note_section}\r
 위 약물 정보 분석을 바탕으로, 해당 약물에 대한 JSON 객체를 생성해 주세요. 
 약물 이름을 최상위 키로 사용하고, '키워드'와 '상세' 두 개의 하위 객체를 가져야 하며, 각각 3가지 정보(효능 및 효과, 용법 및 용량, 복약 시 주의 사항)를 포함해야 합니다.
 
@@ -418,10 +425,15 @@ class DrugAnalysisService:
 이 요약 정보는 실제 투약 과정에서 참고 자료로 사용되므로, 매우 정확하고 명료해야 합니다.
 답변은 반드시 제공된 텍스트 내용에만 근거해야 하며, 특히 '사용상의 주의사항' 항목에 있는 노인 관련 내용을 주의 깊게 살펴보고 답변에 반영하세요.''')
         
+        # 노인 환자 개인정보가 있는 경우 추가 (Stuff 방식)
+        patient_note_section = ""
+        if hasattr(request, 'note') and request.note and request.note.strip():
+            patient_note_section = f"\r\n**환자 개인정보 (참고용)**: {request.note.strip()}\r\n이 정보는 해당 노인 환자의 특성을 나타내므로, 관련이 있을 경우 복약 지도에 참고하시기 바랍니다.\r\n"
+
         user_content = f"""아래는 분석해야 할 약물 정보입니다.\r
 \r
 {drug_info_text}\r
-\r
+{patient_note_section}\r
 위 약물 정보 분석을 바탕으로, 각 약물의 이름을 최상위 키로 사용하는 JSON 객체를 생성해 주세요. 
 각 약물 객체는 '키워드'와 '상세' 두 개의 하위 객체를 가져야 하며, 각각 3가지 정보(효능 및 효과, 용법 및 용량, 복약 시 주의 사항)를 포함해야 합니다.
 

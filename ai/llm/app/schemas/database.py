@@ -45,7 +45,7 @@ class MedicationScheduleUpdateRequest(BaseModel):
     )
     
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "examples": [
                 {
                     "id": 1,
@@ -125,7 +125,7 @@ class MeetingMatchUpdateRequest(BaseModel):
     )
     
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "examples": [
                 {
                     "content": "미팅 매치가 완료되었습니다. 2025년 8월 7일 오후 2시에 서울시 강남구에서 상담이 예정되어 있습니다."

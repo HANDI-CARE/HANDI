@@ -26,6 +26,7 @@ class DrugInfoAnalysisRequest(BaseModel):
             }
         ]
     )
+    note: Optional[str] = Field(None, description="노인 환자 개인정보 (참고용)", example="규칙적인 산책을 즐기심")
     max_tokens: Optional[int] = Field(8192, description="최대 생성 토큰 수")
     temperature: Optional[float] = Field(0.3, description="생성 온도 (0.0-1.0)")
 
