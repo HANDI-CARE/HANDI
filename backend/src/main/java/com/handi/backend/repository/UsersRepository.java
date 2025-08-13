@@ -66,6 +66,8 @@ public interface UsersRepository extends JpaRepository<Users, Integer> {
      */
     List<Users> findByOrganizationIdAndRole(Integer organizationId, Role role);
 
+    Page<Users> findByOrganizationIdAndRole(Integer organizationId, Role role, Pageable pageable);
+
     /**
      * 전체 사용자 이름 또는 이메일 검색 (삭제된 사용자 포함)
      */
@@ -90,4 +92,6 @@ public interface UsersRepository extends JpaRepository<Users, Integer> {
      * 특정 기관의 특정 역할 사용자 이름 검색 (삭제되지 않고 승인된)
      */
     Page<Users> findByOrganizationIdAndRoleAndNameContainingAndIsDeletedFalse(Integer organizationId, Role role, String keyword, Pageable pageable);
+
+    Page<Users> findByOrganizationIdAndRoleAndNameContaining(Integer id, Role role, String keyword, Pageable pageable);
 }
