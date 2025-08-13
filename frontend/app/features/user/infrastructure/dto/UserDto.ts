@@ -1,18 +1,17 @@
 // API 응답용 User DTO
 export interface UserResponseDto {
-  id: number;
+  id: number | null;
   oauthUserId: number;
-  organizationId: number;
-  isApproved: boolean;
-  role: string;
+  organizationId: number | null;
+  role: string | null;
   name: string;
   email: string;
-  phoneNumber: string;
-  profileImageUrl: string;
-  address: string;
-  fcmToken: string;
+  phoneNumber: string | null;
+  profileImageUrl: string | null;
+  address: string | null;
+  fcmToken: string | null;
   createdAt: string;
-  updatedAt: string;
+  updatedAt: string | null;
   needsAdditionalInfo: boolean;
 }
 

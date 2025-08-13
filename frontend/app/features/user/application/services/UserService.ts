@@ -1,3 +1,4 @@
+import { parseDateTime } from "~/shared/utils/dateUtils";
 import { UserRole, type User } from "../../domain/User";
 import { userApi } from "../../infrastructure/api/userApi";
 import { UserMapper } from "../mappers/UserMapper";
@@ -36,7 +37,13 @@ export class UserService {
       const response = await userApi.getCurrentUser();
       return {
         ...response.result,
-        role: UserMapper.userRoleToEntity(response.result.role),
+        role: response.result.role
+          ? UserMapper.userRoleToEntity(response.result.role)
+          : null,
+        createdAt: parseDateTime(response.result.createdAt),
+        updatedAt: response.result.updatedAt
+          ? parseDateTime(response.result.updatedAt)
+          : null,
       };
     } catch (error) {
       throw new Error("Failed to get current user");
@@ -56,7 +63,13 @@ export class UserService {
       const response = await userApi.setUserInfo(userData);
       return {
         ...response.result,
-        role: UserMapper.userRoleToEntity(response.result.role),
+        role: response.result.role
+          ? UserMapper.userRoleToEntity(response.result.role)
+          : null,
+        createdAt: parseDateTime(response.result.createdAt),
+        updatedAt: response.result.updatedAt
+          ? parseDateTime(response.result.updatedAt)
+          : null,
       };
     } catch (error) {
       throw new Error("초기 정보 등록에 실패했습니다.");
@@ -99,10 +112,17 @@ export class UserService {
       const params = role ? { role } : {};
       const response = await userApi.getUsers(params);
 
+      // TODO: needsAdditionalInfo가 true인 사용자는 아직 최종 가입이 완료되지 않아 없는 것처럼 간주
+      const filteredUsers = response.data.filter(
+        (user) => !user.needsAdditionalInfo
+      );
+
       return response.data.map((data) => {
         return {
           ...data,
-          role: UserMapper.userRoleToEntity(data.role),
+          createdAt: parseDateTime(data.createdAt),
+          updatedAt: data.updatedAt ? parseDateTime(data.updatedAt) : null,
+          role: data.role ? UserMapper.userRoleToEntity(data.role) : null,
         };
       });
     } catch (error) {
