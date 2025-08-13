@@ -400,7 +400,7 @@ export class PatientMapper {
       level: entity.level || "",
       createdAt: entity.createdAt ? formatDateTime(entity.createdAt) : "",
       updatedAt: entity.updatedAt ? formatDateTime(entity.updatedAt) : "",
-      isDeleted: entity.isDeleted || false,
+      isDeleted: entity.isDeleted,
       nurse: {
         id: entity.nurse.id,
         name: entity.nurse.name,
