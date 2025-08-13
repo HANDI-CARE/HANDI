@@ -15,7 +15,7 @@ rtc:
     port_range_start: 7900
     port_range_end: 7999
 redis:
-    address: ${REDIS_ADDRESS}
+    address: redis:6379
     username: ""
     password: ${REDIS_PASSWORD}
     db: 0
