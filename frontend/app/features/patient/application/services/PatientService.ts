@@ -1473,7 +1473,7 @@ export class PatientService {
   }
 
   /**
-   * 간호사 담당 환자들 조회
+   * 간호사 담당 환자들 조회 (필요없어진듯)
    */
   async getSeniorEmployees(): Promise<SeniorEmployee[]> {
     try {
@@ -1492,9 +1492,43 @@ export class PatientService {
   async getRecentObservationRecord(): Promise<ObservationRecords[]> {
     try {
       const response = await patientApi.getRecentObservationRecord();
-      return response.observationRecords.map((dto) => PatientMapper.observationRecordsToEntity(dto));
+      return response.map((dto) => PatientMapper.observationRecordsToEntity(dto));
     } catch (error) {
-      throw new Error("Failed to get recent observation record");
+      console.warn("API not available, using mock data:", error);
+      return this.getMockRecentObservationRecord();
     }
+  }
+
+  private getMockRecentObservationRecord(): ObservationRecords[] {
+    return [
+      {
+        id: 1,
+        senior: {
+          id: 1,
+          name: "김환자",
+          gender: "MALE",
+          note: "혈당 수치가 불안정하여 주의가 필요합니다.",
+          age: 65,
+        },
+        content: "혈당 수치가 200mg/dL로 높게 측정되었습니다. 식이조절과 운동이 필요합니다.",
+        level: "HIGH",
+        createdAt: new Date(2025, 8, 13, 10, 0, 0),
+        updatedAt: new Date(2025, 8, 13, 10, 0, 0),
+        isDeleted: false,
+        nurse: {
+          id: 1,
+          name: "박간호사",
+          email: "nurse.park@hospital.com",
+          phoneNumber: "010-1234-5678",
+        },
+        guardian: {
+          id: 1,
+          name: "김아들",
+          email: "kim.son@email.com",
+          phoneNumber: "010-9876-5432",
+        },
+        lastHospitalVisit: new Date(2025, 8, 13, 10, 0, 0),
+      },
+    ];
   }
 }

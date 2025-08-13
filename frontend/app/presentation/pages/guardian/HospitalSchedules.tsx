@@ -92,7 +92,7 @@ export default function GuardianHospitalSchedules() {
 
   return (
     <AppLayout>
-      <div className="max-w-6xl mx-auto px-4 py-6">
+      <div className="w-full">
         {/* Header */}
         <div className="mb-6">
           <div className="flex justify-between items-center">
@@ -146,7 +146,7 @@ export default function GuardianHospitalSchedules() {
             />
           </Col>
         </Row>
-        
+
          {/* Statistics Section */}
          <GenericStatistics
           title="이번 달 통계"

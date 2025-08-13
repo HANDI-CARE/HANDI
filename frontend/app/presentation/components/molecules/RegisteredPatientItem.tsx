@@ -3,23 +3,34 @@ import {
   ExclamationCircleOutlined,
   WarningOutlined,
 } from "@ant-design/icons";
-import type { PatientList } from "../../../features/patient/domain/Patient";
+import type { ObservationRecords } from "../../../features/patient/domain/Patient";
 
-interface RegisteredPatientItemProps extends PatientList {}
+interface RegisteredPatientItemProps extends ObservationRecords {}
 
 export default function RegisteredPatientItem({
   senior,
-  content,
-  levelText,
-  lastHospitalVisit,
+  level,
 }: RegisteredPatientItemProps) {
+  const getStatusColor = () => {
+    switch (level) {
+      case "HIGH":
+        return "red";
+      case "MEDIUM":
+        return "yellow";
+      case "LOW":
+        return "green";
+      default:
+        return "gray";
+    }
+  };
+
   const getStatusIcon = () => {
-    switch (levelText) {
-      case "위험":
+    switch (level) {
+      case "HIGH":
         return <ExclamationCircleOutlined className="text-red-500 text-lg" />;
-      case "주의":
+      case "MEDIUM":
         return <WarningOutlined className="text-yellow-500 text-lg" />;
-      case "양호":
+      case "LOW":
         return <CheckCircleOutlined className="text-green-500 text-lg" />;
       default:
         return <WarningOutlined className="text-yellow-500 text-lg" />;
@@ -27,10 +38,10 @@ export default function RegisteredPatientItem({
   };
 
   const getStatusText = () => {
-    switch (levelText) {
-      case "위험":
+    switch (level) {
+      case "HIGH":
         return "위험";
-      case "주의":
+      case "MEDIUM":
         return "주의요망";
       case "양호":
         return "양호";
@@ -38,8 +49,6 @@ export default function RegisteredPatientItem({
         return "정보 없음";
     }
   };
-
-  console.log(senior);
 
   return (
     <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
@@ -51,9 +60,9 @@ export default function RegisteredPatientItem({
           {senior.note || "주의 사항 요약"}
         </p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2" style={{ color: getStatusColor() }}>
         {getStatusIcon()}
-        <span className="text-sm font-medium text-gray-700">
+        <span className="text-sm font-medium">
           {getStatusText()}
         </span>
       </div>

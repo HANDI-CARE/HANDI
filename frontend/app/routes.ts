@@ -13,7 +13,6 @@ export default [
 
   // 간호사 모드 라우트
   route("nurse/dashboard", "presentation/pages/nurse/Dashboard.tsx"),
-  route("nurse/schedule", "presentation/pages/nurse/Schedule.tsx"),
   route("nurse/consultation", "presentation/pages/nurse/Consultation.tsx"),
   route(
     "nurse/consultation-schedules",
@@ -54,8 +53,8 @@ export default [
     "presentation/pages/guardian/HospitalSchedules.tsx"
   ),
   route(
-    "guardian/consultation-schedules",
-    "presentation/pages/guardian/ConsultationSchedules.tsx"
+    "guardian/consultation",
+    "presentation/pages/guardian/Consultation.tsx"
   ),
 
   // 화상 통화

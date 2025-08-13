@@ -93,7 +93,7 @@ export default function HospitalSchedules() {
 
   return (
     <AppLayout>
-      <div className="max-w-6xl mx-auto px-4 py-6">
+      <div className="w-full">
         {/* Header */}
         <div className="mb-6">
           <div className="flex justify-between items-center">
@@ -109,11 +109,11 @@ export default function HospitalSchedules() {
           </div>
         </div>
 
-        <Row gutter={[24, 24]}>
+        <Row gutter={[24, 24]} className="items-stretch">
           {/* Calendar Section */}
           <Col xs={24} lg={16}>
             <Card
-              className="h-full shadow-lg"
+              className="h-full"
               styles={{ body: { padding: "16px" } }}
             >
               <GenericCalendar
@@ -136,7 +136,6 @@ export default function HospitalSchedules() {
               isLoading={isLoading}
               renderAdditionalInfo={renderHospitalInfo}
               primaryButtonText="환자 상세보기"
-              secondaryButtonText="상담 관리페이지"
             />
           </Col>
         </Row>

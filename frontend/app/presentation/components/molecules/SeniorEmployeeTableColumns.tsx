@@ -1,46 +1,47 @@
 import type { ColumnsType } from "antd/es/table";
-import type { SeniorEmployeeWithObservationRecord } from "../../../features/patient/domain/Patient";
+import type { ObservationRecords } from "../../../features/patient/domain/Patient";
+import dayjs from "dayjs";
 
-export const getSeniorEmployeeTableColumns = (): ColumnsType<SeniorEmployeeWithObservationRecord> => {
+export const getSeniorEmployeeTableColumns = (): ColumnsType<ObservationRecords> => {
   return [
     {
       title: "이름",
-      dataIndex: "name",
-      key: "name",
+      dataIndex: "senior.name",
+      key: "senior.name",
       width: 100,
-      render: (name: string, record) => (
+      render: (_, record) => (
         <div className="flex items-center gap-2">
-          <span className="font-medium">{name}</span>
-          <span className="text-xs text-gray-500">({record.age}세)</span>
+          <span className="font-medium">{record.senior.name}</span>
+          <span className="text-xs text-gray-500">({record.senior.age}세)</span>
         </div>
       ),
     },
     {
       title: "성별",
-      dataIndex: "gender",
-      key: "gender",
+      dataIndex: "senior.gender",
+      key: "senior.gender",
       width: 80,
-      render: (gender: string) => (
+      render: (_, record) => (
         <span className={`px-2 py-1 rounded text-xs ${
-          gender === "MALE" ? "bg-blue-100 text-blue-800" : "bg-pink-100 text-pink-800"
+          record.senior.gender === "MALE" ? "bg-blue-100 text-blue-800" : "bg-pink-100 text-pink-800"
         }`}>
-          {gender === "MALE" ? "남성" : "여성"}
+          {record.senior.gender === "MALE" ? "남성" : "여성"}
         </span>
       ),
     },
     {
-      title: "입원일",
-      dataIndex: "admissionDate",
-      key: "admissionDate",
+      title: "최근 진료일",
+      dataIndex: "lastHospitalVisit",
+      key: "lastHospitalVisit",
       width: 120,
-      render: (date: Date) => date.toLocaleDateString("ko-KR"),
+      render: (date: Date) => dayjs(date).format("YYYY-MM-DD"),
     },
     {
       title: "상태",
       key: "status",
       width: 100,
       render: (_, record) => {
-        const level = record.observationRecord?.level;
+        const level = record.level;
         if (!level) {
           return (
             <span className="px-2 py-1 rounded text-xs bg-gray-100 text-gray-800">
@@ -69,14 +70,14 @@ export const getSeniorEmployeeTableColumns = (): ColumnsType<SeniorEmployeeWithO
       key: "observationRecord",
       width: 200,
       render: (_, record) => {
-        if (!record.observationRecord) {
+        if (!record.content) {
           return <span className="text-gray-400 text-sm">관찰일지 없음</span>;
         }
         
         return (
           <div className="space-y-1">
             <div className="text-xs text-gray-600">
-              {record.observationRecord.createdAt.toLocaleDateString("ko-KR")}
+              {dayjs(record.createdAt).format("YYYY-MM-DD")}
             </div>
             <div className="text-xs text-gray-800 line-clamp-2" style={{
               display: '-webkit-box',
@@ -85,7 +86,7 @@ export const getSeniorEmployeeTableColumns = (): ColumnsType<SeniorEmployeeWithO
               overflow: 'hidden',
               textOverflow: 'ellipsis'
             }}>
-              {record.observationRecord.content}
+              {record.content}
             </div>
           </div>
         );
@@ -93,10 +94,10 @@ export const getSeniorEmployeeTableColumns = (): ColumnsType<SeniorEmployeeWithO
     },
     {
       title: "참고사항",
-      dataIndex: "note",
-      key: "note",
+      dataIndex: "senior.note",
+      key: "senior.note",
       width: 150,
-      render: (note: string) => (
+      render: (_, record) => (
         <span className="text-sm text-gray-600 line-clamp-2" style={{
           display: '-webkit-box',
           WebkitLineClamp: 2,
@@ -104,17 +105,8 @@ export const getSeniorEmployeeTableColumns = (): ColumnsType<SeniorEmployeeWithO
           overflow: 'hidden',
           textOverflow: 'ellipsis'
         }}>
-          {note}
+          {record.senior.note}
         </span>
-      ),
-    },
-    {
-      title: "조직",
-      dataIndex: "organizationName",
-      key: "organizationName",
-      width: 120,
-      render: (name: string) => (
-        <span className="text-sm text-gray-600">{name}</span>
       ),
     },
   ];

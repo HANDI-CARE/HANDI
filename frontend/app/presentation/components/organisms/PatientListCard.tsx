@@ -1,14 +1,15 @@
 import { Descriptions, Spin, Tag } from "antd";
 import { useState } from "react";
 import { Link } from "react-router";
-import type { PatientList } from "../../../features/patient/domain/Patient";
+import type { ObservationRecords, PatientList } from "../../../features/patient/domain/Patient";
 import { Card } from "../atoms/Card";
 import Modal from "../atoms/Modal";
 import PatientOverviewItem from "../molecules/PatientOverviewItem";
 import RegisteredPatientItem from "../molecules/RegisteredPatientItem";
+import dayjs from "dayjs";
 
 interface PatientListCardProps {
-  patients: PatientList[];
+  patients: ObservationRecords[];
   isLoading?: boolean;
   title?: string;
   linkTo?: string;
@@ -24,38 +25,38 @@ export default function PatientListCard({
   useGuardianItem = false,
   showModal = true,
 }: PatientListCardProps) {
-  const [selectedPatient, setSelectedPatient] = useState<PatientList | null>(
+  const [selectedPatient, setSelectedPatient] = useState<ObservationRecords | null>(
     null,
   );
   const [open, setOpen] = useState(false);
 
-  const handleStatusClick = (patient: PatientList) => {
+  const handleStatusClick = (patient: ObservationRecords) => {
     if (showModal) {
       setSelectedPatient(patient);
       setOpen(true);
     }
   };
 
-  const getStatusColor = (levelText: string) => {
-    switch (levelText) {
-      case "위험":
+  const getStatusColor = (level: "HIGH" | "MEDIUM" | "LOW") => {
+    switch (level) {
+      case "HIGH":
         return "red";
-      case "주의":
+      case "MEDIUM":
         return "orange";
-      case "양호":
+      case "LOW":
         return "green";
       default:
         return "blue";
     }
   };
 
-  const getStatusDescription = (levelText: string) => {
-    switch (levelText) {
-      case "위험":
+  const getStatusDescription = (level: "HIGH" | "MEDIUM" | "LOW") => {
+    switch (level) {
+      case "HIGH":
         return "즉시 주의가 필요한 상태입니다. 의료진과 상담이 권장됩니다.";
-      case "주의":
+      case "MEDIUM":
         return "관찰이 필요한 상태입니다. 정기적인 체크가 필요합니다.";
-      case "양호":
+      case "LOW":
         return "안정적인 상태입니다. 현재 관리 방식을 유지하세요.";
       default:
         return "상태 정보가 없습니다.";
@@ -87,16 +88,16 @@ export default function PatientListCard({
         <div className="flex flex-col gap-4 max-h-[400px] overflow-y-auto pr-2">
           {patients.map((patient) =>
             useGuardianItem ? (
-              <RegisteredPatientItem key={patient.significantId} {...patient} />
+              <RegisteredPatientItem key={patient.senior.id} {...patient} />
             ) : (
               <PatientOverviewItem
-                key={patient.significantId}
+                key={patient.senior.id}
                 patientId={patient.senior.id.toString()}
                 name={patient.senior.name}
                 age={patient.senior.age}
-                diagnosis={patient.content}
-                lastVisit={patient.lastHospitalVisit || "정보 없음"}
-                status={patient.levelText}
+                diagnosis={patient.senior.note}
+                lastVisit={dayjs(patient.lastHospitalVisit).format("YYYY-MM-DD")}
+                status={patient.level as "HIGH" | "MEDIUM" | "LOW"}
                 onStatusClick={() => handleStatusClick(patient)}
               />
             ),
@@ -112,14 +113,6 @@ export default function PatientListCard({
           title={
             <div className="flex items-center gap-3">
               <span className="text-lg font-semibold">환자 상태 정보</span>
-              {selectedPatient && (
-                <Tag
-                  color={getStatusColor(selectedPatient.levelText)}
-                  className="text-sm px-3 py-1"
-                >
-                  {selectedPatient.levelText}
-                </Tag>
-              )}
             </div>
           }
           width={550}
@@ -138,14 +131,14 @@ export default function PatientListCard({
                   {selectedPatient.content}
                 </Descriptions.Item>
                 <Descriptions.Item label="최근 진료일">
-                  {selectedPatient.lastHospitalVisit || "정보 없음"}
+                  {dayjs(selectedPatient.lastHospitalVisit).format("YYYY-MM-DD")}
                 </Descriptions.Item>
                 <Descriptions.Item label="상태">
                   <Tag
-                    color={getStatusColor(selectedPatient.levelText)}
+                    color={getStatusColor(selectedPatient.level as "HIGH" | "MEDIUM" | "LOW")}
                     className="font-medium"
                   >
-                    {selectedPatient.levelText}
+                    {selectedPatient.level === "HIGH" ? "위험" : selectedPatient.level === "MEDIUM" ? "주의" : "양호"}
                   </Tag>
                 </Descriptions.Item>
                 <Descriptions.Item label="담당간호사">
@@ -159,7 +152,7 @@ export default function PatientListCard({
               <div className="border-t pt-4">
                 <h4 className="font-semibold text-gray-900 mb-3">상태 설명</h4>
                 <p className="text-gray-700 text-sm leading-relaxed">
-                  {getStatusDescription(selectedPatient.levelText)}
+                  {getStatusDescription(selectedPatient.level as "HIGH" | "MEDIUM" | "LOW")}
                 </p>
               </div>
 

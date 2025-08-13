@@ -1,6 +1,5 @@
 import { Spin } from "antd";
-import { Link } from "react-router";
-import type { PatientList } from "../../../features/patient/domain/Patient";
+import type { ObservationRecords } from "../../../features/patient/domain/Patient";
 import { Card } from "../atoms/Card";
 import RegisteredPatientItem from "../molecules/RegisteredPatientItem";
 
@@ -8,21 +7,13 @@ export default function RegisteredPatientsCard({
   patients,
   isLoading = false,
 }: {
-  patients: PatientList[];
+  patients: ObservationRecords[];
   isLoading?: boolean;
 }) {
   return (
     <Card
       title={<span className="text-xl font-semibold">등록된 환자</span>}
-      extra={
-        <Link
-          to="/guardian/patients"
-          className="text-blue-600 hover:text-blue-800 text-sm hover:underline"
-        >
-          전체보기 →
-        </Link>
-      }
-      className="h-full shadow-lg"
+      className="h-full"
       styles={{ body: { padding: "24px" } }}
     >
       {isLoading ? (

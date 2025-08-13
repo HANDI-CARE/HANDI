@@ -367,7 +367,7 @@ export class PatientMapper {
 
   static observationRecordsToEntity(dto: ObservationRecordsDto): ObservationRecords {
     return {
-      id: dto.id,
+      id: dto.id || 0,
       senior: {
         id: dto.senior.id,
         name: dto.senior.name,
@@ -375,11 +375,11 @@ export class PatientMapper {
         note: dto.senior.note,
         age: dto.senior.age,
       },
-      content: dto.content,
-      level: dto.level,
-      createdAt: parseDateTime(dto.createdAt),
-      updatedAt: parseDateTime(dto.updatedAt),
-      isDeleted: dto.isDeleted,
+      content: dto.content || "",
+      level: dto.level || "",
+      createdAt: parseDateTime(dto.createdAt || ""),
+      updatedAt: parseDateTime(dto.updatedAt || ""),
+      isDeleted: dto.isDeleted || false,
       nurse: PatientMapper.nurseToEntity(dto.nurse),
       guardian: PatientMapper.guardianToEntity(dto.guardian),
       lastHospitalVisit: parseDate(dto.lastHospitalVisit),
@@ -388,7 +388,7 @@ export class PatientMapper {
 
   static observationRecordsToDto(entity: ObservationRecords): ObservationRecordsDto {
     return {
-      id: entity.id,
+      id: entity.id || 0,
       senior: {
         id: entity.senior.id,
         name: entity.senior.name,
@@ -396,11 +396,11 @@ export class PatientMapper {
         note: entity.senior.note,
         age: entity.senior.age,
       },
-      content: entity.content,
-      level: entity.level,
-      createdAt: formatDateTime(entity.createdAt),
-      updatedAt: formatDateTime(entity.updatedAt),
-      isDeleted: entity.isDeleted,
+      content: entity.content || "",
+      level: entity.level || "",
+      createdAt: entity.createdAt ? formatDateTime(entity.createdAt) : "",
+      updatedAt: entity.updatedAt ? formatDateTime(entity.updatedAt) : "",
+      isDeleted: entity.isDeleted || false,
       nurse: {
         id: entity.nurse.id,
         name: entity.nurse.name,
@@ -448,7 +448,7 @@ export class PatientMapper {
       content: entity.observationRecord?.content || "관찰일지 없음",
       level,
       levelText,
-      createdAt: entity.observationRecord?.createdAt.toISOString() || new Date().toISOString(),
+      createdAt: entity.observationRecord?.createdAt?.toISOString() || new Date().toISOString(),
       lastHospitalVisit: entity.observationRecord?.lastHospitalVisit.toISOString() || "정보 없음",
       nurse: entity.observationRecord?.nurse || {
         id: 0,
