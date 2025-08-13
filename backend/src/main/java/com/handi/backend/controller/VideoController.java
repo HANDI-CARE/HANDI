@@ -72,18 +72,18 @@ public class VideoController {
             @Parameter(description = "토큰 발급 요청 데이터", required = true)
             @RequestBody TokenRequestDto tokenRequestDto) {
 
-        MeetingMatches meetingMatches = meetingMatchesRepository.findById(Integer.parseInt(tokenRequestDto.getRoomName()))
-                .orElseThrow(() -> new NotFoundException("해당 미팅이 없습니다."));
-
-        if(tokenRequestDto.getRoomName() == null || tokenRequestDto.getParticipantName() == null){
-            throw new RuntimeException("해당 정보가 없습니다.");
-        }
-
-        LocalDateTime now = LocalDateTime.now();
-
-        if (now.isBefore(meetingMatches.getMeetingTime().minusMinutes(20))) {
-            throw new RuntimeException("아직 토큰을 발급할 수 없습니다. 미팅 20분 전부터 가능합니다.");
-        }
+//        MeetingMatches meetingMatches = meetingMatchesRepository.findById(Integer.parseInt(tokenRequestDto.getRoomName()))
+//                .orElseThrow(() -> new NotFoundException("해당 미팅이 없습니다."));
+//
+//        if(tokenRequestDto.getRoomName() == null || tokenRequestDto.getParticipantName() == null){
+//            throw new RuntimeException("해당 정보가 없습니다.");
+//        }
+//
+//        LocalDateTime now = LocalDateTime.now();
+//
+//        if (now.isBefore(meetingMatches.getMeetingTime().minusMinutes(20))) {
+//            throw new RuntimeException("아직 토큰을 발급할 수 없습니다. 미팅 20분 전부터 가능합니다.");
+//        }
 
         log.info("토큰 발급 요청 : RoomName={}, ParticipantName={}", tokenRequestDto.getRoomName(), tokenRequestDto.getParticipantName());
 
