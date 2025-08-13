@@ -1,3 +1,4 @@
+import type { DrugInfoDto } from "~/features/drug/infrastructure/dto/DrugDto";
 import type { ObservationRecordLevel } from "../../domain/ObservationRecord";
 
 // 복약 시간 분류 타입
@@ -18,7 +19,9 @@ export interface MedicationScheduleDto {
   medicationName: string;
   startDate: string;
   endDate: string;
-  description: string;
+  description: {
+    drug_candidates: DrugInfoDto[];
+  };
   medicationInfo: string;
   // 변경: 시간 분류와 정확한 시간을 함께 저장
   medicationTimes: MedicationTimeCategory[]; // ["BEFORE_BREAKFAST", "AFTER_DINNER"]
@@ -46,18 +49,19 @@ export interface TodayMedicationScheduleDto {
 
 // API 응답용 Patient DTO
 export interface PatientResponseDto {
-  id: string;
+  id: number;
+  organizationId: number;
+  organizationName: string;
   name: string;
+  birthDate: string;
+  gender: "FEMALE" | "MALE";
+  admissionDate: string;
+  dischargeDate: string;
+  note: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
   age: number;
-  gender: "male" | "female";
-  phone_number: string;
-  address: string;
-  nurse_id: string;
-  created_at: string;
-  updated_at: string;
-  emergency_contact?: string;
-  medical_history?: string[];
-  allergies?: string[];
 }
 
 // 대시보드용 환자 데이터 DTO
@@ -94,7 +98,7 @@ export interface ConsultationScheduleDataDto {
 export interface CreatePatientRequestDto {
   name: string;
   age: number;
-  gender: "male" | "female";
+  gender: "MALE" | "FEMALE";
   phone_number: string;
   address: string;
   nurse_id: string;
@@ -115,28 +119,37 @@ export interface UpdatePatientRequestDto {
   allergies?: string[];
 }
 
-// 건강 기록 DTO
-export interface HealthRecordResponseDto {
-  id: string;
-  patient_id: string;
-  blood_pressure_systolic: number;
-  blood_pressure_diastolic: number;
-  blood_sugar: number;
+// 활력징후 조회 DTO
+export interface VitalSignResponseDto {
+  id: number;
+  seniorId: number;
+  seniorName: string;
+  systolic: number;
+  diastolic: number;
+  bloodGlucose: number;
   temperature: number;
-  recorded_at: string;
-  notes?: string;
-  recorded_by: string;
+  height: number;
+  weight: number;
+  updateAt: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
-// 건강 기록 생성 요청 DTO
-export interface CreateHealthRecordRequestDto {
-  patient_id: string;
-  blood_pressure_systolic: number;
-  blood_pressure_diastolic: number;
-  blood_sugar: number;
+// 특정 날짜 활력징후 조회 DTO
+export type VitalSignsByRangeResponseDto = Array<{
+  id: number;
+  seniorId: number;
+  seniorName: string;
+  systolic: number;
+  diastolic: number;
+  bloodGlucose: number;
   temperature: number;
-  notes?: string;
-}
+  height: number;
+  weight: number;
+  updateAt: string;
+  createdAt: string;
+  updatedAt: string;
+}>;
 
 /**
  * 관찰 일지 조회 응답 DTO
@@ -144,7 +157,7 @@ export interface CreateHealthRecordRequestDto {
  * 관찰 일지 목록 조회 응답 DTO에도 사용됨
  */
 export interface GetObservationRecordResponseDto {
-  significantId: number;
+  id: number;
   senior: {
     id: number;
     name: string;
@@ -155,6 +168,8 @@ export interface GetObservationRecordResponseDto {
   content: string;
   level: string;
   createdAt: string;
+  updatedAt: string;
+  isDeleted: boolean;
   nurse: {
     id: number;
     name: string;
@@ -181,7 +196,7 @@ export interface AddObservationRecordRequestDto {
  *  관찰 일지 생성 응답 DTO
  */
 export interface AddObservationRecordResponseDto {
-  significantId: number;
+  id: number;
   senior: {
     id: number;
     name: string;
@@ -192,6 +207,8 @@ export interface AddObservationRecordResponseDto {
   content: string;
   level: string;
   createdAt: string;
+  updatedAt: string;
+  isDeleted: boolean;
   nurse: {
     id: number;
     name: string;
@@ -218,7 +235,7 @@ export interface UpdateObservationRecordRequestDto {
  * 관찰 일지 수정 응답 DTO
  */
 export interface UpdateObservationRecordResponseDto {
-  significantId: number;
+  id: number;
   content: string;
   level: string;
 }
@@ -342,7 +359,6 @@ export interface SeniorEmployeeResponseDto {
   age: number;
 }
 
-
 export interface ObservationRecordsDto {
   id: number | null;
   senior: {
@@ -372,4 +388,61 @@ export interface ObservationRecordsDto {
   lastHospitalVisit: string;
 }
 
-export type ObservationRecordResponseDto = ObservationRecordsDto[]
+export type ObservationRecordResponseDto = ObservationRecordsDto[];
+
+/**
+ * 환자 메모 조회 응답 DTO
+ */
+export interface PatientMemoResponseDto {
+  seniorId: number;
+  note: string;
+}
+
+/**
+ * 환자 메모 수정 요청 DTO
+ */
+export interface UpdatePatientMemoRequestDto {
+  note: string;
+}
+
+/**
+ * 투약 스케줄 DTO
+ */
+export interface PrescriptionItemDto {
+  id: number;
+  seniorId: number;
+  seniorName: string;
+  medicationName: string;
+  startDate: string;
+  endDate: string;
+  description: {
+    drug_candidates: any[];
+  };
+  medicationTimes: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * 특정 투약 스케줄 조회
+ */
+export type PrescriptionResponseDto = PrescriptionItemDto;
+
+/**
+ * 특정 날짜 투약 스케줄 조회
+ */
+export type PrescriptionByRangeResponseDto = PrescriptionItemDto[];
+
+export interface AddPrescriptionRequestDto {
+  medicationName: string;
+  startDate: string;
+  endDate: string;
+  description: {
+    drug_candidates: any[];
+  };
+  medicationTimes: string[];
+  drug_summary: {
+    name: string;
+    capacity: string;
+  }[];
+}

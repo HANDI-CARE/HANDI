@@ -5,6 +5,7 @@ import {
   DatePicker,
   Form,
   Input,
+  message,
   Modal,
   Spin,
   Typography,
@@ -13,6 +14,7 @@ import {
   type UploadProps,
 } from "antd";
 import { useMemo, useState } from "react";
+import { httpClient } from "~/shared/infrastructure/api/httpClient";
 
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
@@ -25,12 +27,14 @@ interface AddMedicationPhotoModalProps {
    * 이미지 추가 완료 후 기존 페이지에서 데이터 재로딩 등을 하기 위해 사용하는 콜백
    */
   onSaved: () => void;
+  patientId: number;
 }
 
 export default function AddMedicationPhotoModal({
   open,
   onClose,
   onSaved,
+  patientId,
 }: AddMedicationPhotoModalProps) {
   const handleCancel = () => {
     onClose();
@@ -47,7 +51,11 @@ export default function AddMedicationPhotoModal({
         width={800}
         className="max-h-[90vh] overflow-auto"
       >
-        <AddMedicationPhotoModalContent onClose={onClose} onSaved={onSaved} />
+        <AddMedicationPhotoModalContent
+          onClose={onClose}
+          onSaved={onSaved}
+          patientId={patientId}
+        />
       </Modal>
     </ConfigProvider>
   );
@@ -56,9 +64,11 @@ export default function AddMedicationPhotoModal({
 function AddMedicationPhotoModalContent({
   onClose,
   onSaved,
+  patientId,
 }: {
   onClose: () => void;
   onSaved: () => void;
+  patientId: number;
 }) {
   const [form] = Form.useForm();
 
@@ -66,12 +76,26 @@ function AddMedicationPhotoModalContent({
   const [isSaving, setIsSaving] = useState(false);
 
   const handleSave = async () => {
+    if (!fileList?.length || !fileList[0]?.originFileObj) {
+      message.error("이미지 파일을 선택해주세요.");
+      return;
+    }
+
     setIsSaving(true);
-    // TODO: 저장 구현
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setIsSaving(false);
-    onSaved();
-    onClose();
+    try {
+      const file = fileList[0].originFileObj as File;
+      await httpClient.putForm(`/api/v1/medications/${patientId}`, {
+        multipartFile: file,
+      });
+      message.success("복용 사진이 저장되었어요.");
+      onSaved();
+      onClose();
+    } catch (error) {
+      console.error(error);
+      message.error("저장에 실패했어요. 다시 시도해주세요.");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // 파일 형식 검증 함수

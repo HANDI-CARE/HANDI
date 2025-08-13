@@ -1,20 +1,29 @@
 import { InfoCircleOutlined } from "@ant-design/icons";
-import { Card, Spin, Tooltip, Typography } from "antd";
+import type { TableColumnsType } from "antd";
+import { Button, Card, Table, Tooltip, Typography } from "antd";
 import { useMemo, useState } from "react";
-import type { MedicationItem } from "~/features/patient/domain/MedicationItem";
+import { useMedicationSchedule } from "~/features/patient/application/hooks/usePatients";
+import type { TodayMedicationSchedule } from "~/features/patient/domain/Patient";
 import MedicationCheckTag from "./MedicationCheckTag";
 import AddMedicationPhotoModal from "./modal/AddMedicationPhotoModal";
 
-const { Text } = Typography;
+const { Text, Title } = Typography;
 
 interface MedicationItemCardProps {
-  item: MedicationItem;
+  /**
+   * 동일한 처방전 내의 약물들의 집합
+   */
+  items: TodayMedicationSchedule[];
+  patientId: number;
 }
 
-const MedicationItemCard: React.FC<MedicationItemCardProps> = ({ item }) => {
+const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
+  items,
+  patientId,
+}) => {
   const today = useMemo(
     () => new Intl.DateTimeFormat("ko-KR").format(new Date()),
-    [],
+    []
   );
 
   // 복용 사진 촬영 모달 관련
@@ -24,51 +33,91 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({ item }) => {
     setIsAddMedicationPhotoModalOpen(true);
   };
 
+  // 설명(키워드/상세) 토글
+  const [showDetail, setShowDetail] = useState(false);
+
+  // 동일 처방 스케줄 ID로 상세 스케줄 조회 (description 표시용)
+  const scheduleId = items[0]?.schedulesId;
+  const { data: schedule, isLoading: scheduleLoading } = useMedicationSchedule(
+    scheduleId ?? 0
+  );
+
   return (
     <>
       <Card
         type="inner"
         title={
           <div className="flex flex-col py-2">
-            <Text strong>{item.name}</Text>
+            <Title level={5} className="!mb-0">
+              {items[0].medicationName}
+            </Title>
             <Text type="secondary" style={{ fontWeight: 400 }}>
-              {`${item.startDate.toLocaleDateString()} ~ ${item.endDate.toLocaleDateString()}`}
+              {`${items[0].medicationDate} ~ ${items[0].medicationDate}`}
             </Text>
           </div>
         }
       >
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <div className="flex flex-row gap-2">
-              <Text strong>복용 시 주의사항</Text>
-              <Tooltip title="AI를 이용해 공식 정보를 기반으로 생성된 내용이에요! 단순히 참고만 하고, 중요한 내용은 반드시 의사나 약사와 상담하세요.">
-                <InfoCircleOutlined />
-              </Tooltip>
+            <div className="flex flex-row items-center justify-between">
+              <Text strong>설명</Text>
+              {!scheduleLoading &&
+                schedule?.description?.drug_candidates?.[0]?.description && (
+                  <Button
+                    type="link"
+                    size="small"
+                    onClick={() => setShowDetail((v) => !v)}
+                  >
+                    {showDetail ? "간단히 보기" : "자세히 보기"}
+                  </Button>
+                )}
             </div>
-            {item.description ? (
-              <Text>{item.description}</Text>
+            {scheduleLoading ? (
+              <Text type="secondary">설명을 불러오는 중...</Text>
+            ) : schedule?.description?.drug_candidates?.[0]?.description ? (
+              (() => {
+                const desc =
+                  schedule.description.drug_candidates[0].description;
+
+                type KVRow = { key: number; name: string; value: string };
+                const columns: TableColumnsType<KVRow> = [
+                  { title: "키", dataIndex: "name", key: "name" },
+                  { title: "값", dataIndex: "value", key: "value" },
+                ];
+
+                const keywordRows: KVRow[] = desc?.["키워드"]
+                  ? Object.entries(desc["키워드"]).map(([k, v], idx) => ({
+                      key: idx,
+                      name: k,
+                      value: String(v ?? ""),
+                    }))
+                  : [];
+
+                const detailRows: KVRow[] = desc?.상세
+                  ? Object.entries(desc.상세).map(([k, v], idx) => ({
+                      key: idx,
+                      name: k,
+                      value: String(v ?? ""),
+                    }))
+                  : [];
+
+                const dataSource = showDetail ? detailRows : keywordRows;
+
+                return dataSource.length ? (
+                  <Table<KVRow>
+                    size="small"
+                    columns={columns}
+                    dataSource={dataSource}
+                    pagination={false}
+                    rowKey="key"
+                    showHeader={false}
+                  />
+                ) : (
+                  <Text type="secondary">설명 정보가 없어요.</Text>
+                );
+              })()
             ) : (
-              <div className="flex items-center gap-2">
-                <Spin size="small" />
-                <Text type="secondary">
-                  주의사항을 자동으로 생성하고 있어요. 잠시 후 다시
-                  확인해주세요.
-                </Text>
-              </div>
-            )}
-          </div>
-          <div className="flex flex-col gap-2">
-            <Text strong>약물 정보</Text>
-            {item.info ? (
-              <Text>{item.info}</Text>
-            ) : (
-              <div className="flex items-center gap-2">
-                <Spin size="small" />
-                <Text type="secondary">
-                  약물 정보를 자동으로 생성하고 있어요. 잠시 후 다시
-                  확인해주세요.
-                </Text>
-              </div>
+              <Text type="secondary">설명 정보가 없어요.</Text>
             )}
           </div>
           <div className="flex flex-col gap-2">
@@ -81,14 +130,18 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({ item }) => {
               </Tooltip>
             </div>
             <div className="flex flex-row flex-wrap gap-2">
-              {item.schedule.map((schedule) => (
-                <MedicationCheckTag
-                  timing={schedule}
-                  onClickTakePicture={showAddMedicationPhotoModal}
-                  onClickPictureTaken={() => {}}
-                  isCompleted={item.takenSchedules.includes(schedule)}
-                />
-              ))}
+              {items.map((schedule) => {
+                console.log(schedule.medicationPhotoPath);
+                return (
+                  <MedicationCheckTag
+                    timing={schedule.medicationTime}
+                    onClickTakePicture={showAddMedicationPhotoModal}
+                    onClickPictureTaken={() => {}}
+                    isCompleted={!!schedule.medicationPhotoPath}
+                    photoPath={schedule.medicationPhotoPath ?? undefined}
+                  />
+                );
+              })}
             </div>
           </div>
         </div>
@@ -97,6 +150,7 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({ item }) => {
         open={isAddMedicationPhotoModalOpen}
         onClose={() => setIsAddMedicationPhotoModalOpen(false)}
         onSaved={() => {}}
+        patientId={patientId}
       />
     </>
   );

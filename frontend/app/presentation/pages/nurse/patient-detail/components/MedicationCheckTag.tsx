@@ -4,7 +4,7 @@ import BedtimeIcon from "@mui/icons-material/Bedtime";
 import HotelIcon from "@mui/icons-material/Hotel";
 import SunnyIcon from "@mui/icons-material/Sunny";
 import WbTwilightIcon from "@mui/icons-material/WbTwilight";
-import { Button, Card, Space, Typography } from "antd";
+import { Button, Card, Image, Space, Typography } from "antd";
 import React, { useCallback, useState } from "react";
 import type { MedicationScheduleTime } from "~/features/patient/domain/MedicationItem";
 
@@ -14,6 +14,7 @@ interface MedicationCheckTagProps {
   timing: MedicationScheduleTime;
   onClickTakePicture?: (timing: MedicationScheduleTime) => void;
   onClickPictureTaken?: (timing: MedicationScheduleTime) => void;
+  photoPath?: string;
   isCompleted?: boolean;
   className?: string;
 }
@@ -67,6 +68,7 @@ const MedicationCheckTag: React.FC<MedicationCheckTagProps> = ({
   timing,
   onClickTakePicture,
   onClickPictureTaken,
+  photoPath,
   isCompleted = false,
   className,
 }) => {
@@ -119,7 +121,7 @@ const MedicationCheckTag: React.FC<MedicationCheckTagProps> = ({
 
       return displayText;
     },
-    [getTimingConfig],
+    [getTimingConfig]
   );
 
   const config = getTimingConfig(timing);
@@ -128,19 +130,20 @@ const MedicationCheckTag: React.FC<MedicationCheckTagProps> = ({
     if (onClickTakePicture) {
       onClickTakePicture(timing);
     }
-    // 실제 사진 촬영 로직은 여기에 구현
-    // 예시로는 바로 완료 상태로 변경
-    setIsPhotoTaken(true);
     if (onClickPictureTaken) {
       onClickPictureTaken(timing);
     }
   }, [onClickTakePicture, timing]);
 
   const handlePhotoComplete = useCallback(() => {
+    setIsImageModalOpen(true);
     if (onClickPictureTaken) {
       onClickPictureTaken(timing);
     }
   }, [onClickPictureTaken, timing]);
+
+  // 촬영 완료된 사진 띄울 이미지 모달
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
 
   return (
     <Card
@@ -180,6 +183,16 @@ const MedicationCheckTag: React.FC<MedicationCheckTagProps> = ({
           {isPhotoTaken ? "사진 촬영 완료" : "복용 사진 촬영"}
         </Button>
       </Space>
+      {photoPath && (
+        <Image
+          src={photoPath}
+          className="hidden"
+          preview={{
+            visible: isImageModalOpen,
+            onVisibleChange: setIsImageModalOpen,
+          }}
+        />
+      )}
     </Card>
   );
 };

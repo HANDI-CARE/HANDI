@@ -8,46 +8,20 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import type { VitalSign } from "~/features/patient/domain/VitalSign";
 
-type VitalSignDataKey = "bloodPressure" | "bloodSugar" | "temperature";
-
-export interface VitalSignRecord {
-  date: Date;
-  bloodPressure: number;
-  bloodSugar: number;
-  temperature: number;
-}
+type VitalSignDataKey =
+  | "systolic"
+  | "diastolic"
+  | "bloodGlucose"
+  | "temperature";
 
 interface VitalSignCardProps {
-  records: VitalSignRecord[];
-  dataKey: VitalSignDataKey;
+  records: VitalSign[];
+  dataKey: VitalSignDataKey[];
   title: string | ReactNode;
   lineColor?: string;
 }
-
-/**
- * 정상 혈압 범위
- *
- * 활력 징후를 표시할 때 차트의 범위를 이 값으로 잡고,
- * 최저값이나 최고값이 범위를 벗어날 경우 해당 값까지로 범위를 확대.
- */
-const normalVitalSignRange: Record<
-  VitalSignDataKey,
-  { min: number; max: number }
-> = {
-  bloodPressure: {
-    min: 80,
-    max: 120,
-  },
-  bloodSugar: {
-    min: 80,
-    max: 140,
-  },
-  temperature: {
-    min: 36,
-    max: 37.5,
-  },
-};
 
 const VitalSignCard: React.FC<VitalSignCardProps> = ({
   records,
@@ -56,12 +30,13 @@ const VitalSignCard: React.FC<VitalSignCardProps> = ({
   lineColor = "#1890ff",
 }) => {
   const range = useMemo(() => {
-    const min = Math.min(...records.map((record) => record[dataKey]));
-    const max = Math.max(...records.map((record) => record[dataKey]));
-    return {
-      min: Math.min(min, normalVitalSignRange[dataKey].min),
-      max: Math.max(max, normalVitalSignRange[dataKey].max),
-    };
+    // 여러 dataKey의 값들 중 제일 큰 것과 작은 것으로 계산
+    const allValues = records.flatMap((record) =>
+      dataKey.map((key) => record[key])
+    );
+    const min = Math.min(...allValues.filter((value) => value !== undefined));
+    const max = Math.max(...allValues.filter((value) => value !== undefined));
+    return { min, max };
   }, [records, dataKey]);
 
   return (
@@ -77,7 +52,7 @@ const VitalSignCard: React.FC<VitalSignCardProps> = ({
         <LineChart data={records} style={{ outline: "none" }}>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis
-            dataKey="date"
+            dataKey="updatedAt"
             tickFormatter={(value: Date) =>
               value.toLocaleDateString("ko-KR", {
                 month: "short",
@@ -93,7 +68,15 @@ const VitalSignCard: React.FC<VitalSignCardProps> = ({
             strokeWidth={0.5}
           />
           <Tooltip />
-          <Line dataKey={dataKey} stroke={lineColor} strokeWidth={2} />
+          {dataKey.map((key) => (
+            <Line
+              key={key}
+              dataKey={key}
+              stroke={lineColor}
+              strokeWidth={2}
+              connectNulls
+            />
+          ))}
         </LineChart>
       </ResponsiveContainer>
     </div>

@@ -1,3 +1,5 @@
+import type { DrugInfo } from "~/features/drug/application/domain/DrugInfo";
+
 // 복약 시간 분류 타입
 export type MedicationTimeCategory =
   | "BEFORE_BREAKFAST"
@@ -16,7 +18,9 @@ export interface MedicationSchedule {
   medicationName: string;
   startDate: string;
   endDate: string;
-  description: string;
+  description: {
+    drug_candidates: DrugInfo[];
+  };
   medicationInfo: string;
   // 변경: 시간 분류와 정확한 시간을 함께 저장
   medicationTimes: MedicationTimeCategory[]; // ["BEFORE_BREAKFAST", "AFTER_DINNER"]
@@ -73,32 +77,19 @@ export interface ConsultationScheduleData {
 }
 
 export interface Patient {
-  id: string;
+  id: number;
+  organizationId: number;
+  organizationName: string;
   name: string;
-  age: number;
-  gender: "male" | "female";
-  phoneNumber: string;
-  address: string;
-  nurseId: string;
+  birthDate: Date;
+  gender: "FEMALE" | "MALE";
+  admissionDate: Date;
+  dischargeDate: Date;
+  note: string;
+  isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
-  emergencyContact?: string;
-  medicalHistory?: string[];
-  allergies?: string[];
-}
-
-export interface HealthRecord {
-  id: string;
-  patientId: string;
-  bloodPressure: {
-    systolic: number;
-    diastolic: number;
-  };
-  bloodSugar: number;
-  temperature: number;
-  recordedAt: Date;
-  notes?: string;
-  recordedBy: string;
+  age: number;
 }
 
 export interface ConsultationSchedule {
@@ -182,8 +173,16 @@ export interface ObservationRecords {
   lastHospitalVisit: Date;
 }
 
-export type ObservationRecordResponse = ObservationRecords[]
+export type ObservationRecordResponse = ObservationRecords[];
 
 export interface SeniorEmployeeWithObservationRecord extends SeniorEmployee {
   observationRecord?: ObservationRecords;
+}
+
+/**
+ * 환자 메모
+ */
+export interface PatientMemo {
+  patientId: number;
+  note: string;
 }

@@ -4,12 +4,12 @@ import React from "react";
 
 import { gray, green } from "@ant-design/colors";
 import { useNavigate } from "react-router";
-import type { ConsultationRecord } from "~/features/patient/domain/ConsultationRecord";
+import type { AllSchedules } from "~/features/hospital/domain/Hospital";
 
 const { Text } = Typography;
 
 interface ConsultationRecordCardProps {
-  record: ConsultationRecord;
+  record: AllSchedules;
   onClick?: () => void;
   ellipsis?: boolean;
 }
@@ -21,9 +21,15 @@ const ConsultationRecordCard: React.FC<ConsultationRecordCardProps> = ({
 }) => {
   const navigate = useNavigate();
 
+  // PENDING 상태일 때 현재 시간이 진료 시간대 내에 있는지 확인
+  const isWithinConsultationTime =
+    record.status === "PENDING" &&
+    record.startedAt <= new Date() &&
+    record.endedAt >= new Date();
+
   const getCardStyles = () => {
     switch (record.status) {
-      case "COMPLETED":
+      case "CONDUCTED":
         return {
           backgroundColor: "white",
           border: `1px solid #f0f0f0`, // gray-4
@@ -43,7 +49,7 @@ const ConsultationRecordCard: React.FC<ConsultationRecordCardProps> = ({
 
   const getIconStyles = () => {
     switch (record.status) {
-      case "COMPLETED":
+      case "CONDUCTED":
         return { color: gray[4] };
       default:
         return { color: green[4] };
@@ -52,7 +58,7 @@ const ConsultationRecordCard: React.FC<ConsultationRecordCardProps> = ({
 
   const getIcon = () => {
     switch (record.status) {
-      case "COMPLETED":
+      case "CONDUCTED":
         return (
           <CheckOutlined className={getIconClasses()} style={getIconStyles()} />
         );
@@ -84,19 +90,24 @@ const ConsultationRecordCard: React.FC<ConsultationRecordCardProps> = ({
       <div className="flex items-center w-full">
         {getIcon()}
         <div className="flex flex-1 flex-col min-w-0 items-start">
-          {record.status === "COMPLETED" ? (
+          {record.status === "CONDUCTED" ? (
             <>
-              <Text strong>{record.classification}</Text>
+              <Text strong>{record.classification || "기타"}</Text>
               <Text>{record.title}</Text>
               <Text ellipsis={ellipsis}>{record.content}</Text>
             </>
           ) : (
             <Text strong>진료가 예정되어 있습니다.</Text>
           )}
-          <Text type="secondary">{record.createdAt.toLocaleDateString()}</Text>
-          <Button className="mt-2" size="small" onClick={handleClickEnter}>
-            통화방 입장하기
-          </Button>
+          <Text type="secondary">
+            {record.meetingTime.toLocaleDateString()}{" "}
+            {record.meetingTime.toLocaleTimeString()}
+          </Text>
+          {record.status === "PENDING" && isWithinConsultationTime && (
+            <Button className="mt-2" size="small" onClick={handleClickEnter}>
+              통화방 입장하기
+            </Button>
+          )}
         </div>
       </div>
     </Card>

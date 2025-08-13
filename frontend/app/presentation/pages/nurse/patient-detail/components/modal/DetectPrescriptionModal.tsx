@@ -11,18 +11,23 @@ import {
 } from "antd";
 import type { UploadFile, UploadProps } from "antd/es/upload/interface";
 import { useEffect, useRef, useState } from "react";
+import type { DrugInfo } from "~/features/drug/application/domain/DrugInfo";
+import type { DrugSummary } from "~/features/drug/application/domain/DrugSummary";
+import { useDetectDrugByImage } from "~/features/drug/application/hooks/useDrug";
+import type { DrugDetectResponseDto } from "~/features/drug/infrastructure/dto/DrugDto";
 import type { ImageCropperRef } from "~/presentation/components/atoms/ImageCropper";
 import ImageCropper from "~/presentation/components/atoms/ImageCropper";
-import { DRUG_AI_URL } from "~/shared/constants/url";
-import { httpClient } from "~/shared/infrastructure/api/httpClient";
-import type { DrugDetectResult } from "./AddPrescriptionModal";
+import { base64ToFile } from "~/shared/utils/fileUtils";
 
 const { Text } = Typography;
 
 interface DetectPrescriptionModalProps {
   open: boolean;
   onClose: () => void;
-  onDetectDone: (result: DrugDetectResult) => void;
+  onDetectDone: (result: {
+    drug_candidates: DrugInfo[];
+    drug_summary: DrugSummary[];
+  }) => void;
 }
 
 export default function DetectPrescriptionModal({
@@ -55,7 +60,10 @@ function DetectPrescriptionContent({
   onDetectDone,
 }: {
   onClose: () => void;
-  onDetectDone: (result: DrugDetectResult) => void;
+  onDetectDone: (result: {
+    drug_candidates: DrugInfo[];
+    drug_summary: DrugSummary[];
+  }) => void;
 }) {
   // 파일 선택이 끝나야 크롭 단계로 넘어갈 수 있음
   // selectionInfo가 null이 아닐 경우 파일 선택이 끝난 것으로 간주
@@ -67,26 +75,15 @@ function DetectPrescriptionContent({
     setSelectionInfo({ file });
   };
 
+  const { mutateAsync: detectAsync } = useDetectDrugByImage();
+
   // 이미지 크롭까지 끝나서 약물 정보를 인식하고 반환하는 단계
   const onDetect = async (file: File) => {
-    let detectResult: DrugDetectResult;
-    try {
-      const response = await httpClient.postForm<DrugDetectResult>(
-        `/ai/drug/detectByImage`,
-        {
-          file: file,
-        },
-        {
-          baseURL: DRUG_AI_URL,
-          timeout: 500, // TODO: 테스트용, 타임아웃 시간 조정
-        },
-      );
-      detectResult = response.data;
-    } catch (error) {
-      console.error(error);
-      detectResult = mockDrugList;
-    }
-    onDetectDone(detectResult);
+    const res = await detectAsync(file);
+    onDetectDone({
+      drug_candidates: res.drugCandidates,
+      drug_summary: res.drugSummary,
+    });
     onClose();
   };
 
@@ -260,7 +257,7 @@ function CropImageModalContent({
  * @param filename 파일명 (예: "image.png")
  * @returns File
  */
-function base64ToFile(base64Data: string, filename: string): File {
+function base64ToFile_legacy(base64Data: string, filename: string): File {
   // data:[<mediatype>][;base64],<data> 형태 분리
   const parts = base64Data.split(",");
   let mime = "";
@@ -295,11 +292,13 @@ const mockDrugList = {
       manufacturer: "바이엘코리아(주)",
       appearance: "백색~미황색의원형필름코팅정",
       dosageForm: "원형",
+      description: null,
       image:
         "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/147759729217900112",
       category: "기타의화학요법제",
       formCodeName: "필름코팅정",
       thicknessMm: "4",
+      similarity_score: 1,
     },
     {
       productName: "화록소정",
@@ -308,11 +307,13 @@ const mockDrugList = {
       manufacturer: "화일약품(주)",
       appearance: "흰색∼미황색의원형정제",
       dosageForm: "원형",
+      description: null,
       image:
         "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/147427070775200143",
       category: "해열.진통.소염제",
       formCodeName: "나정",
       thicknessMm: "3.5",
+      similarity_score: 1,
     },
     {
       productName: "라니드정",
@@ -321,10 +322,12 @@ const mockDrugList = {
       manufacturer: "한국코러스(주)",
       appearance: "분홍색의오각형필름코팅정제",
       dosageForm: "오각형",
+      description: null,
       image: "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEylL",
       category: "소화성궤양용제",
       formCodeName: "필름코팅정",
       thicknessMm: "3.3",
+      similarity_score: 1,
     },
     {
       productName: "부스코판당의정",
@@ -333,10 +336,12 @@ const mockDrugList = {
       manufacturer: "오펠라헬스케어코리아(주)",
       appearance: "흰색의원형당의정",
       dosageForm: "원형",
+      description: null,
       image: "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1O597tTUEd7",
       category: "진경제",
       formCodeName: "당의정",
       thicknessMm: "3.5",
+      similarity_score: 1,
     },
     {
       productName: "화록소정",
@@ -345,11 +350,13 @@ const mockDrugList = {
       manufacturer: "화일약품(주)",
       appearance: "흰색∼미황색의원형정제",
       dosageForm: "원형",
+      description: null,
       image:
         "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/147427070775200143",
       category: "해열.진통.소염제",
       formCodeName: "나정",
       thicknessMm: "3.5",
+      similarity_score: 1,
     },
     {
       productName: "라니드정",
@@ -358,10 +365,12 @@ const mockDrugList = {
       manufacturer: "한국코러스(주)",
       appearance: "분홍색의오각형필름코팅정제",
       dosageForm: "오각형",
+      description: null,
       image: "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEylL",
       category: "소화성궤양용제",
       formCodeName: "필름코팅정",
       thicknessMm: "3.3",
+      similarity_score: 1,
     },
     {
       productName: "부스코판당의정",
@@ -370,10 +379,12 @@ const mockDrugList = {
       manufacturer: "오펠라헬스케어코리아(주)",
       appearance: "흰색의원형당의정",
       dosageForm: "원형",
+      description: null,
       image: "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1O597tTUEd7",
       category: "진경제",
       formCodeName: "당의정",
       thicknessMm: "3.5",
+      similarity_score: 1,
     },
   ],
   drug_summary: [
@@ -406,4 +417,4 @@ const mockDrugList = {
       capacity: "",
     },
   ],
-} satisfies DrugDetectResult;
+} satisfies DrugDetectResponseDto;

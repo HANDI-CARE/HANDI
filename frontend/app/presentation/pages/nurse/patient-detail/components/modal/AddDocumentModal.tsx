@@ -11,12 +11,12 @@ import {
 } from "antd";
 import type { UploadFile, UploadProps } from "antd/es/upload/interface";
 import { useEffect, useRef, useState } from "react";
+import { useUploadDocument } from "~/features/document/application/hooks/useDocuments";
 import ImageMasker, {
   type ImageMaskerRef,
   type Mask,
   type PredefinedMask,
 } from "~/presentation/components/atoms/ImageMasker";
-import { DRUG_AI_URL } from "~/shared/constants/url";
 import { httpClient } from "~/shared/infrastructure/api/httpClient";
 
 const { Text } = Typography;
@@ -56,6 +56,7 @@ function AddDocumentContent({
   seniorId: number;
   onClose: () => void;
 }) {
+  const { mutateAsync: uploadDocument } = useUploadDocument(seniorId);
   // detect가 끝나야 마스킹 단계로 넘어갈 수 있음.
   // detectionResult가 null이 아닐 경우 detect가 끝난 것으로 간주
   const [detectionInfo, setDetectionInfo] = useState<{
@@ -73,19 +74,7 @@ function AddDocumentContent({
   };
 
   const onSave = async (file: File) => {
-    // const tempWordBoxes = "[{\"text\":\"272404\",\"bounding_box\":{\"x1\":322,\"y1\":451,\"x2\":466,\"y2\":495},\"detected_entity\":{\"word\":\"272404\",\"entity\":\"QUANTITY\",\"entity_type\":\"QUANTITY\",\"entity_type_ko\":\"수량\",\"score\":0.989}}]"
-    const placeholderWordBoxes = "[]";
-    const response = await httpClient.postForm<DetectionResultDto>(
-      `/documents/seniors/${seniorId}`,
-      {
-        file: file,
-        fileName: file.name,
-        word_boxes: placeholderWordBoxes,
-      },
-      {
-        baseURL: DRUG_AI_URL,
-      },
-    );
+    await uploadDocument(file);
     onClose();
   };
 
@@ -153,10 +142,7 @@ function SelectDocumentContent({
         "/ai/document/detectEntitiesFromImage",
         {
           file: file,
-        },
-        {
-          baseURL: DRUG_AI_URL,
-        },
+        }
       );
 
       setUploading(false);
@@ -289,7 +275,7 @@ function MaskDocumentModalContent({
       width: wordBox.bounding_box.x2 - wordBox.bounding_box.x1,
       height: wordBox.bounding_box.y2 - wordBox.bounding_box.y1,
       active: true,
-    })),
+    }))
   );
 
   const [customMasks, setCustomMasks] = useState<Mask[]>([]);
