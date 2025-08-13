@@ -109,7 +109,6 @@ export class AdminService {
     admissionDate: string;
     note: string;
   }): Promise<Senior> {
-    console.log("서비스");
     const res = await adminApi.createSenior(body);
     return SeniorMapper.toEntity(res.result);
   }
