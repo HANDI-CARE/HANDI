@@ -58,8 +58,6 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         // 5. 사용자 처리 : OAuthUsers 생성 or OAuthUsers 조회  or Users 조회
         Object userOrOAuthUser = processUserLogin(oAuth2Response);
 
-        log.info("처리 ={}", userOrOAuthUser);
-
         // 6. OAuth2User 객체 생성
         if (userOrOAuthUser instanceof OauthUsers) {
             // 임시 사용자 - OAuthUsers 기반
@@ -109,12 +107,12 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
         // 4. 로그인: 임시 사용자의 경우
         if (existingUser == null) {
-            log.info("임시 사용자의 로그인 요청: email={}, existingOAuthUser={}", email, existingOAuthUser);
+            log.info("임시 사용자의 로그인 요청: email={}", email);
             return existingOAuthUser;
         }
 
         // 5. 완전한 사용자 - 바로 로그인
-        log.info("완전한 사용자의 로그인 요청: email={}, existingUser={}", email, existingUser);
+        log.info("완전한 사용자의 로그인 요청: email={}", email);
         return existingUser;
     }
 

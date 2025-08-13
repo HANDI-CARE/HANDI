@@ -99,9 +99,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 if (newAccessToken != null && setAuthenticationContext(request, response, newAccessToken, refreshToken)) {
                     if (!response.isCommitted()) {
                         filterChain.doFilter(request, response);
-                        return;
                     }
                 }
+
+                return;
             }
 
             // 3. 모든 토큰이 유효하지 않은 경우 - 인증 실패
