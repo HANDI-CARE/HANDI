@@ -182,7 +182,7 @@ export default function TodayWorkListCard({
               <div className="flex items-center gap-2 mb-4">
                 <ClockCircleOutlined className="text-blue-600" />
                 <h3 className="text-lg font-semibold text-gray-800">
-                  시간별 일정
+                  병원 및 상담 일정
                 </h3>
               </div>
 
@@ -216,7 +216,7 @@ export default function TodayWorkListCard({
                               {schedules.map((schedule, index: number) => (
                                 <div
                                   key={index}
-                                  className={`relative overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm hover:shadow-lg transition-all duration-200 ${
+                                  className={`relative overflow-hidden rounded-xl border border-gray-100 transition-all duration-200 ${
                                     schedule.type === "hospital"
                                       ? "hover:border-blue-200"
                                       : "hover:border-green-200"
