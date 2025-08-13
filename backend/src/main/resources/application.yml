@@ -151,7 +151,7 @@ fastapi:
   http-url: ${FASTAPI_HTTP_URL:http://localhost:5500/api/v1}
 
 frontend:
-  redirect-url: https://web.brewprint.xyz/oauth-redirect.html
+  redirect-url: https://handi.brewprint.xyz/oauth-redirect.html
 
 server:
   port: 8080
