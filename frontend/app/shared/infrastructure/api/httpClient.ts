@@ -14,7 +14,7 @@ export interface ApiResponse<T> {
 export const httpClient = axios.create({
   baseURL:
     import.meta.env.VITE_USE_PROXY !== "1"
-      ? import.meta.env.VITE_API_URL
+      ? "https://api.brewprint.xyz"
       : undefined,
   timeout: 10000,
   headers: {
