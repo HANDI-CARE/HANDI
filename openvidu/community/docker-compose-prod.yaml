@@ -141,7 +141,7 @@ services:
       - 7881:7881/tcp # TCP 폴백 쓸 경우
       - 7900-7999:7900-7999/udp
       # - 40000-50000:40000-50000/udp   # TURN 릴레이 필요 시
-    # entrypoint: /bin/sh /scripts/entrypoint.sh
+    entrypoint: /bin/sh /scripts/entrypoint.sh
     command: --config /etc/livekit.yaml
     volumes:
       - ./livekit.yaml:/etc/livekit.yaml
@@ -208,7 +208,7 @@ services:
       - LIVEKIT_URL=ws://openvidu:7880/
       - LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
       - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-}
-      - REDIS_ADDRESS=redis:6379
+      - REDIS_ADDRESS=${REDIS_ADDRESS:-redis:6379}
       - REDIS_PASSWORD=${REDIS_PASSWORD:-}
     depends_on:
       setup:
