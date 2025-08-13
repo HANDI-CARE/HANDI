@@ -8,7 +8,7 @@ interface PatientOverviewItemProps {
   age: number;
   diagnosis: string;
   lastVisit: string;
-  status: "위험" | "주의" | "양호";
+  status: "HIGH" | "MEDIUM" | "LOW";
   onStatusClick: () => void;
 }
 
@@ -25,11 +25,11 @@ export default function PatientOverviewItem({
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "위험":
+      case "HIGH":
         return "red";
-      case "주의":
+      case "MEDIUM":
         return "orange";
-      case "양호":
+      case "LOW":
         return "green";
       default:
         return "blue";
@@ -38,11 +38,11 @@ export default function PatientOverviewItem({
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case "위험":
+      case "HIGH":
         return "🔴";
-      case "주의":
+      case "MEDIUM":
         return "🟡";
-      case "양호":
+      case "LOW":
         return "🟢";
       default:
         return "🔵";
@@ -57,7 +57,7 @@ export default function PatientOverviewItem({
     <Card
       className="hover:shadow-lg hover:bg-cyan-50 hover:border-cyan-300 transition-all duration-200 cursor-pointer relative border border-gray-200"
       onClick={handleCardClick}
-      bodyStyle={{ padding: "16px", height: "120px" }}
+      styles={{ body: { padding: "16px", height: "120px" } }}
     >
       {/* 상세보기 링크 - 더 우측 상단으로 */}
       <Link
@@ -83,7 +83,7 @@ export default function PatientOverviewItem({
                 {name}
               </h3>
               <p className="text-sm text-gray-600 mb-1">
-                {age}세 • {diagnosis}
+                {age}세
               </p>
               <p className="text-xs text-gray-500">최근 진료: {lastVisit}</p>
             </div>
@@ -105,7 +105,7 @@ export default function PatientOverviewItem({
                 color={getStatusColor(status)}
                 className="font-medium text-sm px-3 py-1"
               >
-                {getStatusIcon(status)} {status}
+                {getStatusIcon(status)} {status === "HIGH" ? "위험" : status === "MEDIUM" ? "주의" : "양호"}
               </Tag>
             </Button>
           </div>

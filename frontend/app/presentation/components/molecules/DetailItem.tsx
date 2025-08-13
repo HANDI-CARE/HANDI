@@ -18,34 +18,50 @@ export default function DetailItem({
   secondaryButtonText,
 }: DetailItemProps) {
   return (
-    <div className="border border-gray-200 rounded-lg p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
-      <div className="flex justify-between items-start mb-3">
+    <div className="border border-gray-200 rounded-lg p-3 bg-white">
+      <div className="flex justify-between items-start">
         <div className="flex-1">
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex items-center gap-2 mb-2">
             <span className="text-base font-semibold text-gray-900">
               {item.senior.name}
             </span>
           </div>
-          {renderAdditionalInfo && renderAdditionalInfo(item)}
+          {renderAdditionalInfo && (
+            <div className="space-y-1">
+              {renderAdditionalInfo(item)}
+            </div>
+          )}
         </div>
-        <div className="text-right ml-3">
-          <div className="text-gray-600 text-base font-medium">
+        
+        <div className="flex flex-col items-end h-full">
+          <div className="text-gray-600 text-base font-bold">
             {dayjs(item.meetingTime).format("HH:mm")}
+          </div>
+          
+          {/* 버튼들을 맨 아래에 배치 */}
+          <div className="flex flex-col gap-2">
+            <Link to={`/nurse/patients/${item.senior.id}`}>
+              <Button type="primary" size="small" className="px-3 py-1 text-xs">
+                {primaryButtonText}
+              </Button>
+            </Link>
+            {secondaryButtonText === "일정 수정하기"&& (
+              <Link to={`/nurse/consultation-schedules`}>
+              <Button type="primary" size="small" className="px-3 py-1 text-xs">
+                  {secondaryButtonText}
+                </Button>
+              </Link>
+            )}
+            {secondaryButtonText === "상담 관리페이지" && (
+              <Link to={`/nurse/consultation`}>
+                <Button type="primary" size="small" className="px-3 py-1 text-xs">
+                  {secondaryButtonText}
+                </Button>
+              </Link>
+            )}
           </div>
         </div>
       </div>
-      <Space size="small" className="w-full justify-between">
-        <Link to={`/nurse/patients/${item.senior.id}`}>
-          <Button type="primary" size="small" className="px-4">
-            {primaryButtonText}
-          </Button>
-        </Link>
-        <Link to={`/nurse/consultation`}>
-          <Button type="primary" size="small" className="px-4">
-            {secondaryButtonText}
-          </Button>
-        </Link>
-      </Space>
     </div>
   );
 }

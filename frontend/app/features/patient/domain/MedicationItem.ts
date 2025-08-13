@@ -1,23 +1,18 @@
+/**
+ * 투약 내역 조회로 받은 데이터
+ */
 export interface MedicationItem {
-  name: string;
-  startDate: Date;
-  endDate: Date;
+  id: number;
+  schedulesId: number;
+  medicationName: string;
+  seniorId: number;
+  seniorName: string;
+  medicationPhotoPath: string;
+  medicatedAt: Date;
+  medicationDate: Date;
+  medicationTime: MedicationScheduleTime;
   createdAt: Date;
-  /**
-   * 복약 주의사항.
-   *
-   * 이미지 인식이 진행 중이어서 아직 정보가 등록되지 않았을 때는 `null`.
-   */
-  description: string | null;
-
-  /**
-   * 약물 정보.
-   *
-   * 이미지 인식이 진행 중이어서 아직 정보가 등록되지 않았을 때는 `null`.
-   */
-  info: string | null;
-  schedule: MedicationScheduleTime[];
-  takenSchedules: MedicationScheduleTime[];
+  updatedAt: Date;
 }
 
 export type MedicationScheduleTime =

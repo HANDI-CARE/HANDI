@@ -1,3 +1,4 @@
+import type { CreateDrugRequestDto } from "~/features/drug/infrastructure/dto/DrugDto";
 import type {
   OffsetPaginatedRequestParams,
   OffsetPaginatedResponseDto,
@@ -8,23 +9,22 @@ import type {
   AddObservationRecordResponseDto,
   ConsultationScheduleResponseDto,
   CreateConsultationScheduleRequestDto,
-  CreateHealthRecordRequestDto,
-  CreatePatientRequestDto,
   DeleteObservationRecordResponseDto,
   GetObservationRecordResponseDto,
-  HealthRecordResponseDto,
   MedicationScheduleDto,
+  ObservationRecordResponseDto,
   PaginatedResponseDto,
   PatientDataDto,
   PatientListDto,
+  PatientMemoResponseDto,
   PatientResponseDto,
+  SeniorEmployeeResponseDto,
   TodayMedicationScheduleDto,
   UpdateObservationRecordRequestDto,
   UpdateObservationRecordResponseDto,
-  UpdatePatientRequestDto,
-  SeniorEmployeeResponseDto,
-  ObservationRecordsDto,
-  ObservationRecordResponseDto,
+  UpdatePatientMemoRequestDto,
+  VitalSignResponseDto,
+  VitalSignsByRangeResponseDto,
 } from "../dto/PatientDto";
 
 interface ApiResponse<T> {
@@ -38,12 +38,25 @@ interface ApiResponse<T> {
  */
 export const patientApi = {
   /**
+   * 처방 생성 API
+   * POST /api/v1/medicationSchedules/senior/:patientId
+   */
+  async createPrescription(
+    patientId: number,
+    data: CreateDrugRequestDto
+  ): Promise<void> {
+    await httpClient.post<void>(
+      `/api/v1/medicationSchedules/senior/${patientId}`,
+      data
+    );
+  },
+  /**
    * 대시보드용 환자 리스트 조회 API (쿠키 기반 사용자 식별)
    * GET /api/v1/significant/recent
    */
   async getRecentSignificant(): Promise<PatientListDto[]> {
     const response = await httpClient.get<ApiResponse<PatientListDto[]>>(
-      "/api/v1/significant/recent",
+      "/api/v1/significant/recent"
     );
     return response.data.result;
   },
@@ -54,7 +67,7 @@ export const patientApi = {
    */
   async getMedicationSchedule(id: number): Promise<MedicationScheduleDto> {
     const response = await httpClient.get<ApiResponse<MedicationScheduleDto>>(
-      `/api/v1/medicationSchedules/${id}`,
+      `/api/v1/medicationSchedules/${id}`
     );
     return response.data.result;
   },
@@ -65,7 +78,7 @@ export const patientApi = {
    */
   async getTodayMedicationSchedules(): Promise<MedicationScheduleDto[]> {
     const response = await httpClient.get<ApiResponse<MedicationScheduleDto[]>>(
-      "/api/v1/medicationSchedules/today",
+      "/api/v1/medicationSchedules/today"
     );
     return response.data.result;
   },
@@ -92,7 +105,7 @@ export const patientApi = {
       `/patients/dashboard`,
       {
         params: { nurse_id: nurseId },
-      },
+      }
     );
     return response.data;
   },
@@ -101,97 +114,26 @@ export const patientApi = {
    * 보호자용 환자 데이터 조회 API
    * GET /patients/guardian
    */
-  async getPatientsForGuardian(guardianId: string): Promise<PatientDataDto[]> {
+  async getPatientsForGuardian(guardianId: number): Promise<PatientDataDto[]> {
     const response = await httpClient.get<PatientDataDto[]>(
       `/patients/guardian`,
       {
         params: { guardian_id: guardianId },
-      },
+      }
     );
-    return response.data;
-  },
-
-  /**
-   * 환자 목록 조회 API
-   * GET /patients
-   */
-  async getPatients(params?: {
-    nurse_id?: string;
-    page?: number;
-    limit?: number;
-    search?: string;
-    gender?: "male" | "female";
-    age_min?: number;
-    age_max?: number;
-  }): Promise<PaginatedResponseDto<PatientResponseDto>> {
-    const response = await httpClient.get<
-      PaginatedResponseDto<PatientResponseDto>
-    >("/patients", { params });
     return response.data;
   },
 
   /**
    * 특정 환자 조회 API
-   * GET /patients/:id
+   * GET /api/v1/seniors/:seniorId
    */
-  async getPatient(patientId: string): Promise<PatientResponseDto> {
-    const response = await httpClient.get<PatientResponseDto>(
-      `/patients/${patientId}`,
+  async getPatient(patientId: number): Promise<PatientResponseDto> {
+    const response = await httpClient.get<ApiResponse<PatientResponseDto>>(
+      `/api/v1/seniors/${patientId}`
     );
-    return response.data;
-  },
-
-  /**
-   * 환자 생성 API
-   * POST /patients
-   */
-  async createPatient(
-    patientData: CreatePatientRequestDto,
-  ): Promise<PatientResponseDto> {
-    const response = await httpClient.post<PatientResponseDto>(
-      "/patients",
-      patientData,
-    );
-    return response.data;
-  },
-
-  /**
-   * 환자 정보 업데이트 API
-   * PUT /patients/:id
-   */
-  async updatePatient(
-    patientId: string,
-    patientData: UpdatePatientRequestDto,
-  ): Promise<PatientResponseDto> {
-    const response = await httpClient.put<PatientResponseDto>(
-      `/patients/${patientId}`,
-      patientData,
-    );
-    return response.data;
-  },
-
-  /**
-   * 환자 삭제 API
-   * DELETE /patients/:id
-   */
-  async deletePatient(patientId: string): Promise<void> {
-    await httpClient.delete(`/patients/${patientId}`);
-  },
-
-  /**
-   * 환자 검색 API
-   * GET /patients/search
-   */
-  async searchPatients(params: {
-    q: string;
-    nurse_id?: string;
-    limit?: number;
-  }): Promise<PatientResponseDto[]> {
-    const response = await httpClient.get<PatientResponseDto[]>(
-      "/patients/search",
-      { params },
-    );
-    return response.data;
+    console.log(response.data);
+    return response.data.result;
   },
 
   /**
@@ -217,108 +159,64 @@ export const patientApi = {
     return response.data;
   },
 
-  // 건강 기록 관련 API
-  /**
-   * 환자의 건강 기록 목록 조회 API
-   * GET /patients/:id/health-records
-   */
-  async getHealthRecords(
-    patientId: string,
-    params?: {
-      limit?: number;
-      offset?: number;
-      from_date?: string;
-      to_date?: string;
-      sort?: "asc" | "desc";
-    },
-  ): Promise<HealthRecordResponseDto[]> {
-    const response = await httpClient.get<HealthRecordResponseDto[]>(
-      `/patients/${patientId}/health-records`,
-      { params },
+  // 활력징후 조회 API
+  async getVitalSign(
+    patientId: number,
+    params: {
+      date: string;
+    }
+  ): Promise<VitalSignResponseDto> {
+    const response = await httpClient.get<ApiResponse<VitalSignResponseDto>>(
+      `/api/v1/vitals/seniors/${patientId}`,
+      { params }
     );
-    return response.data;
+    return response.data.result;
+  },
+
+  // 특정 날짜 활력징후 조회 API
+  async getVitalSignsByRange(
+    patientId: number,
+    params: {
+      startDate: string;
+      endDate: string;
+    }
+  ): Promise<VitalSignsByRangeResponseDto> {
+    const response = await httpClient.get<
+      ApiResponse<VitalSignsByRangeResponseDto>
+    >(`/api/v1/vitals/seniors/${patientId}/range`, { params });
+    return response.data.result;
   },
 
   /**
-   * 건강 기록 추가 API
-   * POST /patients/:id/health-records
+   * 활력 징후 수정 API
+   * PUT /api/v1/vitals/seniors/:patientId?date=YYYYMMDD
    */
-  async addHealthRecord(
-    patientId: string,
-    recordData: CreateHealthRecordRequestDto,
-  ): Promise<HealthRecordResponseDto> {
-    const response = await httpClient.post<HealthRecordResponseDto>(
-      `/patients/${patientId}/health-records`,
-      recordData,
+  async updateVitalSign(
+    patientId: number,
+    params: { date: string },
+    data: {
+      systolic?: number;
+      diastolic?: number;
+      bloodGlucose?: number;
+      temperature?: number;
+    }
+  ): Promise<VitalSignResponseDto> {
+    const response = await httpClient.put<ApiResponse<VitalSignResponseDto>>(
+      `/api/v1/vitals/seniors/${patientId}`,
+      data,
+      { params }
     );
-    return response.data;
-  },
-
-  /**
-   * 건강 기록 수정 API
-   * PUT /health-records/:id
-   */
-  async updateHealthRecord(
-    recordId: string,
-    recordData: Partial<CreateHealthRecordRequestDto>,
-  ): Promise<HealthRecordResponseDto> {
-    const response = await httpClient.put<HealthRecordResponseDto>(
-      `/health-records/${recordId}`,
-      recordData,
-    );
-    return response.data;
-  },
-
-  /**
-   * 건강 기록 삭제 API
-   * DELETE /health-records/:id
-   */
-  async deleteHealthRecord(recordId: string): Promise<void> {
-    await httpClient.delete(`/health-records/${recordId}`);
-  },
-
-  /**
-   * 건강 기록 통계 조회 API
-   * GET /patients/:id/health-records/stats
-   */
-  async getHealthRecordStats(
-    patientId: string,
-    params?: {
-      period?: "week" | "month" | "year";
-      metrics?: string[];
-    },
-  ): Promise<{
-    blood_pressure: {
-      average_systolic: number;
-      average_diastolic: number;
-      trend: "improving" | "stable" | "worsening";
-    };
-    blood_sugar: {
-      average: number;
-      trend: "improving" | "stable" | "worsening";
-    };
-    temperature: {
-      average: number;
-      trend: "normal" | "elevated";
-    };
-    record_count: number;
-    latest_record_date: string;
-  }> {
-    const response = await httpClient.get(
-      `/patients/${patientId}/health-records/stats`,
-      { params },
-    );
-    return response.data;
+    return response.data.result;
   },
 
   /**
    * 환자 관찰 일지 조회 API
    */
   async getPatientObservationRecord(
-    patientId: number,
+    patientId: number
   ): Promise<GetObservationRecordResponseDto> {
     const response = await httpClient.get<GetObservationRecordResponseDto>(
-      `/significant/${patientId}`,
+      `/api/v1/observation-records/${patientId}`
     );
     return response.data;
   },
@@ -327,15 +225,18 @@ export const patientApi = {
    * 환자 관찰 일지 목록 조회 API
    */
   async getPatientObservationRecords(
+    patientId: number,
     params: {
       startDate?: string;
       endDate?: string;
     },
-    paginationParams: OffsetPaginatedRequestParams,
+    paginationParams: OffsetPaginatedRequestParams
   ): Promise<OffsetPaginatedResponseDto<GetObservationRecordResponseDto[]>> {
     const response = await httpClient.get<
       OffsetPaginatedResponseDto<GetObservationRecordResponseDto[]>
-    >(`/significant`, { params: { ...params, ...paginationParams } });
+    >(`/api/v1/observation-records/seniors/${patientId}/range`, {
+      params: { ...params, ...paginationParams },
+    });
     return response.data;
   },
 
@@ -344,11 +245,11 @@ export const patientApi = {
    */
   async addPatientObservationRecord(
     patientId: number,
-    data: AddObservationRecordRequestDto,
+    data: AddObservationRecordRequestDto
   ): Promise<AddObservationRecordResponseDto> {
     const response = await httpClient.post<AddObservationRecordResponseDto>(
       `/significant/${patientId}`,
-      data,
+      data
     );
     return response.data;
   },
@@ -358,11 +259,11 @@ export const patientApi = {
    */
   async updatePatientObservationRecord(
     recordId: number,
-    data: UpdateObservationRecordRequestDto,
+    data: UpdateObservationRecordRequestDto
   ): Promise<UpdateObservationRecordResponseDto> {
-    const response = await httpClient.patch<UpdateObservationRecordResponseDto>(
-      `/significant/${recordId}`,
-      data,
+    const response = await httpClient.put<UpdateObservationRecordResponseDto>(
+      `/api/v1/observation-records/${recordId}`,
+      data
     );
     return response.data;
   },
@@ -371,11 +272,11 @@ export const patientApi = {
    * 환자 관찰 일지 삭제 API
    */
   async deletePatientObservationRecord(
-    recordId: number,
+    recordId: number
   ): Promise<DeleteObservationRecordResponseDto> {
     const response =
       await httpClient.delete<DeleteObservationRecordResponseDto>(
-        `/significant/${recordId}`,
+        `/significant/${recordId}`
       );
     return response.data;
   },
@@ -404,11 +305,11 @@ export const patientApi = {
    * POST /consultations
    */
   async createConsultation(
-    consultationData: CreateConsultationScheduleRequestDto,
+    consultationData: CreateConsultationScheduleRequestDto
   ): Promise<ConsultationScheduleResponseDto> {
     const response = await httpClient.post<ConsultationScheduleResponseDto>(
       "/consultations",
-      consultationData,
+      consultationData
     );
     return response.data;
   },
@@ -419,11 +320,11 @@ export const patientApi = {
    */
   async updateConsultation(
     consultationId: string,
-    consultationData: Partial<CreateConsultationScheduleRequestDto>,
+    consultationData: Partial<CreateConsultationScheduleRequestDto>
   ): Promise<ConsultationScheduleResponseDto> {
     const response = await httpClient.put<ConsultationScheduleResponseDto>(
       `/consultations/${consultationId}`,
-      consultationData,
+      consultationData
     );
     return response.data;
   },
@@ -446,11 +347,11 @@ export const patientApi = {
       patient_id: string;
       consultation_type?: string;
       notes?: string;
-    },
+    }
   ): Promise<ConsultationScheduleResponseDto> {
     const response = await httpClient.post<ConsultationScheduleResponseDto>(
       `/consultations/${consultationId}/book`,
-      bookingData,
+      bookingData
     );
     return response.data;
   },
@@ -460,10 +361,10 @@ export const patientApi = {
    * POST /consultations/:id/cancel
    */
   async cancelConsultation(
-    consultationId: string,
+    consultationId: string
   ): Promise<ConsultationScheduleResponseDto> {
     const response = await httpClient.post<ConsultationScheduleResponseDto>(
-      `/consultations/${consultationId}/cancel`,
+      `/consultations/${consultationId}/cancel`
     );
     return response.data;
   },
@@ -495,10 +396,11 @@ export const patientApi = {
       keyword?: string;
     }
   ) {
-    const response = await httpClient.get<OffsetPaginatedResponseDto<SeniorEmployeeResponseDto[]>>(
-      "/api/v1/employees/seniors",
-      { params: { ...searchParams, ...paginationParams } }
-    );
+    const response = await httpClient.get<
+      OffsetPaginatedResponseDto<SeniorEmployeeResponseDto[]>
+    >("/api/v1/employees/seniors", {
+      params: { ...searchParams, ...paginationParams },
+    });
     return response.data;
   },
 
@@ -507,10 +409,33 @@ export const patientApi = {
    * GET /api/v1/observation-records/recent
    */
   async getRecentObservationRecord(): Promise<ObservationRecordResponseDto> {
-    const response = await httpClient.get(
-      `/api/v1/observation-records/recent`
+    const response = await httpClient.get(`/api/v1/observation-records/recent`);
+    return response.data.result;
+  },
+
+  /**
+   * 환자 메모 조회 API
+   * GET /api/v1/seniors/note/:patientId
+   */
+  async getPatientMemo(patientId: number): Promise<PatientMemoResponseDto> {
+    const response = await httpClient.get<ApiResponse<PatientMemoResponseDto>>(
+      `/api/v1/seniors/note/${patientId}`
+    );
+    return response.data.result;
+  },
+
+  /**
+   * 환자 메모 업데이트 API
+   * PUT /api/v1/seniors/note/:patientId
+   */
+  async updatePatientMemo(
+    patientId: number,
+    data: UpdatePatientMemoRequestDto
+  ): Promise<PatientMemoResponseDto> {
+    const response = await httpClient.put<ApiResponse<PatientMemoResponseDto>>(
+      `/api/v1/seniors/note/${patientId}`,
+      data
     );
     return response.data.result;
   },
 };
-

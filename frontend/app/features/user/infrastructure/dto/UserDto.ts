@@ -1,39 +1,29 @@
 // API 응답용 User DTO
 export interface UserResponseDto {
-  id: string;
+  id: number;
+  oauthUserId: number;
+  organizationId: number;
+  isApproved: boolean;
+  role: string;
   name: string;
   email: string;
-  role: "nurse" | "guardian" | "admin";
-  created_at: string; // ISO 날짜 문자열
-  updated_at: string;
-  profile_image_url?: string;
-  phone_number?: string;
-  department?: string;
+  phoneNumber: string;
+  profileImageUrl: string;
+  address: string;
+  fcmToken: string;
+  createdAt: string;
+  updatedAt: string;
+  needsAdditionalInfo: boolean;
 }
 
-// 로그인 요청 DTO
-export interface LoginRequestDto {
-  email: string;
-  password: string;
-  role: "nurse" | "guardian" | "admin";
-}
-
-// 로그인 응답 DTO
-export interface LoginResponseDto {
-  user: UserResponseDto;
-  access_token: string;
-  refresh_token: string;
-  expires_in: number;
-}
-
-// 사용자 생성 요청 DTO
-export interface CreateUserRequestDto {
+// 사용자 초기 정보 등록 DTO
+export interface SetUserInfoRequestDto {
   name: string;
-  email: string;
-  password: string;
-  role: "nurse" | "guardian" | "admin";
-  phone_number?: string;
-  department?: string;
+  phoneNumber: string;
+  organizationId: number;
+  role: string;
+  profileImageUrl: string;
+  address: string;
 }
 
 // 사용자 업데이트 요청 DTO
@@ -43,4 +33,16 @@ export interface UpdateUserRequestDto {
   phone_number?: string;
   department?: string;
   profile_image_url?: string;
+}
+
+// 기관 코드 검증 요청 DTO
+export interface VerifyOrganizationCodeRequestDto {
+  userInputCode: string;
+}
+
+// 기관 코드 검증 결과 DTO
+export interface VerifyOrganizationCodeResultDto {
+  phoneNumber: string;
+  organizationId: number;
+  role: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
 }

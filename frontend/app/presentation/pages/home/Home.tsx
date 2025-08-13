@@ -17,7 +17,9 @@ export default function Home() {
   const navigate = useNavigate();
 
   const handleStart = () => {
-    navigate("/social-login");
+    navigate("/login", {
+      state: { previousLocation: location.pathname },
+    });
   };
 
   return (

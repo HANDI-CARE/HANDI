@@ -69,7 +69,7 @@ export default function ObservationRecordDetail({
   // 추가 모드일 경우 더미 데이터 설정.
   const [record, setRecord] = useState<ObservationRecord>(
     initialRecord ?? {
-      significantId: -1,
+      id: -1,
       senior: {
         id: -1,
         name: "",
@@ -80,6 +80,8 @@ export default function ObservationRecordDetail({
       content: "",
       level: "LOW",
       createdAt: new Date(),
+      updatedAt: new Date(),
+      isDeleted: false,
       nurse: {
         id: -1,
         name: "",
@@ -92,7 +94,7 @@ export default function ObservationRecordDetail({
         email: "",
         phoneNumber: "",
       },
-    },
+    }
   );
 
   if (mode !== "new" && !initialRecord) {
@@ -132,7 +134,7 @@ export default function ObservationRecordDetail({
       });
     } else {
       await updateRecord({
-        recordId: record.significantId,
+        recordId: record.id,
         data: record,
       });
     }

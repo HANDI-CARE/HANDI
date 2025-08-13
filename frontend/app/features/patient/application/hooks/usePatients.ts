@@ -4,13 +4,13 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import type { DrugSummary } from "~/features/drug/application/domain/DrugSummary";
 import type { ObservationRecord } from "../../domain/ObservationRecord";
 import type {
-  CreateHealthRecordRequestDto,
-  CreatePatientRequestDto,
-  UpdatePatientRequestDto,
-} from "../../infrastructure/dto/PatientDto";
-import type { SeniorEmployeeWithObservationRecord, ObservationRecords } from "../../domain/Patient";
+  ObservationRecords,
+  PatientMemo,
+  SeniorEmployeeWithObservationRecord,
+} from "../../domain/Patient";
 import { PatientService } from "../services/PatientService";
 
 const patientService = PatientService.getInstance();
@@ -94,31 +94,12 @@ export const useMedicationSchedule = (id: number) => {
 };
 
 /**
- * 전체 환자 목록 조회 훅
- */
-export const usePatients = (filters?: {
-  nurseId?: string;
-  page?: number;
-  limit?: number;
-  search?: string;
-}) => {
-  return useQuery({
-    queryKey: ["patients", filters],
-    queryFn: () => patientService.getPatients(filters),
-    enabled: true,
-    staleTime: 5 * 60 * 1000, // 5분
-    gcTime: 10 * 60 * 1000, // 10분
-  });
-};
-
-/**
  * 보호자용 환자 데이터 조회 훅
  */
-export const usePatientsForGuardian = (guardianId?: string) => {
+export const usePatientsForGuardian = (guardianId?: number) => {
   return useQuery({
     queryKey: ["patientsForGuardian", guardianId],
-    queryFn: () =>
-      patientService.getPatientsForGuardian(guardianId || "mock-guardian-id"),
+    queryFn: () => patientService.getPatientsForGuardian(guardianId || 1),
     enabled: true, // guardianId가 없어도 mock 데이터를 위해 실행
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분
@@ -128,7 +109,7 @@ export const usePatientsForGuardian = (guardianId?: string) => {
 /**
  * 특정 환자 조회 훅
  */
-export const usePatient = (patientId: string) => {
+export const usePatient = (patientId: number) => {
   return useQuery({
     queryKey: ["patient", patientId],
     queryFn: () => patientService.getPatient(patientId),
@@ -139,99 +120,60 @@ export const usePatient = (patientId: string) => {
 };
 
 /**
- * 환자 생성 뮤테이션 훅
+ * 특정 날짜 환자 활력 징후 조회 훅
  */
-export const useCreatePatient = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (patientData: CreatePatientRequestDto) =>
-      patientService.createPatient(patientData),
-    onSuccess: () => {
-      // 환자 목록 쿼리 무효화하여 리패치 유도
-      queryClient.invalidateQueries({ queryKey: ["patients"] });
-    },
+export const useVitalSignsByRange = (
+  patientId: number,
+  startDate: Date,
+  endDate: Date
+) => {
+  return useQuery({
+    queryKey: ["vitalSigns", { startDate, endDate }],
+    queryFn: () =>
+      PatientService.getInstance().getPatientVitalSignsByRange(patientId, {
+        startDate,
+        endDate,
+      }),
+    enabled: !!patientId && !!startDate && !!endDate,
   });
 };
 
 /**
- * 환자 정보 업데이트 뮤테이션 훅
+ * 지정 날짜의 활력 징후 조회 훅
  */
-export const useUpdatePatient = () => {
-  const queryClient = useQueryClient();
+export const useVitalSignByDate = (patientId: number, date: Date) => {
+  return useQuery({
+    queryKey: ["vitalSignByDate", patientId, date],
+    queryFn: () => patientService.getPatientVitalSign(patientId, date),
+    enabled: !!patientId && !!date,
+  });
+};
 
+/**
+ * 지정 날짜의 활력 징후 수정 뮤테이션 훅
+ */
+export const useUpdateVitalSign = () => {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({
       patientId,
-      patientData,
+      date,
+      data,
     }: {
-      patientId: string;
-      patientData: UpdatePatientRequestDto;
-    }) => patientService.updatePatient(patientId, patientData),
-    onSuccess: (updatedPatient) => {
-      // 특정 환자 쿼리 업데이트
-      queryClient.setQueryData(["patient", updatedPatient.id], updatedPatient);
-      // 환자 목록 쿼리 무효화
-      queryClient.invalidateQueries({ queryKey: ["patients"] });
-    },
-  });
-};
-
-/**
- * 환자 삭제 뮤테이션 훅
- */
-export const useDeletePatient = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (patientId: string) => patientService.deletePatient(patientId),
-    onSuccess: (_, patientId) => {
-      // 캐시에서 삭제된 환자 제거
-      queryClient.removeQueries({ queryKey: ["patient", patientId] });
-      // 환자 목록 쿼리 무효화
-      queryClient.invalidateQueries({ queryKey: ["patients"] });
-    },
-  });
-};
-
-/**
- * 환자 검색 훅
- */
-export const useSearchPatients = (query: string, nurseId?: string) => {
-  return useQuery({
-    queryKey: ["patients", "search", query, nurseId],
-    queryFn: () => patientService.searchPatients(query, nurseId),
-    enabled: query.length > 0,
-    staleTime: 2 * 60 * 1000, // 2분
-  });
-};
-
-/**
- * 환자 건강 기록 조회 훅
- */
-export const usePatientHealthRecords = (patientId: string, limit?: number) => {
-  return useQuery({
-    queryKey: ["healthRecords", patientId, limit],
-    queryFn: () => patientService.getPatientHealthRecords(patientId, limit),
-    enabled: !!patientId,
-    staleTime: 3 * 60 * 1000, // 3분
-  });
-};
-
-/**
- * 건강 기록 추가 뮤테이션 훅
- */
-export const useAddHealthRecord = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (recordData: CreateHealthRecordRequestDto) =>
-      patientService.addHealthRecord(recordData),
-    onSuccess: (newRecord) => {
-      // 해당 환자의 건강 기록 쿼리 무효화
+      patientId: number;
+      date: Date;
+      data: {
+        systolic?: number;
+        diastolic?: number;
+        bloodGlucose?: number;
+        temperature?: number;
+      };
+    }) => patientService.updateVitalSign(patientId, date, data),
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
-        queryKey: ["healthRecords", newRecord.patientId],
+        queryKey: ["vitalSignByDate", variables.patientId, variables.date],
       });
+      queryClient.invalidateQueries({ queryKey: ["vitalSigns"], exact: false });
     },
   });
 };
@@ -251,15 +193,19 @@ export const usePatientObservationRecord = (recordId: number) => {
 /**
  * 환자 관찰 일지 목록 조회 훅
  */
-export const usePatientObservationRecords = (filters: {
-  page: number;
-  size: number;
-  startDate: Date;
-  endDate: Date;
-}) => {
+export const usePatientObservationRecords = (
+  seniorId: number,
+  filters: {
+    page: number;
+    size: number;
+    startDate: Date;
+    endDate: Date;
+  }
+) => {
   return useQuery({
     queryKey: ["observationRecords", filters],
-    queryFn: () => patientService.getPatientObservationRecords(filters),
+    queryFn: () =>
+      patientService.getPatientObservationRecords(seniorId, filters),
     enabled: !!filters,
     placeholderData: keepPreviousData,
   });
@@ -358,24 +304,25 @@ export const useSeniorEmployeesWithObservationRecords = () => {
         ]);
 
         // 환자와 관찰일지를 매칭하여 결합
-        const patientsWithObservations: SeniorEmployeeWithObservationRecord[] = patientsData.map(patient => {
-          const observationRecord = observationRecordsData.find(
-            record => record.senior.id === patient.id
-          );
-          
-          return {
-            ...patient,
-            observationRecord,
-          };
-        });
+        const patientsWithObservations: SeniorEmployeeWithObservationRecord[] =
+          patientsData.map((patient) => {
+            const observationRecord = observationRecordsData.find(
+              (record) => record.senior.id === patient.id
+            );
+
+            return {
+              ...patient,
+              observationRecord,
+            };
+          });
 
         return {
-          patients: patientsWithObservations,        // 환자 + 관찰일지 결합
+          patients: patientsWithObservations, // 환자 + 관찰일지 결합
           observationRecords: observationRecordsData, // 순수 관찰일지 목록
         };
       } catch (error) {
         console.warn("API not available, using mock data:", error);
-        
+
         // Mock 데이터 반환
         const mockPatients: SeniorEmployeeWithObservationRecord[] = [
           {
@@ -394,14 +341,30 @@ export const useSeniorEmployeesWithObservationRecords = () => {
             age: 95,
             observationRecord: {
               id: 1,
-              senior: { id: 1, name: "김할머니", gender: "FEMALE", note: "특별한 주의사항", age: 95 },
+              senior: {
+                id: 1,
+                name: "김할머니",
+                gender: "FEMALE",
+                note: "특별한 주의사항",
+                age: 95,
+              },
               content: "혈당 수치가 불안정하여 주의가 필요합니다.",
               level: "HIGH",
               createdAt: new Date("2024-01-20"),
               updatedAt: new Date("2024-01-20"),
               isDeleted: false,
-              nurse: { id: 1, name: "박간호사", email: "nurse@test.com", phoneNumber: "010-1234-5678" },
-              guardian: { id: 1, name: "김아들", email: "son@test.com", phoneNumber: "010-9876-5432" },
+              nurse: {
+                id: 1,
+                name: "박간호사",
+                email: "nurse@test.com",
+                phoneNumber: "010-1234-5678",
+              },
+              guardian: {
+                id: 1,
+                name: "김아들",
+                email: "son@test.com",
+                phoneNumber: "010-9876-5432",
+              },
               lastHospitalVisit: new Date("2024-01-15"),
             },
           },
@@ -421,14 +384,30 @@ export const useSeniorEmployeesWithObservationRecords = () => {
             age: 90,
             observationRecord: {
               id: 2,
-              senior: { id: 2, name: "박할아버지", gender: "MALE", note: "관절 통증 관리 중", age: 90 },
+              senior: {
+                id: 2,
+                name: "박할아버지",
+                gender: "MALE",
+                note: "관절 통증 관리 중",
+                age: 90,
+              },
               content: "무릎 관절 통증 호소, 진통제 효과가 제한적입니다.",
               level: "MEDIUM",
               createdAt: new Date("2024-01-19"),
               updatedAt: new Date("2024-01-19"),
               isDeleted: false,
-              nurse: { id: 2, name: "김간호사", email: "nurse2@test.com", phoneNumber: "010-2345-6789" },
-              guardian: { id: 2, name: "박딸", email: "daughter@test.com", phoneNumber: "010-8765-4321" },
+              nurse: {
+                id: 2,
+                name: "김간호사",
+                email: "nurse2@test.com",
+                phoneNumber: "010-2345-6789",
+              },
+              guardian: {
+                id: 2,
+                name: "박딸",
+                email: "daughter@test.com",
+                phoneNumber: "010-8765-4321",
+              },
               lastHospitalVisit: new Date("2024-01-10"),
             },
           },
@@ -436,11 +415,77 @@ export const useSeniorEmployeesWithObservationRecords = () => {
 
         return {
           patients: mockPatients,
-          observationRecords: mockPatients.map(p => p.observationRecord!),
+          observationRecords: mockPatients.map((p) => p.observationRecord!),
         };
       }
     },
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분
+  });
+};
+
+export const useRecentObservationRecord = () => {
+  return useQuery({
+    queryKey: ["recentObservationRecord"],
+    queryFn: () => patientService.getRecentObservationRecord(),
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  });
+};
+/**
+ * 환자 메모 조회 훅
+ */
+export const usePatientMemo = (patientId: number) => {
+  return useQuery<PatientMemo>({
+    queryKey: ["patientMemo", patientId],
+    queryFn: () => patientService.getPatientMemo(patientId),
+    enabled: !!patientId,
+    staleTime: 60 * 1000,
+  });
+};
+
+/**
+ * 환자 메모 업데이트 뮤테이션 훅
+ */
+export const useUpdatePatientMemo = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      patientId,
+      memo,
+    }: {
+      patientId: number;
+      memo: PatientMemo;
+    }) => patientService.updatePatientMemo(patientId, memo),
+    onSuccess: (data, variables) => {
+      queryClient.setQueryData(["patientMemo", variables.patientId], data);
+    },
+  });
+};
+
+/**
+ * 처방 생성 뮤테이션 훅
+ */
+export const useCreatePrescription = (patientId: number) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: {
+      medicationName: string;
+      startDate: string;
+      endDate: string;
+      description: any;
+      medicationTimes: string[];
+      drug_summary: DrugSummary[];
+    }) => patientService.createPrescription(patientId, data),
+    onSuccess: () => {
+      // 오늘 복약 내역 및 관련 목록 무효화
+      queryClient.invalidateQueries({
+        queryKey: ["todayMedicationSchedulesNew"],
+        exact: false,
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["patient", String(patientId)],
+      });
+    },
   });
 };

@@ -1,22 +1,21 @@
+import type { DrugInfo } from "~/features/drug/application/domain/DrugInfo";
+import type { DrugSummary } from "~/features/drug/application/domain/DrugSummary";
 import type { OffsetPaginated } from "~/shared/domain/pagination";
+import { formatDate, parseDateTime } from "~/shared/utils/dateUtils";
 import type { ObservationRecord } from "../../domain/ObservationRecord";
 import type {
-  HealthRecord,
   MedicationSchedule,
   ObservationRecords,
   Patient,
   PatientData,
   PatientList,
+  PatientMemo,
   SeniorEmployee,
   TodayMedicationSchedule,
 } from "../../domain/Patient";
+import type { VitalSign } from "../../domain/VitalSign";
 import { patientApi } from "../../infrastructure/api/patientApi";
-import type {
-  CreateHealthRecordRequestDto,
-  CreatePatientRequestDto,
-  PatientDataDto,
-  UpdatePatientRequestDto,
-} from "../../infrastructure/dto/PatientDto";
+import type { PatientDataDto } from "../../infrastructure/dto/PatientDto";
 import { PatientMapper } from "../mappers/PatientMapper";
 
 export class PatientService {
@@ -85,7 +84,7 @@ export class PatientService {
       return PatientMapper.medicationScheduleToEntityList(response);
     } catch (error) {
       console.warn(
-        "Today medication schedules API not available, using mock data",
+        "Today medication schedules API not available, using mock data"
       );
       return this.getMockMedicationSchedules();
     }
@@ -113,10 +112,29 @@ export class PatientService {
       return PatientMapper.todayMedicationScheduleToEntityList(response);
     } catch (error) {
       console.warn(
-        "Today medication schedules new API not available, using mock data",
+        "Today medication schedules new API not available, using mock data"
       );
       return this.getMockTodayMedicationSchedules();
     }
+  }
+
+  /**
+   * 처방 생성
+   */
+  async createPrescription(
+    patientId: number,
+    data: {
+      medicationName: string;
+      startDate: string;
+      endDate: string;
+      description: {
+        drug_candidates: DrugInfo[];
+      };
+      medicationTimes: string[];
+      drug_summary: DrugSummary[];
+    }
+  ): Promise<void> {
+    return patientApi.createPrescription(patientId, data);
   }
 
   /**
@@ -131,7 +149,40 @@ export class PatientService {
         medicationName: "아스피린",
         startDate: "2025-01-01",
         endDate: "2025-01-31",
-        description: "식후 30분에 복용",
+        description: {
+          drug_candidates: [
+            {
+              image:
+                "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+              dosage: "",
+              category: "소화성궤양용제",
+              extraInfo: "시메티딘",
+              appearance: "이약은연녹색의원형정제이다.",
+              dosageForm: "원형",
+              description: {
+                상세: {
+                  "용법 및 용량":
+                    "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                  "효능 및 효과":
+                    "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                  "복약 시 주의 사항":
+                    "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                },
+                키워드: {
+                  "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                  "효능 및 효과": "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                  "복약 시 주의 사항":
+                    "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                },
+              },
+              productName: "타가틴정",
+              thicknessMm: "4.7",
+              formCodeName: "나정",
+              manufacturer: "위더스제약(주)",
+              similarity_score: 1,
+            },
+          ],
+        },
         medicationInfo: "혈압 조절을 위한 약물",
         medicationTimes: ["AFTER_BREAKFAST", "AFTER_DINNER"],
         scheduledTimes: ["08:30", "19:30"],
@@ -145,7 +196,40 @@ export class PatientService {
         medicationName: "메트포르민",
         startDate: "2025-01-01",
         endDate: "2025-01-31",
-        description: "식사와 함께 복용",
+        description: {
+          drug_candidates: [
+            {
+              image:
+                "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+              dosage: "",
+              category: "소화성궤양용제",
+              extraInfo: "시메티딘",
+              appearance: "이약은연녹색의원형정제이다.",
+              dosageForm: "원형",
+              description: {
+                상세: {
+                  "용법 및 용량":
+                    "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                  "효능 및 효과":
+                    "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                  "복약 시 주의 사항":
+                    "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                },
+                키워드: {
+                  "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                  "효능 및 효과": "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                  "복약 시 주의 사항":
+                    "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                },
+              },
+              productName: "타가틴정",
+              thicknessMm: "4.7",
+              formCodeName: "나정",
+              manufacturer: "위더스제약(주)",
+              similarity_score: 1,
+            },
+          ],
+        },
         medicationInfo: "당뇨 관리 약물",
         medicationTimes: ["BEFORE_BREAKFAST", "BEFORE_DINNER"],
         scheduledTimes: ["07:30", "18:30"],
@@ -157,7 +241,40 @@ export class PatientService {
         medicationName: "칼슘제",
         startDate: "2025-01-01",
         endDate: "2025-01-31",
-        description: "식후 복용",
+        description: {
+          drug_candidates: [
+            {
+              image:
+                "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+              dosage: "",
+              category: "소화성궤양용제",
+              extraInfo: "시메티딘",
+              appearance: "이약은연녹색의원형정제이다.",
+              dosageForm: "원형",
+              description: {
+                상세: {
+                  "용법 및 용량":
+                    "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                  "효능 및 효과":
+                    "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                  "복약 시 주의 사항":
+                    "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                },
+                키워드: {
+                  "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                  "효능 및 효과": "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                  "복약 시 주의 사항":
+                    "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                },
+              },
+              productName: "타가틴정",
+              thicknessMm: "4.7",
+              formCodeName: "나정",
+              manufacturer: "위더스제약(주)",
+              similarity_score: 1,
+            },
+          ],
+        },
         medicationInfo: "뼈 건강을 위한 보조제",
         medicationTimes: ["AFTER_LUNCH", "BEDTIME"],
         scheduledTimes: ["13:30", "21:00"],
@@ -169,7 +286,40 @@ export class PatientService {
         medicationName: "비타민D",
         startDate: "2025-01-01",
         endDate: "2025-01-31",
-        description: "아침 식사 후 복용",
+        description: {
+          drug_candidates: [
+            {
+              image:
+                "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+              dosage: "",
+              category: "소화성궤양용제",
+              extraInfo: "시메티딘",
+              appearance: "이약은연녹색의원형정제이다.",
+              dosageForm: "원형",
+              description: {
+                상세: {
+                  "용법 및 용량":
+                    "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                  "효능 및 효과":
+                    "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                  "복약 시 주의 사항":
+                    "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                },
+                키워드: {
+                  "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                  "효능 및 효과": "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                  "복약 시 주의 사항":
+                    "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                },
+              },
+              productName: "타가틴정",
+              thicknessMm: "4.7",
+              formCodeName: "나정",
+              manufacturer: "위더스제약(주)",
+              similarity_score: 1,
+            },
+          ],
+        },
         medicationInfo: "면역력 증진을 위한 비타민",
         medicationTimes: ["AFTER_BREAKFAST"],
         scheduledTimes: ["08:30"],
@@ -190,7 +340,40 @@ export class PatientService {
       medicationName: "아스피린",
       startDate: "2025-01-01",
       endDate: "2025-01-31",
-      description: "식후 30분에 복용",
+      description: {
+        drug_candidates: [
+          {
+            image:
+              "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+            dosage: "",
+            category: "소화성궤양용제",
+            extraInfo: "시메티딘",
+            appearance: "이약은연녹색의원형정제이다.",
+            dosageForm: "원형",
+            description: {
+              상세: {
+                "용법 및 용량":
+                  "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                "효능 및 효과":
+                  "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                "복약 시 주의 사항":
+                  "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+              },
+              키워드: {
+                "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                "효능 및 효과": "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                "복약 시 주의 사항":
+                  "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+              },
+            },
+            productName: "타가틴정",
+            thicknessMm: "4.7",
+            formCodeName: "나정",
+            manufacturer: "위더스제약(주)",
+            similarity_score: 1,
+          },
+        ],
+      },
       medicationInfo: "혈압 조절을 위한 약물",
       medicationTimes: ["AFTER_BREAKFAST", "AFTER_DINNER"],
       scheduledTimes: ["08:30", "19:30"],
@@ -220,7 +403,41 @@ export class PatientService {
             medicationName: "메트포르민",
             startDate: "2025-01-01",
             endDate: "2025-01-31",
-            description: "식후 30분에 복용",
+            description: {
+              drug_candidates: [
+                {
+                  image:
+                    "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+                  dosage: "",
+                  category: "소화성궤양용제",
+                  extraInfo: "시메티딘",
+                  appearance: "이약은연녹색의원형정제이다.",
+                  dosageForm: "원형",
+                  description: {
+                    상세: {
+                      "용법 및 용량":
+                        "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                      "효능 및 효과":
+                        "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                      "복약 시 주의 사항":
+                        "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                    },
+                    키워드: {
+                      "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                      "효능 및 효과":
+                        "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                      "복약 시 주의 사항":
+                        "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                    },
+                  },
+                  productName: "타가틴정",
+                  thicknessMm: "4.7",
+                  formCodeName: "나정",
+                  manufacturer: "위더스제약(주)",
+                  similarity_score: 1,
+                },
+              ],
+            },
             medicationInfo: "혈당 조절을 위한 약물",
             medicationTimes: ["AFTER_BREAKFAST", "AFTER_DINNER"],
             scheduledTimes: ["08:30", "19:30"],
@@ -234,7 +451,41 @@ export class PatientService {
             medicationName: "아스피린",
             startDate: "2025-01-01",
             endDate: "2025-01-31",
-            description: "아침 식사 후 복용",
+            description: {
+              drug_candidates: [
+                {
+                  image:
+                    "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+                  dosage: "",
+                  category: "소화성궤양용제",
+                  extraInfo: "시메티딘",
+                  appearance: "이약은연녹색의원형정제이다.",
+                  dosageForm: "원형",
+                  description: {
+                    상세: {
+                      "용법 및 용량":
+                        "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                      "효능 및 효과":
+                        "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                      "복약 시 주의 사항":
+                        "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                    },
+                    키워드: {
+                      "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                      "효능 및 효과":
+                        "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                      "복약 시 주의 사항":
+                        "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                    },
+                  },
+                  productName: "타가틴정",
+                  thicknessMm: "4.7",
+                  formCodeName: "나정",
+                  manufacturer: "위더스제약(주)",
+                  similarity_score: 1,
+                },
+              ],
+            },
             medicationInfo: "혈액 순환 개선을 위한 약물",
             medicationTimes: ["AFTER_BREAKFAST"],
             scheduledTimes: ["08:30"],
@@ -259,7 +510,41 @@ export class PatientService {
             medicationName: "이부프로펜",
             startDate: "2025-01-01",
             endDate: "2025-01-31",
-            description: "식사와 함께 복용",
+            description: {
+              drug_candidates: [
+                {
+                  image:
+                    "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+                  dosage: "",
+                  category: "소화성궤양용제",
+                  extraInfo: "시메티딘",
+                  appearance: "이약은연녹색의원형정제이다.",
+                  dosageForm: "원형",
+                  description: {
+                    상세: {
+                      "용법 및 용량":
+                        "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                      "효능 및 효과":
+                        "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                      "복약 시 주의 사항":
+                        "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                    },
+                    키워드: {
+                      "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                      "효능 및 효과":
+                        "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                      "복약 시 주의 사항":
+                        "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                    },
+                  },
+                  productName: "타가틴정",
+                  thicknessMm: "4.7",
+                  formCodeName: "나정",
+                  manufacturer: "위더스제약(주)",
+                  similarity_score: 1,
+                },
+              ],
+            },
             medicationInfo: "통증 완화를 위한 소염제",
             medicationTimes: ["AFTER_BREAKFAST", "AFTER_LUNCH", "AFTER_DINNER"],
             scheduledTimes: ["08:30", "13:30", "19:30"],
@@ -284,7 +569,41 @@ export class PatientService {
             medicationName: "아스피린",
             startDate: "2025-01-01",
             endDate: "2025-01-31",
-            description: "아침 식사 후 복용",
+            description: {
+              drug_candidates: [
+                {
+                  image:
+                    "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+                  dosage: "",
+                  category: "소화성궤양용제",
+                  extraInfo: "시메티딘",
+                  appearance: "이약은연녹색의원형정제이다.",
+                  dosageForm: "원형",
+                  description: {
+                    상세: {
+                      "용법 및 용량":
+                        "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                      "효능 및 효과":
+                        "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                      "복약 시 주의 사항":
+                        "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                    },
+                    키워드: {
+                      "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                      "효능 및 효과":
+                        "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                      "복약 시 주의 사항":
+                        "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                    },
+                  },
+                  productName: "타가틴정",
+                  thicknessMm: "4.7",
+                  formCodeName: "나정",
+                  manufacturer: "위더스제약(주)",
+                  similarity_score: 1,
+                },
+              ],
+            },
             medicationInfo: "혈액 순환 개선을 위한 약물",
             medicationTimes: ["AFTER_BREAKFAST"],
             scheduledTimes: ["08:30"],
@@ -298,7 +617,41 @@ export class PatientService {
             medicationName: "아테놀롤",
             startDate: "2025-01-01",
             endDate: "2025-01-31",
-            description: "아침 식사 후 복용",
+            description: {
+              drug_candidates: [
+                {
+                  image:
+                    "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+                  dosage: "",
+                  category: "소화성궤양용제",
+                  extraInfo: "시메티딘",
+                  appearance: "이약은연녹색의원형정제이다.",
+                  dosageForm: "원형",
+                  description: {
+                    상세: {
+                      "용법 및 용량":
+                        "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                      "효능 및 효과":
+                        "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                      "복약 시 주의 사항":
+                        "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                    },
+                    키워드: {
+                      "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                      "효능 및 효과":
+                        "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                      "복약 시 주의 사항":
+                        "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                    },
+                  },
+                  productName: "타가틴정",
+                  thicknessMm: "4.7",
+                  formCodeName: "나정",
+                  manufacturer: "위더스제약(주)",
+                  similarity_score: 1,
+                },
+              ],
+            },
             medicationInfo: "혈압 조절을 위한 베타 차단제",
             medicationTimes: ["AFTER_BREAKFAST"],
             scheduledTimes: ["08:30"],
@@ -323,7 +676,41 @@ export class PatientService {
             medicationName: "살부타몰",
             startDate: "2025-01-01",
             endDate: "2025-01-31",
-            description: "증상 발생 시 흡입",
+            description: {
+              drug_candidates: [
+                {
+                  image:
+                    "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+                  dosage: "",
+                  category: "소화성궤양용제",
+                  extraInfo: "시메티딘",
+                  appearance: "이약은연녹색의원형정제이다.",
+                  dosageForm: "원형",
+                  description: {
+                    상세: {
+                      "용법 및 용량":
+                        "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                      "효능 및 효과":
+                        "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                      "복약 시 주의 사항":
+                        "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                    },
+                    키워드: {
+                      "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                      "효능 및 효과":
+                        "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                      "복약 시 주의 사항":
+                        "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                    },
+                  },
+                  productName: "타가틴정",
+                  thicknessMm: "4.7",
+                  formCodeName: "나정",
+                  manufacturer: "위더스제약(주)",
+                  similarity_score: 1,
+                },
+              ],
+            },
             medicationInfo: "기관지 확장을 위한 흡입제",
             medicationTimes: ["BEFORE_BREAKFAST"],
             scheduledTimes: ["07:00"],
@@ -335,7 +722,41 @@ export class PatientService {
             medicationName: "부데소니드",
             startDate: "2025-01-01",
             endDate: "2025-01-31",
-            description: "정기적으로 흡입",
+            description: {
+              drug_candidates: [
+                {
+                  image:
+                    "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+                  dosage: "",
+                  category: "소화성궤양용제",
+                  extraInfo: "시메티딘",
+                  appearance: "이약은연녹색의원형정제이다.",
+                  dosageForm: "원형",
+                  description: {
+                    상세: {
+                      "용법 및 용량":
+                        "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                      "효능 및 효과":
+                        "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                      "복약 시 주의 사항":
+                        "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                    },
+                    키워드: {
+                      "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                      "효능 및 효과":
+                        "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                      "복약 시 주의 사항":
+                        "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                    },
+                  },
+                  productName: "타가틴정",
+                  thicknessMm: "4.7",
+                  formCodeName: "나정",
+                  manufacturer: "위더스제약(주)",
+                  similarity_score: 1,
+                },
+              ],
+            },
             medicationInfo: "천식 예방을 위한 스테로이드 흡입제",
             medicationTimes: ["AFTER_BREAKFAST", "AFTER_DINNER"],
             scheduledTimes: ["08:30", "19:30"],
@@ -360,7 +781,41 @@ export class PatientService {
             medicationName: "비타민D",
             startDate: "2025-01-01",
             endDate: "2025-01-31",
-            description: "아침 식사 후 복용",
+            description: {
+              drug_candidates: [
+                {
+                  image:
+                    "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+                  dosage: "",
+                  category: "소화성궤양용제",
+                  extraInfo: "시메티딘",
+                  appearance: "이약은연녹색의원형정제이다.",
+                  dosageForm: "원형",
+                  description: {
+                    상세: {
+                      "용법 및 용량":
+                        "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                      "효능 및 효과":
+                        "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                      "복약 시 주의 사항":
+                        "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                    },
+                    키워드: {
+                      "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                      "효능 및 효과":
+                        "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                      "복약 시 주의 사항":
+                        "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                    },
+                  },
+                  productName: "타가틴정",
+                  thicknessMm: "4.7",
+                  formCodeName: "나정",
+                  manufacturer: "위더스제약(주)",
+                  similarity_score: 1,
+                },
+              ],
+            },
             medicationInfo: "면역력 증진을 위한 비타민",
             medicationTimes: ["AFTER_BREAKFAST"],
             scheduledTimes: ["08:30"],
@@ -395,7 +850,41 @@ export class PatientService {
             medicationName: "메트포르민",
             startDate: "2025-01-01",
             endDate: "2025-01-31",
-            description: "식후 30분에 복용",
+            description: {
+              drug_candidates: [
+                {
+                  image:
+                    "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+                  dosage: "",
+                  category: "소화성궤양용제",
+                  extraInfo: "시메티딘",
+                  appearance: "이약은연녹색의원형정제이다.",
+                  dosageForm: "원형",
+                  description: {
+                    상세: {
+                      "용법 및 용량":
+                        "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                      "효능 및 효과":
+                        "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                      "복약 시 주의 사항":
+                        "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                    },
+                    키워드: {
+                      "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                      "효능 및 효과":
+                        "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                      "복약 시 주의 사항":
+                        "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                    },
+                  },
+                  productName: "타가틴정",
+                  thicknessMm: "4.7",
+                  formCodeName: "나정",
+                  manufacturer: "위더스제약(주)",
+                  similarity_score: 1,
+                },
+              ],
+            },
             medicationInfo: "혈당 조절을 위한 약물",
             medicationTimes: ["AFTER_BREAKFAST", "AFTER_DINNER"],
             scheduledTimes: ["08:30", "19:30"],
@@ -420,7 +909,41 @@ export class PatientService {
             medicationName: "이부프로펜",
             startDate: "2025-01-01",
             endDate: "2025-01-31",
-            description: "식사와 함께 복용",
+            description: {
+              drug_candidates: [
+                {
+                  image:
+                    "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+                  dosage: "",
+                  category: "소화성궤양용제",
+                  extraInfo: "시메티딘",
+                  appearance: "이약은연녹색의원형정제이다.",
+                  dosageForm: "원형",
+                  description: {
+                    상세: {
+                      "용법 및 용량":
+                        "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                      "효능 및 효과":
+                        "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                      "복약 시 주의 사항":
+                        "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                    },
+                    키워드: {
+                      "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                      "효능 및 효과":
+                        "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                      "복약 시 주의 사항":
+                        "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                    },
+                  },
+                  productName: "타가틴정",
+                  thicknessMm: "4.7",
+                  formCodeName: "나정",
+                  manufacturer: "위더스제약(주)",
+                  similarity_score: 1,
+                },
+              ],
+            },
             medicationInfo: "통증 완화를 위한 소염제",
             medicationTimes: ["AFTER_BREAKFAST", "AFTER_LUNCH", "AFTER_DINNER"],
             scheduledTimes: ["08:30", "13:30", "19:30"],
@@ -445,7 +968,41 @@ export class PatientService {
             medicationName: "아스피린",
             startDate: "2025-01-01",
             endDate: "2025-01-31",
-            description: "아침 식사 후 복용",
+            description: {
+              drug_candidates: [
+                {
+                  image:
+                    "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+                  dosage: "",
+                  category: "소화성궤양용제",
+                  extraInfo: "시메티딘",
+                  appearance: "이약은연녹색의원형정제이다.",
+                  dosageForm: "원형",
+                  description: {
+                    상세: {
+                      "용법 및 용량":
+                        "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                      "효능 및 효과":
+                        "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                      "복약 시 주의 사항":
+                        "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                    },
+                    키워드: {
+                      "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                      "효능 및 효과":
+                        "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                      "복약 시 주의 사항":
+                        "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                    },
+                  },
+                  productName: "타가틴정",
+                  thicknessMm: "4.7",
+                  formCodeName: "나정",
+                  manufacturer: "위더스제약(주)",
+                  similarity_score: 1,
+                },
+              ],
+            },
             medicationInfo: "혈액 순환 개선을 위한 약물",
             medicationTimes: ["AFTER_BREAKFAST"],
             scheduledTimes: ["08:30"],
@@ -470,7 +1027,41 @@ export class PatientService {
             medicationName: "살부타몰",
             startDate: "2025-01-01",
             endDate: "2025-01-31",
-            description: "증상 발생 시 흡입",
+            description: {
+              drug_candidates: [
+                {
+                  image:
+                    "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+                  dosage: "",
+                  category: "소화성궤양용제",
+                  extraInfo: "시메티딘",
+                  appearance: "이약은연녹색의원형정제이다.",
+                  dosageForm: "원형",
+                  description: {
+                    상세: {
+                      "용법 및 용량":
+                        "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                      "효능 및 효과":
+                        "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                      "복약 시 주의 사항":
+                        "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                    },
+                    키워드: {
+                      "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                      "효능 및 효과":
+                        "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                      "복약 시 주의 사항":
+                        "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                    },
+                  },
+                  productName: "타가틴정",
+                  thicknessMm: "4.7",
+                  formCodeName: "나정",
+                  manufacturer: "위더스제약(주)",
+                  similarity_score: 1,
+                },
+              ],
+            },
             medicationInfo: "기관지 확장을 위한 흡입제",
             medicationTimes: ["BEFORE_BREAKFAST"],
             scheduledTimes: ["07:00"],
@@ -493,7 +1084,41 @@ export class PatientService {
             medicationName: "비타민D",
             startDate: "2025-01-01",
             endDate: "2025-01-31",
-            description: "아침 식사 후 복용",
+            description: {
+              drug_candidates: [
+                {
+                  image:
+                    "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",
+                  dosage: "",
+                  category: "소화성궤양용제",
+                  extraInfo: "시메티딘",
+                  appearance: "이약은연녹색의원형정제이다.",
+                  dosageForm: "원형",
+                  description: {
+                    상세: {
+                      "용법 및 용량":
+                        "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용법인 1회 400mg을 하루 2회 또는 취침 시 800mg으로 투여할 수 있지만, 신장 기능에 따라 용량을 조절해야 합니다. 필요 시 1회 300mg을 하루 4회로 나누어 복용할 수 있으며, 최대 1일 2.4g을 초과하지 않도록 주의해야 합니다.",
+                      "효능 및 효과":
+                        "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 증상을 개선하는 데 도움을 줍니다. 특히 노인 환자에게는 위 점막의 병변을 개선하여 소화기 건강을 유지하는 데 중요한 역할을 합니다.",
+                      "복약 시 주의 사항":
+                        "타가틴정을 복용할 때는 졸음이 올 수 있으므로 운전이나 위험한 기계 조작을 피해야 합니다. 또한, 신장 기능이 저하된 환자는 용량을 조절해야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 이 약물은 다른 약물과 상호작용할 수 있으므로, 특히 쿠마린계 항응고제와 함께 복용할 경우 프로트롬빈 시간을 주의 깊게 관찰해야 합니다.",
+                    },
+                    키워드: {
+                      "용법 및 용량": "1회 400mg, 하루 2회, 취침 시 800mg 가능",
+                      "효능 및 효과":
+                        "위염 개선, 궤양 치료, 역류성 식도염 완화",
+                      "복약 시 주의 사항":
+                        "졸음 주의, 신장 기능 저하 시 용량 조절, 유당불내증 주의",
+                    },
+                  },
+                  productName: "타가틴정",
+                  thicknessMm: "4.7",
+                  formCodeName: "나정",
+                  manufacturer: "위더스제약(주)",
+                  similarity_score: 1,
+                },
+              ],
+            },
             medicationInfo: "면역력 증진을 위한 비타민",
             medicationTimes: ["AFTER_BREAKFAST"],
             scheduledTimes: ["08:30"],
@@ -540,11 +1165,9 @@ export class PatientService {
   /**
    * 보호자용 환자 데이터 조회
    */
-  async getPatientsForGuardian(guardianId?: string): Promise<PatientData[]> {
+  async getPatientsForGuardian(guardianId?: number): Promise<PatientData[]> {
     try {
-      const response = await patientApi.getPatientsForGuardian(
-        guardianId || "mock-guardian-id",
-      );
+      const response = await patientApi.getPatientsForGuardian(guardianId || 1);
       return response.map((dto: PatientDataDto) => this.mapDtoToEntity(dto));
     } catch (error) {
       console.warn("Patients for guardian API not available, using mock data");
@@ -553,385 +1176,9 @@ export class PatientService {
   }
 
   /**
-   * 환자 목록 조회
-   */
-  async getPatients(filters?: {
-    nurseId?: string;
-    page?: number;
-    limit?: number;
-    search?: string;
-  }): Promise<{
-    patients: Patient[];
-    total: number;
-    page: number;
-    totalPages: number;
-  }> {
-    try {
-      const params: any = {};
-
-      // 페이징 파라미터는 명시적으로 전달된 경우에만 포함
-      if (filters?.page !== undefined) {
-        params.page = filters.page;
-      }
-      if (filters?.limit !== undefined) {
-        params.limit = filters.limit;
-      }
-
-      // 필터 파라미터들
-      if (filters?.nurseId) {
-        params.nurse_id = filters.nurseId;
-      }
-      if (filters?.search) {
-        params.search = filters.search;
-      }
-
-      const response = await patientApi.getPatients(params);
-
-      return {
-        patients: response.data.map((dto) => PatientMapper.toEntity(dto)),
-        total: response.total,
-        page: response.page,
-        totalPages: response.total_pages,
-      };
-    } catch (error) {
-      // API가 없는 경우 목업 데이터 반환
-      console.warn("Patients API not available, using mock data");
-
-      // 전체 환자 페이지 데이터
-      const mockPatients: any[] = [
-        {
-          id: "1",
-          name: "김환자웅",
-          age: 65,
-          gender: "male",
-          phone_number: "010-1234-5678",
-          address: "서울시 강남구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-15").toISOString(),
-          updated_at: new Date("2024-01-20").toISOString(),
-          emergency_contact: "010-1234-9999",
-          medical_history: ["고혈압", "당뇨"],
-          allergies: ["페니실린"],
-        },
-        {
-          id: "2",
-          name: "이할머니",
-          age: 78,
-          gender: "female",
-          phone_number: "010-9876-5432",
-          address: "서울시 서초구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-10").toISOString(),
-          updated_at: new Date("2024-01-18").toISOString(),
-          emergency_contact: "010-9876-1111",
-          medical_history: ["관절염"],
-          allergies: [],
-        },
-        {
-          id: "3",
-          name: "박할아버지",
-          age: 72,
-          gender: "male",
-          phone_number: "010-5555-1234",
-          address: "서울시 송파구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-08").toISOString(),
-          updated_at: new Date("2024-01-19").toISOString(),
-          emergency_contact: "010-5555-9999",
-          medical_history: ["심장병"],
-          allergies: ["아스피린"],
-        },
-        {
-          id: "4",
-          name: "최환자",
-          age: 58,
-          gender: "female",
-          phone_number: "010-7777-8888",
-          address: "서울시 마포구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-12").toISOString(),
-          updated_at: new Date("2024-01-21").toISOString(),
-          emergency_contact: "010-7777-1111",
-          medical_history: ["천식"],
-          allergies: ["황사"],
-        },
-        {
-          id: "5",
-          name: "정환자",
-          age: 45,
-          gender: "male",
-          phone_number: "010-9999-0000",
-          address: "서울시 영등포구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-05").toISOString(),
-          updated_at: new Date("2024-01-17").toISOString(),
-          emergency_contact: "010-9999-2222",
-          medical_history: ["비만"],
-          allergies: [],
-        },
-        {
-          id: "6",
-          name: "한환자",
-          age: 68,
-          gender: "male",
-          phone_number: "010-1111-2222",
-          address: "서울시 강북구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-03").toISOString(),
-          updated_at: new Date("2024-01-16").toISOString(),
-          emergency_contact: "010-1111-3333",
-          medical_history: ["고혈압"],
-          allergies: ["항생제"],
-        },
-        {
-          id: "7",
-          name: "조할머니",
-          age: 82,
-          gender: "female",
-          phone_number: "010-2222-3333",
-          address: "서울시 노원구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-02").toISOString(),
-          updated_at: new Date("2024-01-15").toISOString(),
-          emergency_contact: "010-2222-4444",
-          medical_history: ["치매"],
-          allergies: [],
-        },
-        {
-          id: "8",
-          name: "윤환자",
-          age: 55,
-          gender: "female",
-          phone_number: "010-3333-4444",
-          address: "서울시 도봉구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-01").toISOString(),
-          updated_at: new Date("2024-01-14").toISOString(),
-          emergency_contact: "010-3333-5555",
-          medical_history: ["갑상선질환"],
-          allergies: ["요오드"],
-        },
-        {
-          id: "9",
-          name: "임할아버지",
-          age: 75,
-          gender: "male",
-          phone_number: "010-4444-5555",
-          address: "서울시 성북구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-30").toISOString(),
-          updated_at: new Date("2024-01-13").toISOString(),
-          emergency_contact: "010-4444-6666",
-          medical_history: ["폐질환"],
-          allergies: ["먼지"],
-        },
-        {
-          id: "10",
-          name: "강환자",
-          age: 62,
-          gender: "male",
-          phone_number: "010-5555-6666",
-          address: "서울시 중랑구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-29").toISOString(),
-          updated_at: new Date("2024-01-12").toISOString(),
-          emergency_contact: "010-5555-7777",
-          medical_history: ["당뇨"],
-          allergies: ["설탕"],
-        },
-        {
-          id: "11",
-          name: "신할머니",
-          age: 71,
-          gender: "female",
-          phone_number: "010-6666-7777",
-          address: "서울시 광진구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-28").toISOString(),
-          updated_at: new Date("2024-01-11").toISOString(),
-          emergency_contact: "010-6666-8888",
-          medical_history: ["관절염"],
-          allergies: [],
-        },
-        {
-          id: "12",
-          name: "오환자",
-          age: 49,
-          gender: "male",
-          phone_number: "010-7777-9999",
-          address: "서울시 동대문구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-27").toISOString(),
-          updated_at: new Date("2024-01-10").toISOString(),
-          emergency_contact: "010-7777-0000",
-          medical_history: ["고지혈증"],
-          allergies: [],
-        },
-        {
-          id: "13",
-          name: "전할아버지",
-          age: 79,
-          gender: "male",
-          phone_number: "010-8888-0000",
-          address: "서울시 중구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-26").toISOString(),
-          updated_at: new Date("2024-01-09").toISOString(),
-          emergency_contact: "010-8888-1111",
-          medical_history: ["심장병"],
-          allergies: ["아스피린"],
-        },
-        {
-          id: "14",
-          name: "고환자",
-          age: 53,
-          gender: "female",
-          phone_number: "010-9999-1111",
-          address: "서울시 용산구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-25").toISOString(),
-          updated_at: new Date("2024-01-08").toISOString(),
-          emergency_contact: "010-9999-2222",
-          medical_history: ["천식"],
-          allergies: ["꽃가루"],
-        },
-        {
-          id: "15",
-          name: "문할머니",
-          age: 76,
-          gender: "female",
-          phone_number: "010-0000-2222",
-          address: "서울시 서대문구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-24").toISOString(),
-          updated_at: new Date("2024-01-07").toISOString(),
-          emergency_contact: "010-0000-3333",
-          medical_history: ["고혈압"],
-          allergies: [],
-        },
-        {
-          id: "16",
-          name: "양환자",
-          age: 67,
-          gender: "male",
-          phone_number: "010-1111-3333",
-          address: "서울시 마포구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-23").toISOString(),
-          updated_at: new Date("2024-01-06").toISOString(),
-          emergency_contact: "010-1111-4444",
-          medical_history: ["당뇨"],
-          allergies: ["인슐린"],
-        },
-        {
-          id: "17",
-          name: "백할아버지",
-          age: 81,
-          gender: "male",
-          phone_number: "010-2222-4444",
-          address: "서울시 영등포구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-22").toISOString(),
-          updated_at: new Date("2024-01-05").toISOString(),
-          emergency_contact: "010-2222-5555",
-          medical_history: ["치매"],
-          allergies: [],
-        },
-        {
-          id: "18",
-          name: "남환자",
-          age: 59,
-          gender: "female",
-          phone_number: "010-3333-5555",
-          address: "서울시 강남구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-21").toISOString(),
-          updated_at: new Date("2024-01-04").toISOString(),
-          emergency_contact: "010-3333-6666",
-          medical_history: ["갑상선질환"],
-          allergies: ["요오드"],
-        },
-        {
-          id: "19",
-          name: "구환자",
-          age: 73,
-          gender: "male",
-          phone_number: "010-4444-6666",
-          address: "서울시 서초구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-20").toISOString(),
-          updated_at: new Date("2024-01-03").toISOString(),
-          emergency_contact: "010-4444-7777",
-          medical_history: ["폐질환"],
-          allergies: ["담배연기"],
-        },
-        {
-          id: "20",
-          name: "장할머니",
-          age: 85,
-          gender: "female",
-          phone_number: "010-5555-7777",
-          address: "서울시 송파구",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2023-12-19").toISOString(),
-          updated_at: new Date("2024-01-02").toISOString(),
-          emergency_contact: "010-5555-8888",
-          medical_history: ["관절염"],
-          allergies: [],
-        },
-      ];
-
-      let filteredPatients = mockPatients;
-
-      // 간호사 필터 적용
-      if (filters?.nurseId) {
-        filteredPatients = filteredPatients.filter(
-          (p) => p.nurse_id === filters.nurseId,
-        );
-      }
-
-      // 검색 필터 적용
-      if (filters?.search) {
-        const searchTerm = filters.search.toLowerCase();
-        filteredPatients = filteredPatients.filter(
-          (p) =>
-            p.name.toLowerCase().includes(searchTerm) ||
-            p.phone_number.includes(searchTerm) ||
-            p.address.toLowerCase().includes(searchTerm),
-        );
-      }
-
-      // 페이징 로직 - 명시적으로 전달된 경우에만 적용
-      if (filters?.page !== undefined && filters?.limit !== undefined) {
-        const page = filters.page;
-        const limit = filters.limit;
-        const startIndex = (page - 1) * limit;
-        const endIndex = startIndex + limit;
-
-        return {
-          patients: filteredPatients
-            .slice(startIndex, endIndex)
-            .map((dto) => PatientMapper.toEntity(dto)),
-          total: filteredPatients.length,
-          page: page,
-          totalPages: Math.ceil(filteredPatients.length / limit),
-        };
-      } else {
-        // 페이징 없이 전체 데이터 반환
-        return {
-          patients: filteredPatients.map((dto) => PatientMapper.toEntity(dto)),
-          total: filteredPatients.length,
-          page: 1,
-          totalPages: 1,
-        };
-      }
-    }
-  }
-
-  /**
    * 특정 환자 조회
    */
-  async getPatient(patientId: string): Promise<Patient> {
+  async getPatient(patientId: number): Promise<Patient> {
     try {
       const response = await patientApi.getPatient(patientId);
       return PatientMapper.toEntity(response);
@@ -940,76 +1187,156 @@ export class PatientService {
       console.warn("Patient API not available, using mock data");
 
       // patientId에 따라 다른 mock 데이터 반환
-      const mockPatients: any[] = [
+      const mockPatients: Patient[] = [
         {
-          id: "1",
-          name: "김환자",
-          age: 65,
-          gender: "male",
-          phone_number: "010-1234-5678",
-          address: "서울시 강남구 테헤란로 123",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-15").toISOString(),
-          updated_at: new Date("2024-01-20").toISOString(),
-          emergency_contact: "010-1234-9999",
-          medical_history: ["당뇨", "고혈압"],
-          allergies: ["페니실린"],
+          id: 1,
+          organizationId: 101,
+          organizationName: "서울중앙병원",
+          name: "김철수",
+          birthDate: new Date("1985-06-15"),
+          gender: "MALE",
+          admissionDate: new Date("2025-01-05"),
+          dischargeDate: new Date("2025-01-15"),
+          note: "정기 검진 후 퇴원",
+          isActive: false,
+          createdAt: new Date("2025-01-01"),
+          updatedAt: new Date("2025-01-16"),
+          age: 40,
         },
         {
-          id: "2",
-          name: "이할머니",
-          age: 78,
-          gender: "female",
-          phone_number: "010-9876-5432",
-          address: "서울시 서초구 서초대로 456",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-10").toISOString(),
-          updated_at: new Date("2024-01-18").toISOString(),
-          emergency_contact: "010-9876-1111",
-          medical_history: ["관절염"],
-          allergies: [],
+          id: 2,
+          organizationId: 102,
+          organizationName: "부산의료원",
+          name: "이영희",
+          birthDate: new Date("1992-03-22"),
+          gender: "FEMALE",
+          admissionDate: new Date("2025-02-01"),
+          dischargeDate: new Date("2025-02-10"),
+          note: "감기 치료",
+          isActive: false,
+          createdAt: new Date("2025-01-28"),
+          updatedAt: new Date("2025-02-11"),
+          age: 33,
         },
         {
-          id: "3",
-          name: "박할아버지",
-          age: 72,
-          gender: "male",
-          phone_number: "010-5555-1234",
-          address: "서울시 송파구 올림픽로 789",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-08").toISOString(),
-          updated_at: new Date("2024-01-19").toISOString(),
-          emergency_contact: "010-5555-9999",
-          medical_history: ["심장병"],
-          allergies: ["아스피린"],
+          id: 3,
+          organizationId: 103,
+          organizationName: "대구대학교병원",
+          name: "박민수",
+          birthDate: new Date("1978-11-02"),
+          gender: "MALE",
+          admissionDate: new Date("2025-03-10"),
+          dischargeDate: new Date("2025-03-25"),
+          note: "교통사고 부상",
+          isActive: false,
+          createdAt: new Date("2025-03-08"),
+          updatedAt: new Date("2025-03-26"),
+          age: 46,
         },
         {
-          id: "4",
-          name: "최환자",
-          age: 58,
-          gender: "female",
-          phone_number: "010-7777-8888",
-          address: "서울시 마포구 와우산로 321",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-12").toISOString(),
-          updated_at: new Date("2024-01-21").toISOString(),
-          emergency_contact: "010-7777-1111",
-          medical_history: ["천식"],
-          allergies: ["황사"],
+          id: 4,
+          organizationId: 104,
+          organizationName: "인천성모병원",
+          name: "최은지",
+          birthDate: new Date("2000-09-10"),
+          gender: "FEMALE",
+          admissionDate: new Date("2025-04-01"),
+          dischargeDate: new Date("2025-04-05"),
+          note: "건강검진",
+          isActive: false,
+          createdAt: new Date("2025-03-30"),
+          updatedAt: new Date("2025-04-06"),
+          age: 24,
         },
         {
-          id: "5",
-          name: "정환자",
-          age: 45,
-          gender: "male",
-          phone_number: "010-9999-0000",
-          address: "서울시 영등포구 여의대로 654",
-          nurse_id: "nurse-user-1",
-          created_at: new Date("2024-01-05").toISOString(),
-          updated_at: new Date("2024-01-17").toISOString(),
-          emergency_contact: "010-9999-2222",
-          medical_history: ["비만"],
-          allergies: [],
+          id: 5,
+          organizationId: 105,
+          organizationName: "광주한빛병원",
+          name: "정우성",
+          birthDate: new Date("1980-12-25"),
+          gender: "MALE",
+          admissionDate: new Date("2025-05-12"),
+          dischargeDate: new Date("2025-05-22"),
+          note: "수술 후 회복",
+          isActive: false,
+          createdAt: new Date("2025-05-10"),
+          updatedAt: new Date("2025-05-23"),
+          age: 44,
+        },
+        {
+          id: 6,
+          organizationId: 106,
+          organizationName: "대전선병원",
+          name: "한지민",
+          birthDate: new Date("1995-07-18"),
+          gender: "FEMALE",
+          admissionDate: new Date("2025-06-01"),
+          dischargeDate: new Date("2025-06-07"),
+          note: "피부 알레르기 치료",
+          isActive: false,
+          createdAt: new Date("2025-05-30"),
+          updatedAt: new Date("2025-06-08"),
+          age: 29,
+        },
+        {
+          id: 7,
+          organizationId: 107,
+          organizationName: "울산대학병원",
+          name: "서준호",
+          birthDate: new Date("1988-05-05"),
+          gender: "MALE",
+          admissionDate: new Date("2025-07-20"),
+          dischargeDate: new Date("2025-07-28"),
+          note: "허리 통증 치료",
+          isActive: false,
+          createdAt: new Date("2025-07-18"),
+          updatedAt: new Date("2025-07-29"),
+          age: 37,
+        },
+        {
+          id: 8,
+          organizationId: 108,
+          organizationName: "창원한마음병원",
+          name: "김수연",
+          birthDate: new Date("1999-11-11"),
+          gender: "FEMALE",
+          admissionDate: new Date("2025-08-01"),
+          dischargeDate: new Date("2025-08-05"),
+          note: "위염 치료",
+          isActive: false,
+          createdAt: new Date("2025-07-30"),
+          updatedAt: new Date("2025-08-06"),
+          age: 25,
+        },
+        {
+          id: 9,
+          organizationId: 109,
+          organizationName: "포항세명기독병원",
+          name: "장동건",
+          birthDate: new Date("1975-04-14"),
+          gender: "MALE",
+          admissionDate: new Date("2025-09-10"),
+          dischargeDate: new Date("2025-09-20"),
+          note: "심장 수술",
+          isActive: false,
+          createdAt: new Date("2025-09-08"),
+          updatedAt: new Date("2025-09-21"),
+          age: 50,
+        },
+        {
+          id: 10,
+          organizationId: 110,
+          organizationName: "제주대병원",
+          name: "오나래",
+          birthDate: new Date("1993-01-30"),
+          gender: "FEMALE",
+          admissionDate: new Date("2025-10-05"),
+          dischargeDate: new Date("2025-10-12"),
+          note: "출산",
+          isActive: true,
+          createdAt: new Date("2025-10-01"),
+          updatedAt: new Date("2025-10-12"),
+          age: 32,
         },
       ];
 
@@ -1017,120 +1344,81 @@ export class PatientService {
       const mockPatient =
         mockPatients.find((p) => p.id === patientId) || mockPatients[0];
 
-      return PatientMapper.toEntity(mockPatient);
+      return mockPatient;
     }
   }
 
   /**
-   * 환자 생성
+   * 활력 징후 조회
    */
-  async createPatient(patientData: CreatePatientRequestDto): Promise<Patient> {
+  async getPatientVitalSign(patientId: number, date: Date): Promise<VitalSign> {
     try {
-      const response = await patientApi.createPatient(patientData);
-      return PatientMapper.toEntity(response);
+      const response = await patientApi.getVitalSign(patientId, {
+        date: formatDate(date),
+      });
+      return {
+        ...response,
+        updateAt: parseDateTime(response.updateAt),
+        createdAt: parseDateTime(response.createdAt),
+        updatedAt: parseDateTime(response.updatedAt),
+      };
     } catch (error) {
-      throw new Error("Failed to create patient");
+      throw new Error("Failed to get patient vital signs");
     }
   }
 
   /**
-   * 환자 정보 업데이트
+   * 활력 징후 수정 (지정 날짜)
    */
-  async updatePatient(
-    patientId: string,
-    patientData: UpdatePatientRequestDto,
-  ): Promise<Patient> {
-    try {
-      const response = await patientApi.updatePatient(patientId, patientData);
-      return PatientMapper.toEntity(response);
-    } catch (error) {
-      throw new Error("Failed to update patient");
+  async updateVitalSign(
+    patientId: number,
+    date: Date,
+    data: {
+      systolic?: number;
+      diastolic?: number;
+      bloodGlucose?: number;
+      temperature?: number;
     }
-  }
-
-  /**
-   * 환자 삭제
-   */
-  async deletePatient(patientId: string): Promise<void> {
+  ): Promise<VitalSign> {
     try {
-      await patientApi.deletePatient(patientId);
-    } catch (error) {
-      throw new Error("Failed to delete patient");
-    }
-  }
-
-  /**
-   * 환자의 건강 기록 조회
-   */
-  async getPatientHealthRecords(
-    patientId: string,
-    limit?: number,
-  ): Promise<HealthRecord[]> {
-    try {
-      const params = limit ? { limit } : {};
-      const response = await patientApi.getHealthRecords(patientId, params);
-
-      return response.map((dto) => PatientMapper.healthRecordToEntity(dto));
-    } catch (error) {
-      // API가 없는 경우 목업 데이터 반환
-      console.warn("Health records API not available, using mock data");
-
-      const mockHealthRecords: any[] = [
-        {
-          id: "1",
-          patient_id: patientId,
-          blood_pressure_systolic: 130,
-          blood_pressure_diastolic: 85,
-          blood_sugar: 120,
-          temperature: 36.5,
-          recorded_at: new Date("2024-01-20T09:00:00").toISOString(),
-          recorded_by: "nurse-user-1",
-          notes: "정상 범위",
-        },
-        {
-          id: "2",
-          patient_id: patientId,
-          blood_pressure_systolic: 135,
-          blood_pressure_diastolic: 88,
-          blood_sugar: 115,
-          temperature: 36.7,
-          recorded_at: new Date("2024-01-19T14:00:00").toISOString(),
-          recorded_by: "nurse-user-1",
-          notes: "약간 높음",
-        },
-        {
-          id: "3",
-          patient_id: patientId,
-          blood_pressure_systolic: 128,
-          blood_pressure_diastolic: 82,
-          blood_sugar: 118,
-          temperature: 36.4,
-          recorded_at: new Date("2024-01-18T10:30:00").toISOString(),
-          recorded_by: "nurse-user-1",
-          notes: "안정적",
-        },
-      ];
-
-      return mockHealthRecords
-        .slice(0, limit)
-        .map((dto) => PatientMapper.healthRecordToEntity(dto));
-    }
-  }
-
-  /**
-   * 건강 기록 추가
-   */
-  async addHealthRecord(
-    healthRecordData: CreateHealthRecordRequestDto,
-  ): Promise<HealthRecord> {
-    try {
-      const response = await patientApi.addHealthRecord(
-        healthRecordData.patient_id,
-        healthRecordData,
+      const response = await patientApi.updateVitalSign(
+        patientId,
+        { date: formatDate(date) },
+        data
       );
-      return PatientMapper.healthRecordToEntity(response);
+      return {
+        ...response,
+        updateAt: parseDateTime(response.updateAt),
+        createdAt: parseDateTime(response.createdAt),
+        updatedAt: parseDateTime(response.updatedAt),
+      };
     } catch (error) {
-      throw new Error("Failed to add health record");
+      throw new Error("Failed to update patient vital sign");
+    }
+  }
+  /**
+   * 특정 날짜 활력 징후 조회
+   */
+  async getPatientVitalSignsByRange(
+    patientId: number,
+    params: {
+      startDate: Date;
+      endDate: Date;
+    }
+  ): Promise<VitalSign[]> {
+    try {
+      const response = await patientApi.getVitalSignsByRange(patientId, {
+        startDate: formatDate(params.startDate),
+        endDate: formatDate(params.endDate),
+      });
+      return response.map((dto) => ({
+        ...dto,
+        updateAt: parseDateTime(dto.updateAt),
+        createdAt: parseDateTime(dto.createdAt),
+        updatedAt: parseDateTime(dto.updatedAt),
+      }));
+    } catch (error) {
+      throw new Error("Failed to get patient vital signs");
     }
   }
 
@@ -1138,11 +1426,12 @@ export class PatientService {
    * 환자 관찰 일지 조회
    */
   async getPatientObservationRecord(
-    significantId: number,
+    significantId: number
   ): Promise<ObservationRecord> {
     try {
-      const response =
-        await patientApi.getPatientObservationRecord(significantId);
+      const response = await patientApi.getPatientObservationRecord(
+        significantId
+      );
       return PatientMapper.observationRecordDtoToEntity(response);
     } catch (error) {
       throw new Error("Failed to get patient observation record");
@@ -1152,33 +1441,32 @@ export class PatientService {
   /**
    * 환자 관찰 일지 목록 조회
    */
-  async getPatientObservationRecords(filters: {
-    page: number;
-    size: number;
-    startDate: Date;
-    endDate: Date;
-  }): Promise<OffsetPaginated<ObservationRecord[]>> {
-    const params = {
-      startDate: filters.startDate.toISOString(),
-      endDate: filters.endDate.toISOString(),
-    };
-
+  async getPatientObservationRecords(
+    seniorId: number,
+    filters: {
+      page: number;
+      size: number;
+      startDate: Date;
+      endDate: Date;
+    }
+  ): Promise<OffsetPaginated<ObservationRecord[]>> {
     try {
       const response = await patientApi.getPatientObservationRecords(
+        seniorId,
         {
-          startDate: filters.startDate.toISOString(),
-          endDate: filters.endDate.toISOString(),
+          startDate: formatDate(filters.startDate),
+          endDate: formatDate(filters.endDate),
         },
         {
           page: filters.page ?? 1,
           size: filters.size ?? 10,
-        },
+        }
       );
       return {
         pageInfo: response.pageInfo,
         data:
           response.result?.map((dto) =>
-            PatientMapper.observationRecordDtoToEntity(dto),
+            PatientMapper.observationRecordDtoToEntity(dto)
           ) ?? [],
       };
     } catch (error) {
@@ -1191,13 +1479,13 @@ export class PatientService {
    */
   async addPatientObservationRecord(
     patientId: number,
-    data: ObservationRecord,
+    data: ObservationRecord
   ): Promise<ObservationRecord> {
     try {
       const requestDto = PatientMapper.observationRecordToAddRequestDto(data);
       const response = await patientApi.addPatientObservationRecord(
         patientId,
-        requestDto,
+        requestDto
       );
       return PatientMapper.observationRecordDtoToEntity(response);
     } catch (error) {
@@ -1210,14 +1498,14 @@ export class PatientService {
    */
   async updatePatientObservationRecord(
     recordId: number,
-    data: ObservationRecord,
+    data: ObservationRecord
   ): Promise<ObservationRecord> {
     try {
       const requestDto =
         PatientMapper.observationRecordToUpdateRequestDto(data);
       const response = await patientApi.updatePatientObservationRecord(
         recordId,
-        requestDto,
+        requestDto
       );
       const updatedData = {
         ...data,
@@ -1269,25 +1557,6 @@ export class PatientService {
         averageAge: 68.3,
         genderDistribution: { male: 2, female: 1 },
       };
-    }
-  }
-
-  /**
-   * 환자 검색
-   */
-  async searchPatients(query: string, nurseId?: string): Promise<Patient[]> {
-    try {
-      const params = {
-        q: query,
-        ...(nurseId && { nurse_id: nurseId }),
-      };
-
-      const response = await patientApi.searchPatients(params);
-      return response.map((dto) => PatientMapper.toEntity(dto));
-    } catch (error) {
-      // getPatients 메서드의 검색 기능 활용
-      const result = await this.getPatients({ search: query, nurseId });
-      return result.patients;
     }
   }
 
@@ -1369,7 +1638,7 @@ export class PatientService {
         level: 1,
         levelText: "양호" as const,
         createdAt: new Date(
-          today.getTime() - 2 * 24 * 60 * 60 * 1000,
+          today.getTime() - 2 * 24 * 60 * 60 * 1000
         ).toISOString(), // 2일 전
         lastHospitalVisit: "2024-12-30 15:00:00",
         nurse: {
@@ -1473,7 +1742,7 @@ export class PatientService {
   }
 
   /**
-   * 간호사 담당 환자들 조회
+   * 간호사 담당 환자들 조회 (필요없어진듯)
    */
   async getSeniorEmployees(): Promise<SeniorEmployee[]> {
     try {
@@ -1481,7 +1750,11 @@ export class PatientService {
         page: 1,
         size: 99999,
       });
-      return response.result?.map((dto) => PatientMapper.seniorEmployeeToEntity(dto)) ?? [];
+      return (
+        response.result?.map((dto) =>
+          PatientMapper.seniorEmployeeToEntity(dto)
+        ) ?? []
+      );
     } catch (error) {
       throw new Error("Failed to get senior employees");
     }
@@ -1492,9 +1765,67 @@ export class PatientService {
   async getRecentObservationRecord(): Promise<ObservationRecords[]> {
     try {
       const response = await patientApi.getRecentObservationRecord();
-      return response.observationRecords.map((dto) => PatientMapper.observationRecordsToEntity(dto));
+      return response.map((dto) =>
+        PatientMapper.observationRecordsToEntity(dto)
+      );
     } catch (error) {
-      throw new Error("Failed to get recent observation record");
+      console.warn("API not available, using mock data:", error);
+      return this.getMockRecentObservationRecord();
     }
+  }
+
+  private getMockRecentObservationRecord(): ObservationRecords[] {
+    return [
+      {
+        id: 1,
+        senior: {
+          id: 1,
+          name: "김환자",
+          gender: "MALE",
+          note: "혈당 수치가 불안정하여 주의가 필요합니다.",
+          age: 65,
+        },
+        content:
+          "혈당 수치가 200mg/dL로 높게 측정되었습니다. 식이조절과 운동이 필요합니다.",
+        level: "HIGH",
+        createdAt: new Date(2025, 8, 13, 10, 0, 0),
+        updatedAt: new Date(2025, 8, 13, 10, 0, 0),
+        isDeleted: false,
+        nurse: {
+          id: 1,
+          name: "박간호사",
+          email: "nurse.park@hospital.com",
+          phoneNumber: "010-1234-5678",
+        },
+        guardian: {
+          id: 1,
+          name: "김아들",
+          email: "kim.son@email.com",
+          phoneNumber: "010-9876-5432",
+        },
+        lastHospitalVisit: new Date(2025, 8, 13, 10, 0, 0),
+      },
+    ];
+  }
+
+  /**
+   * 환자 메모 조회
+   */
+  async getPatientMemo(patientId: number): Promise<PatientMemo> {
+    const response = await patientApi.getPatientMemo(patientId);
+    return { patientId: response.seniorId, note: response.note };
+  }
+
+  /**
+   * 환자 메모 업데이트
+   */
+  async updatePatientMemo(
+    patientId: number,
+    memo: PatientMemo
+  ): Promise<PatientMemo> {
+    const response = await patientApi.updatePatientMemo(patientId, {
+      note: memo.note,
+    });
+    return { patientId: response.seniorId, note: response.note };
   }
 }

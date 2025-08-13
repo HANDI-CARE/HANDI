@@ -2,32 +2,41 @@ import { Card, Col, Row } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { useState } from "react";
-import { useAllSchedules, useHospitalsForGuardian } from "../../../features/hospital/application/hooks/useHospitals";
-import type { AllSchedules, Hospital } from "../../../features/hospital/domain/Hospital";
+import { useAllSchedules } from "../../../features/hospital/application/hooks/useHospitals";
+import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
 import GenericCalendar from "../../components/organisms/GenericCalendar";
 import GenericDetailList from "../../components/organisms/GenericDetailList";
 import GenericStatistics from "../../components/organisms/GenericStatistics";
 import { AppLayout } from "../../components/templates/AppLayout";
-import { useAuthStore } from "../../stores/authStore";
+import { useUserStore } from "../../stores/userStore";
 import BackToDashboardButton from "./components/BackToDashboardButton";
 
 export default function GuardianHospitalSchedules() {
-  const { user } = useAuthStore();
+  const { user } = useUserStore();
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
-  const { data: hospitalschedules, isLoading } = useAllSchedules({
-    meetingType: "withDoctor",
-  }, {
-    page: 1,
-    size: 9999,
-  })
+  const { data: hospitalschedules, isLoading } = useAllSchedules(
+    {
+      meetingType: "withDoctor",
+    },
+    {
+      page: 1,
+      size: 9999,
+    }
+  );
 
-  const selectedDateHospitals = hospitalschedules?.result?.filter(h =>
-    dayjs(h.meetingTime).format('YYYY-MM-DD') === selectedDate.format('YYYY-MM-DD')
-  ) || []
+  const selectedDateHospitals =
+    hospitalschedules?.result?.filter(
+      (h) =>
+        dayjs(h.meetingTime).format("YYYY-MM-DD") ===
+        selectedDate.format("YYYY-MM-DD")
+    ) || [];
 
-  const currentMonthHospitals = hospitalschedules?.result?.filter(h =>
-    dayjs(h.meetingTime).format('YYYY-MM') === selectedDate.format('YYYY-MM')
-  ) || []
+  const currentMonthHospitals =
+    hospitalschedules?.result?.filter(
+      (h) =>
+        dayjs(h.meetingTime).format("YYYY-MM") ===
+        selectedDate.format("YYYY-MM")
+    ) || [];
 
   const handleDateSelect = (date: Dayjs) => {
     setSelectedDate(date);
@@ -42,19 +51,16 @@ export default function GuardianHospitalSchedules() {
     </>
   );
 
-   // 병원 통계 계산 - 동적으로 모든 과 계산
-   const calculateDepartmentStatistics = () => {
+  // 병원 통계 계산 - 동적으로 모든 과 계산
+  const calculateDepartmentStatistics = () => {
     // 과별 개수 계산
-    const departmentCounts = currentMonthHospitals.reduce(
-      (acc, hospital) => {
-        const department = hospital.hospitalName;
-        if (department) {
-          acc[department] = (acc[department] || 0) + 1;
-        }
-        return acc;
-      },
-      {} as Record<string, number>,
-    );
+    const departmentCounts = currentMonthHospitals.reduce((acc, hospital) => {
+      const department = hospital.hospitalName;
+      if (department) {
+        acc[department] = (acc[department] || 0) + 1;
+      }
+      return acc;
+    }, {} as Record<string, number>);
 
     // 색상 팔레트 (과가 많을 경우를 대비)
     const colors = [
@@ -92,7 +98,7 @@ export default function GuardianHospitalSchedules() {
 
   return (
     <AppLayout>
-      <div className="max-w-6xl mx-auto px-4 py-6">
+      <div className="w-full">
         {/* Header */}
         <div className="mb-6">
           <div className="flex justify-between items-center">
@@ -146,9 +152,9 @@ export default function GuardianHospitalSchedules() {
             />
           </Col>
         </Row>
-        
-         {/* Statistics Section */}
-         <GenericStatistics
+
+        {/* Statistics Section */}
+        <GenericStatistics
           title="이번 달 통계"
           statistics={hospitalStatistics}
         />

@@ -3,12 +3,12 @@ import { Card, Image, Typography } from "antd";
 import React, { useState } from "react";
 
 import { gray } from "@ant-design/colors";
-import type { DocumentItem } from "~/features/patient/domain/DocumentItem";
+import type { PatientDocument } from "~/features/document/domain/PatientDocument";
 
 const { Text } = Typography;
 
 interface DocumentItemCardProps {
-  document: DocumentItem;
+  document: PatientDocument;
   /**
    * 별도로 지정하지 않으면 클릭 시 이미지가 표시됨
    */

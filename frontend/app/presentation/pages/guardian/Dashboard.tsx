@@ -1,61 +1,76 @@
 import { BellOutlined, UserOutlined } from "@ant-design/icons";
 import { Avatar, Button, Card, Col, Descriptions, Radio, Row, Tag } from "antd";
+import dayjs from "dayjs";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useConsultations } from "../../../features/consultation/application/hooks/useConsultations";
-import { useAllSchedules, useHospitals } from "../../../features/hospital/application/hooks/useHospitals";
-import { usePatientsForGuardian } from "../../../features/patient/application/hooks/usePatients";
+import {
+  useAllSchedules,
+  useHospitals,
+} from "../../../features/hospital/application/hooks/useHospitals";
+import {
+  usePatientsForGuardian,
+  useRecentObservationRecord,
+} from "../../../features/patient/application/hooks/usePatients";
 import ConsultationScheduleCard from "../../components/organisms/ConsultationScheduleCard";
 import HospitalScheduleCard from "../../components/organisms/HospitalScheduleCard";
 import PatientListCard from "../../components/organisms/PatientListCard";
 import { AppLayout } from "../../components/templates/AppLayout";
-import { useAuthStore } from "../../stores/authStore";
-
+import { useUserStore } from "../../stores/userStore";
 
 export default function GuardianDashboard() {
-  const { user } = useAuthStore();
+  const { user } = useUserStore();
   const navigate = useNavigate();
   const [selectedPatientId, setSelectedPatientId] = useState<string>("all");
 
   // 훅을 사용하여 모든 데이터 가져오기
   const { data: patientsData, isLoading: patientsLoading } =
-    usePatientsForGuardian(user?.id || "mock-guardian-id");
+    usePatientsForGuardian(user?.id || 1);
   const { data: hospitalSchedulesData, isLoading: hospitalSchedulesLoading } =
     useHospitals();
   const {
     data: consultationSchedulesData,
     isLoading: consultationSchedulesLoading,
   } = useConsultations();
-  const { data: allEmployeeSchedulesData, isLoading: allEmployeeSchedulesLoading } =
-    useAllSchedules({ meetingType: "withEmployee" }, { page: 1, size: 10 });
+  const {
+    data: allEmployeeSchedulesData,
+    isLoading: allEmployeeSchedulesLoading,
+  } = useAllSchedules({ meetingType: "withEmployee" }, { page: 1, size: 10 });
   const { data: allDoctorSchedulesData, isLoading: allDoctorSchedulesLoading } =
     useAllSchedules({ meetingType: "withDoctor" }, { page: 1, size: 10 });
+  const {
+    data: recentObservationRecordData,
+    isLoading: recentObservationRecordLoading,
+  } = useRecentObservationRecord();
 
   const patients = patientsData || [];
   const hospitalSchedules = hospitalSchedulesData || [];
   const consultationSchedules = consultationSchedulesData || [];
   const allEmployeeSchedules = allEmployeeSchedulesData?.result || [];
   const allDoctorSchedules = allDoctorSchedulesData?.result || [];
+  const recentObservationRecord = recentObservationRecordData || [];
 
   // 선택된 환자 정보
   const selectedPatient =
     selectedPatientId === "all"
       ? null
-      : patients.find((p) => p.id === selectedPatientId);
+      : recentObservationRecord.find(
+          (p) => p.senior.id === parseInt(selectedPatientId)
+        );
 
   // 선택된 환자에 대한 일정 필터링
   const filteredHospitalSchedules =
     selectedPatientId === "all"
       ? allDoctorSchedules
       : allDoctorSchedules.filter(
-          (schedule) => schedule.senior.name === selectedPatient?.name,
+          (schedule) => schedule.senior.name === selectedPatient?.senior.name
         );
 
   const filteredConsultationSchedules =
     selectedPatientId === "all"
       ? allEmployeeSchedules
       : allEmployeeSchedules.filter(
-          (schedule) => schedule.senior.name === selectedPatient?.name,
+          (schedule) => schedule.senior.name === selectedPatient?.senior.name
         );
 
   const getStatusColor = (status: string) => {
@@ -111,9 +126,9 @@ export default function GuardianDashboard() {
               className="flex gap-4"
             >
               <Radio.Button value="all">전체</Radio.Button>
-              {patients.map((patient) => (
-                <Radio.Button key={patient.id} value={patient.id}>
-                  {patient.name}
+              {recentObservationRecord.map((patient) => (
+                <Radio.Button key={patient.senior.id} value={patient.senior.id}>
+                  {patient.senior.name}
                 </Radio.Button>
               ))}
             </Radio.Group>
@@ -139,24 +154,34 @@ export default function GuardianDashboard() {
             >
               <Descriptions column={2} bordered>
                 <Descriptions.Item label="이름">
-                  {selectedPatient.name}
+                  {selectedPatient.senior.name}
                 </Descriptions.Item>
                 <Descriptions.Item label="나이">
-                  {selectedPatient.age}세
+                  {selectedPatient.senior.age}세
                 </Descriptions.Item>
                 <Descriptions.Item label="진단">
-                  {selectedPatient.diagnosis}
+                  {selectedPatient.content}
                 </Descriptions.Item>
                 <Descriptions.Item label="최근 진료일">
-                  {selectedPatient.lastVisit}
+                  {dayjs(selectedPatient.lastHospitalVisit).format(
+                    "YYYY-MM-DD"
+                  )}
                 </Descriptions.Item>
                 <Descriptions.Item label="상태">
-                  <Tag color={getStatusColor(selectedPatient.status)}>
-                    {selectedPatient.status}
+                  <Tag
+                    color={getStatusColor(
+                      selectedPatient.level as "HIGH" | "MEDIUM" | "LOW"
+                    )}
+                  >
+                    {selectedPatient.level === "HIGH"
+                      ? "위험"
+                      : selectedPatient.level === "MEDIUM"
+                      ? "주의"
+                      : "양호"}
                   </Tag>
                 </Descriptions.Item>
                 <Descriptions.Item label="참고사항" span={2}>
-                  {selectedPatient.note}
+                  {selectedPatient.senior.note}
                 </Descriptions.Item>
               </Descriptions>
             </Card>
@@ -168,38 +193,7 @@ export default function GuardianDashboard() {
           {selectedPatientId === "all" && (
             <Col xs={24}>
               <PatientListCard
-                patients={patients.map((patient) => ({
-                  significantId: parseInt(patient.id),
-                  senior: {
-                    id: parseInt(patient.id),
-                    name: patient.name,
-                    gender: "MALE" as const,
-                    note: patient.note,
-                    age: patient.age,
-                  },
-                  content: patient.diagnosis,
-                  level:
-                    patient.status === "위험"
-                      ? 3
-                      : patient.status === "주의"
-                        ? 2
-                        : 1,
-                  levelText: patient.status,
-                  createdAt: new Date().toISOString(),
-                  lastHospitalVisit: patient.lastVisit,
-                  nurse: {
-                    id: 1,
-                    name: "담당간호사",
-                    email: "nurse@hospital.com",
-                    phoneNumber: "010-0000-0000",
-                  },
-                  guardian: {
-                    id: 1,
-                    name: "보호자",
-                    email: "guardian@email.com",
-                    phoneNumber: "010-0000-0000",
-                  },
-                }))}
+                patients={recentObservationRecord}
                 isLoading={patientsLoading}
                 title="등록된 환자"
                 linkTo="/guardian/patients"

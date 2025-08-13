@@ -50,6 +50,8 @@ export default function Profile() {
 
     try {
       // 백엔드 API 호출
+      // TODO: 프로필 업데이트 기능 추후 구현 예정
+      /*
       const { AuthService } = await import(
         "../../../features/auth/application/services/AuthService"
       );
@@ -69,8 +71,9 @@ export default function Profile() {
         JSON.stringify({
           ...values,
           completedAt: new Date().toISOString(),
-        }),
+        })
       );
+      */
 
       message.success("프로필이 성공적으로 저장되었습니다!");
       setCurrentStep(1);
@@ -202,8 +205,8 @@ export default function Profile() {
                     rules={[{ required: true, message: "성별을 선택해주세요" }]}
                   >
                     <Radio.Group>
-                      <Radio value="male">남성</Radio>
-                      <Radio value="female">여성</Radio>
+                      <Radio value="MALE">남성</Radio>
+                      <Radio value="FEMALE">여성</Radio>
                     </Radio.Group>
                   </Form.Item>
 

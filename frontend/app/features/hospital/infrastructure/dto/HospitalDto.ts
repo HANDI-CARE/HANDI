@@ -71,6 +71,8 @@ export interface AllSchedulesDto {
   classification: string | null;
   hospitalName: string | null;
   doctorName: string | null;
+  startedAt: string;
+  endedAt: string;
 }
 
 export interface AllSchedulesResponseDto {

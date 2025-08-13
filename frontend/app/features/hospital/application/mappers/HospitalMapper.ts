@@ -1,6 +1,9 @@
-import type { AllSchedules } from "../../domain/Hospital"
-import type { AllSchedulesDto } from "../../infrastructure/dto/HospitalDto"
-import { parseDateTime, formatDateTime } from "../../../../shared/utils/dateUtils"
+import {
+  formatDateTime,
+  parseDateTime,
+} from "../../../../shared/utils/dateUtils";
+import type { AllSchedules } from "../../domain/Hospital";
+import type { AllSchedulesDto } from "../../infrastructure/dto/HospitalDto";
 
 export class HospitalMapper {
   static toEntity(dto: AllSchedulesDto): AllSchedules {
@@ -17,7 +20,9 @@ export class HospitalMapper {
       classification: dto.classification,
       hospitalName: dto.hospitalName,
       doctorName: dto.doctorName,
-    }
+      startedAt: parseDateTime(dto.startedAt),
+      endedAt: parseDateTime(dto.endedAt),
+    };
   }
 
   static toDto(entity: AllSchedules): AllSchedulesDto {
@@ -34,6 +39,8 @@ export class HospitalMapper {
       classification: entity.classification,
       hospitalName: entity.hospitalName,
       doctorName: entity.doctorName,
-    }
+      startedAt: formatDateTime(entity.startedAt),
+      endedAt: formatDateTime(entity.endedAt),
+    };
   }
 }

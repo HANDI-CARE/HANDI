@@ -33,7 +33,7 @@ export default function GenericDetailList({
           {selectedDate.format("YYYY-MM-DD")} {title}
         </span>
       }
-      className="h-full shadow-lg"
+      className="h-full"
       styles={{ body: { padding: "16px" } }}
     >
       {isLoading ? (

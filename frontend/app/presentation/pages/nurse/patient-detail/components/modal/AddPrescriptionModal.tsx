@@ -14,11 +14,12 @@ import {
   Typography,
 } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { DrugInfo } from "~/features/drug/application/domain/DrugInfo";
+import { useDrugSearch } from "~/features/drug/application/hooks/useDrug";
+import { useCreatePrescription } from "~/features/patient/application/hooks/usePatients";
 import type { MedicationScheduleTime } from "~/features/patient/domain/MedicationItem";
-import { DRUG_AI_URL } from "~/shared/constants/url";
-import { httpClient } from "~/shared/infrastructure/api/httpClient";
+import { formatDate } from "~/shared/utils/dateUtils";
 import MedicationTimingTag from "../MedicationTimingTag";
 import DetectPrescriptionModal from "./DetectPrescriptionModal";
 
@@ -42,11 +43,13 @@ const medicationTimings: MedicationScheduleTime[] = [
 interface AddPrescriptionModalProps {
   open: boolean;
   onClose: () => void;
+  patientId: number;
 }
 
 export default function AddPrescriptionModal({
   open,
   onClose,
+  patientId,
 }: AddPrescriptionModalProps) {
   const handleCancel = () => {
     onClose();
@@ -60,20 +63,26 @@ export default function AddPrescriptionModal({
         title="처방 내역"
         destroyOnHidden
         footer={null}
-        width={800}
+        width={600}
         className="max-h-[90vh] overflow-auto"
       >
-        <AddPrescriptionModalContent onClose={onClose} />
+        <AddPrescriptionModalContent onClose={onClose} patientId={patientId} />
       </Modal>
     </ConfigProvider>
   );
 }
 
-function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
+function AddPrescriptionModalContent({
+  onClose,
+  patientId,
+}: {
+  onClose: () => void;
+  patientId: number;
+}) {
   const [form] = Form.useForm();
   const [prescriptionTitle, setPrescriptionTitle] = useState("");
   const [selectedTimes, setSelectedTimes] = useState<MedicationScheduleTime[]>(
-    [],
+    []
   );
   const [dateRange, setDateRange] = useState<RangeValue>([
     dayjs(),
@@ -81,51 +90,11 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
   ]);
   const [drugInfoList, setDrugInfoList] = useState<DrugInfo[]>([]);
   const [drugSummaryInfoList, setDrugSummaryInfoList] = useState<
-    DrugSummaryInfo[]
+    { name: string; capacity: string }[]
   >([]);
   const [drugSearchQuery, setDrugSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<DrugSearchResult | null>(
-    null,
-  );
-
-  // 약물 정보를 모두 추가한 후 저장 중 상태
-  const [isSaving, setIsSaving] = useState(false);
-
-  // 약물 검색 API 호출 함수 (구현은 비워놔)
-  const searchDrugs = async (query: string) => {
-    if (!query.trim()) {
-      setSearchResults(null);
-      return;
-    }
-    let searchResult: DrugSearchResult;
-    try {
-      const response = await httpClient.post<DrugSearchResult>(
-        `/ai/drug/searchByName`,
-        {
-          query: query,
-          limit: 5,
-        },
-        {
-          baseURL: DRUG_AI_URL,
-          timeout: 1500, // TODO: 테스트용, 타임아웃 시간 조정
-        },
-      );
-      searchResult = response.data;
-    } catch (error) {
-      console.error(error);
-      searchResult = mockSearchResult;
-    }
-    setSearchResults(searchResult);
-  };
-
-  // 검색어 변경 시 API 호출
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      searchDrugs(drugSearchQuery);
-    }, 300); // 300ms 디바운싱
-
-    return () => clearTimeout(timeoutId);
-  }, [drugSearchQuery]);
+  const { data: searchItems, isLoading: searching } =
+    useDrugSearch(drugSearchQuery);
 
   const handleTimingSelect = (timing: MedicationScheduleTime) => {
     if (selectedTimes.includes(timing)) {
@@ -141,7 +110,6 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
 
   const addDrugToList = (selectedDrug: DrugInfo) => {
     setDrugSearchQuery("");
-    setSearchResults(null);
     setDrugInfoList((prev) => [...prev, selectedDrug]);
     setDrugSummaryInfoList((prev) => [
       ...prev,
@@ -158,11 +126,21 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
     setDrugSummaryInfoList((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const { mutate: createPrescription, isPending: isCreatingPrescription } =
+    useCreatePrescription(patientId);
+
   const handleSave = async () => {
-    setIsSaving(true);
-    // TODO: 저장 구현
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setIsSaving(false);
+    createPrescription({
+      medicationName: prescriptionTitle,
+      startDate: formatDate(dateRange![0]!.toDate()),
+      endDate: formatDate(dateRange![1]!.toDate()),
+      description: {
+        drug_candidates: drugInfoList,
+      },
+      medicationTimes: selectedTimes,
+      drug_summary: drugSummaryInfoList,
+    });
+
     onClose();
   };
 
@@ -173,13 +151,20 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
     setIsDetectPrescriptionModalOpen(true);
   };
 
-  const onImageDetectDone = (result: DrugDetectResult) => {
+  const onImageDetectDone = (result: {
+    drug_candidates: DrugInfo[];
+    drug_summary: { name: string; capacity: string }[];
+  }) => {
     setDrugInfoList((prev) => [...prev, ...result.drug_candidates]);
     setDrugSummaryInfoList((prev) => [...prev, ...result.drug_summary]);
   };
 
   return (
-    <Spin size="large" spinning={isSaving} tip="처방 정보를 저장 중이에요.">
+    <Spin
+      size="large"
+      spinning={isCreatingPrescription}
+      tip="처방 정보를 저장 중이에요."
+    >
       <div className="px-2">
         <Form
           form={form}
@@ -204,32 +189,53 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
               value={dateRange}
               onChange={(dates) => setDateRange(dates)}
               format="YYYY-MM-DD"
-              placeholder={["2023-09-02", "2023-09-09"]}
+              placeholder={["2025-01-01", "2025-01-07"]}
               size="large"
               className="w-full"
+              allowClear={false}
             />
             <div className="flex gap-2 mt-2">
               <Button
                 size="small"
-                onClick={() => setDateRange([dayjs(), dayjs().add(3, "day")])}
+                onClick={() =>
+                  setDateRange((prev) => [
+                    prev?.[0] ?? dayjs(),
+                    prev?.[0]?.add(3, "day") ?? dayjs().add(3, "day"),
+                  ])
+                }
               >
                 3일
               </Button>
               <Button
                 size="small"
-                onClick={() => setDateRange([dayjs(), dayjs().add(7, "day")])}
+                onClick={() =>
+                  setDateRange((prev) => [
+                    prev?.[0] ?? dayjs(),
+                    prev?.[0]?.add(7, "day") ?? dayjs().add(7, "day"),
+                  ])
+                }
               >
                 7일
               </Button>
               <Button
                 size="small"
-                onClick={() => setDateRange([dayjs(), dayjs().add(14, "day")])}
+                onClick={() =>
+                  setDateRange((prev) => [
+                    prev?.[0] ?? dayjs(),
+                    prev?.[0]?.add(14, "day") ?? dayjs().add(14, "day"),
+                  ])
+                }
               >
                 14일
               </Button>
               <Button
                 size="small"
-                onClick={() => setDateRange([dayjs(), dayjs().add(30, "day")])}
+                onClick={() =>
+                  setDateRange((prev) => [
+                    prev?.[0] ?? dayjs(),
+                    prev?.[0]?.add(30, "day") ?? dayjs().add(30, "day"),
+                  ])
+                }
               >
                 30일
               </Button>
@@ -322,15 +328,17 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
                 prefix={<SearchOutlined className="text-gray-400" />}
                 size="large"
               />
-              {searchResults !== null && (
+              {drugSearchQuery.trim().length > 0 && (
                 <Card
                   className="max-h-48 overflow-auto"
                   styles={{ body: { padding: "8px" } }}
                 >
-                  {searchResults.results.length > 0 ? (
+                  {searching ? (
+                    <Empty description="검색 중..." />
+                  ) : (searchItems ?? []).length > 0 ? (
                     <List
                       size="small"
-                      dataSource={searchResults?.results}
+                      dataSource={searchItems}
                       renderItem={(item) => (
                         <List.Item
                           className="cursor-pointer hover:bg-gray-50"
@@ -379,62 +387,4 @@ function AddPrescriptionModalContent({ onClose }: { onClose: () => void }) {
       />
     </Spin>
   );
-}
-
-export interface DrugSearchResult {
-  query: string;
-  results: DrugInfo[];
-  total_found: number;
-}
-
-const mockSearchResult: DrugSearchResult = {
-  query: "아스피린",
-  results: [
-    {
-      productName: "아스피린",
-      extraInfo: "string",
-      dosage: "dosage",
-      manufacturer: "제조사",
-      appearance: "string",
-      dosageForm: "string",
-      image: "string",
-      category: "string",
-      formCodeName: "string",
-      thicknessMm: "string",
-    },
-    {
-      productName: "아스피린",
-      extraInfo: "string",
-      dosage: "dosage",
-      manufacturer: "제조사",
-      appearance: "string",
-      dosageForm: "string",
-      image: "string",
-      category: "string",
-      formCodeName: "string",
-      thicknessMm: "string",
-    },
-    {
-      productName: "아스피린",
-      extraInfo: "string",
-      dosage: "dosage",
-      manufacturer: "제조사",
-      appearance: "string",
-      dosageForm: "string",
-      image: "string",
-      category: "string",
-      formCodeName: "string",
-      thicknessMm: "string",
-    },
-  ],
-  total_found: 3,
-};
-
-export interface DrugDetectResult {
-  drug_candidates: DrugInfo[];
-  drug_summary: DrugSummaryInfo[];
-}
-export interface DrugSummaryInfo {
-  name: string;
-  capacity: string;
 }

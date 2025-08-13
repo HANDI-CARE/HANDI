@@ -15,13 +15,11 @@ export const useConsultations = () => {
 };
 
 // 보호자용 (guardian/consultation-schedules)
-export const useConsultationsForGuardian = (guardianId?: string) => {
+export const useConsultationsForGuardian = (guardianId?: number) => {
   return useQuery({
     queryKey: ["consultationsForGuardian", guardianId],
     queryFn: () =>
-      consultationService.getConsultationsForGuardian(
-        guardianId || "mock-guardian-id",
-      ),
+      consultationService.getConsultationsForGuardian(guardianId || 1),
     enabled: true,
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분

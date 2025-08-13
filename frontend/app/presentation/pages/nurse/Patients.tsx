@@ -2,13 +2,15 @@ import { SearchOutlined, UserOutlined } from "@ant-design/icons";
 import { Alert, Input as AntInput, Col, Row, Spin, Table } from "antd";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { useSeniorEmployeesWithObservationRecords } from "../../../features/patient/application/hooks/usePatients";
-import type { SeniorEmployeeWithObservationRecord } from "../../../features/patient/domain/Patient";
+import { useRecentObservationRecord } from "../../../features/patient/application/hooks/usePatients";
+import type { ObservationRecords } from "../../../features/patient/domain/Patient";
 import { Card } from "../../components/atoms";
 import { getSeniorEmployeeTableColumns } from "../../components/molecules/SeniorEmployeeTableColumns";
 import { AppLayout } from "../../components/templates/AppLayout";
-import { useAuthStore } from "../../stores/authStore";
+import { useUserStore } from "../../stores/userStore";
 import BackToDashboardButton from "./components/BackToDashboardButton";
+import dayjs from "dayjs";
+import type { ColumnsType } from "antd/es/table";
 
 const { Search } = AntInput;
 
@@ -16,16 +18,16 @@ export default function Patients() {
   const [searchText, setSearchText] = useState("");
   const [viewMode, setViewMode] = useState<"card" | "table">("card");
   const [currentPage, setCurrentPage] = useState(1);
-  const { user } = useAuthStore();
+  const { user } = useUserStore();
 
   // 간호사의 모든 환자와 관찰일지를 조회
   const {
     data: patientsData,
     isLoading,
     error,
-  } = useSeniorEmployeesWithObservationRecords();
+  } = useRecentObservationRecord();
 
-  const patients = patientsData?.patients || [];
+  const patients = patientsData || [];
 
   const tableColumns = getSeniorEmployeeTableColumns();
 
@@ -42,18 +44,18 @@ export default function Patients() {
   };
 
   // 필터링된 환자 데이터
-  const filteredPatients = patients.filter((patient: SeniorEmployeeWithObservationRecord) => {
+  const filteredPatients = patients.filter((patient: ObservationRecords) => {
     const matchesSearch =
-      patient.name.toLowerCase().includes(searchText.toLowerCase()) ||
-      patient.note.toLowerCase().includes(searchText.toLowerCase()) ||
-      (patient.observationRecord?.content || "").toLowerCase().includes(searchText.toLowerCase());
+      patient.senior.name.toLowerCase().includes(searchText.toLowerCase()) ||
+      patient.senior.note.toLowerCase().includes(searchText.toLowerCase()) ||
+      (patient.content || "").toLowerCase().includes(searchText.toLowerCase());
     return matchesSearch;
   });
 
   const navigate = useNavigate();
 
   // 카드 뷰용 환자 카드 컴포넌트 (SeniorEmployeeWithObservationRecord 타입용)
-  const DashboardPatientCard = ({ patient }: { patient: SeniorEmployeeWithObservationRecord }) => {
+  const DashboardPatientCard = ({ patient }: { patient: ObservationRecords }) => {
     // 관찰일지 레벨에 따른 상태 표시
     const getStatusDisplay = (level?: string) => {
       if (!level) return { text: "정보 없음", className: "bg-gray-100 text-gray-800" };
@@ -70,7 +72,7 @@ export default function Patients() {
       }
     };
 
-    const status = getStatusDisplay(patient.observationRecord?.level);
+    const status = getStatusDisplay(patient.level as "HIGH" | "MEDIUM" | "LOW");
 
     return (
       <Card
@@ -80,19 +82,20 @@ export default function Patients() {
         title={
           <div className="flex items-center gap-2">
             <UserOutlined />
-            <span className="font-semibold">{patient.name}</span>
-            <span className="text-sm text-gray-500">({patient.age}세)</span>
+            <span className="font-semibold">{patient.senior.name}</span>
+            <span className="text-sm text-gray-500">({patient.senior.age}세)</span>
           </div>
         }
       >
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-sm">
             <span className="font-medium">성별:</span>
-            <span>{patient.gender === "MALE" ? "남성" : "여성"}</span>
+            <span>{patient.senior.gender === "MALE" ? "남성" : "여성"}</span>
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <span className="font-medium">입원일:</span>
-            <span>{patient.admissionDate.toLocaleDateString("ko-KR")}</span>
+            {/* 입원일 수정필요 */}
+            <span className="font-medium">최근 진료일:</span>
+            <span>{dayjs(patient.lastHospitalVisit).format("YYYY-MM-DD")}</span>
           </div>
           <div className="flex items-center gap-2 text-sm">
             <span className="font-medium">상태:</span>
@@ -100,12 +103,12 @@ export default function Patients() {
               {status.text}
             </span>
           </div>
-          {patient.observationRecord && (
+          {patient.content && (
             <>
               <div className="flex items-center gap-2 text-sm">
                 <span className="font-medium">최근 관찰:</span>
                 <span className="text-xs text-gray-600">
-                  {patient.observationRecord.createdAt.toLocaleDateString("ko-KR")}
+                  {dayjs(patient.createdAt).format("YYYY-MM-DD")}
                 </span>
               </div>
               <div className="text-xs text-gray-600 mt-2" style={{ 
@@ -115,12 +118,12 @@ export default function Patients() {
                 overflow: 'hidden',
                 textOverflow: 'ellipsis'
               }}>
-                {patient.observationRecord.content}
+                {patient.content}
               </div>
             </>
           )}
           <div className="text-xs text-gray-400 mt-2">
-            참고사항: {patient.note}
+            참고사항: {patient.senior.note}
           </div>
         </div>
       </Card>
@@ -210,7 +213,7 @@ export default function Patients() {
             {viewMode === "card" ? (
               <Card className="shadow-lg">
                 <Row gutter={[24, 24]}>
-                  {filteredPatients.map((patient: SeniorEmployeeWithObservationRecord) => (
+                  {filteredPatients.map((patient: ObservationRecords) => (
                     <Col xs={24} sm={12} lg={8} xl={6} key={patient.id}>
                       <DashboardPatientCard patient={patient} />
                     </Col>
@@ -220,7 +223,7 @@ export default function Patients() {
             ) : (
               <Card className="shadow-lg">
                 <Table
-                  columns={tableColumns}
+                  columns={tableColumns as ColumnsType<ObservationRecords>}
                   dataSource={filteredPatients}
                   rowKey="id"
                   pagination={{ pageSize: 10 }}

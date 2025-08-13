@@ -1,32 +1,41 @@
 import { Col, Row } from "antd";
 import { useConsultations } from "../../../features/consultation/application/hooks/useConsultations";
-import { useHospitals } from "../../../features/hospital/application/hooks/useHospitals";
 import {
+  useAllSchedules,
+  useHospitals,
+} from "../../../features/hospital/application/hooks/useHospitals";
+import {
+  useRecentObservationRecord,
   useSeniorEmployeesWithObservationRecords,
   useTodayMedicationSchedulesNew,
 } from "../../../features/patient/application/hooks/usePatients";
-import { useTodayMedicationSchedules } from "../../../features/task/application/hooks/useTasks";
 import { PatientMapper } from "../../../features/patient/application/mappers/PatientMapper";
-import { useTodayTasksForDashboard } from "../../../features/task/application/hooks/useTasks";
+import {
+  useTodayMedicationSchedules,
+  useTodayTasksForDashboard,
+} from "../../../features/task/application/hooks/useTasks";
 import ConsultationScheduleCard from "../../components/organisms/ConsultationScheduleCard";
 import HospitalScheduleCard from "../../components/organisms/HospitalScheduleCard";
 import PatientListCard from "../../components/organisms/PatientListCard";
 import TodayWorkListCard from "../../components/organisms/TodayWorkList";
 import { AppLayout } from "../../components/templates/AppLayout";
 import SubHeader from "../../components/templates/components/SubHeader";
-import { useAuthStore } from "../../stores/authStore";
-import { useAllSchedules } from "../../../features/hospital/application/hooks/useHospitals";
+import { useUserStore } from "../../stores/userStore";
 
 export default function NurseDashboard() {
-  const { user } = useAuthStore();
+  const { user } = useUserStore();
 
   // 훅을 사용하여 모든 데이터 가져오기
   const { data: tasksData, isLoading: tasksLoading } =
-    useTodayTasksForDashboard(user?.id || "mock-nurse-id");
-  const { data: todayMedicationSchedulesData, isLoading: todayMedicationSchedulesLoading } =
-    useTodayMedicationSchedules();
+    useTodayTasksForDashboard(user?.id || 1);
+  const {
+    data: todayMedicationSchedulesData,
+    isLoading: todayMedicationSchedulesLoading,
+  } = useTodayMedicationSchedules();
   const { data: patientsData, isLoading: patientsLoading } =
     useSeniorEmployeesWithObservationRecords();
+  const { data: recentObservationRecordData, isLoading: recentObservationRecordLoading } =
+    useRecentObservationRecord();
   const {
     data: medicationSchedulesData,
     isLoading: medicationSchedulesLoading,
@@ -37,22 +46,25 @@ export default function NurseDashboard() {
     data: consultationSchedulesData,
     isLoading: consultationSchedulesLoading,
   } = useConsultations();
-  const { data: allEmployeeSchedulesData, isLoading: allEmployeeSchedulesLoading } =
-    useAllSchedules({ meetingType: "withEmployee" }, { page: 1, size: 5 });
+  const {
+    data: allEmployeeSchedulesData,
+    isLoading: allEmployeeSchedulesLoading,
+  } = useAllSchedules({ meetingType: "withEmployee" }, { page: 1, size: 5 });
   const { data: allDoctorSchedulesData, isLoading: allDoctorSchedulesLoading } =
     useAllSchedules({ meetingType: "withDoctor" }, { page: 1, size: 5 });
 
-
   const todayMedicationSchedules = todayMedicationSchedulesData || [];
   const tasks = tasksData || [];
-  const patients = patientsData?.patients?.map(patient => 
-    PatientMapper.seniorEmployeeWithObservationToPatientList(patient)
-  ) || [];
+  const patients =
+    patientsData?.patients?.map((patient) =>
+      PatientMapper.seniorEmployeeWithObservationToPatientList(patient)
+    ) || [];
   const medicationSchedules = medicationSchedulesData || [];
   const hospitalSchedules = hospitalSchedulesData || [];
   const consultationSchedules = consultationSchedulesData || [];
   const allEmployeeSchedules = allEmployeeSchedulesData?.result || [];
   const allDoctorSchedules = allDoctorSchedulesData?.result || [];
+  const recentObservationRecord = recentObservationRecordData || [];
 
   return (
     <AppLayout>
@@ -89,7 +101,7 @@ export default function NurseDashboard() {
 
           {/* 내 환자 목록 - 아래쪽 전체 너비 */}
           <Col xs={24}>
-            <PatientListCard patients={patients} isLoading={patientsLoading} />
+            <PatientListCard patients={recentObservationRecord} isLoading={recentObservationRecordLoading} />
           </Col>
 
           {/* 병원 일정 */}

@@ -38,10 +38,10 @@ export class TaskService {
           seniorId: 1,
           seniorName: "김할머니",
           medicationPhotoPath: "https://via.placeholder.com/150",
-          medicatedAt: null,
-          medicationDate: new Date("2025-08-12"),
+          medicatedAt: new Date("2025-08-13T09:20:00"),
+          medicationDate: new Date("2025-08-13"),
           medicationTime: "AFTER_BREAKFAST",
-          medicationExactTime: new Date("2025-08-12T09:20:00"),
+          medicationExactTime: new Date("2025-08-13T09:20:00"),
           createdAt: new Date("2025-08-11T09:00:00"),
           updatedAt: new Date("2025-08-11T09:00:00"),
         },
@@ -53,9 +53,9 @@ export class TaskService {
           seniorName: "이할아버지",
           medicationPhotoPath: "https://via.placeholder.com/151",
           medicatedAt: null,
-          medicationDate: new Date("2025-08-12"),
+          medicationDate: new Date("2025-08-13"),
           medicationTime: "AFTER_LUNCH",
-          medicationExactTime: new Date("2025-08-12T12:00:00"),
+          medicationExactTime: new Date("2025-08-13T12:00:00"),
           createdAt: new Date("2025-08-11T12:00:00"),
           updatedAt: new Date("2025-08-11T12:00:00"),
         },
@@ -66,10 +66,10 @@ export class TaskService {
           seniorId: 3,
           seniorName: "박환자",
           medicationPhotoPath: "https://via.placeholder.com/152",
-          medicatedAt: new Date("2025-08-12T18:45:00"),
-          medicationDate: new Date("2025-08-12"),
+          medicatedAt: null,
+          medicationDate: new Date("2025-08-13"),
           medicationTime: "AFTER_DINNER",
-          medicationExactTime: new Date("2025-08-12T18:30:00"),
+          medicationExactTime: new Date("2025-08-13T18:30:00"),
           createdAt: new Date("2025-08-11T18:00:00"),
           updatedAt: new Date("2025-08-11T18:00:00"),
         }
@@ -81,7 +81,7 @@ export class TaskService {
   /**
    * 오늘 할 일 목록 조회 (TaskType 형태로 반환)
    */
-  async getTodayTasksForDashboard(nurseId: string): Promise<TaskType[]> {
+  async getTodayTasksForDashboard(nurseId: number): Promise<TaskType[]> {
     try {
       const response = await taskApi.getTodayTasks(nurseId);
       return response.map((dto) => this.mapDtoToTaskType(dto));
@@ -154,7 +154,7 @@ export class TaskService {
   /**
    * 오늘 할 일 목록 조회 (기존 Task 형태로 반환)
    */
-  async getTodayTasks(nurseId: string): Promise<Task[]> {
+  async getTodayTasks(nurseId: number): Promise<Task[]> {
     try {
       const response = await taskApi.getTodayTasks(nurseId);
       return response.map((dto) => this.mapDtoToEntity(dto));

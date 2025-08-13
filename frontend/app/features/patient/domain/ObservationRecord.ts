@@ -1,7 +1,7 @@
 export type ObservationRecordLevel = "HIGH" | "MEDIUM" | "LOW";
 
 export interface ObservationRecord {
-  significantId: number;
+  id: number;
   senior: {
     id: number;
     name: string;
@@ -12,6 +12,8 @@ export interface ObservationRecord {
   content: string;
   level: string;
   createdAt: Date;
+  updatedAt: Date;
+  isDeleted: boolean;
   nurse: {
     id: number;
     name: string;

@@ -11,13 +11,13 @@ import {
 import type { MenuProps } from "antd";
 import { Avatar, Badge, Dropdown, Layout, List, Segmented } from "antd";
 import { useNavigate } from "react-router";
-import { useAuthStore } from "../../../stores/authStore";
+import { useUserStore } from "../../../stores/userStore";
 import { Button } from "../../atoms";
 
 const { Header: AntHeader } = Layout;
 
 export const Header: React.FC = () => {
-  const { user, isAuthenticated, logout } = useAuthStore();
+  const { user, isAuthenticated, logout } = useUserStore();
   const navigate = useNavigate();
 
   // 알림 데이터
@@ -61,7 +61,7 @@ export const Header: React.FC = () => {
   };
 
   const handleSettings = () => {
-    navigate("/admin/settings");
+    navigate("/admin/users");
   };
 
   const handleLogoClick = () => {
@@ -210,7 +210,11 @@ export const Header: React.FC = () => {
         ) : (
           <Button
             type="link"
-            onClick={() => navigate("/login")}
+            onClick={() =>
+              navigate("/login", {
+                state: { previousLocation: location.pathname },
+              })
+            }
             className="font-bold text-[#006d75] hover:text-[#00838f]"
             style={{
               fontFamily: "Pretendard",
