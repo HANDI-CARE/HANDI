@@ -45,6 +45,8 @@ services:
     container_name: openvidu-redis-prod
     restart: unless-stopped
     ports: []
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
     volumes:
       - redis:/data
     command: >
