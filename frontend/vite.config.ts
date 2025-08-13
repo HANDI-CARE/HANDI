@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
   if (env.VITE_USE_PROXY === "1") {
     config.server!.proxy = {
       "/api": {
-        target: env.VITE_API_URL,
+        target: "https://api.brewprint.xyz",
         changeOrigin: true,
         secure: false,
       },
