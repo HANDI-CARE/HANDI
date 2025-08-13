@@ -45,6 +45,12 @@ export default [
   // 관리자 모드 라우트
   route("admin/hospital", "presentation/pages/admin/Hospital.tsx"),
   route("admin/settings", "presentation/pages/admin/Settings.tsx"),
+  route("admin/users", "presentation/pages/admin/users/Users.tsx"),
+  route("admin/seniors", "presentation/pages/admin/seniors/Seniors.tsx"),
+  route(
+    "admin/organization",
+    "presentation/pages/admin/organizations/Organization.tsx"
+  ),
 
   // 보호자 모드 라우트
   route("guardian/dashboard", "presentation/pages/guardian/Dashboard.tsx"),

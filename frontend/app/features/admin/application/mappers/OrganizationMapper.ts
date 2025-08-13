@@ -1,0 +1,17 @@
+import type { Organization } from "../../domain/Organization";
+import type { OrganizationDto } from "../../infrastructure/dto/AdminDto";
+
+export class OrganizationMapper {
+  static toEntity(dto: OrganizationDto): Organization {
+    return {
+      id: dto.id,
+      name: dto.name,
+      breakfastTime: dto.breakfastTime,
+      lunchTime: dto.lunchTime,
+      dinnerTime: dto.dinnerTime,
+      sleepTime: dto.sleepTime,
+      createdAt: new Date(dto.createdAt),
+      updatedAt: new Date(dto.updatedAt),
+    };
+  }
+}
