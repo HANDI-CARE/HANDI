@@ -15,9 +15,9 @@ rtc:
     port_range_start: 7900
     port_range_end: 7999
 redis:
-    address: redis:6379
+    address: ${REDIS_ADDRESS:-redis:6379}
     username: ""
-    password: redispassword
+    password: ${REDIS_PASSWORD:-redispassword}
     db: 0
     use_tls: false
 turn:
@@ -26,9 +26,9 @@ turn:
     relay_range_start: 40000
     relay_range_end: 50000
 keys:
-    devkey: secret
+    ${LIVEKIT_API_KEY:-}: ${LIVEKIT_API_SECRET:-}
 webhook:
-    api_key: devkey
+    api_key: ${LIVEKIT_API_KEY:-}
     urls:
         - http://host.docker.internal:8080/api/v1/video/livekit/webhook
         - http://host.docker.internal:6080/livekit/webhook
