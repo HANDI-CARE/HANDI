@@ -49,7 +49,8 @@ public class AuthService {
             Users user = usersRepository.findById(oauthUserId).orElseThrow(() -> new NotFoundException("[AUTH] 사용자 없음"));
 
             // 6. 새로운 Access Token 생성
-            String newAccessToken = jwtTokenProvider.generateAccessToken(user.getOauthUser().getId(), user.getId(), user.getName(), user.getEmail());
+            // oauthUserId
+            String newAccessToken = jwtTokenProvider.generateAccessToken(oauthUserId, user.getId(), user.getName(), user.getEmail());
 
             // 7. 새로운 Access Token 쿠키에 저장
             cookieUtil.createAccessTokenCookie(response, newAccessToken);

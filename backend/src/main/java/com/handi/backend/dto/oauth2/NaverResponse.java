@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.Map;
 
 @RequiredArgsConstructor
-public class NaverResponse implements OAuth2Response{
+public class NaverResponse implements OAuth2Response {
     private final Map<String, Object> attributes;
 
     @Override
@@ -31,7 +31,11 @@ public class NaverResponse implements OAuth2Response{
 
     @Override
     public String getPhoneNumber() {
-        return attributes.get("mobile").toString();
+        Object mobile = attributes.get("mobile");
+        if (mobile == null) {
+            return null;
+        }
+        return mobile.toString();
     }
 
     @Override

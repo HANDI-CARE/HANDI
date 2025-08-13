@@ -105,7 +105,7 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
             cookieUtil.createAccessTokenCookie(response, accessToken);
             cookieUtil.createRefreshTokenCookie(response, refreshToken);
 
-            log.info("토큰 생성 및 Redis + 쿠키에 저장 완료 : oauthUserId={}", oauthUserId);
+            log.info("[AUTH:COOKIES] 토큰 생성 및 Redis + 쿠키에 저장 완료 : oauthUserId={}", oauthUserId);
         } catch (Exception e) {
             log.error("쿠키 설정 중 오류 발생: {}", e.getMessage());
         }
