@@ -1,80 +1,307 @@
-import { Navigate } from 'react-router'
-import { useAuthStore } from '../../stores/authStore'
-import { UserRole } from '../../../features/user/domain/User'
-import { AppLayout } from '../../components/templates/AppLayout'
-import { Card, Button } from '../../components/atoms'
+import {
+  BellOutlined,
+  CalendarOutlined,
+  FileProtectOutlined,
+  FileTextOutlined,
+  LineChartOutlined,
+  MessageOutlined,
+} from "@ant-design/icons";
+import { Button, Card, Col, Row, Typography } from "antd";
+import { useNavigate } from "react-router";
+import Footer from "../../components/templates/components/Footer";
+import { Header } from "../../components/templates/components/Header";
+
+const { Title, Paragraph, Text } = Typography;
 
 export default function Home() {
-  const { isAuthenticated, user } = useAuthStore()
+  const navigate = useNavigate();
 
-  // 로그인된 사용자는 각자의 대시보드로 리다이렉트
-  if (isAuthenticated && user) {
-    if (user.role === UserRole.NURSE) {
-      return <Navigate to="/nurse/dashboard" replace />
-    } else if (user.role === UserRole.ADMIN) {
-      return <Navigate to="/admin/hospital" replace />
-    }
-  }
+  const handleStart = () => {
+    navigate("/social-login");
+  };
 
   return (
-    <AppLayout>
-      <div className="min-h-[calc(100vh-64px)] flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
-        <div className="max-w-4xl w-full px-6">
-          <div className="text-center mb-12">
-            <h1 className="text-5xl font-bold text-gray-900 mb-4">
-              Handi
-            </h1>
-            <p className="text-xl text-gray-600 mb-2">
-              환자 관리 서비스
-            </p>
-            <p className="text-lg text-gray-500">
-              간호사와 환자를 연결하는 스마트한 헬스케어 플랫폼
-            </p>
-          </div>
+    <div className="bg-gray-50">
+      <Header />
 
-          <div className="grid md:grid-cols-2 gap-8 mb-12">
-            <Card className="p-8 text-center">
-              <div className="text-4xl mb-4">👩‍⚕️</div>
-              <h3 className="text-xl font-semibold mb-3">간호사 모드</h3>
-              <p className="text-gray-600 mb-6">
-                환자 관리, 상담 일정 관리, 화상 상담을 통해 
-                효율적으로 환자 케어를 제공하세요
-              </p>
-              <ul className="text-sm text-gray-500 text-left space-y-2">
-                <li>• 환자 건강 데이터 모니터링</li>
-                <li>• 상담 일정 관리</li>
-                <li>• 화상 상담 서비스</li>
-                <li>• 환자별 맞춤 케어</li>
-              </ul>
-            </Card>
+      {/* Hero Section */}
+      <section className="w-full">
+        <div className="relative overflow-hidden">
+          {/* Background Image */}
+          <img
+            src="/images/Onboarding-banner.png"
+            alt="Onboarding-banner"
+            className="w-full h-full object-cover"
+          />
 
-            <Card className="p-8 text-center">
-              <div className="text-4xl mb-4">👨‍💼</div>
-              <h3 className="text-xl font-semibold mb-3">관리자 모드</h3>
-              <p className="text-gray-600 mb-6">
-                병원 전체 운영 현황을 한눈에 파악하고
-                체계적으로 관리하세요
-              </p>
-              <ul className="text-sm text-gray-500 text-left space-y-2">
-                <li>• 간호사 관리</li>
-                <li>• 환자 현황 종합 관리</li>
-                <li>• 시스템 설정</li>
-                <li>• 운영 현황 대시보드</li>
-              </ul>
-            </Card>
-          </div>
+          {/* Content Overlay */}
+          <div className="absolute inset-0 flex items-center">
+            <div className="text-left px-12 max-w-6xl mx-auto w-full">
+              <Title
+                level={1}
+                className="text-4xl mb-4"
+                style={{ fontSize: "40px", color: "#006d75" }}
+              >
+                <span className="font-noto-sans font-semibold">ᄒᆞᆫ디</span>
+                <span className="font-pretendard font-extralight">
+                  와 함께하는
+                  <br /> 스마트한 돌봄
+                </span>
+              </Title>
+              <Paragraph
+                className="text-xl mb-8"
+                style={{ fontSize: "20px", color: "#006d75" }}
+              >
+                <span className="font-pretendard font-normal">
+                  케어에 몰입할 수 있게,{" "}
+                </span>
+                <span className="font-pretendard font-bold">Handi</span>
+              </Paragraph>
 
-          <div className="text-center">
-            <Button 
-              size="large" 
-              className="px-8 py-2 h-12 text-lg"
-              href="/login"
-            >
-              로그인하여 시작하기
-            </Button>
+              <Button
+                type="default"
+                size="large"
+                onClick={() => {
+                  navigate("/video-call/1");
+                }}
+                className="bg-white border-white"
+                style={{
+                  color: "#08979c",
+                  fontFamily: "Noto Sans",
+                  fontWeight: 600,
+                  fontSize: "14px",
+                  padding: "16px 24px",
+                  border: "none",
+                  outline: "none",
+                  borderRadius: "36px",
+                  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+                }}
+              >
+                화상 상담 체험
+              </Button>
+
+              <Button
+                type="default"
+                size="large"
+                onClick={handleStart}
+                className="bg-white border-white hover:bg-gray-100"
+                style={{
+                  color: "#08979c",
+                  fontFamily: "Noto Sans",
+                  fontWeight: 600,
+                  fontSize: "20px",
+                  padding: "25px 20px",
+                  height: "25px",
+                  minWidth: "200px",
+                  border: "none",
+                  outline: "none",
+                  position: "fixed",
+                  bottom: "30px",
+                  left: "50%",
+                  transform: "translateX(-50%)",
+                  zIndex: 1000,
+                  borderRadius: "25px",
+                  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+                }}
+                onMouseEnter={(e) => {
+                  (e.target as HTMLButtonElement).style.border =
+                    "2px solid #13c2c2";
+                }}
+                onMouseLeave={(e) => {
+                  (e.target as HTMLButtonElement).style.border = "none";
+                }}
+              >
+                지금 시작하기
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
-    </AppLayout>
-  )
-} 
+      </section>
+
+      {/* Features Section */}
+      <section className="max-w-6xl mx-auto px-8 py-20">
+        <div className="text-center mb-16">
+          <Title level={2} className="text-3xl font-bold text-gray-800 mb-6">
+            ᄒᆞᆫ디만의 특별한 기능
+          </Title>
+          <Paragraph className="text-lg text-gray-600 max-w-3xl mx-auto">
+            AI 기술과 따뜻한 마음으로 보호자, 요양보호사, 입소자를 연결하여 더욱
+            안전하고 체계적인 케어를 제공하는 스마트 케어 솔루션입니다.
+          </Paragraph>
+        </div>
+
+        <Row gutter={[32, 32]}>
+          <Col xs={24} sm={12} lg={8}>
+            <Card className="text-center h-full shadow-sm hover:shadow-md transition-shadow border-0 rounded-2xl bg-white">
+              <div className="p-8">
+                <div className="w-20 h-20 bg-cyan-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <BellOutlined className="text-3xl text-cyan-600" />
+                </div>
+                <Title level={3} className="mb-4">
+                  복약 알리미
+                </Title>
+                <Text className="text-gray-600 text-base">
+                  처방전 기반 자동 복약 알림으로 약물 복용을 놓치지 않도록
+                  도와드립니다
+                </Text>
+              </div>
+            </Card>
+          </Col>
+
+          <Col xs={24} sm={12} lg={8}>
+            <Card className="text-center h-full shadow-sm hover:shadow-md transition-shadow border-0 rounded-2xl bg-white">
+              <div className="p-8">
+                <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <FileProtectOutlined className="text-3xl text-blue-600" />
+                </div>
+                <Title level={3} className="mb-4">
+                  의료문서 마스킹
+                </Title>
+                <Text className="text-gray-600 text-base">
+                  의료문서의 특정 부분을 마스킹하여 개인정보를 안전하게
+                  보호합니다
+                </Text>
+              </div>
+            </Card>
+          </Col>
+
+          <Col xs={24} sm={12} lg={8}>
+            <Card className="text-center h-full shadow-sm hover:shadow-md transition-shadow border-0 rounded-2xl bg-white">
+              <div className="p-8">
+                <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <LineChartOutlined className="text-3xl text-green-600" />
+                </div>
+                <Title level={3} className="mb-4">
+                  건강정보 추적
+                </Title>
+                <Text className="text-gray-600 text-base">
+                  혈당 등 건강정보를 체계적으로 추적하여 건강 상태를 실시간으로
+                  모니터링합니다
+                </Text>
+              </div>
+            </Card>
+          </Col>
+
+          <Col xs={24} sm={12} lg={8}>
+            <Card className="text-center h-full shadow-sm hover:shadow-md transition-shadow border-0 rounded-2xl bg-white">
+              <div className="p-8">
+                <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <MessageOutlined className="text-3xl text-purple-600" />
+                </div>
+                <Title level={3} className="mb-4">
+                  원격의료 상담
+                </Title>
+                <Text className="text-gray-600 text-base">
+                  화상 상담을 통해 원격으로 의료 상담을 받을 수 있는 서비스를
+                  제공합니다
+                </Text>
+              </div>
+            </Card>
+          </Col>
+
+          <Col xs={24} sm={12} lg={8}>
+            <Card className="text-center h-full shadow-sm hover:shadow-md transition-shadow border-0 rounded-2xl bg-white">
+              <div className="p-8">
+                <div className="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <CalendarOutlined className="text-3xl text-orange-600" />
+                </div>
+                <Title level={3} className="mb-4">
+                  스마트 일정 조율
+                </Title>
+                <Text className="text-gray-600 text-base">
+                  복잡한 일정 조율을 간단하게 만들어 효율적인 케어 일정을
+                  관리합니다
+                </Text>
+              </div>
+            </Card>
+          </Col>
+
+          <Col xs={24} sm={12} lg={8}>
+            <Card className="text-center h-full shadow-sm hover:shadow-md transition-shadow border-0 rounded-2xl bg-white">
+              <div className="p-8">
+                <div className="w-20 h-20 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <FileTextOutlined className="text-3xl text-pink-600" />
+                </div>
+                <Title level={3} className="mb-4">
+                  상담일지 생성
+                </Title>
+                <Text className="text-gray-600 text-base">
+                  상담일지를 자동으로 생성하고 문서를 공유하여 효율적인 업무를
+                  지원합니다
+                </Text>
+              </div>
+            </Card>
+          </Col>
+        </Row>
+      </section>
+
+      {/* Dashboard Section */}
+      <section className="max-w-6xl mx-auto px-8 py-20">
+        <div className="flex items-center justify-between mb-16">
+          <div className="flex-1 pr-12">
+            <Title level={2} className="text-3xl font-bold text-gray-800 mb-6">
+              대시보드 확인
+            </Title>
+            <Paragraph className="text-lg text-gray-600">
+              타이포그래피와 디자인 시스템을 활용하여 일관된 사용자 경험을
+              제공합니다.
+            </Paragraph>
+          </div>
+          <div className="flex-1">
+            <img
+              src="/images/mockup01.png"
+              alt="Dashboard Mockup"
+              className="w-full h-auto shadow-lg rounded-2xl"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Health Monitoring Section */}
+      <section className="max-w-6xl mx-auto px-8 py-20">
+        <div className="flex items-center justify-between mb-16">
+          <div className="flex-1">
+            <img
+              src="/images/mockup01.png"
+              alt="Health Monitoring Mockup"
+              className="w-full h-auto shadow-lg rounded-2xl"
+            />
+          </div>
+          <div className="flex-1 pl-12">
+            <Title level={2} className="text-3xl font-bold text-gray-800 mb-6">
+              건강 모니터링
+            </Title>
+            <Paragraph className="text-lg text-gray-600">
+              타이포그래피와 디자인 시스템을 활용하여 일관된 사용자 경험을
+              제공합니다.
+            </Paragraph>
+          </div>
+        </div>
+      </section>
+
+      {/* Schedule Matching Section */}
+      <section className="max-w-6xl mx-auto px-8 py-20">
+        <div className="flex items-center justify-between mb-16">
+          <div className="flex-1 pr-12">
+            <Title level={2} className="text-3xl font-bold text-gray-800 mb-6">
+              자동 일정 매칭
+            </Title>
+            <Paragraph className="text-lg text-gray-600">
+              타이포그래피와 디자인 시스템을 활용하여 일관된 사용자 경험을
+              제공합니다.
+            </Paragraph>
+          </div>
+          <div className="flex-1">
+            <img
+              src="/images/mockup01.png"
+              alt="Schedule Matching Mockup"
+              className="w-full h-auto shadow-lg rounded-2xl"
+            />
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+}

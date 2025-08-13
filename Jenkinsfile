@@ -554,10 +554,10 @@ pipeline {
                                                 fi
                                                 
                                                 echo "📁 S3에 정적 파일 업로드 중..."
-                                                if ! aws s3 sync build/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                if ! aws s3 sync build/client/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60; then
                                                     echo "⚠️ S3 업로드 재시도 중..."
                                                     sleep 5
-                                                    if ! aws s3 sync build/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                    if ! aws s3 sync build/client/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60; then
                                                         echo "❌ S3 업로드 최종 실패"
                                                         exit 1
                                                     fi
@@ -565,10 +565,10 @@ pipeline {
                                                 echo "✅ S3 업로드 완료"
                                                 
                                                 echo "🔄 index.html 캐시 설정 재지정..."
-                                                if ! aws s3 cp build/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                if ! aws s3 cp build/client/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60; then
                                                     echo "⚠️ index.html 업로드 재시도 중..."
                                                     sleep 5
-                                                    if ! aws s3 cp build/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                    if ! aws s3 cp build/client/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60; then
                                                         echo "❌ index.html 업로드 최종 실패"
                                                         exit 1
                                                     fi
