@@ -1,16 +1,22 @@
 import { BellOutlined, UserOutlined } from "@ant-design/icons";
 import { Avatar, Button, Card, Col, Descriptions, Radio, Row, Tag } from "antd";
+import dayjs from "dayjs";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useConsultations } from "../../../features/consultation/application/hooks/useConsultations";
-import { useAllSchedules, useHospitals } from "../../../features/hospital/application/hooks/useHospitals";
-import { usePatientsForGuardian, useRecentObservationRecord } from "../../../features/patient/application/hooks/usePatients";
+import {
+  useAllSchedules,
+  useHospitals,
+} from "../../../features/hospital/application/hooks/useHospitals";
+import {
+  usePatientsForGuardian,
+  useRecentObservationRecord,
+} from "../../../features/patient/application/hooks/usePatients";
 import ConsultationScheduleCard from "../../components/organisms/ConsultationScheduleCard";
 import HospitalScheduleCard from "../../components/organisms/HospitalScheduleCard";
 import PatientListCard from "../../components/organisms/PatientListCard";
 import { AppLayout } from "../../components/templates/AppLayout";
 import { useUserStore } from "../../stores/userStore";
-
 
 export default function GuardianDashboard() {
   const { user } = useUserStore();
@@ -26,12 +32,16 @@ export default function GuardianDashboard() {
     data: consultationSchedulesData,
     isLoading: consultationSchedulesLoading,
   } = useConsultations();
-  const { data: allEmployeeSchedulesData, isLoading: allEmployeeSchedulesLoading } =
-    useAllSchedules({ meetingType: "withEmployee" }, { page: 1, size: 10 });
+  const {
+    data: allEmployeeSchedulesData,
+    isLoading: allEmployeeSchedulesLoading,
+  } = useAllSchedules({ meetingType: "withEmployee" }, { page: 1, size: 10 });
   const { data: allDoctorSchedulesData, isLoading: allDoctorSchedulesLoading } =
     useAllSchedules({ meetingType: "withDoctor" }, { page: 1, size: 10 });
-  const { data: recentObservationRecordData, isLoading: recentObservationRecordLoading } =
-    useRecentObservationRecord();
+  const {
+    data: recentObservationRecordData,
+    isLoading: recentObservationRecordLoading,
+  } = useRecentObservationRecord();
 
   const patients = patientsData || [];
   const hospitalSchedules = hospitalSchedulesData || [];
@@ -44,21 +54,23 @@ export default function GuardianDashboard() {
   const selectedPatient =
     selectedPatientId === "all"
       ? null
-      : recentObservationRecord.find((p) => p.senior.id === parseInt(selectedPatientId));
+      : recentObservationRecord.find(
+          (p) => p.senior.id === parseInt(selectedPatientId)
+        );
 
   // 선택된 환자에 대한 일정 필터링
   const filteredHospitalSchedules =
     selectedPatientId === "all"
       ? allDoctorSchedules
       : allDoctorSchedules.filter(
-          (schedule) => schedule.senior.name === selectedPatient?.senior.name,
+          (schedule) => schedule.senior.name === selectedPatient?.senior.name
         );
 
   const filteredConsultationSchedules =
     selectedPatientId === "all"
       ? allEmployeeSchedules
       : allEmployeeSchedules.filter(
-          (schedule) => schedule.senior.name === selectedPatient?.senior.name,
+          (schedule) => schedule.senior.name === selectedPatient?.senior.name
         );
 
   const getStatusColor = (status: string) => {
@@ -151,11 +163,21 @@ export default function GuardianDashboard() {
                   {selectedPatient.content}
                 </Descriptions.Item>
                 <Descriptions.Item label="최근 진료일">
-                  {dayjs(selectedPatient.lastHospitalVisit).format("YYYY-MM-DD")}
+                  {dayjs(selectedPatient.lastHospitalVisit).format(
+                    "YYYY-MM-DD"
+                  )}
                 </Descriptions.Item>
                 <Descriptions.Item label="상태">
-                  <Tag color={getStatusColor(selectedPatient.level as "HIGH" | "MEDIUM" | "LOW")}>
-                    {selectedPatient.level === "HIGH" ? "위험" : selectedPatient.level === "MEDIUM" ? "주의" : "양호"}
+                  <Tag
+                    color={getStatusColor(
+                      selectedPatient.level as "HIGH" | "MEDIUM" | "LOW"
+                    )}
+                  >
+                    {selectedPatient.level === "HIGH"
+                      ? "위험"
+                      : selectedPatient.level === "MEDIUM"
+                      ? "주의"
+                      : "양호"}
                   </Tag>
                 </Descriptions.Item>
                 <Descriptions.Item label="참고사항" span={2}>

@@ -133,7 +133,7 @@ export default function App() {
       } else if (role === UserRole.GUARDIAN) {
         window.location.href = "/guardian/dashboard";
       } else if (role === UserRole.ADMIN) {
-        window.location.href = "/admin/hospital";
+        window.location.href = "/admin/users";
       }
     } else if (
       authStore.isAuthenticated &&
@@ -173,7 +173,7 @@ export default function App() {
       } else if (role === UserRole.ADMIN) {
         // 관리자는 간호사나 보호자 페이지에 접근 불가
         if (isNurseRoute || isGuardianRoute) {
-          window.location.href = "/admin/hospital";
+          window.location.href = "/admin/users";
         }
       }
     }
