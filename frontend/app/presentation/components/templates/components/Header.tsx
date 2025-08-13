@@ -61,7 +61,7 @@ export const Header: React.FC = () => {
   };
 
   const handleSettings = () => {
-    navigate("/admin/settings");
+    navigate("/admin/users");
   };
 
   const handleLogoClick = () => {

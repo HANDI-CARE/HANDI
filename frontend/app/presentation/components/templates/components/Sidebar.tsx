@@ -117,51 +117,21 @@ export const Sidebar: React.FC = () => {
 
   const adminMenuItems: MenuItem[] = [
     {
-      key: "dashboard",
-      icon: <ClockCircleOutlined />,
-      label: "대시보드",
-      children: [
-        {
-          key: "overview",
-          label: <Link to="/admin/dashboard">모아보기</Link>,
-        },
-        {
-          key: "today-tasks",
-          label: <Link to="/admin/dashboard/tasks">오늘 할 일</Link>,
-        },
-        {
-          key: "schedule",
-          label: <Link to="/admin/dashboard/schedule">일정 보기</Link>,
-        },
-      ],
-    },
-    {
       key: "management",
       icon: <TeamOutlined />,
-      label: "관리",
+      label: "기관 관리",
       children: [
         {
-          key: "hospital-management",
-          label: <Link to="/admin/hospital">병원 관리</Link>,
-        },
-        {
-          key: "user-management",
+          key: "admin-users",
           label: <Link to="/admin/users">사용자 관리</Link>,
         },
-      ],
-    },
-    {
-      key: "settings",
-      icon: <UserOutlined />,
-      label: "설정",
-      children: [
         {
-          key: "institution-settings",
-          label: <Link to="/admin/settings/institution">기관 설정</Link>,
+          key: "admin-seniors",
+          label: <Link to="/admin/seniors">시니어 관리</Link>,
         },
         {
-          key: "environment-settings",
-          label: <Link to="/admin/settings/environment">환경 설정</Link>,
+          key: "admin-organization",
+          label: <Link to="/admin/organization">기관 설정</Link>,
         },
       ],
     },
@@ -218,8 +188,9 @@ export const Sidebar: React.FC = () => {
       return ["institution-settings"];
     if (path.includes("/nurse/settings/environment"))
       return ["environment-settings"];
-    if (path.includes("/admin/dashboard")) return ["overview"];
-    if (path.includes("/admin/hospital")) return ["hospital-management"];
+    if (path.includes("/admin/users")) return ["admin-users"];
+    if (path.includes("/admin/seniors")) return ["admin-seniors"];
+    if (path.includes("/admin/organization")) return ["admin-organization"];
     return [path];
   };
 
@@ -245,8 +216,12 @@ export const Sidebar: React.FC = () => {
       path.includes("/nurse/settings/environment")
     )
       return ["settings"];
-    if (path.includes("/admin/dashboard")) return ["dashboard"];
-    if (path.includes("/admin/hospital")) return ["management"];
+    if (
+      path.includes("/admin/users") ||
+      path.includes("/admin/seniors") ||
+      path.includes("/admin/organization")
+    )
+      return ["management"];
     return [];
   };
 
@@ -259,24 +234,7 @@ export const Sidebar: React.FC = () => {
       className="border-r border-gray-200"
       width={256}
     >
-      <div className="p-4">
-        <div className={`text-center ${collapsed ? "px-0" : "px-2"}`}>
-          <div
-            className={`font-semibold text-gray-800 ${
-              collapsed ? "text-xs" : "text-sm"
-            }`}
-          >
-            {!isAuthenticated || !user
-              ? "게스트 모드"
-              : user.role === UserRole.NURSE
-              ? "간호사 모드"
-              : "관리자 모드"}
-          </div>
-          {!collapsed && isAuthenticated && user && (
-            <div className="text-xs text-gray-500 mt-1">{user.name}</div>
-          )}
-        </div>
-      </div>
+      <div className="p-4" />
 
       <Menu
         mode="inline"
