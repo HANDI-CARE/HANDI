@@ -20,7 +20,7 @@ storage:
         secret_key: ${MINIO_SECRET_KEY}
         # Default region for minio
         region: us-east-1
-        endpoint: http://minio:9200
+        endpoint: http://minio:9000
         bucket: openvidu-appdata
         force_path_style: true
     #azure:

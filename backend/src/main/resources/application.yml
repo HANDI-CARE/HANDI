@@ -15,7 +15,7 @@ spring:
   
   jpa:
     hibernate:
-      ddl-auto: ${JPA_HIBERNATE_DDL_AUTO:none}
+      ddl-auto: ${JPA_HIBERNATE_DDL_AUTO:create-drop}
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
@@ -128,7 +128,7 @@ spring:
       max-request-size: -1  # 요청 크기 제한 없음
 
 minio:
-  endpoint: ${MINIO_ENDPOINT:http://localhost:9100}
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
   access-key: ${MINIO_ACCESS_KEY:handi}
   secret-key: ${MINIO_SECRET_KEY:handi123}
   bucket: handi-documents
