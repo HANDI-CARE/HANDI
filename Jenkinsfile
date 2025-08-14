@@ -32,17 +32,50 @@ pipeline {
 
         // OpenVidu 환경변수
         LAN_DOMAIN = 'rtc.brewprint.xyz'
-        LAN_MODE = false
-        LAN_PRIVATE_IP = 'none'
-
-        // 백엔드 배포 환경변수
         LIVEKIT_API_KEY    = credentials('LIVEKIT_API_KEY')
         LIVEKIT_API_SECRET = credentials('LIVEKIT_API_SECRET')
+
+        // 백엔드 배포 환경변수
         PASS               = credentials('PASS')
         FASTAPI_HTTP_URL = 'http://handi-pharmguard:5500/api/v1'
     }
 
     stages {
+        // 전역 환경 변수 설정
+        stage('[SETUP] Setup Credentials') {
+            steps {
+                withCredentials([
+                    file(credentialsId: 'OPENVIDU_PROD_ENV', variable: 'OPENVIDU_ENV_FILE')
+                ]) {
+                    script {
+                        def configContent = readFile(env.OPENVIDU_ENV_FILE)
+                
+                        // 정규식으로 특정 변수 추출
+                        def apiKey = (configContent =~ /LIVEKIT_API_KEY=(.+)/)[0][1].trim()
+                        def apiSecret = (configContent =~ /LIVEKIT_API_SECRET=(.+)/)[0][1].trim()
+                        
+                        env.LIVEKIT_API_KEY = apiKey
+                        env.LIVEKIT_API_SECRET = apiSecret
+                    }
+                }
+            }
+        }
+
+        // 전역 환경변수 예시 / 테스트
+        stage('[SETUP] Test') {
+            steps {
+                script {
+                    // 스크립트 내에서 사용
+                    echo "API Key: ${env.LIVEKIT_API_KEY}"
+                    
+                    // 조건문에서 사용
+                    if (env.LIVEKIT_API_KEY) {
+                        echo "LiveKit API Key가 설정되었습니다"
+                    }
+                }
+            }
+        }
+        
         // CI 단계 - MR target 브랜치 기준 테스트
         stage('[CI] Build & Test') {
             when {
@@ -300,46 +333,26 @@ pipeline {
                                 script {
                                     // 1) OpenVidu Deploy
                                     dir('openvidu/community') {
-                                        withCredentials([
-                                            string(credentialsId: 'DASHBOARD_ADMIN_USERNAME', variable: 'DASHBOARD_ADMIN_USERNAME'),
-                                            string(credentialsId: 'DASHBOARD_ADMIN_PASSWORD', variable: 'DASHBOARD_ADMIN_PASSWORD'),
-                                            string(credentialsId: 'MINIO_ACCESS_KEY', variable: 'MINIO_ACCESS_KEY'),
-                                            string(credentialsId: 'MINIO_SECRET_KEY', variable: 'MINIO_SECRET_KEY'),
-                                            string(credentialsId: 'REDIS_PASSWORD', variable: 'REDIS_PASSWORD'),
-                                            string(credentialsId: 'MONGO_ADMIN_USERNAME', variable: 'MONGO_ADMIN_USERNAME'),
-                                            string(credentialsId: 'MONGO_ADMIN_PASSWORD', variable: 'MONGO_ADMIN_PASSWORD')
-                                        ]) {
+                                        withCredentials([file(credentialsId: 'OPENVIDU_PROD_ENV', variable: 'ENV_FILE')]) {
                                             try {
                                                 sh '''
                                                     echo "🚀 OpenVidu 서비스 배포 시작..."
-
-                                                    # 필수 환경변수 준비
-                                                    export USE_HTTPS=true
-                                                    export LAN_MODE=false
-                                                    export LAN_DOMAIN=''' + "${LAN_DOMAIN}" + '''
-                                                    export DASHBOARD_ADMIN_USERNAME="$DASHBOARD_ADMIN_USERNAME"
-                                                    export DASHBOARD_ADMIN_PASSWORD="$DASHBOARD_ADMIN_PASSWORD"
-                                                    export MINIO_ACCESS_KEY="$MINIO_ACCESS_KEY"
-                                                    export MINIO_SECRET_KEY="$MINIO_SECRET_KEY"
-                                                    export REDIS_PASSWORD="$REDIS_PASSWORD"
-                                                    export MONGO_ADMIN_USERNAME="$MONGO_ADMIN_USERNAME"
-                                                    export MONGO_ADMIN_PASSWORD="$MONGO_ADMIN_PASSWORD"
 
                                                     # 네트워크 존재 보장
 										docker network create handi-network || true
 
 										# 실행 중일 수 있는 컨테이너 강제 종료/삭제 (충돌 방지)
-										for c in openvidu-caddy-proxy-prod openvidu-redis-prod openvidu-minio-prod openvidu-mongo-prod openvidu-dashboard-prod openvidu-server-prod openvidu-ingress-prod openvidu-egress-prod openvidu-operator-prod openvidu-ready-check-prod openvidu-setup-prod; do
+										for c in openvidu-caddy-proxy-prod openvidu-redis-prod openvidu-minio-prod openvidu-server-prod openvidu-ingress-prod openvidu-egress-prod openvidu-operator-prod openvidu-ready-check-prod openvidu-setup-prod; do
 										  docker rm -f "$c" 2>/dev/null || true
 										done
 										# 혹시 남은 orphans까지 정리 (데이터 볼륨은 보존)
 										docker-compose -f docker-compose-prod.yaml down --remove-orphans || true
 
 										# 신규 서비스 시작 (충돌 시 한 번 더 정리 후 재시도)
-										if ! docker-compose -f docker-compose-prod.yaml up -d; then
+										if ! docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d; then
 										  echo "⚠️ up 실패: 잠재적 네임 충돌 정리 후 재시도..."
 										  docker ps -a --format '{{.ID}} {{.Names}}' | awk '/openvidu-.*-prod/{print $1}' | xargs -r docker rm -f || true
-										  docker-compose -f docker-compose-prod.yaml up -d
+										  docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d
 										fi
 
                                                     echo "🔍 OpenVidu 헬스체크 진행 중..."
@@ -367,7 +380,7 @@ pipeline {
                                                     docker-compose -f docker-compose-prod.yaml down || true
 
                                                     echo "🔄 재기동 시도"
-                                                    docker-compose -f docker-compose-prod.yaml up -d
+                                                    docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d
                                                     sleep 10
                                                     docker-compose -f docker-compose-prod.yaml ps
                                                 '''
