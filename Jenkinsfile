@@ -32,17 +32,69 @@ pipeline {
 
         // OpenVidu 환경변수
         LAN_DOMAIN = 'rtc.brewprint.xyz'
-        LAN_MODE = false
-        LAN_PRIVATE_IP = 'none'
 
         // 백엔드 배포 환경변수
-        LIVEKIT_API_KEY    = credentials('LIVEKIT_API_KEY')
-        LIVEKIT_API_SECRET = credentials('LIVEKIT_API_SECRET')
         PASS               = credentials('PASS')
         FASTAPI_HTTP_URL = 'http://handi-pharmguard:5500/api/v1'
     }
 
     stages {
+        // 전역 환경 변수 설정
+        stage('[SETUP] Setup Credentials') {
+            steps {
+                withCredentials([
+                    file(credentialsId: 'OPENVIDU_PROD_ENV', variable: 'OPENVIDU_ENV_FILE')
+                ]) {
+                    script {
+                        def configContent = readFile(env.OPENVIDU_ENV_FILE)
+                        echo "🔍 환경변수 파일 내용 확인 중..."
+                        
+                        // 안전한 정규식으로 특정 변수 추출
+                        def apiKeyMatcher = configContent =~ /LIVEKIT_API_KEY=([^\s\n\r]+)/
+                        def apiSecretMatcher = configContent =~ /LIVEKIT_API_SECRET=([^\s\n\r]+)/
+                        
+                        if (apiKeyMatcher.find()) {
+                            env.LIVEKIT_API_KEY = apiKeyMatcher.group(1).trim()
+                            echo "✅ LIVEKIT_API_KEY 설정 완료"
+                        } else {
+                            error("❌ OPENVIDU_PROD_ENV 파일에서 LIVEKIT_API_KEY를 찾을 수 없습니다")
+                        }
+                        
+                        if (apiSecretMatcher.find()) {
+                            env.LIVEKIT_API_SECRET = apiSecretMatcher.group(1).trim()
+                            echo "✅ LIVEKIT_API_SECRET 설정 완료"
+                        } else {
+                            error("❌ OPENVIDU_PROD_ENV 파일에서 LIVEKIT_API_SECRET을 찾을 수 없습니다")
+                        }
+                        
+                        // 키 길이 검증
+                        if (env.LIVEKIT_API_KEY.length() < 16) {
+                            error("❌ LIVEKIT_API_KEY가 너무 짧습니다 (최소 16자 필요)")
+                        }
+                        if (env.LIVEKIT_API_SECRET.length() < 32) {
+                            error("❌ LIVEKIT_API_SECRET이 너무 짧습니다 (최소 32자 필요)")
+                        }
+                    }
+                }
+            }
+        }
+
+        // 전역 환경변수 예시 / 테스트
+        stage('[SETUP] Test') {
+            steps {
+                script {
+                    // 환경변수 설정 확인 (보안상 키 값은 마스킹)
+                    if (env.LIVEKIT_API_KEY && env.LIVEKIT_API_SECRET) {
+                        echo "✅ LiveKit API Key 길이: ${env.LIVEKIT_API_KEY.length()}자"
+                        echo "✅ LiveKit API Secret 길이: ${env.LIVEKIT_API_SECRET.length()}자"
+                        echo "✅ LiveKit 환경변수 설정 검증 완료"
+                    } else {
+                        error("❌ LiveKit 환경변수가 제대로 설정되지 않았습니다")
+                    }
+                }
+            }
+        }
+        
         // CI 단계 - MR target 브랜치 기준 테스트
         stage('[CI] Build & Test') {
             when {
@@ -298,48 +350,35 @@ pipeline {
                             }
                             steps {
                                 script {
-                                    // 1) OpenVidu Deploy
+                                                                        // 1) OpenVidu Deploy
                                     dir('openvidu/community') {
-                                        withCredentials([
-                                            string(credentialsId: 'DASHBOARD_ADMIN_USERNAME', variable: 'DASHBOARD_ADMIN_USERNAME'),
-                                            string(credentialsId: 'DASHBOARD_ADMIN_PASSWORD', variable: 'DASHBOARD_ADMIN_PASSWORD'),
-                                            string(credentialsId: 'MINIO_ACCESS_KEY', variable: 'MINIO_ACCESS_KEY'),
-                                            string(credentialsId: 'MINIO_SECRET_KEY', variable: 'MINIO_SECRET_KEY'),
-                                            string(credentialsId: 'REDIS_PASSWORD', variable: 'REDIS_PASSWORD'),
-                                            string(credentialsId: 'MONGO_ADMIN_USERNAME', variable: 'MONGO_ADMIN_USERNAME'),
-                                            string(credentialsId: 'MONGO_ADMIN_PASSWORD', variable: 'MONGO_ADMIN_PASSWORD')
-                                        ]) {
+                                        withCredentials([file(credentialsId: 'OPENVIDU_PROD_ENV', variable: 'ENV_FILE')]) {
                                             try {
                                                 sh '''
                                                     echo "🚀 OpenVidu 서비스 배포 시작..."
-
-                                                    # 필수 환경변수 준비
-                                                    export USE_HTTPS=true
-                                                    export LAN_MODE=false
-                                                    export LAN_DOMAIN=''' + "${LAN_DOMAIN}" + '''
-                                                    export DASHBOARD_ADMIN_USERNAME="$DASHBOARD_ADMIN_USERNAME"
-                                                    export DASHBOARD_ADMIN_PASSWORD="$DASHBOARD_ADMIN_PASSWORD"
-                                                    export MINIO_ACCESS_KEY="$MINIO_ACCESS_KEY"
-                                                    export MINIO_SECRET_KEY="$MINIO_SECRET_KEY"
-                                                    export REDIS_PASSWORD="$REDIS_PASSWORD"
-                                                    export MONGO_ADMIN_USERNAME="$MONGO_ADMIN_USERNAME"
-                                                    export MONGO_ADMIN_PASSWORD="$MONGO_ADMIN_PASSWORD"
+                                                    
+                                                    # 환경변수 검증
+                                                    if [ -z "$LIVEKIT_API_KEY" ] || [ -z "$LIVEKIT_API_SECRET" ]; then
+                                                        echo "❌ LIVEKIT_API_KEY 또는 LIVEKIT_API_SECRET이 설정되지 않았습니다"
+                                                        exit 1
+                                                    fi
+                                                    echo "✅ LiveKit 환경변수 검증 완료"
 
                                                     # 네트워크 존재 보장
-										docker network create handi-network || true
+									docker network create handi-network || true
 
 										# 실행 중일 수 있는 컨테이너 강제 종료/삭제 (충돌 방지)
-										for c in openvidu-caddy-proxy-prod openvidu-redis-prod openvidu-minio-prod openvidu-mongo-prod openvidu-dashboard-prod openvidu-server-prod openvidu-ingress-prod openvidu-egress-prod openvidu-operator-prod openvidu-ready-check-prod openvidu-setup-prod; do
+										for c in openvidu-caddy-proxy-prod openvidu-redis-prod openvidu-minio-prod openvidu-server-prod openvidu-ingress-prod openvidu-egress-prod openvidu-operator-prod openvidu-ready-check-prod openvidu-setup-prod; do
 										  docker rm -f "$c" 2>/dev/null || true
 										done
 										# 혹시 남은 orphans까지 정리 (데이터 볼륨은 보존)
 										docker-compose -f docker-compose-prod.yaml down --remove-orphans || true
 
 										# 신규 서비스 시작 (충돌 시 한 번 더 정리 후 재시도)
-										if ! docker-compose -f docker-compose-prod.yaml up -d; then
+										if ! docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d; then
 										  echo "⚠️ up 실패: 잠재적 네임 충돌 정리 후 재시도..."
 										  docker ps -a --format '{{.ID}} {{.Names}}' | awk '/openvidu-.*-prod/{print $1}' | xargs -r docker rm -f || true
-										  docker-compose -f docker-compose-prod.yaml up -d
+										  docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d
 										fi
 
                                                     echo "🔍 OpenVidu 헬스체크 진행 중..."
@@ -367,7 +406,7 @@ pipeline {
                                                     docker-compose -f docker-compose-prod.yaml down || true
 
                                                     echo "🔄 재기동 시도"
-                                                    docker-compose -f docker-compose-prod.yaml up -d
+                                                    docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d
                                                     sleep 10
                                                     docker-compose -f docker-compose-prod.yaml ps
                                                 '''
@@ -536,6 +575,11 @@ pipeline {
                                             string(credentialsId: 'twilio_account_sid', variable: 'TWILIO_ACCOUNT_SID'),
                                             string(credentialsId: 'twilio_auth_token', variable: 'TWILIO_AUTH_TOKEN'),
                                             string(credentialsId: 'twilio_from_number', variable: 'TWILIO_FROM_NUMBER'),
+                                            // LiveKit 환경변수
+                                            string(credentialsId: 'livekit_api_key', variable: 'LIVEKIT_API_KEY'),
+                                            string(credentialsId: 'livekit_api_secret', variable: 'LIVEKIT_API_SECRET'),
+                                            // OpenVidu 환경파일
+                                            file(credentialsId: 'OPENVIDU_PROD_ENV', variable: 'OPENVIDU_ENV_FILE')
                                         ]) {
                                             script {
                                                 try {
@@ -552,7 +596,7 @@ pipeline {
                                                         docker-compose -f docker-compose-prod.yml down || true
                                                         
                                                         # Start new services
-                                                        docker-compose -f docker-compose-prod.yml up -d
+                                                        docker-compose -f docker-compose-prod.yml --env-file "$OPENVIDU_ENV_FILE" up -d
                                                         
                                                         # Health check (60초 대기 - 더 안정적)
                                                         echo "🔍 헬스체크 진행 중..."

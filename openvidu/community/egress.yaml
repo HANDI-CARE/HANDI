@@ -1,9 +1,9 @@
 redis:
-    address: redis:6379
-    username: ""
+    address: redis-a:6379
     password: ${REDIS_PASSWORD}
     db: 0
     use_tls: false
+
 api_key: ${LIVEKIT_API_KEY}
 api_secret: ${LIVEKIT_API_SECRET}
 ws_url: ws://openvidu:7880
@@ -17,7 +17,7 @@ backup:
 storage:
     s3:
         access_key: ${MINIO_ACCESS_KEY}
-        secret: ${MINIO_SECRET_KEY}
+        secret_key: ${MINIO_SECRET_KEY}
         # Default region for minio
         region: us-east-1
         endpoint: http://minio:9000

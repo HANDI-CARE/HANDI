@@ -21,13 +21,13 @@ fi
 
 # Analytics(Mongo) 사용 시 필요한 자격 증명 검증
 # livekit.yaml에서 analytics.enabled가 true이고 사용자/비밀번호가 비어 있으면 런타임에서 panic 발생
-if grep -q "^\s*enabled:\s*true" /etc/livekit.yaml 2>/dev/null; then
-    if [ -z "$MONGO_ADMIN_USERNAME" ] || [ -z "$MONGO_ADMIN_PASSWORD" ]; then
-        echo "ERROR: analytics.enabled=true 인데 MONGO_ADMIN_USERNAME / MONGO_ADMIN_PASSWORD가 비어 있습니다." >&2
-        echo "       Mongo 자격 증명을 설정하거나 analytics.enabled=false로 비활성화하세요." >&2
-        exit 1
-    fi
-fi
+# if grep -q "^\s*enabled:\s*true" /etc/livekit.yaml 2>/dev/null; then
+#     if [ -z "$MONGO_ADMIN_USERNAME" ] || [ -z "$MONGO_ADMIN_PASSWORD" ]; then
+#         echo "ERROR: analytics.enabled=true 인데 MONGO_ADMIN_USERNAME / MONGO_ADMIN_PASSWORD가 비어 있습니다." >&2
+#         echo "       Mongo 자격 증명을 설정하거나 analytics.enabled=false로 비활성화하세요." >&2
+#         exit 1
+#     fi
+# fi
 
 # livekit-server는 YAML 내 ${...}를 자동 치환하지 않음
 # 실제 로그에 ${LIVEKIT_API_KEY}가 그대로 찍혀 secret 길이 에러가 발생했기 때문에, 서버 기동 전에 /etc/livekit.yaml을 환경변수로 렌더링하도록 추가
