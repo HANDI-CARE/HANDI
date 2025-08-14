@@ -32,8 +32,6 @@ pipeline {
 
         // OpenVidu 환경변수
         LAN_DOMAIN = 'rtc.brewprint.xyz'
-        LIVEKIT_API_KEY    = credentials('LIVEKIT_API_KEY')
-        LIVEKIT_API_SECRET = credentials('LIVEKIT_API_SECRET')
 
         // 백엔드 배포 환경변수
         PASS               = credentials('PASS')
@@ -49,13 +47,33 @@ pipeline {
                 ]) {
                     script {
                         def configContent = readFile(env.OPENVIDU_ENV_FILE)
-                
-                        // 정규식으로 특정 변수 추출
-                        def apiKey = (configContent =~ /LIVEKIT_API_KEY=(.+)/)[0][1].trim()
-                        def apiSecret = (configContent =~ /LIVEKIT_API_SECRET=(.+)/)[0][1].trim()
+                        echo "🔍 환경변수 파일 내용 확인 중..."
                         
-                        env.LIVEKIT_API_KEY = apiKey
-                        env.LIVEKIT_API_SECRET = apiSecret
+                        // 안전한 정규식으로 특정 변수 추출
+                        def apiKeyMatcher = configContent =~ /LIVEKIT_API_KEY=([^\s\n\r]+)/
+                        def apiSecretMatcher = configContent =~ /LIVEKIT_API_SECRET=([^\s\n\r]+)/
+                        
+                        if (apiKeyMatcher.find()) {
+                            env.LIVEKIT_API_KEY = apiKeyMatcher.group(1).trim()
+                            echo "✅ LIVEKIT_API_KEY 설정 완료"
+                        } else {
+                            error("❌ OPENVIDU_PROD_ENV 파일에서 LIVEKIT_API_KEY를 찾을 수 없습니다")
+                        }
+                        
+                        if (apiSecretMatcher.find()) {
+                            env.LIVEKIT_API_SECRET = apiSecretMatcher.group(1).trim()
+                            echo "✅ LIVEKIT_API_SECRET 설정 완료"
+                        } else {
+                            error("❌ OPENVIDU_PROD_ENV 파일에서 LIVEKIT_API_SECRET을 찾을 수 없습니다")
+                        }
+                        
+                        // 키 길이 검증
+                        if (env.LIVEKIT_API_KEY.length() < 16) {
+                            error("❌ LIVEKIT_API_KEY가 너무 짧습니다 (최소 16자 필요)")
+                        }
+                        if (env.LIVEKIT_API_SECRET.length() < 32) {
+                            error("❌ LIVEKIT_API_SECRET이 너무 짧습니다 (최소 32자 필요)")
+                        }
                     }
                 }
             }
@@ -65,12 +83,13 @@ pipeline {
         stage('[SETUP] Test') {
             steps {
                 script {
-                    // 스크립트 내에서 사용
-                    echo "API Key: ${env.LIVEKIT_API_KEY}"
-                    
-                    // 조건문에서 사용
-                    if (env.LIVEKIT_API_KEY) {
-                        echo "LiveKit API Key가 설정되었습니다"
+                    // 환경변수 설정 확인 (보안상 키 값은 마스킹)
+                    if (env.LIVEKIT_API_KEY && env.LIVEKIT_API_SECRET) {
+                        echo "✅ LiveKit API Key 길이: ${env.LIVEKIT_API_KEY.length()}자"
+                        echo "✅ LiveKit API Secret 길이: ${env.LIVEKIT_API_SECRET.length()}자"
+                        echo "✅ LiveKit 환경변수 설정 검증 완료"
+                    } else {
+                        error("❌ LiveKit 환경변수가 제대로 설정되지 않았습니다")
                     }
                 }
             }
@@ -331,15 +350,22 @@ pipeline {
                             }
                             steps {
                                 script {
-                                    // 1) OpenVidu Deploy
+                                                                        // 1) OpenVidu Deploy
                                     dir('openvidu/community') {
                                         withCredentials([file(credentialsId: 'OPENVIDU_PROD_ENV', variable: 'ENV_FILE')]) {
                                             try {
                                                 sh '''
                                                     echo "🚀 OpenVidu 서비스 배포 시작..."
+                                                    
+                                                    # 환경변수 검증
+                                                    if [ -z "$LIVEKIT_API_KEY" ] || [ -z "$LIVEKIT_API_SECRET" ]; then
+                                                        echo "❌ LIVEKIT_API_KEY 또는 LIVEKIT_API_SECRET이 설정되지 않았습니다"
+                                                        exit 1
+                                                    fi
+                                                    echo "✅ LiveKit 환경변수 검증 완료"
 
                                                     # 네트워크 존재 보장
-										docker network create handi-network || true
+									docker network create handi-network || true
 
 										# 실행 중일 수 있는 컨테이너 강제 종료/삭제 (충돌 방지)
 										for c in openvidu-caddy-proxy-prod openvidu-redis-prod openvidu-minio-prod openvidu-server-prod openvidu-ingress-prod openvidu-egress-prod openvidu-operator-prod openvidu-ready-check-prod openvidu-setup-prod; do
@@ -549,6 +575,11 @@ pipeline {
                                             string(credentialsId: 'twilio_account_sid', variable: 'TWILIO_ACCOUNT_SID'),
                                             string(credentialsId: 'twilio_auth_token', variable: 'TWILIO_AUTH_TOKEN'),
                                             string(credentialsId: 'twilio_from_number', variable: 'TWILIO_FROM_NUMBER'),
+                                            // LiveKit 환경변수
+                                            string(credentialsId: 'livekit_api_key', variable: 'LIVEKIT_API_KEY'),
+                                            string(credentialsId: 'livekit_api_secret', variable: 'LIVEKIT_API_SECRET'),
+                                            // OpenVidu 환경파일
+                                            file(credentialsId: 'OPENVIDU_PROD_ENV', variable: 'OPENVIDU_ENV_FILE')
                                         ]) {
                                             script {
                                                 try {
@@ -565,7 +596,7 @@ pipeline {
                                                         docker-compose -f docker-compose-prod.yml down || true
                                                         
                                                         # Start new services
-                                                        docker-compose -f docker-compose-prod.yml up -d
+                                                        docker-compose -f docker-compose-prod.yml --env-file "$OPENVIDU_ENV_FILE" up -d
                                                         
                                                         # Health check (60초 대기 - 더 안정적)
                                                         echo "🔍 헬스체크 진행 중..."
