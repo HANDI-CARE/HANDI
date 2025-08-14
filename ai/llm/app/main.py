@@ -18,6 +18,7 @@ from app.router.medication_schedule_router import router as medication_schedule_
 from app.router.meeting_match_router import router as meeting_match_router
 from app.router.minio_router import router as minio_router
 from app.router.health_router import router as health_router
+from app.router.video_test_router import router as video_test_router
 from app.core.logger import logger
 from app.services.chromadb_service import init_chromadb
 from app.services.rabbitmq_service import RabbitMQService
@@ -154,6 +155,7 @@ app.include_router(medication_schedule_router, prefix="/api/v1", tags=["Medicati
 app.include_router(meeting_match_router, prefix="/api/v1", tags=["Meeting Matches"])
 app.include_router(minio_router, prefix="/api/v1/minio", tags=["MinIO"])
 app.include_router(health_router, prefix="/api/v1", tags=["Health & Keep-alive"])
+app.include_router(video_test_router, prefix="/api/v1", tags=["Video Test"])
 
 
 # 기본 루트 엔드포인트
