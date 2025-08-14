@@ -41,7 +41,7 @@ services:
       retries: 5
 
   # MinIO
-  minio:
+  handi-minio:
     image: minio/minio:latest
     container_name: handi-minio-db
     restart: unless-stopped
@@ -75,7 +75,7 @@ services:
       LIVEKIT_HTTP_URL: http://caddy-proxy:7880
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
-      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ENDPOINT: http://handi-minio:9000
       MINIO_ACCESS_KEY: handi
       MINIO_SECRET_KEY: ${PASS}
 
@@ -115,7 +115,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      minio:
+      handi-minio:
         condition: service_healthy
     networks:
       - handi-network
