@@ -50,13 +50,14 @@ services:
       MINIO_ROOT_PASSWORD: ${PASS}     # 관리자 비밀번호
     command: server /data --console-address ":9001"
     ports:
-      - 127.0.0.1:9000:9000
+      - 127.0.0.1:9100:9000
+      - 127.0.0.1:9101:9001
     volumes:
       - minio_data:/data               # 데이터 저장 경로
     networks:
       - handi-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD", "curl", "-f", "http://localhost:9100/minio/health/live"]
       interval: 30s
       timeout: 20s
       retries: 3
