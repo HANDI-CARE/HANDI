@@ -45,8 +45,7 @@ services:
     platform: linux/amd64
     container_name: openvidu-redis-prod
     restart: unless-stopped
-    ports: 
-      - 6379:6379
+    ports: []
     volumes:
       - redis:/data
     command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
