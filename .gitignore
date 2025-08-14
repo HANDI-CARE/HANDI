@@ -5,5 +5,5 @@ jenkins*credentials.groovy
 
 .DS_Store
 
-.env
+.env*
 openapi.json
