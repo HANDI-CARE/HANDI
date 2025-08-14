@@ -17,6 +17,11 @@ if [ -z "$MINIO_ACCESS_KEY" ] || [ -z "$MINIO_SECRET_KEY" ]; then
     exit 1
 fi
 
+# PulseAudio 시작 (추가된 부분)
+echo "Starting PulseAudio..."
+pulseaudio --start --exit-idle-time=-1 --daemon=false &
+sleep 2
+
 # egress.yaml의 환경변수 치환
 RESOLVED_CONFIG_PATH="/tmp/egress.resolved.yaml"
 SRC_CONFIG_PATH="/etc/egress.yaml"
@@ -31,7 +36,6 @@ if command -v envsubst >/dev/null 2>&1; then
 else
     echo "envsubst not found; using sed fallback for variable substitution" >&2
     cp "$SRC_CONFIG_PATH" "$RESOLVED_CONFIG_PATH"
-    # macOS와 Linux 호환을 위해 다른 방식으로 치환
     sed -i.bak "s|\${LIVEKIT_API_KEY}|${LIVEKIT_API_KEY}|g" "$RESOLVED_CONFIG_PATH"
     sed -i.bak "s|\${LIVEKIT_API_SECRET}|${LIVEKIT_API_SECRET}|g" "$RESOLVED_CONFIG_PATH"
     sed -i.bak "s|\${REDIS_PASSWORD}|${REDIS_PASSWORD}|g" "$RESOLVED_CONFIG_PATH"
