@@ -10,7 +10,7 @@ export const taskApi = {
   getTodayMedicationSchedules: async (
     params: OffsetPaginatedRequestParams,
   ): Promise<OffsetPaginatedResponseDto<TodayMedicationScheduleResponseDto>> => {
-    const response = await httpClient.get<OffsetPaginatedResponseDto<TodayMedicationScheduleResponseDto>>(`/medications/today`, {
+    const response = await httpClient.get<OffsetPaginatedResponseDto<TodayMedicationScheduleResponseDto>>(`/api/v1/medications/today`, {
       params: {...params}
     });
     return response.data;

@@ -32,7 +32,7 @@ export default function PatientOverviewItem({
       case "LOW":
         return "green";
       default:
-        return "blue";
+        return "green";
     }
   };
 
@@ -45,7 +45,7 @@ export default function PatientOverviewItem({
       case "LOW":
         return "🟢";
       default:
-        return "🔵";
+        return "🟢";
     }
   };
 

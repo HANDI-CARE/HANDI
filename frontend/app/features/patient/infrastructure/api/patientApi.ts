@@ -410,6 +410,7 @@ export const patientApi = {
    */
   async getRecentObservationRecord(): Promise<ObservationRecordResponseDto> {
     const response = await httpClient.get(`/api/v1/observation-records/recent`);
+    console.log("Mock 응답 data!!!!!:", response.data)
     return response.data.result;
   },
 
