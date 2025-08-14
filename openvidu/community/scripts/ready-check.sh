@@ -30,7 +30,7 @@ wait_for_service() {
 wait_for_service 'OpenVidu' 'http://openvidu:7880'
 wait_for_service 'Ingress' 'http://ingress:9091'
 wait_for_service 'Egress' 'http://egress:9091'
-wait_for_service 'Minio' 'http://minio:9000/minio/health/live'
+wait_for_service 'Minio' 'http://minio:9200/minio/health/live'
 wait_for_service 'Minio Console' 'http://minio:9001/minio-console'
 # wait_for_service 'Dashboard' 'http://dashboard:5000'
 # wait_for_service 'Mongo' 'http://mongo:27017' --connect-timeout 10 --silent
