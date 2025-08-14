@@ -21,7 +21,7 @@ services:
       - HTTPS_PORT=8443
     volumes:
       - ./custom-layout:/var/www/custom-layout
-      - ./caddy-extra/minio.conf:/etc/caddy/Caddyfile.d/minio.conf:ro
+      # - ./caddy-extra/minio.conf:/etc/caddy/Caddyfile.d/minio.conf:ro
     ports:
       - 8880:8880
       - 8443:8443
