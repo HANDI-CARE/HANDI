@@ -700,6 +700,17 @@ class RabbitMQService:
             "connection_status": "connected" if self.consumer.connection and not self.consumer.connection.is_closed else "disconnected"
         }
     
+    def test_connection(self) -> bool:
+        """RabbitMQ 연결을 테스트합니다."""
+        try:
+            test_consumer = RabbitMQConsumer(self.config)
+            result = test_consumer.connect()
+            test_consumer.disconnect()
+            return result
+        except Exception as e:
+            logger.error(f"RabbitMQ connection test failed: {str(e)}")
+            return False
+    
     def test_minio_connection(self) -> Dict[str, Any]:
         """MinIO 연결을 테스트합니다."""
         try:
