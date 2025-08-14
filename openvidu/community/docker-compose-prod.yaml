@@ -203,6 +203,12 @@ services:
       - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-}
       - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:-}
       - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+    command: |
+      sh -c "
+      pulseaudio --start --exit-idle-time=-1 --daemon=false &
+      sleep 2
+      egress --config-file /etc/egress.yaml
+      "
     volumes:
       - ./egress.yaml:/etc/egress.yaml
       - ./scripts/entrypoint_egress.sh:/scripts/entrypoint.sh
