@@ -5,7 +5,6 @@ import { useState } from "react";
 import { useAllSchedules } from "~/features/hospital/application/hooks/useHospitals";
 import type { AllSchedules } from "~/features/hospital/domain/Hospital";
 import { useUserStore } from "~/presentation/stores/userStore";
-import { useConsultations } from "../../../features/consultation/application/hooks/useConsultations";
 import GenericCalendar from "../../components/organisms/GenericCalendar";
 import GenericDetailList from "../../components/organisms/GenericDetailList";
 import GenericStatistics from "../../components/organisms/GenericStatistics";
@@ -15,8 +14,7 @@ import BackToDashboardButton from "./components/BackToDashboardButton";
 export default function GuardianConsultationSchedules() {
   const { user } = useUserStore();
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
-  const { data: consultations, isLoading } = useConsultations();
-  const { data: allSchedules } = useAllSchedules(
+  const { data: allSchedules, isLoading } = useAllSchedules(
     { meetingType: "withEmployee" },
     { page: 1, size: 9999 }
   );

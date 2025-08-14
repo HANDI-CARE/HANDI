@@ -7,6 +7,7 @@ import Modal from "../atoms/Modal";
 import PatientOverviewItem from "../molecules/PatientOverviewItem";
 import RegisteredPatientItem from "../molecules/RegisteredPatientItem";
 import dayjs from "dayjs";
+import { useUserStore } from "../../stores/userStore";
 
 interface PatientListCardProps {
   patients: ObservationRecords[];
@@ -29,7 +30,7 @@ export default function PatientListCard({
     null,
   );
   const [open, setOpen] = useState(false);
-
+  const { user } = useUserStore();
   const handleStatusClick = (patient: ObservationRecords) => {
     if (showModal) {
       setSelectedPatient(patient);
@@ -46,20 +47,20 @@ export default function PatientListCard({
       case "LOW":
         return "green";
       default:
-        return "blue";
+        return "green";
     }
   };
 
   const getStatusDescription = (level: "HIGH" | "MEDIUM" | "LOW") => {
     switch (level) {
       case "HIGH":
-        return "즉시 주의가 필요한 상태입니다. 의료진과 상담이 권장됩니다.";
+        return "주의가 필요한 상태입니다. 상시적인 체크가 필요합니다.";
       case "MEDIUM":
         return "관찰이 필요한 상태입니다. 정기적인 체크가 필요합니다.";
       case "LOW":
         return "안정적인 상태입니다. 현재 관리 방식을 유지하세요.";
       default:
-        return "상태 정보가 없습니다.";
+        return "최근 7일 이내의 관찰일지가 없습니다.";
     }
   };
 
@@ -128,7 +129,7 @@ export default function PatientListCard({
                   {selectedPatient.senior.age}세
                 </Descriptions.Item>
                 <Descriptions.Item label="관찰내용">
-                  {selectedPatient.content}
+                  {selectedPatient.content || "최근 7일 이내의 관찰일지가 없습니다."}
                 </Descriptions.Item>
                 <Descriptions.Item label="최근 진료일">
                   {dayjs(selectedPatient.lastHospitalVisit).format("YYYY-MM-DD")}
@@ -141,12 +142,16 @@ export default function PatientListCard({
                     {selectedPatient.level === "HIGH" ? "위험" : selectedPatient.level === "MEDIUM" ? "주의" : "양호"}
                   </Tag>
                 </Descriptions.Item>
-                <Descriptions.Item label="담당간호사">
-                  {selectedPatient.nurse.name}
-                </Descriptions.Item>
-                <Descriptions.Item label="보호자">
-                  {selectedPatient.guardian.name}
-                </Descriptions.Item>
+                {user?.role === "guardian" && (
+                  <Descriptions.Item label="담당간호사">
+                    {selectedPatient.nurse.name}
+                  </Descriptions.Item>
+                )}
+                {user?.role === "nurse" && (
+                  <Descriptions.Item label="보호자">
+                    {selectedPatient.guardian.name}
+                  </Descriptions.Item>
+                )}
               </Descriptions>
 
               <div className="border-t pt-4">

@@ -65,7 +65,10 @@ export default function GuardianPatients() {
         {/* 환자 목록 */}
         <Row gutter={[24, 24]}>
           <Col xs={24}>
-            <RegisteredPatientsCard patients={patients} isLoading={isLoading} />
+            <RegisteredPatientsCard
+              patients={filteredPatients}
+              isLoading={isLoading}
+            />
           </Col>
         </Row>
       </div>
