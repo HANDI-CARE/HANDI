@@ -67,15 +67,16 @@ services:
     container_name: openvidu-minio-prod
     restart: unless-stopped
     ports:
-      - 127.0.0.1:9000:9000
+      - 127.0.0.1:9200:9200
     environment:
+      - MINIO_API_PORT_NUMBER=9200
       - MINIO_ROOT_USER=${MINIO_ACCESS_KEY:-}
       - MINIO_ROOT_PASSWORD=${MINIO_SECRET_KEY:-}
       - MINIO_DEFAULT_BUCKETS=openvidu-appdata
       - MINIO_CONSOLE_SUBPATH=/minio-console
       - MINIO_BROWSER_REDIRECT_URL=https://${LAN_DOMAIN:-localhost}/minio-console
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:9200/minio/health/live"]
       interval: 30s
       timeout: 10s
       retries: 6
