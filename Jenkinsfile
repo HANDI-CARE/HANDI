@@ -350,7 +350,7 @@ pipeline {
                             }
                             steps {
                                 script {
-                                                                        // 1) OpenVidu Deploy
+                                    // 1) OpenVidu Deploy
                                     dir('openvidu/community') {
                                         withCredentials([file(credentialsId: 'OPENVIDU_PROD_ENV', variable: 'ENV_FILE')]) {
                                             try {
