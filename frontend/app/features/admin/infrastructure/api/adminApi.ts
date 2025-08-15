@@ -16,17 +16,16 @@ import type {
   UpdateOrganizationRequestDto,
 } from "../dto/AdminDto";
 
-// Base paths
-const ADMIN_BASE = "/api/v1/admin";
-const SENIORS_BASE = "/api/v1/seniors";
+// Base paths (organizations 경로로 통합)
 const ORGS_BASE = "/api/v1/organizations";
+const SENIORS_BASE = "/api/v1/seniors"; // 시니어 개별 CRUD는 유지
 const REL_BASE = "/api/v1/senior-relations";
 
 export const adminApi = {
-  // Admin Users
+  // Users (organizations scope)
   getUser: async (id: number): Promise<ApiEnvelope<AdminUserDto>> => {
     const res = await httpClient.get<ApiEnvelope<AdminUserDto>>(
-      `${ADMIN_BASE}/users/${id}`
+      `${ORGS_BASE}/users/${id}`
     );
     return res.data;
   },
@@ -36,7 +35,7 @@ export const adminApi = {
     body: UpdateAdminUserRequestDto
   ): Promise<ApiEnvelope<AdminUserDto>> => {
     const res = await httpClient.put<ApiEnvelope<AdminUserDto>>(
-      `${ADMIN_BASE}/users/${id}`,
+      `${ORGS_BASE}/users/${id}`,
       body
     );
     return res.data;
@@ -46,14 +45,14 @@ export const adminApi = {
     id: number
   ): Promise<ApiEnvelope<Record<string, never>>> => {
     const res = await httpClient.delete<ApiEnvelope<Record<string, never>>>(
-      `${ADMIN_BASE}/users/${id}`
+      `${ORGS_BASE}/users/${id}`
     );
     return res.data;
   },
 
   restoreUser: async (id: number): Promise<ApiEnvelope<AdminUserDto>> => {
     const res = await httpClient.put<ApiEnvelope<AdminUserDto>>(
-      `${ADMIN_BASE}/users/${id}/restore`,
+      `${ORGS_BASE}/users/${id}/restore`,
       {}
     );
     return res.data;
@@ -67,6 +66,7 @@ export const adminApi = {
     sortBy?: string;
     sortDirection?: "ASC" | "DESC";
     includeDeleted?: boolean;
+    role?: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
   }): Promise<ApiListEnvelope<AdminUserDto>> => {
     const { sort, ...rest } = params;
     // 일부 백엔드가 배열 쿼리 인코딩을 허용하지 않으므로 sort는 sortBy/sortDirection만 사용
@@ -75,7 +75,7 @@ export const adminApi = {
       ? { keyword: rest.keyword, search: rest.keyword, q: rest.keyword }
       : {};
     const res = await httpClient.get<ApiListEnvelope<AdminUserDto>>(
-      `${ADMIN_BASE}/users`,
+      `${ORGS_BASE}/users`,
       { params: { ...rest, ...keywordCompat } }
     );
     return res.data;
@@ -85,7 +85,7 @@ export const adminApi = {
     body: CreateAdminUserRequestDto
   ): Promise<ApiEnvelope<AdminUserDto>> => {
     const res = await httpClient.post<ApiEnvelope<AdminUserDto>>(
-      `${ADMIN_BASE}/users`,
+      `${ORGS_BASE}/users`,
       body
     );
     return res.data;
@@ -94,9 +94,9 @@ export const adminApi = {
   sendOrganizationCode: async (
     body: SendOrganizationCodeRequestDto
   ): Promise<ApiEnvelope<SendOrganizationCodeResponseDto>> => {
-    const res = await httpClient.delete<
+    const res = await httpClient.post<
       ApiEnvelope<SendOrganizationCodeResponseDto>
-    >(`${ADMIN_BASE}/users/code/send`, { data: body });
+    >(`${ORGS_BASE}/users/code/send`, body);
     return res.data;
   },
 
@@ -159,60 +159,54 @@ export const adminApi = {
     return res.data;
   },
 
-  // Organizations
-  getOrganization: async (
-    id: number
-  ): Promise<ApiEnvelope<OrganizationDto>> => {
+  // Organizations (info)
+  getOrganization: async (): Promise<ApiEnvelope<OrganizationDto>> => {
     const res = await httpClient.get<ApiEnvelope<OrganizationDto>>(
-      `${ORGS_BASE}/${id}`
+      `${ORGS_BASE}/info`
     );
     return res.data;
   },
 
   updateOrganization: async (
-    id: number,
+    _id: number,
     body: UpdateOrganizationRequestDto
   ): Promise<ApiEnvelope<OrganizationDto>> => {
     const res = await httpClient.put<ApiEnvelope<OrganizationDto>>(
-      `${ORGS_BASE}/${id}`,
+      `${ORGS_BASE}/info`,
       body
     );
     return res.data;
   },
 
-  getOrganizationUsers: async (
-    id: number,
-    params: {
-      page: number;
-      size: number;
-      sort: string | string[];
-      keyword?: string;
-      sortBy?: string;
-      sortDirection?: "ASC" | "DESC";
-    }
-  ): Promise<ApiListEnvelope<AdminUserDto>> => {
+  getOrganizationUsers: async (params: {
+    page: number;
+    size: number;
+    sort: string | string[];
+    keyword?: string;
+    sortBy?: string;
+    sortDirection?: "ASC" | "DESC";
+    includeDeleted?: boolean;
+    role?: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
+  }): Promise<ApiListEnvelope<AdminUserDto>> => {
     const { sort, ...rest } = params;
     const res = await httpClient.get<ApiListEnvelope<AdminUserDto>>(
-      `${ORGS_BASE}/${id}/users`,
+      `${ORGS_BASE}/users`,
       { params: rest }
     );
     return res.data;
   },
 
-  getOrganizationSeniors: async (
-    id: number,
-    params: {
-      page: number;
-      size: number;
-      sort: string | string[];
-      keyword?: string;
-      sortBy?: string;
-      sortDirection?: "ASC" | "DESC";
-    }
-  ): Promise<ApiListEnvelope<SeniorDto>> => {
+  getOrganizationSeniors: async (params: {
+    page: number;
+    size: number;
+    sort: string | string[];
+    keyword?: string;
+    sortBy?: string;
+    sortDirection?: "ASC" | "DESC";
+  }): Promise<ApiListEnvelope<SeniorDto>> => {
     const { sort, ...rest } = params;
     const res = await httpClient.get<ApiListEnvelope<SeniorDto>>(
-      `${ORGS_BASE}/${id}/seniors`,
+      `${ORGS_BASE}/seniors`,
       { params: rest }
     );
     return res.data;

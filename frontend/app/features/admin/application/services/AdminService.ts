@@ -129,8 +129,8 @@ export class AdminService {
   }
 
   // Organizations
-  async getOrganization(id: number): Promise<Organization> {
-    const res = await adminApi.getOrganization(id);
+  async getOrganization(_id?: number): Promise<Organization> {
+    const res = await adminApi.getOrganization();
     return OrganizationMapper.toEntity(res.result);
   }
 
@@ -143,16 +143,16 @@ export class AdminService {
   }
 
   async getOrganizationUsers(params: {
-    organizationId: number;
     page: number;
     size: number;
     sort: string | string[];
     keyword?: string;
     sortBy?: string;
     sortDirection?: "ASC" | "DESC";
+    includeDeleted?: boolean;
+    role?: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
   }): Promise<{ users: AdminUser[]; pageInfo: PageInfoDto }> {
-    const { organizationId, ...rest } = params;
-    const res = await adminApi.getOrganizationUsers(organizationId, rest);
+    const res = await adminApi.getOrganizationUsers(params);
     return {
       users: AdminMapper.toEntityList(res.result),
       pageInfo: res.pageInfo,
@@ -160,7 +160,6 @@ export class AdminService {
   }
 
   async getOrganizationSeniors(params: {
-    organizationId: number;
     page: number;
     size: number;
     sort: string | string[];
@@ -168,8 +167,7 @@ export class AdminService {
     sortBy?: string;
     sortDirection?: "ASC" | "DESC";
   }): Promise<{ seniors: Senior[]; pageInfo: PageInfoDto }> {
-    const { organizationId, ...rest } = params;
-    const res = await adminApi.getOrganizationSeniors(organizationId, rest);
+    const res = await adminApi.getOrganizationSeniors(params);
     return {
       seniors: SeniorMapper.toEntityList(res.result),
       pageInfo: res.pageInfo,

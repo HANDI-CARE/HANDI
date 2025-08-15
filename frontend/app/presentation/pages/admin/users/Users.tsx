@@ -42,6 +42,9 @@ export default function AdminUsersPage() {
     "DESC"
   );
   const [includeDeleted, setIncludeDeleted] = useState(false);
+  const [roleFilter, setRoleFilter] = useState<
+    "EMPLOYEE" | "GUARDIAN" | "ADMIN" | undefined
+  >(undefined);
   const sort = useMemo(
     () => [sortBy ?? "createdAt", sortDirection ?? "DESC"],
     [sortBy, sortDirection]
@@ -55,14 +58,18 @@ export default function AdminUsersPage() {
     sortBy,
     sortDirection,
     includeDeleted,
+    role: roleFilter,
   });
   // 같은 id 중복 방지 (서버 중복 대응)
   const usersRaw = data?.users ?? [];
-  const users = useMemo(() => {
-    const map = new Map<number, AdminUser>();
-    usersRaw.forEach((u) => map.set(u.id, u));
-    return Array.from(map.values());
-  }, [usersRaw]);
+  const usersWithRowKey = useMemo(
+    () =>
+      usersRaw.map((u, idx) => ({
+        ...u,
+        __rowKey: `${u.id}-${u.oauthUserId}-${u.organizationId}-${idx}`,
+      })),
+    [usersRaw]
+  );
   const pageInfo = data?.pageInfo;
 
   // Mutations
@@ -129,14 +136,14 @@ export default function AdminUsersPage() {
         </Tag>
       ),
     },
-    { title: "기관ID", dataIndex: "organizationId", key: "organizationId" },
+    // { title: "기관ID", dataIndex: "organizationId", key: "organizationId" },
     { title: "연락처", dataIndex: "phoneNumber", key: "phoneNumber" },
-    {
-      title: "생성일",
-      dataIndex: "createdAt",
-      key: "createdAt",
-      render: (d: Date) => new Date(d).toLocaleString("ko-KR"),
-    },
+    // {
+    //   title: "생성일",
+    //   dataIndex: "createdAt",
+    //   key: "createdAt",
+    //   render: (d: Date) => new Date(d).toLocaleString("ko-KR"),
+    // },
     {
       title: "액션",
       key: "action",
@@ -226,6 +233,21 @@ export default function AdminUsersPage() {
               />
             </div>
             <div className="flex flex-col">
+              <span className="text-xs text-gray-500 mb-1">역할</span>
+              <Select
+                className="w-40"
+                allowClear
+                placeholder="전체"
+                value={roleFilter}
+                onChange={(v) => setRoleFilter(v)}
+                options={[
+                  { value: "EMPLOYEE", label: "EMPLOYEE" },
+                  { value: "GUARDIAN", label: "GUARDIAN" },
+                  { value: "ADMIN", label: "ADMIN" },
+                ]}
+              />
+            </div>
+            <div className="flex flex-col">
               <span className="text-xs text-gray-500 mb-1">정렬 기준</span>
               <Select
                 className="w-40"
@@ -265,14 +287,14 @@ export default function AdminUsersPage() {
 
         <Card>
           <Table
-            rowKey="id"
+            rowKey="__rowKey"
             loading={isLoading}
             columns={columns as any}
-            dataSource={users}
+            dataSource={usersWithRowKey as any}
             pagination={{
               current: pageInfo?.page ?? page,
               pageSize: pageInfo?.size ?? size,
-              total: pageInfo?.totalElements ?? users.length,
+              total: pageInfo?.totalElements ?? usersWithRowKey.length,
               onChange: (p, s) => {
                 setPage(p);
                 setSize(s);
@@ -292,9 +314,7 @@ export default function AdminUsersPage() {
                 inviteForm.resetFields();
               }}
             >
-              <Form.Item name="organizationId" rules={[{ required: true }]}>
-                <InputNumber placeholder="기관 ID" className="w-32" />
-              </Form.Item>
+              {/* 기관 ID는 서버가 토큰 기반으로 판별하므로 입력 제거 */}
               <Form.Item name="phoneNumber" rules={[{ required: true }]}>
                 <Input placeholder="전화번호" className="w-40" />
               </Form.Item>
