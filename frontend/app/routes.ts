@@ -38,10 +38,6 @@ export const nurseRoutes = [
     "presentation/pages/nurse/ConsultationSchedules.tsx"
   ),
   route(
-    "nurse/consultation-schedule-management",
-    "presentation/pages/nurse/ConsultationScheduleManagement.tsx"
-  ),
-  route(
     "nurse/hospital-schedules",
     "presentation/pages/nurse/HospitalSchedules.tsx"
   ),
@@ -76,10 +72,6 @@ export const guardianRoutes = [
   route(
     "guardian/consultation-schedules",
     "presentation/pages/guardian/ConsultationSchedules.tsx"
-  ),
-  route(
-    "guardian/consultation-schedule-management",
-    "presentation/pages/guardian/ConsultationScheduleManagement.tsx"
   ),
 ] satisfies RouteConfig;
 

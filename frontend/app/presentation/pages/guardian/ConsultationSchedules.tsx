@@ -17,9 +17,13 @@ import {
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import isBetween from "dayjs/plugin/isBetween";
-import { useEffect, useState } from "react";
-import { ConsultationService } from "../../../features/consultation/application/services/ConsultationService";
-import type { Consultation } from "../../../features/consultation/domain/Consultation";
+import { useEffect, useMemo, useState } from "react";
+import { useUserStore } from "~/presentation/stores/userStore";
+import {
+  useGuardianSchedule,
+  useRegisterGuardianSchedule,
+} from "../../../features/consultation/application/hooks/useConsultations";
+import { useGuardianSeniors } from "../../../features/guardian/application/hooks/useGuardianSeniors";
 import { AppLayout } from "../../components/templates/AppLayout";
 
 dayjs.extend(isBetween);
@@ -50,121 +54,189 @@ const timeSlots = [
   "17:30",
 ];
 
-// 목업 상담 신청 데이터 (fallback용)
-const mockConsultationApplications = [
-  {
-    id: "1",
-    date: "2025-08-07",
-    dayOfWeek: "월",
-    isExpanded: false,
-    selectedTimes: ["10:00", "10:30", "11:00"],
-  },
-  {
-    id: "2",
-    date: "2025-08-10",
-    dayOfWeek: "목",
-    isExpanded: true,
-    selectedTimes: [
-      "10:00",
-      "10:30",
-      "11:00",
-      "11:30",
-      "12:00",
-      "12:30",
-      "13:00",
-      "13:30",
-      "14:00",
-      "14:30",
-      "15:00",
-      "15:30",
-      "16:00",
-      "16:30",
-      "17:00",
-      "17:30",
-    ],
-  },
-  {
-    id: "3",
-    date: "2025-08-16",
-    dayOfWeek: "수",
-    isExpanded: false,
-    selectedTimes: ["14:00", "14:30", "15:00"],
-  },
-];
-
-// 목업 상담 일지 데이터 (fallback용)
-const mockConsultationLogs = [
-  {
-    id: "1",
-    date: "2025년 8월 7일 (월)",
-    selectedTimes: ["09:30", "10:00", "10:30"],
-  },
-  {
-    id: "2",
-    date: "2025년 8월 7일 (월)",
-    selectedTimes: ["09:30", "10:00", "10:30"],
-  },
-  {
-    id: "3",
-    date: "2025년 8월 7일 (월)",
-    selectedTimes: ["09:30", "10:00", "10:30"],
-  },
-];
-
 export default function ConsultationSchedules() {
+  const { user } = useUserStore();
+  const { data: guardianSeniors, isLoading: seniorsLoading } =
+    useGuardianSeniors(user?.id as number);
+  const [selectedSeniorId, setSelectedSeniorId] = useState<number | undefined>(
+    undefined
+  );
+
+  // 시니어 목록 로딩이 완료되고 시니어가 아직 선택되지 않았으면 첫 번째 시니어 자동 선택
+  // useEffect(() => {
+  //   if (selectedSeniorId === undefined && guardianSeniors?.data?.length) {
+  //     setSelectedSeniorId(guardianSeniors.data[0].id);
+  //   }
+  // }, [guardianSeniors, selectedSeniorId]);
+
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
   const [viewType, setViewType] = useState<string>("Month");
-  const [consultationApplications, setConsultationApplications] = useState(
-    mockConsultationApplications
+  const [selectedDateSchedules, setSelectedDateSchedules] = useState<string[]>(
+    []
   );
-  const [consultationLogs, setConsultationLogs] =
-    useState(mockConsultationLogs);
-  const [expandedPanels, setExpandedPanels] = useState<string[]>(["2"]); // 8월 10일이 펼쳐진 상태
-  const [consultations, setConsultations] = useState<Consultation[]>([]);
-  const [loading, setLoading] = useState(false);
 
-  // 상담 데이터 로드
+  // 전체 상담 일정을 관리하는 상태 추가
+  const [allSelectedSchedules, setAllSelectedSchedules] = useState<
+    Record<string, string[]>
+  >({});
+
+  // consultations 상태와 관련 로직 삭제
+  // const [consultations, setConsultations] = useState<Consultation[]>([]);
+  // const [loading, setLoading] = useState(false);
+
+  const { mutate: registerGuardianSchedule } = useRegisterGuardianSchedule();
+
+  // 보호자가 선택한 상담 일정 조회
+  const { data: guardianSchedule, isLoading: scheduleLoading } =
+    useGuardianSchedule(selectedSeniorId);
+
+  // Mock 데이터를 useMemo로 메모이제이션
+  const mockGuardianSchedule = useMemo(
+    () => ({
+      checkedTime: [
+        // "2025-08-15T13:00:00+09:00", // 8월 15일 13:00
+        // "2025-08-15T13:30:00+09:00", // 8월 15일 13:30
+        // "2025-08-15T14:00:00+09:00", // 8월 15일 14:00
+      ],
+    }),
+    []
+  );
+
+  // 실제 데이터가 없으면 mock 데이터 사용 (useMemo로 메모이제이션)
+  const effectiveGuardianSchedule = useMemo(() => {
+    return guardianSchedule?.checkedTime &&
+      guardianSchedule.checkedTime.length > 0
+      ? guardianSchedule
+      : mockGuardianSchedule;
+  }, [guardianSchedule, mockGuardianSchedule]);
+
+  // selectedDate가 변경될 때마다 해당 날짜의 시간 설정
   useEffect(() => {
-    const loadConsultations = async () => {
-      setLoading(true);
-      try {
-        const consultationService = ConsultationService.getInstance();
-        const data = await consultationService.getConsultations();
-        setConsultations(data);
+    const dateString = selectedDate.format("YYYY-MM-DD");
 
-        // 실제 상담 데이터를 기반으로 상담 신청 데이터 생성
-        const applications = data.map(
-          (consultation: Consultation, index: number) => ({
-            id: String(index + 1),
-            date: dayjs(consultation.meetingTime).format("YYYY-MM-DD"),
-            dayOfWeek: dayjs(consultation.meetingTime).format("ddd"),
-            isExpanded: false,
-            selectedTimes: [dayjs(consultation.meetingTime).format("HH:mm")],
-          })
-        );
+    // 1. allSelectedSchedules에서 해당 날짜의 저장된 시간 확인 (우선순위 1)
+    const savedTimes = allSelectedSchedules[dateString] || [];
 
-        if (applications.length > 0) {
-          setConsultationApplications(applications);
+    // 2. 보호자가 선택한 상담 일정에서 해당 날짜의 시간 확인 (우선순위 2)
+    // 단, allSelectedSchedules에 저장된 데이터가 있으면 effectiveGuardianSchedule은 무시
+    const guardianSelectedTimes: string[] = [];
+    if (savedTimes.length === 0 && effectiveGuardianSchedule?.checkedTime) {
+      effectiveGuardianSchedule.checkedTime.forEach((time) => {
+        // ISO 문자열 형식 파싱
+        const date = dayjs(time);
+        const timeDate = date.format("YYYY-MM-DD");
+        if (timeDate === dateString) {
+          const timeStr = date.format("HH:mm");
+          guardianSelectedTimes.push(timeStr);
         }
-      } catch (error) {
-        console.error("Failed to load consultations:", error);
-        message.error("상담 데이터를 불러오는데 실패했습니다.");
-      } finally {
-        setLoading(false);
-      }
-    };
+      });
+    }
 
-    loadConsultations();
-  }, []);
+    // 3. 저장된 데이터가 있으면 그것을 사용, 없으면 effectiveGuardianSchedule 사용
+    const allTimes = savedTimes.length > 0 ? savedTimes : guardianSelectedTimes;
+    setSelectedDateSchedules(allTimes);
+  }, [selectedDate, effectiveGuardianSchedule, allSelectedSchedules]);
 
-  // 달력 셀 렌더링 - 선택된 날짜 강조
+  // 달력에서 날짜 선택 시 호출 (간단하게 수정)
+  const handleDateSelect = (date: Dayjs) => {
+    setSelectedDate(date);
+  };
+
+  // 시간 슬롯 토글
+  const toggleTimeSlot = (timeSlot: string) => {
+    setSelectedDateSchedules((prev) => {
+      const newSchedules = prev.includes(timeSlot)
+        ? prev.filter((t) => t !== timeSlot)
+        : [...prev, timeSlot];
+
+      return newSchedules;
+    });
+  };
+
+  // 전체 선택/취소
+  const toggleAllTimes = (selectAll: boolean) => {
+    const newSchedules = selectAll ? [...timeSlots] : [];
+    setSelectedDateSchedules(newSchedules);
+  };
+
+  // 현재 선택된 날짜의 시간을 전체 일정에 저장
+  const saveCurrentDateSchedule = () => {
+    const dateString = selectedDate.format("YYYY-MM-DD");
+    setAllSelectedSchedules((prev) => {
+      const newSchedules = {
+        ...prev,
+        [dateString]: [...selectedDateSchedules],
+      };
+
+      return newSchedules;
+    });
+    message.success(`${dateString} 상담 일정이 저장되었습니다.`);
+  };
+
+  // 모든 선택된 일정을 API로 전송 (기존 데이터 + 새로 추가된 데이터 합쳐서)
+  const handleSaveAll = () => {
+    if (!selectedSeniorId) {
+      message.warning("시니어를 먼저 선택해주세요.");
+      return;
+    }
+    const allCheckedTimes: Date[] = [];
+
+    // 1. 기존에 useGuardianSchedule에서 받아온 데이터 추가 (effectiveGuardianSchedule 사용)
+    // 단, 새로 선택한 날짜의 시간은 제외 (나중에 새로 선택한 데이터로 대체)
+    if (effectiveGuardianSchedule?.checkedTime) {
+      effectiveGuardianSchedule.checkedTime.forEach((timeStr) => {
+        // ISO 문자열 형식 파싱
+        const date = dayjs(timeStr);
+        const timeDate = date.format("YYYY-MM-DD");
+
+        // 새로 선택한 날짜가 아닌 경우에만 기존 데이터 유지
+        if (!allSelectedSchedules[timeDate]) {
+          allCheckedTimes.push(date.toDate());
+        }
+      });
+    }
+
+    // 2. 새로 선택한 일정 데이터 추가 (기존 데이터를 대체)
+    Object.entries(allSelectedSchedules).forEach(([dateStr, times]) => {
+      times.forEach((timeStr) => {
+        const [hours, minutes] = timeStr.split(":");
+        const date = dayjs(dateStr)
+          .hour(parseInt(hours))
+          .minute(parseInt(minutes))
+          .toDate();
+        allCheckedTimes.push(date);
+      });
+    });
+
+    if (allCheckedTimes.length === 0) {
+      message.warning("저장할 상담 일정이 없습니다.");
+      return;
+    }
+
+    registerGuardianSchedule({
+      seniorId: selectedSeniorId,
+      checkedTime: allCheckedTimes, // 기존 데이터 + 새로 추가된 데이터 합쳐서 전송
+    });
+
+    message.success("모든 상담 일정이 저장되었습니다.");
+
+    // 저장 후 임시 저장 데이터 초기화
+    setAllSelectedSchedules({});
+  };
+
+  // 달력 셀 렌더링에서도 mock 데이터 포함
   const dateCellRender = (value: Dayjs) => {
     const dateString = value.format("YYYY-MM-DD");
-    const isSelected = consultationApplications.some(
-      (app) => app.date === dateString
-    );
 
-    if (isSelected) {
+    // effectiveGuardianSchedule에서 해당 날짜에 시간이 있는지 확인
+    const hasConsultations =
+      effectiveGuardianSchedule?.checkedTime?.some((time) => {
+        const date = dayjs(time);
+        const timeDate = date.format("YYYY-MM-DD");
+        return timeDate === dateString;
+      }) || false;
+
+    if (hasConsultations) {
       return (
         <div className="events">
           <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
@@ -179,78 +251,6 @@ export default function ConsultationSchedules() {
   const cellRender: CalendarProps<Dayjs>["cellRender"] = (current, info) => {
     if (info.type === "date") return dateCellRender(current);
     return info.originNode;
-  };
-
-  // 시간 슬롯 토글
-  const toggleTimeSlot = (applicationId: string, timeSlot: string) => {
-    setConsultationApplications((prev) =>
-      prev.map((app) => {
-        if (app.id === applicationId) {
-          const newSelectedTimes = app.selectedTimes.includes(timeSlot)
-            ? app.selectedTimes.filter((t) => t !== timeSlot)
-            : [...app.selectedTimes, timeSlot];
-
-          return { ...app, selectedTimes: newSelectedTimes };
-        }
-        return app;
-      })
-    );
-  };
-
-  // 전체 선택/취소
-  const toggleAllTimes = (applicationId: string, selectAll: boolean) => {
-    setConsultationApplications((prev) =>
-      prev.map((app) => {
-        if (app.id === applicationId) {
-          return {
-            ...app,
-            selectedTimes: selectAll ? [...timeSlots] : [],
-          };
-        }
-        return app;
-      })
-    );
-  };
-
-  // 패널 확장/축소
-  const handlePanelChange = (activeKeys: string[]) => {
-    setExpandedPanels(activeKeys);
-  };
-
-  // 상담 일지 시간 슬롯 토글
-  const toggleLogTimeSlot = (logId: string, timeSlot: string) => {
-    setConsultationLogs((prev) =>
-      prev.map((log) => {
-        if (log.id === logId) {
-          const newSelectedTimes = log.selectedTimes.includes(timeSlot)
-            ? log.selectedTimes.filter((t) => t !== timeSlot)
-            : [...log.selectedTimes, timeSlot];
-
-          return { ...log, selectedTimes: newSelectedTimes };
-        }
-        return log;
-      })
-    );
-  };
-
-  // 상담 일지 전체 선택/취소
-  const toggleLogAllTimes = (logId: string, selectAll: boolean) => {
-    setConsultationLogs((prev) =>
-      prev.map((log) => {
-        if (log.id === logId) {
-          return {
-            ...log,
-            selectedTimes: selectAll ? [...timeSlots] : [],
-          };
-        }
-        return log;
-      })
-    );
-  };
-
-  // 저장하기
-  const handleSave = () => {
-    message.success("상담 일정이 저장되었습니다.");
   };
 
   // 임시저장
@@ -288,7 +288,7 @@ export default function ConsultationSchedules() {
               />
               <div>
                 <Title level={3} style={{ margin: 0, color: "#262626" }}>
-                  보호자님, 안녕하세요!
+                  {user?.name}님, 안녕하세요!
                 </Title>
                 <Text type="secondary" style={{ fontSize: "14px" }}>
                   상담 일정과 상담 일지를 확인할 수 있습니다.
@@ -343,228 +343,88 @@ export default function ConsultationSchedules() {
                 cellRender={cellRender}
                 fullscreen={true}
                 value={selectedDate}
-                onSelect={setSelectedDate}
+                onSelect={handleDateSelect}
                 style={{ background: "white" }}
               />
             </Card>
           </Col>
 
-          {/* 상담 신청 일자 */}
+          {/* 선택된 날짜의 상담 시간 설정 */}
           <Col xs={24} lg={8}>
-            <Card
-              title={
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <span style={{ fontSize: "16px", fontWeight: 600 }}>
-                    상담 신청 일자
-                  </span>
-                  <Space size="small">
-                    <AntButton size="small" type="text">
-                      전체보기
-                    </AntButton>
-                    <AntButton size="small" type="text">
-                      모두 접기
-                    </AntButton>
-                    <AntButton size="small" type="text">
-                      모두 펼치기
-                    </AntButton>
-                  </Space>
-                </div>
-              }
-              style={{
-                borderRadius: "8px",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-              }}
+            <Select
+              placeholder="예약을 관리할 시니어를 선택해주세요."
+              loading={seniorsLoading}
+              value={selectedSeniorId}
+              onChange={(v) => setSelectedSeniorId(v)}
+              size="middle"
+              style={{ width: "100%" }}
             >
-              <Alert
-                message="신청하신 일자의 상담이 매칭을 기다리고 있습니다. 매칭은 정해진 일자에 완료됩니다."
-                type="info"
-                showIcon
-                style={{ marginBottom: "16px" }}
-                closable
-              />
-
-              <Collapse
-                activeKey={expandedPanels}
-                onChange={handlePanelChange}
-                ghost
-                style={{ background: "transparent" }}
-              >
-                {consultationApplications.map((application) => (
-                  <Panel
-                    key={application.id}
-                    header={
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          width: "100%",
-                        }}
-                      >
-                        <span style={{ fontWeight: 500 }}>
-                          {dayjs(application.date).format("YYYY년 M월 D일")} (
-                          {application.dayOfWeek})
-                        </span>
-                        <Space size="small">
-                          <AntButton
-                            size="small"
-                            type="text"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleAllTimes(application.id, true);
-                            }}
-                          >
-                            전체선택
-                          </AntButton>
-                          <AntButton
-                            size="small"
-                            type="text"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleAllTimes(application.id, false);
-                            }}
-                          >
-                            전체취소
-                          </AntButton>
-                        </Space>
-                      </div>
-                    }
+              {guardianSeniors?.data?.map((senior) => (
+                <Option key={senior.id} value={senior.id}>
+                  {senior.name}
+                </Option>
+              ))}
+            </Select>
+            {typeof selectedSeniorId === "number" && (
+              <Card
+                title={
+                  <div
                     style={{
-                      marginBottom: "8px",
-                      border: "1px solid #f0f0f0",
-                      borderRadius: "6px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
                     }}
                   >
-                    <div
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(6, 1fr)",
-                        gap: "4px",
-                        marginTop: "12px",
-                      }}
-                    >
-                      {timeSlots.map((timeSlot) => {
-                        const isSelected =
-                          application.selectedTimes.includes(timeSlot);
-                        return (
-                          <AntButton
-                            key={timeSlot}
-                            size="small"
-                            type={isSelected ? "primary" : "default"}
-                            onClick={() =>
-                              toggleTimeSlot(application.id, timeSlot)
-                            }
-                            style={{
-                              fontSize: "12px",
-                              height: "28px",
-                              borderRadius: "4px",
-                            }}
-                          >
-                            {timeSlot}
-                          </AntButton>
-                        );
-                      })}
-                    </div>
-                  </Panel>
-                ))}
-              </Collapse>
-            </Card>
-          </Col>
-        </Row>
-
-        {/* 상담 일지 */}
-        <Card
-          title={
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
-              <span style={{ fontSize: "16px", fontWeight: 600 }}>
-                상담 일지
-              </span>
-              <Space size="small">
-                <AntButton size="small" type="text">
-                  전체취소
-                </AntButton>
-                <AntButton size="small" type="text">
-                  전체선택
-                </AntButton>
-              </Space>
-            </div>
-          }
-          style={{
-            marginTop: "24px",
-            borderRadius: "8px",
-            boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-          }}
-        >
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "16px" }}
-          >
-            {consultationLogs.map((log) => (
-              <div
-                key={log.id}
+                    <span style={{ fontSize: "16px", fontWeight: 600 }}>
+                      {selectedDate.format("YYYY년 M월 D일")} 상담 시간 설정
+                    </span>
+                    <Space size="small">
+                      <AntButton
+                        size="small"
+                        type="text"
+                        onClick={() => toggleAllTimes(true)}
+                      >
+                        전체선택
+                      </AntButton>
+                      <AntButton
+                        size="small"
+                        type="text"
+                        onClick={() => toggleAllTimes(false)}
+                      >
+                        전체취소
+                      </AntButton>
+                    </Space>
+                  </div>
+                }
                 style={{
-                  border: "1px solid #f0f0f0",
                   borderRadius: "8px",
-                  padding: "16px",
-                  background: "#fafafa",
+                  boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
                 }}
               >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    marginBottom: "12px",
-                  }}
-                >
-                  <Text strong style={{ fontSize: "14px" }}>
-                    {log.date}
-                  </Text>
-                  <Space size="small">
-                    <AntButton
-                      size="small"
-                      type="text"
-                      onClick={() => toggleLogAllTimes(log.id, true)}
-                    >
-                      전체선택
-                    </AntButton>
-                    <AntButton
-                      size="small"
-                      type="text"
-                      onClick={() => toggleLogAllTimes(log.id, false)}
-                    >
-                      전체취소
-                    </AntButton>
-                  </Space>
-                </div>
+                <Alert
+                  message="달력에서 날짜를 선택하면 해당 날짜의 상담 시간을 설정할 수 있습니다."
+                  type="info"
+                  showIcon
+                  style={{ marginBottom: "16px" }}
+                  closable
+                />
 
                 <div
                   style={{
                     display: "grid",
                     gridTemplateColumns: "repeat(6, 1fr)",
                     gap: "4px",
-                    marginBottom: "12px",
+                    marginTop: "12px",
                   }}
                 >
                   {timeSlots.map((timeSlot) => {
-                    const isSelected = log.selectedTimes.includes(timeSlot);
+                    const isSelected = selectedDateSchedules.includes(timeSlot);
                     return (
                       <AntButton
                         key={timeSlot}
                         size="small"
                         type={isSelected ? "primary" : "default"}
-                        onClick={() => toggleLogTimeSlot(log.id, timeSlot)}
+                        onClick={() => toggleTimeSlot(timeSlot)}
                         style={{
                           fontSize: "12px",
                           height: "28px",
@@ -577,15 +437,69 @@ export default function ConsultationSchedules() {
                   })}
                 </div>
 
-                <Text type="secondary" style={{ fontSize: "13px" }}>
-                  선택 시간: {log.selectedTimes.join(", ")}
-                </Text>
-              </div>
-            ))}
-          </div>
-        </Card>
+                {selectedDateSchedules.length > 0 && (
+                  <div
+                    style={{
+                      marginTop: "16px",
+                      padding: "12px",
+                      background: "#f6ffed",
+                      borderRadius: "6px",
+                    }}
+                  >
+                    <Text type="success" style={{ fontSize: "13px" }}>
+                      선택된 시간: {selectedDateSchedules.join(", ")}
+                    </Text>
+                  </div>
+                )}
 
-        {/* 하단 버튼 */}
+                {/* 저장 버튼 추가 */}
+                <div style={{ marginTop: "16px", display: "flex", gap: "8px" }}>
+                  <AntButton
+                    type="primary"
+                    size="small"
+                    onClick={saveCurrentDateSchedule}
+                    disabled={selectedDateSchedules.length === 0}
+                    style={{ flex: 1 }}
+                    className="text-white"
+                  >
+                    현재 날짜 저장
+                  </AntButton>
+                  <AntButton
+                    size="small"
+                    onClick={() => setSelectedDateSchedules([])}
+                    disabled={selectedDateSchedules.length === 0}
+                  >
+                    초기화
+                  </AntButton>
+                </div>
+
+                {/* 전체 저장된 일정 표시 */}
+                {Object.keys(allSelectedSchedules).length > 0 && (
+                  <div
+                    style={{
+                      marginTop: "16px",
+                      padding: "12px",
+                      background: "#e6f7ff",
+                      borderRadius: "6px",
+                    }}
+                  >
+                    <Text
+                      type="secondary"
+                      style={{ fontSize: "13px", fontWeight: 500 }}
+                    >
+                      저장된 날짜:{" "}
+                      {Object.keys(allSelectedSchedules)
+                        .map((date) => dayjs(date).format("M월 D일"))
+                        .join(", ")}
+                    </Text>
+                  </div>
+                )}
+              </Card>
+            )}
+          </Col>
+        </Row>
+
+        {/* 하단 버튼 - 전체 저장 기능 */}
         <div
           style={{
             display: "flex",
@@ -600,9 +514,16 @@ export default function ConsultationSchedules() {
           <AntButton size="large" onClick={handleTempSave}>
             임시저장
           </AntButton>
-          <AntButton type="primary" size="large" onClick={handleSave}>
-            저장하기
-          </AntButton>
+          <div style={{ display: "flex", gap: "12px" }}>
+            <AntButton
+              size="large"
+              onClick={handleSaveAll}
+              type="primary"
+              disabled={Object.keys(allSelectedSchedules).length === 0}
+            >
+              전체 저장하기
+            </AntButton>
+          </div>
         </div>
       </div>
     </AppLayout>
