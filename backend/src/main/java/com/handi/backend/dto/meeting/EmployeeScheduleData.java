@@ -14,7 +14,7 @@ public class EmployeeScheduleData {
     @Schema(description = "담당 시니어 ID 목록")
     private List<Integer> seniors;
     
-    @Schema(description = "가능한 시간 목록", example = "[\"2025-06-05T09:00:00\", \"2025-06-05T10:00:00\"]")
+    @Schema(description = "가능한 시간 목록", example = "[ 20250605090000, 20250605100000 ]")
     private List<String> availableTime;
     
     @Schema(description = "생성 시각")
