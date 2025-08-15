@@ -5,6 +5,7 @@ import type {
 import type { AllSchedules, AllSchedulesResponse } from "../../domain/Hospital";
 import { hospitalApi } from "../../infrastructure/api/hospitalApi";
 import { HospitalMapper } from "../mappers/HospitalMapper";
+import type { OffsetPaginatedWithOptionalDateRequestParams } from "~/shared/infrastructure/api/dto";
 
 export class HospitalService {
   private readonly basePath = "/api/v1/hospital-schedules";
@@ -30,7 +31,7 @@ export class HospitalService {
     searchParams: {
       meetingType: "withDoctor" | "withEmployee";
     },
-    paginationParams: OffsetPaginatedWithDateRequestParams
+    paginationParams: OffsetPaginatedWithOptionalDateRequestParams
   ): Promise<OffsetPaginatedResponseDto<AllSchedulesResponse>> {
     try {
       const response = await hospitalApi.getAllSchedules(

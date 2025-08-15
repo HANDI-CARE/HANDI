@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import type { OffsetPaginatedWithDateRequestParams } from "~/shared/infrastructure/api/dto";
+import type { OffsetPaginatedWithDateRequestParams, OffsetPaginatedWithOptionalDateRequestParams } from "~/shared/infrastructure/api/dto";
 import { HospitalService } from "../services/HospitalService";
 
 const hospitalService = HospitalService.getInstance();
@@ -11,7 +11,7 @@ export const useAllSchedules = (
   searchParams: {
     meetingType: "withDoctor" | "withEmployee";
   },
-  paginationParams: OffsetPaginatedWithDateRequestParams
+  paginationParams: OffsetPaginatedWithOptionalDateRequestParams
 ) => {
   return useQuery({
     queryKey: ["allSchedules", searchParams, paginationParams],

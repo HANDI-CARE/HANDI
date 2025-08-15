@@ -25,3 +25,12 @@ export interface UpdateConsultationRequest {
   status?: "위험" | "주의" | "양호";
   note?: string;
 }
+
+export interface RegisterEmployeeScheduleRequest {
+  checkedTime: Date[];
+}
+
+// 간호사가 선택한 상담 일정 응답 domain 추가
+export interface EmployeeScheduleResponse {
+  checkedTime: Date[];
+}

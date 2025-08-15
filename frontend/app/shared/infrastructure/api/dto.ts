@@ -1,4 +1,4 @@
-interface ResponseDto<T> {
+export interface ResponseDto<T> {
   success: boolean;
   message: string | null;
   result: T | null;
@@ -45,4 +45,9 @@ export interface CursorPaginatedRequestParams {
 export interface OffsetPaginatedWithDateRequestParams extends OffsetPaginatedRequestParams {
   startDate: string;
   endDate: string;
+}
+
+export interface OffsetPaginatedWithOptionalDateRequestParams extends OffsetPaginatedRequestParams {
+  startDate?: string;
+  endDate?: string;
 }
