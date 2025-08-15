@@ -55,9 +55,9 @@ export interface PatientResponseDto {
   name: string;
   birthDate: string;
   gender: "FEMALE" | "MALE";
-  admissionDate: string;
-  dischargeDate: string;
-  note: string;
+  admissionDate: string | null;
+  dischargeDate: string | null;
+  note: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -72,7 +72,7 @@ export interface PatientDataDto {
   diagnosis: string;
   last_visit: string;
   status: "위험" | "주의" | "양호";
-  note: string;
+  note: string | null;
   medication_schedule?: MedicationScheduleDto[];
 }
 
@@ -162,10 +162,10 @@ export interface GetObservationRecordResponseDto {
     id: number;
     name: string;
     gender: string;
-    note: string;
+    note: string | null;
     age: number;
   };
-  content: string;
+  content: string | null;
   level: string;
   createdAt: string;
   updatedAt: string;
@@ -188,7 +188,7 @@ export interface GetObservationRecordResponseDto {
  * 관찰 일지 생성 요청 DTO
  */
 export interface AddObservationRecordRequestDto {
-  content: string;
+  content: string | null;
   level: ObservationRecordLevel;
 }
 
@@ -201,10 +201,10 @@ export interface AddObservationRecordResponseDto {
     id: number;
     name: string;
     gender: string;
-    note: string;
+    note: string | null;
     age: number;
   };
-  content: string;
+  content: string | null;
   level: string;
   createdAt: string;
   updatedAt: string;
@@ -227,8 +227,8 @@ export interface AddObservationRecordResponseDto {
  * 관찰 일지 수정 요청 DTO
  */
 export interface UpdateObservationRecordRequestDto {
-  content?: string;
-  level?: ObservationRecordLevel;
+  content: string | null;
+  level: ObservationRecordLevel | null;
 }
 
 /**
@@ -236,7 +236,7 @@ export interface UpdateObservationRecordRequestDto {
  */
 export interface UpdateObservationRecordResponseDto {
   id: number;
-  content: string;
+  content: string | null;
   level: string;
 }
 
@@ -258,14 +258,14 @@ export interface DeleteObservationRecordResponseDto {
     name: string;
     birthDate: string;
     gender: string;
-    admissionDate: string;
-    dischargeDate: string;
-    note: string;
+    admissionDate: string | null;
+    dischargeDate: string | null;
+    note: string | null;
     isActive: boolean;
     createdAt: string;
     updatedAt: string;
   };
-  content: string;
+  content: string | null;
   level: number;
   createdAt: string;
   isDeleted: boolean;
@@ -311,7 +311,7 @@ export interface SeniorDto {
   id: number;
   name: string;
   gender: "MALE" | "FEMALE";
-  note: string;
+  note: string | null;
   age: number;
 }
 
@@ -335,10 +335,10 @@ export interface GuardianDto {
 export interface PatientListDto {
   significantId: number;
   senior: SeniorDto;
-  content: string;
+  content: string | null;
   level: "HIGH" | "MEDIUM" | "LOW";
   createdAt: string;
-  lastHospitalVisit: string;
+  lastHospitalVisit: string | null;
   nurse: NurseDto;
   guardian: GuardianDto;
 }
@@ -349,10 +349,10 @@ export interface SeniorEmployeeResponseDto {
   organizationName: string;
   name: string;
   birthDate: string;
-  admissionDate: string;
-  dischargeDate: string;
+  admissionDate: string | null;
+  dischargeDate: string | null;
   gender: "MALE" | "FEMALE";
-  note: string;
+  note: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -365,7 +365,7 @@ export interface ObservationRecordsDto {
     id: number;
     name: string;
     gender: string;
-    note: string;
+    note: string | null;
     age: number;
   };
   content: string | null;
@@ -385,7 +385,7 @@ export interface ObservationRecordsDto {
     email: string;
     phoneNumber: string;
   };
-  lastHospitalVisit: string;
+  lastHospitalVisit: string | null;
 }
 
 export type ObservationRecordResponseDto = ObservationRecordsDto[];
@@ -395,14 +395,14 @@ export type ObservationRecordResponseDto = ObservationRecordsDto[];
  */
 export interface PatientMemoResponseDto {
   seniorId: number;
-  note: string;
+  note: string | null;
 }
 
 /**
  * 환자 메모 수정 요청 DTO
  */
 export interface UpdatePatientMemoRequestDto {
-  note: string;
+  note: string | null;
 }
 
 /**

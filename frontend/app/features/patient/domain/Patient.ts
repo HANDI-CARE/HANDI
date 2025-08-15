@@ -54,7 +54,7 @@ export interface PatientData {
   diagnosis: string;
   lastVisit: string;
   status: "위험" | "주의" | "양호";
-  note: string;
+  note: string | null;
   medicationSchedule?: MedicationSchedule[];
 }
 
@@ -83,9 +83,9 @@ export interface Patient {
   name: string;
   birthDate: Date;
   gender: "FEMALE" | "MALE";
-  admissionDate: Date;
-  dischargeDate: Date;
-  note: string;
+  admissionDate: Date | null;
+  dischargeDate: Date | null;
+  note: string | null;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -111,7 +111,7 @@ export interface Senior {
   id: number;
   name: string;
   gender: "MALE" | "FEMALE";
-  note: string;
+  note: string | null;
   age: number;
 }
 
@@ -135,11 +135,11 @@ export interface Guardian {
 export interface PatientList {
   significantId: number;
   senior: Senior;
-  content: string;
+  content: string | null;
   level: number;
   levelText: "위험" | "주의" | "양호";
   createdAt: string;
-  lastHospitalVisit: string;
+  lastHospitalVisit: string | null;
   nurse: Nurse;
   guardian: Guardian;
 }
@@ -150,10 +150,10 @@ export interface SeniorEmployee {
   organizationName: string;
   name: string;
   birthDate: Date;
-  admissionDate: Date;
-  dischargeDate: Date;
+  admissionDate: Date | null;
+  dischargeDate: Date | null;
   gender: "MALE" | "FEMALE";
-  note: string;
+  note: string | null;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -170,7 +170,7 @@ export interface ObservationRecords {
   isDeleted: boolean | null;
   nurse: Nurse;
   guardian: Guardian;
-  lastHospitalVisit: Date;
+  lastHospitalVisit: Date | null;
 }
 
 export type ObservationRecordResponse = ObservationRecords[];
@@ -184,5 +184,5 @@ export interface SeniorEmployeeWithObservationRecord extends SeniorEmployee {
  */
 export interface PatientMemo {
   patientId: number;
-  note: string;
+  note: string | null;
 }

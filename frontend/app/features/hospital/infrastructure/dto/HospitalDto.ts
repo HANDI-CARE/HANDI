@@ -16,14 +16,14 @@ export interface AllSchedulesDto {
     id: number;
     name: string;
     gender: "MALE" | "FEMALE";
-    note: string;
+    note: string | null;
     age: number;
   };
   meetingTime: string;
   status: "PENDING" | "CONDUCTED" | "CANCELLED";
   title: string;
   meetingType: "withEmployee" | "withDoctor";
-  content: string;
+  content: string | null;
   classification: string | null;
   hospitalName: string | null;
   doctorName: string | null;

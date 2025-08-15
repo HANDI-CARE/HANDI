@@ -145,8 +145,8 @@ export const useUpdateSenior = () => {
       seniorId: number;
       body: {
         name?: string;
-        dischargeDate?: string;
-        note?: string;
+        dischargeDate: string | null;
+        note: string | null;
         isActive?: boolean;
       };
     }) => adminService.updateSenior(seniorId, body),
@@ -175,8 +175,8 @@ export const useCreateSenior = () => {
       gender: "FEMALE" | "MALE";
       name: string;
       organizationId: number;
-      admissionDate: string;
-      note: string;
+      admissionDate: string | null;
+      note: string | null;
     }) => adminService.createSenior(body),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["organizationSeniors"] });

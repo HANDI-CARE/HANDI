@@ -1,8 +1,8 @@
 export interface ConsultationRecord {
   id: number;
-  classification: string;
+  classification: string | null;
   title: string;
-  content: string;
+  content: string | null;
   createdAt: Date;
   status: ConsultationStatus;
 }

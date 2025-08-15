@@ -1,3 +1,8 @@
+export type DrugDescriptionType =
+  | "용법 및 용량"
+  | "효능 및 효과"
+  | "복약 시 주의 사항";
+
 export interface DrugInfo {
   productName: string;
   extraInfo: string;
@@ -7,10 +12,10 @@ export interface DrugInfo {
   dosageForm: string;
   description: {
     상세: {
-      [key: string]: string;
+      [key in DrugDescriptionType]: string;
     };
     키워드: {
-      [key: string]: string;
+      [key in DrugDescriptionType]: string;
     };
   } | null;
   image: string;

@@ -91,9 +91,9 @@ export interface SeniorDto {
   name: string;
   birthDate: string;
   gender: SeniorGenderDto;
-  admissionDate: string;
-  dischargeDate: string;
-  note: string;
+  admissionDate: string | null;
+  dischargeDate: string | null;
+  note: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -105,14 +105,14 @@ export interface CreateSeniorRequestDto {
   gender: SeniorGenderDto;
   name: string;
   organizationId: number;
-  admissionDate: string;
-  note: string;
+  admissionDate: string | null;
+  note: string | null;
 }
 
 export interface UpdateSeniorRequestDto {
   name?: string;
-  dischargeDate?: string;
-  note?: string;
+  dischargeDate: string | null;
+  note: string | null;
   isActive?: boolean;
 }
 

@@ -29,6 +29,7 @@ import {
 import { PatientService } from "~/features/patient/application/services/PatientService";
 import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
 import type { TodayMedicationSchedule } from "~/features/patient/domain/Patient";
+import { useUserStore } from "~/presentation/stores/userStore";
 import { getThisWeekEnd, getThisWeekStart } from "~/shared/utils/weekUtils";
 import { useAllSchedules } from "../../../../features/hospital/application/hooks/useHospitals";
 import type { AllSchedules } from "../../../../features/hospital/domain/Hospital";
@@ -50,7 +51,6 @@ import ConsultationRecordHistory from "./components/modal/ConsultationRecordHist
 import DocumentHistory from "./components/modal/DocumentHistory";
 import ObservationRecordDetail from "./components/modal/ObservationRecordDetail";
 import ObservationRecordHistory from "./components/modal/ObservationRecordHistory";
-import { useUserStore } from "~/presentation/stores/userStore";
 
 const { Title, Text, Link: TypographyLink } = Typography;
 const { TextArea } = Input;
@@ -267,10 +267,10 @@ export default function PatientDetail() {
     useVitalSignByDate(patientId, selectedDate);
   const [isEditingVital, setIsEditingVital] = useState(false);
   const [vitalForm] = Form.useForm<{
-    systolic?: number;
-    diastolic?: number;
-    bloodGlucose?: number;
-    temperature?: number;
+    systolic: number | null;
+    diastolic: number | null;
+    bloodGlucose: number | null;
+    temperature: number | null;
   }>();
   useEffect(() => {
     if (vitalByDate && !isEditingVital) {

@@ -49,8 +49,8 @@ export class PatientMapper {
     return {
       ...dto,
       birthDate: parseDate(dto.birthDate),
-      admissionDate: parseDate(dto.admissionDate),
-      dischargeDate: parseDate(dto.dischargeDate),
+      admissionDate: dto.admissionDate ? parseDate(dto.admissionDate) : null,
+      dischargeDate: dto.dischargeDate ? parseDate(dto.dischargeDate) : null,
       createdAt: parseDateTime(dto.createdAt),
       updatedAt: parseDateTime(dto.updatedAt),
     };
@@ -63,8 +63,12 @@ export class PatientMapper {
     return {
       ...entity,
       birthDate: formatDate(entity.birthDate),
-      admissionDate: formatDate(entity.admissionDate),
-      dischargeDate: formatDate(entity.dischargeDate),
+      admissionDate: entity.admissionDate
+        ? formatDate(entity.admissionDate)
+        : null,
+      dischargeDate: entity.dischargeDate
+        ? formatDate(entity.dischargeDate)
+        : null,
       createdAt: formatDateTime(entity.createdAt),
       updatedAt: formatDateTime(entity.updatedAt),
     };
@@ -301,8 +305,8 @@ export class PatientMapper {
       organizationName: dto.organizationName,
       name: dto.name,
       birthDate: parseDate(dto.birthDate),
-      admissionDate: parseDate(dto.admissionDate),
-      dischargeDate: parseDate(dto.dischargeDate),
+      admissionDate: dto.admissionDate ? parseDate(dto.admissionDate) : null,
+      dischargeDate: dto.dischargeDate ? parseDate(dto.dischargeDate) : null,
       gender: dto.gender,
       note: dto.note,
       isActive: dto.isActive,
@@ -321,8 +325,12 @@ export class PatientMapper {
       organizationName: entity.organizationName,
       name: entity.name,
       birthDate: formatDate(entity.birthDate),
-      admissionDate: formatDate(entity.admissionDate),
-      dischargeDate: formatDate(entity.dischargeDate),
+      admissionDate: entity.admissionDate
+        ? formatDate(entity.admissionDate)
+        : null,
+      dischargeDate: entity.dischargeDate
+        ? formatDate(entity.dischargeDate)
+        : null,
       gender: entity.gender,
       note: entity.note,
       isActive: entity.isActive,
@@ -351,7 +359,9 @@ export class PatientMapper {
       isDeleted: dto.isDeleted || false,
       nurse: PatientMapper.nurseToEntity(dto.nurse),
       guardian: PatientMapper.guardianToEntity(dto.guardian),
-      lastHospitalVisit: parseDate(dto.lastHospitalVisit),
+      lastHospitalVisit: dto.lastHospitalVisit
+        ? parseDateTime(dto.lastHospitalVisit)
+        : null,
     };
   }
 
@@ -384,7 +394,9 @@ export class PatientMapper {
         email: entity.guardian.email,
         phoneNumber: entity.guardian.phoneNumber,
       },
-      lastHospitalVisit: formatDate(entity.lastHospitalVisit),
+      lastHospitalVisit: entity.lastHospitalVisit
+        ? formatDateTime(entity.lastHospitalVisit)
+        : null,
     };
   }
 
