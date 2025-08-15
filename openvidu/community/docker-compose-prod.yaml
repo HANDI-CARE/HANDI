@@ -11,8 +11,10 @@ services:
       - LAN_PRIVATE_IP=${LAN_PRIVATE_IP:-}
       - LAN_MODE=${LAN_MODE:-false}
       - USE_HTTPS=${USE_HTTPS:-true}
+      - LIVEKIT_WEBHOOK_API_KEY=${LIVEKIT_API_KEY:-}
       - LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
       - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
       - DASHBOARD_ADMIN_USERNAME=${DASHBOARD_ADMIN_USERNAME:-}
       - DASHBOARD_ADMIN_PASSWORD=${DASHBOARD_ADMIN_PASSWORD:-}
       - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-}
@@ -67,9 +69,7 @@ services:
     platform: linux/amd64
     container_name: openvidu-minio-prod
     restart: unless-stopped
-    ports:
-      - 127.0.0.1:9200:9000
-      - 127.0.0.1:9201:9001
+    ports: []
     environment:
       - MINIO_ROOT_USER=${MINIO_ACCESS_KEY:-}
       - MINIO_ROOT_PASSWORD=${MINIO_SECRET_KEY:-}
@@ -169,16 +169,16 @@ services:
   ingress:
     image: docker.io/openvidu/ingress:3.3.0
     platform: linux/amd64
-    container_name: openvidu-ingress-prod
     restart: unless-stopped
+    container_name: openvidu-ingress-prod
     extra_hosts:
       - host.docker.internal:host-gateway
     ports: []
     environment:
-      - INGRESS_CONFIG_FILE=/tmp/ingress.resolved.yaml
+      - INGRESS_CONFIG_FILE=/etc/ingress.yaml
       - LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
       - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-}
-      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
     volumes:
       - ./ingress.yaml:/etc/ingress.yaml
       - ./scripts/entrypoint_ingress.sh:/scripts/entrypoint.sh
@@ -197,23 +197,16 @@ services:
     extra_hosts:
       - host.docker.internal:host-gateway
     environment:
-      - EGRESS_CONFIG_FILE=/tmp/egress.resolved.yaml
-      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
-      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-}
-      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-}
-      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:-}
-      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - EGRESS_CONFIG_FILE=/etc/egress.yaml
+    privileged: true
     volumes:
       - ./egress.yaml:/etc/egress.yaml
-      - ./scripts/entrypoint_egress.sh:/scripts/entrypoint.sh
       - egress-data:/home/egress/tmp
-    entrypoint: /bin/sh /scripts/entrypoint.sh
     depends_on:
       setup:
         condition: service_completed_successfully
     networks:
       - handi-network
-  # default-app removed for production
 
   operator:
     image: docker.io/openvidu/openvidu-operator:3.3.0
@@ -235,7 +228,7 @@ services:
       - LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
       - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-}
       - REDIS_ADDRESS=localhost:6379
-      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
     depends_on:
       setup:
         condition: service_completed_successfully
@@ -258,7 +251,7 @@ services:
       - DASHBOARD_ADMIN_PASSWORD=${DASHBOARD_ADMIN_PASSWORD:-}
       - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-}
       - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:-}
-      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
     depends_on:
       - openvidu
       - ingress
@@ -288,7 +281,7 @@ services:
       - LAN_MODE=${LAN_MODE:-false}
       - LAN_PRIVATE_IP=${LAN_PRIVATE_IP:-}
       - RUN_WITH_SCRIPT=${RUN_WITH_SCRIPT:-false}
-      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
     user: root
     command: /bin/sh /scripts/setup.sh
     networks:
