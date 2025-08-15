@@ -575,9 +575,6 @@ pipeline {
                                             string(credentialsId: 'twilio_account_sid', variable: 'TWILIO_ACCOUNT_SID'),
                                             string(credentialsId: 'twilio_auth_token', variable: 'TWILIO_AUTH_TOKEN'),
                                             string(credentialsId: 'twilio_from_number', variable: 'TWILIO_FROM_NUMBER'),
-                                            // LiveKit 환경변수
-                                            string(credentialsId: 'livekit_api_key', variable: 'LIVEKIT_API_KEY'),
-                                            string(credentialsId: 'livekit_api_secret', variable: 'LIVEKIT_API_SECRET'),
                                             // OpenVidu 환경파일
                                             file(credentialsId: 'OPENVIDU_PROD_ENV', variable: 'OPENVIDU_ENV_FILE')
                                         ]) {
