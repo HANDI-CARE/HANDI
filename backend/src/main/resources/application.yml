@@ -28,7 +28,7 @@ spring:
   # seed.sql을 애플리케이션 기동 시 자동 실행
   sql:
     init:
-      mode: always
+      mode: never
       data-locations: classpath:seed.sql
 
   data:
