@@ -1,10 +1,9 @@
-import { Col, Row, Empty } from "antd";
+import { Col, Row } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { useState } from "react";
 import { useAllSchedules } from "~/features/hospital/application/hooks/useHospitals";
 import type { AllSchedules } from "~/features/hospital/domain/Hospital";
-import { useConsultations } from "../../../features/consultation/application/hooks/useConsultations";
 import GenericCalendar from "../../components/organisms/GenericCalendar";
 import GenericDetailList from "../../components/organisms/GenericDetailList";
 import GenericStatistics from "../../components/organisms/GenericStatistics";
@@ -15,7 +14,6 @@ import BackToDashboardButton from "./components/BackToDashboardButton";
 export default function GuardianConsultationSchedules() {
   const { user } = useUserStore();
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
-  const { data: consultations, isLoading } = useConsultations();
   const { data: allSchedules, isLoading: isAllSchedulesLoading } =
     useAllSchedules(
       {
@@ -24,8 +22,8 @@ export default function GuardianConsultationSchedules() {
       {
         page: 1,
         size: 9999,
-        startDate: dayjs().add(1, 'day').format("YYYYMMDD"),
-        endDate: dayjs().add(10000, 'day').format("YYYYMMDD"),
+        startDate: dayjs().add(1, "day").format("YYYYMMDD"),
+        endDate: dayjs().add(10000, "day").format("YYYYMMDD"),
       }
     );
 
@@ -126,7 +124,7 @@ export default function GuardianConsultationSchedules() {
               title="상담 일정"
               emptyMessage="해당 날짜에 상담 일정이 없습니다."
               emptyIcon="📅"
-              isLoading={isLoading}
+              isLoading={isAllSchedulesLoading}
               renderAdditionalInfo={renderConsultationInfo}
               primaryButtonText="환자 상세보기"
               secondaryButtonText="일정 수정하기"
