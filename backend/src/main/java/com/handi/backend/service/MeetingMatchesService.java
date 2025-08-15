@@ -245,8 +245,13 @@ public class MeetingMatchesService {
     }
 
     public PageResponseDto<MeetingMatchesResponseDto> findByMeetingType(Users user, String meetingType, Pageable pageable, String startDate, String endDate) {
-        LocalDateTime start = dateTimeConverter.stringToLocalDate(startDate).atStartOfDay();
-        LocalDateTime end = dateTimeConverter.stringToLocalDate(endDate).atTime(23,59,59);
+        LocalDateTime start;
+        if(startDate != null) start = dateTimeConverter.stringToLocalDate(startDate).atStartOfDay();
+        else start = LocalDateTime.now().minusYears(100);
+
+        LocalDateTime end;
+        if(endDate != null) end = dateTimeConverter.stringToLocalDate(endDate).atTime(23,59,59);
+        else end = LocalDateTime.now().plusYears(100);
 
         Page<MeetingMatches> page;
         if(user.getRole().equals(Role.EMPLOYEE)) page = meetingMatchesRepository.findByEmployeeAndMeetingTypeAndMeetingTimeBetween(user, meetingType, start, end, pageable);
