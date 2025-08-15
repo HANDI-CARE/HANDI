@@ -2,7 +2,7 @@
 
 getDeploymentUrl() {
     schema="${1:-http}"
-    URL="$schema://localhost:7880"
+    URL="$schema://localhost:8010"
     if [ "${USE_HTTPS}" = 'true' ]; then
         URL="${schema}s://localhost:7443"
     fi
