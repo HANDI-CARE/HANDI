@@ -112,8 +112,8 @@ export const adminApi = {
     seniorId: number,
     body: Partial<SeniorDto> & {
       name?: string;
-      dischargeDate?: string;
-      note?: string;
+      dischargeDate: string | null;
+      note: string | null;
       isActive?: boolean;
     }
   ): Promise<ApiEnvelope<SeniorDto>> => {
@@ -138,8 +138,8 @@ export const adminApi = {
     gender: "FEMALE" | "MALE";
     name: string;
     organizationId: number;
-    admissionDate: string;
-    note: string;
+    admissionDate: string | null;
+    note: string | null;
   }): Promise<ApiEnvelope<SeniorDto>> => {
     const res = await httpClient.post<ApiEnvelope<SeniorDto>>(
       `${SENIORS_BASE}`,

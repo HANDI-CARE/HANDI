@@ -88,8 +88,8 @@ export class AdminService {
     seniorId: number,
     body: {
       name?: string;
-      dischargeDate?: string;
-      note?: string;
+      dischargeDate: string | null;
+      note: string | null;
       isActive?: boolean;
     }
   ): Promise<Senior> {
@@ -106,8 +106,8 @@ export class AdminService {
     gender: "FEMALE" | "MALE";
     name: string;
     organizationId: number;
-    admissionDate: string;
-    note: string;
+    admissionDate: string | null;
+    note: string | null;
   }): Promise<Senior> {
     const res = await adminApi.createSenior(body);
     return SeniorMapper.toEntity(res.result);

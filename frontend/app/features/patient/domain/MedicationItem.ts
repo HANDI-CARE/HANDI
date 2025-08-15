@@ -7,8 +7,8 @@ export interface MedicationItem {
   medicationName: string;
   seniorId: number;
   seniorName: string;
-  medicationPhotoPath: string;
-  medicatedAt: Date;
+  medicationPhotoPath: string | null;
+  medicatedAt: Date | null;
   medicationDate: Date;
   medicationTime: MedicationScheduleTime;
   createdAt: Date;

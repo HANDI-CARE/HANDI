@@ -2,12 +2,12 @@ export interface Hospital {
   id: number;
   seniorId: number;
   patientName: string;
-  hospitalName: string;
+  hospitalName: string | null;
   department: string;
   appointmentTime: string;
   status: "SCHEDULED" | "COMPLETED" | "CANCELLED";
-  note?: string;
-  doctorName?: string;
+  note: string | null;
+  doctorName: string | null;
 }
 
 export interface CreateHospitalRequest {
@@ -17,7 +17,7 @@ export interface CreateHospitalRequest {
   doctor: string;
   dateTime: string;
   status: "위험" | "주의" | "양호";
-  note?: string;
+  note: string | null;
 }
 
 export interface UpdateHospitalRequest {
@@ -28,7 +28,7 @@ export interface UpdateHospitalRequest {
   doctor?: string;
   dateTime?: string;
   status?: "위험" | "주의" | "양호";
-  note?: string;
+  note: string | null;
 }
 
 export interface AllSchedules {
@@ -49,14 +49,14 @@ export interface AllSchedules {
     id: number;
     name: string;
     gender: "MALE" | "FEMALE";
-    note: string;
+    note: string | null;
     age: number;
   };
   meetingTime: Date;
   status: "PENDING" | "CONDUCTED" | "CANCELLED";
   title: string;
   meetingType: "withEmployee" | "withDoctor";
-  content: string;
+  content: string | null;
   classification: string | null;
   hospitalName: string | null;
   doctorName: string | null;

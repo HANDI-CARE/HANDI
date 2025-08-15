@@ -1,5 +1,7 @@
 import { SearchOutlined, UserOutlined } from "@ant-design/icons";
 import { Alert, Input as AntInput, Col, Row, Spin, Table } from "antd";
+import type { ColumnsType } from "antd/es/table";
+import dayjs from "dayjs";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useRecentObservationRecord } from "../../../features/patient/application/hooks/usePatients";
@@ -9,8 +11,6 @@ import { getSeniorEmployeeTableColumns } from "../../components/molecules/Senior
 import { AppLayout } from "../../components/templates/AppLayout";
 import { useUserStore } from "../../stores/userStore";
 import BackToDashboardButton from "./components/BackToDashboardButton";
-import dayjs from "dayjs";
-import type { ColumnsType } from "antd/es/table";
 
 export default function Patients() {
   const [searchText, setSearchText] = useState("");
@@ -19,11 +19,7 @@ export default function Patients() {
   const { user } = useUserStore();
 
   // 간호사의 모든 환자와 관찰일지를 조회
-  const {
-    data: patientsData,
-    isLoading,
-    error,
-  } = useRecentObservationRecord();
+  const { data: patientsData, isLoading, error } = useRecentObservationRecord();
 
   const patients = patientsData || [];
 
@@ -45,7 +41,9 @@ export default function Patients() {
   const filteredPatients = patients.filter((patient: ObservationRecords) => {
     const matchesSearch =
       patient.senior.name.toLowerCase().includes(searchText.toLowerCase()) ||
-      patient.senior.note.toLowerCase().includes(searchText.toLowerCase()) ||
+      (patient.senior.note ?? "")
+        .toLowerCase()
+        .includes(searchText.toLowerCase()) ||
       (patient.content || "").toLowerCase().includes(searchText.toLowerCase());
     return matchesSearch;
   });
@@ -53,11 +51,16 @@ export default function Patients() {
   const navigate = useNavigate();
 
   // 카드 뷰용 환자 카드 컴포넌트 (SeniorEmployeeWithObservationRecord 타입용)
-  const DashboardPatientCard = ({ patient }: { patient: ObservationRecords }) => {
+  const DashboardPatientCard = ({
+    patient,
+  }: {
+    patient: ObservationRecords;
+  }) => {
     // 관찰일지 레벨에 따른 상태 표시
     const getStatusDisplay = (level?: string) => {
-      if (!level) return { text: "정보 없음", className: "bg-gray-100 text-gray-800" };
-      
+      if (!level)
+        return { text: "정보 없음", className: "bg-gray-100 text-gray-800" };
+
       switch (level) {
         case "HIGH":
           return { text: "위험", className: "bg-red-100 text-red-800" };
@@ -81,7 +84,9 @@ export default function Patients() {
           <div className="flex items-center gap-2">
             <UserOutlined />
             <span className="font-semibold">{patient.senior.name}</span>
-            <span className="text-sm text-gray-500">({patient.senior.age}세)</span>
+            <span className="text-sm text-gray-500">
+              ({patient.senior.age}세)
+            </span>
           </div>
         }
       >
@@ -109,13 +114,16 @@ export default function Patients() {
                   {dayjs(patient.createdAt).format("YYYY-MM-DD")}
                 </span>
               </div>
-              <div className="text-xs text-gray-600 mt-2" style={{ 
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis'
-              }}>
+              <div
+                className="text-xs text-gray-600 mt-2"
+                style={{
+                  display: "-webkit-box",
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: "vertical",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
                 {patient.content}
               </div>
             </>

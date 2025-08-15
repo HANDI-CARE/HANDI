@@ -7,9 +7,9 @@ export interface Senior {
   name: string;
   birthDate: Date;
   gender: SeniorGender;
-  admissionDate: Date;
-  dischargeDate: Date;
-  note: string;
+  admissionDate: Date | null;
+  dischargeDate: Date | null;
+  note: string | null;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;

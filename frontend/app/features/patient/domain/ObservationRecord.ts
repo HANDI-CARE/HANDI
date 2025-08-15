@@ -6,10 +6,10 @@ export interface ObservationRecord {
     id: number;
     name: string;
     gender: string;
-    note: string;
+    note: string | null;
     age: number;
   };
-  content: string;
+  content: string | null;
   level: string;
   createdAt: Date;
   updatedAt: Date;

@@ -1374,10 +1374,10 @@ export class PatientService {
     patientId: number,
     date: Date,
     data: {
-      systolic?: number;
-      diastolic?: number;
-      bloodGlucose?: number;
-      temperature?: number;
+      systolic: number | null;
+      diastolic: number | null;
+      bloodGlucose: number | null;
+      temperature: number | null;
     }
   ): Promise<VitalSign> {
     try {

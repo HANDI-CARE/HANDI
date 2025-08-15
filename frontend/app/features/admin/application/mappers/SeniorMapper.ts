@@ -1,3 +1,4 @@
+import { parseDate, parseDateTime } from "~/shared/utils/dateUtils";
 import type { Senior } from "../../domain/Senior";
 import type { SeniorDto } from "../../infrastructure/dto/AdminDto";
 
@@ -8,14 +9,14 @@ export class SeniorMapper {
       organizationId: dto.organizationId,
       organizationName: dto.organizationName,
       name: dto.name,
-      birthDate: new Date(dto.birthDate),
+      birthDate: parseDate(dto.birthDate),
       gender: dto.gender,
-      admissionDate: new Date(dto.admissionDate),
-      dischargeDate: new Date(dto.dischargeDate),
+      admissionDate: dto.admissionDate ? parseDate(dto.admissionDate) : null,
+      dischargeDate: dto.dischargeDate ? parseDate(dto.dischargeDate) : null,
       note: dto.note,
       isActive: dto.isActive,
-      createdAt: new Date(dto.createdAt),
-      updatedAt: new Date(dto.updatedAt),
+      createdAt: parseDateTime(dto.createdAt),
+      updatedAt: parseDateTime(dto.updatedAt),
       age: dto.age,
     };
   }
