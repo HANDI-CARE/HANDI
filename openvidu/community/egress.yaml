@@ -7,7 +7,7 @@ redis:
 api_key: APIabcdefgAPIabcdefgAPIabcdefgAPIabcdefgAPIabcdefg
 api_secret: lkbase64style_AbCdEfGhIjKlMnOpQrStUvWxYz1234567890AbCdEfGhIjKlMnOpQrStUvWxYz1234567890AbCdEfGhIjKlMnOpQrStUvWxYz1234567890
 
-ws_url: ws://openvidu:7880
+ws_url: ws://openvidu:8010
 health_port: 9091
 
 audio:
