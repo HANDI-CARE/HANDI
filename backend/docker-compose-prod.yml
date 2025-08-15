@@ -67,6 +67,8 @@ services:
     image: kyngmn/handi-backend:${BUILD_TAG:-latest}
     container_name: handi-backend-prod
     environment:
+      # JPA ddl auto
+      # db 밀때 이거 참고하세요
       JPA_HIBERNATE_DDL_AUTO: none
 
       FASTAPI_HTTP_URL: ${FASTAPI_HTTP_URL}
@@ -75,6 +77,8 @@ services:
       LIVEKIT_HTTP_URL: http://caddy-proxy:7880
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+
+      # MinIO : 전자 문서
       MINIO_ENDPOINT: http://handi-minio:9000
       MINIO_ACCESS_KEY: handi
       MINIO_SECRET_KEY: ${PASS}

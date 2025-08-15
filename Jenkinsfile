@@ -365,21 +365,21 @@ pipeline {
                                                     echo "✅ LiveKit 환경변수 검증 완료"
 
                                                     # 네트워크 존재 보장
-									docker network create handi-network || true
+									                docker network create handi-network || true
 
-										# 실행 중일 수 있는 컨테이너 강제 종료/삭제 (충돌 방지)
-										for c in openvidu-caddy-proxy-prod openvidu-redis-prod openvidu-minio-prod openvidu-server-prod openvidu-ingress-prod openvidu-egress-prod openvidu-operator-prod openvidu-ready-check-prod openvidu-setup-prod; do
-										  docker rm -f "$c" 2>/dev/null || true
-										done
-										# 혹시 남은 orphans까지 정리 (데이터 볼륨은 보존)
-										docker-compose -f docker-compose-prod.yaml down --remove-orphans || true
+										            # 실행 중일 수 있는 컨테이너 강제 종료/삭제 (충돌 방지)
+                                                    for c in openvidu-caddy-proxy-prod openvidu-redis-prod openvidu-minio-prod openvidu-server-prod openvidu-ingress-prod openvidu-egress-prod openvidu-operator-prod openvidu-ready-check-prod openvidu-setup-prod; do
+                                                    docker rm -f "$c" 2>/dev/null || true
+                                                    done
+                                                    # 혹시 남은 orphans까지 정리 (데이터 볼륨은 보존)
+                                                    docker-compose -f docker-compose-prod.yaml down --remove-orphans || true
 
-										# 신규 서비스 시작 (충돌 시 한 번 더 정리 후 재시도)
-										if ! docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d; then
-										  echo "⚠️ up 실패: 잠재적 네임 충돌 정리 후 재시도..."
-										  docker ps -a --format '{{.ID}} {{.Names}}' | awk '/openvidu-.*-prod/{print $1}' | xargs -r docker rm -f || true
-										  docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d
-										fi
+                                                    # 신규 서비스 시작 (충돌 시 한 번 더 정리 후 재시도)
+                                                    if ! docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d; then
+                                                    echo "⚠️ up 실패: 잠재적 네임 충돌 정리 후 재시도..."
+                                                    docker ps -a --format '{{.ID}} {{.Names}}' | awk '/openvidu-.*-prod/{print $1}' | xargs -r docker rm -f || true
+                                                    docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d
+                                                    fi
 
                                                     echo "🔍 OpenVidu 헬스체크 진행 중..."
                                                     for i in {1..18}; do
@@ -575,9 +575,6 @@ pipeline {
                                             string(credentialsId: 'twilio_account_sid', variable: 'TWILIO_ACCOUNT_SID'),
                                             string(credentialsId: 'twilio_auth_token', variable: 'TWILIO_AUTH_TOKEN'),
                                             string(credentialsId: 'twilio_from_number', variable: 'TWILIO_FROM_NUMBER'),
-                                            // LiveKit 환경변수
-                                            string(credentialsId: 'livekit_api_key', variable: 'LIVEKIT_API_KEY'),
-                                            string(credentialsId: 'livekit_api_secret', variable: 'LIVEKIT_API_SECRET'),
                                             // OpenVidu 환경파일
                                             file(credentialsId: 'OPENVIDU_PROD_ENV', variable: 'OPENVIDU_ENV_FILE')
                                         ]) {
