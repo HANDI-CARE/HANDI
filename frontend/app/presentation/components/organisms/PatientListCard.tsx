@@ -1,4 +1,4 @@
-import { Descriptions, Spin, Tag } from "antd";
+import { Descriptions, Empty, Spin, Tag } from "antd";
 import { useState } from "react";
 import { Link } from "react-router";
 import type { ObservationRecords, PatientList } from "../../../features/patient/domain/Patient";
@@ -87,7 +87,10 @@ export default function PatientListCard({
         </div>
       ) : (
         <div className="flex flex-col gap-4 max-h-[400px] overflow-y-auto pr-2">
-          {patients.map((patient) =>
+          {patients.length === 0 && !isLoading ? (
+            <Empty description="환자가 없습니다." />
+          ) : (
+            patients.map((patient) =>
             useGuardianItem ? (
               <RegisteredPatientItem key={patient.senior.id} {...patient} />
             ) : (
@@ -101,7 +104,7 @@ export default function PatientListCard({
                 status={patient.level as "HIGH" | "MEDIUM" | "LOW"}
                 onStatusClick={() => handleStatusClick(patient)}
               />
-            ),
+            ))
           )}
         </div>
       )}

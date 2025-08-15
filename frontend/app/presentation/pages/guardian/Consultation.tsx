@@ -1,4 +1,4 @@
-import { Col, Row } from "antd";
+import { Col, Row, Empty } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { useState } from "react";
@@ -24,6 +24,8 @@ export default function GuardianConsultationSchedules() {
       {
         page: 1,
         size: 9999,
+        startDate: dayjs().add(1, 'day').format("YYYYMMDD"),
+        endDate: dayjs().add(10000, 'day').format("YYYYMMDD"),
       }
     );
 

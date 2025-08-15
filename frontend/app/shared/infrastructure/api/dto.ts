@@ -41,3 +41,8 @@ export interface CursorPaginatedRequestParams {
   cursor: number;
   size?: string;
 }
+
+export interface OffsetPaginatedWithDateRequestParams extends OffsetPaginatedRequestParams {
+  startDate: string;
+  endDate: string;
+}

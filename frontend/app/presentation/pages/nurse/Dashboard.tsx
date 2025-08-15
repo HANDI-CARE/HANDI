@@ -15,6 +15,7 @@ import TodayWorkListCard from "../../components/organisms/TodayWorkList";
 import { AppLayout } from "../../components/templates/AppLayout";
 import SubHeader from "../../components/templates/components/SubHeader";
 import { useUserStore } from "../../stores/userStore";
+import dayjs from "dayjs";
 
 export default function NurseDashboard() {
   const { user } = useUserStore();
@@ -25,9 +26,9 @@ export default function NurseDashboard() {
   const { data: recentObservationRecordData, isLoading: recentObservationRecordLoading } =
     useRecentObservationRecord();
   const { data: allEmployeeSchedulesData, isLoading: allEmployeeSchedulesLoading } =
-    useAllSchedules({ meetingType: "withEmployee" }, { page: 1, size: 5 });
+    useAllSchedules({ meetingType: "withEmployee" }, { page: 1, size: 5, startDate: dayjs().add(1, 'day').format("YYYYMMDD"), endDate: dayjs().add(10000, 'day').format("YYYYMMDD") });
   const { data: allDoctorSchedulesData, isLoading: allDoctorSchedulesLoading } =
-    useAllSchedules({ meetingType: "withDoctor" }, { page: 1, size: 5 });
+    useAllSchedules({ meetingType: "withDoctor" }, { page: 1, size: 5, startDate: dayjs().add(1, 'day').format("YYYYMMDD"), endDate: dayjs().add(10000, 'day').format("YYYYMMDD") });
 
   const todayMedicationSchedules = todayMedicationSchedulesData || [];
   const allEmployeeSchedules = allEmployeeSchedulesData?.result || [];

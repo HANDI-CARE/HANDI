@@ -69,12 +69,15 @@ const medicationTimeCategories = [
 ];
 
 interface ScheduleItem {
+  id: number;
   type: "hospital" | "consultation";
   title: string;
   patient: string;
   time: string;
   doctor?: string;
   guardian?: string;
+  startedAt: Date;
+  endedAt: Date;
 }
 
 export default function TodayWorkListCard({
@@ -92,20 +95,20 @@ export default function TodayWorkListCard({
   const todayHospitalSchedules = hospitalSchedules.filter(
     (schedule) =>
       dayjs(schedule.meetingTime).format("YYYY-MM-DD") ===
-      today.format("YYYY-MM-DD"),
+      today.format("YYYY-MM-DD")
   );
 
   const todayConsultationSchedules = consultationSchedules.filter(
     (schedule) =>
       dayjs(schedule.meetingTime).format("YYYY-MM-DD") ===
-      today.format("YYYY-MM-DD"),
+      today.format("YYYY-MM-DD")
   );
 
   // 오늘 복약 일정 필터링 (근데 받아오는 데이터가 이미 today 기준이여서 필터링안해도 되지만 다시 한 번 체크)
   const todayMedicationSchedules = medicationSchedules.filter(
     (schedule) =>
       dayjs(schedule.medicationDate).format("YYYY-MM-DD") ===
-      today.format("YYYY-MM-DD"),
+      today.format("YYYY-MM-DD")
   );
 
   // 시간별 일정 매핑
@@ -118,11 +121,14 @@ export default function TodayWorkListCard({
       const scheduleHour = dayjs(schedule.meetingTime).hour();
       if (scheduleHour === hour && schedule.meetingType === "withDoctor") {
         schedules.push({
+          id: schedule.id,
           type: "hospital",
           title: `${schedule.hospitalName} - ${schedule.classification}`,
           patient: schedule.senior.name,
           time: dayjs(schedule.meetingTime).format("HH:mm"),
           doctor: schedule.doctorName || "",
+          startedAt: schedule.startedAt,
+          endedAt: schedule.endedAt,
         });
       }
     });
@@ -132,11 +138,14 @@ export default function TodayWorkListCard({
       const scheduleHour = dayjs(schedule.meetingTime).hour();
       if (scheduleHour === hour && schedule.meetingType === "withEmployee") {
         schedules.push({
+          id: schedule.id,
           type: "consultation",
           title: schedule.title,
           patient: schedule.senior.name,
           time: dayjs(schedule.meetingTime).format("HH:mm"),
           guardian: schedule.guardian.name,
+          startedAt: schedule.startedAt,
+          endedAt: schedule.endedAt,
         });
       }
     });
@@ -154,13 +163,26 @@ export default function TodayWorkListCard({
   // 복약 관리 섹션에서 첫 번째 복용 대기 상태인 복약 찾기
   const findFirstPendingMedication = () => {
     for (const category of medicationTimeCategories) {
-      const schedulesForCategory = getSchedulesForMedicationCategory(category.category);
-      const pendingSchedule = schedulesForCategory.find(schedule => !schedule.medicatedAt);
+      const schedulesForCategory = getSchedulesForMedicationCategory(
+        category.category
+      );
+      const pendingSchedule = schedulesForCategory.find(
+        (schedule) => !schedule.medicatedAt
+      );
       if (pendingSchedule) {
         return { category, schedule: pendingSchedule };
       }
     }
     return null;
+  };
+
+  // 현재 시간이 화상채팅 시간대에 해당하는지 확인하는 함수
+  const isWithinVideoCallTime = (startedAt: Date, endedAt: Date) => {
+    const now = dayjs();
+    const startTime = dayjs(startedAt);
+    const endTime = dayjs(endedAt);
+
+    return now.isAfter(startTime) && now.isBefore(endTime);
   };
 
   // 복약 관리 섹션이 로드된 후 자동 스크롤
@@ -173,9 +195,9 @@ export default function TodayWorkListCard({
           `[data-category="${firstPending.category.category}"]`
         );
         if (categoryElement) {
-          categoryElement.scrollIntoView({ 
-            behavior: 'smooth', 
-            block: 'start' 
+          categoryElement.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
           });
         }
       }
@@ -207,143 +229,172 @@ export default function TodayWorkListCard({
               </div>
 
               <div className="max-h-[500px] overflow-y-auto">
-                <Timeline
-                  mode="left"
-                  items={timeSlots
-                    .map((timeSlot) => {
-                      const schedules = getSchedulesForTime(timeSlot);
-                      return { timeSlot, schedules };
-                    })
-                    .filter(({ schedules }) => schedules.length > 0) // 일정이 있는 시간대만 필터링
-                    .map(
-                      ({
-                        timeSlot,
-                        schedules,
-                      }: {
-                        timeSlot: string;
-                        schedules: ScheduleItem[];
-                      }) => ({
-                        color: "blue",
-                        children: (
-                          <div className="mb-4">
-                            <div className="flex items-center justify-between mb-3">
-                              <span className="font-semibold text-gray-700 text-base">
-                                {timeSlot}
-                              </span>
-                            </div>
+                {timeSlots
+                  .map((timeSlot) => {
+                    const schedules = getSchedulesForTime(timeSlot);
+                    return { timeSlot, schedules };
+                  })
+                  .filter(({ schedules }) => schedules.length > 0).length > 0 ? (
+                  <Timeline
+                    mode="left"
+                    items={timeSlots
+                      .map((timeSlot) => {
+                        const schedules = getSchedulesForTime(timeSlot);
+                        return { timeSlot, schedules };
+                      })
+                      .filter(({ schedules }) => schedules.length > 0) // 일정이 있는 시간대만 필터링
+                      .map(
+                        ({
+                          timeSlot,
+                          schedules,
+                        }: {
+                          timeSlot: string;
+                          schedules: ScheduleItem[];
+                        }) => ({
+                          color: "blue",
+                          children: (
+                            <div className="mb-4">
+                              <div className="flex items-center justify-between mb-3">
+                                <span className="font-semibold text-gray-700 text-base">
+                                  {timeSlot}
+                                </span>
+                              </div>
 
-                            <div className="space-y-3">
-                              {schedules.map((schedule, index: number) => (
-                                <div
-                                  key={index}
-                                  className={`relative overflow-hidden rounded-xl border border-gray-100 shadow-sm transition-all duration-200 ${
-                                    schedule.type === "hospital"
-                                      ? "hover:border-blue-200"
-                                      : "hover:border-green-200"
-                                  }`}
-                                >
-                                  {/* 그라데이션 배경 */}
+                              <div className="space-y-3">
+                                {schedules.map((schedule, index: number) => (
                                   <div
-                                    className={`absolute inset-0 bg-gradient-to-r ${
+                                    key={index}
+                                    className={`relative overflow-hidden rounded-xl border border-gray-100 shadow-sm transition-all duration-200 ${
                                       schedule.type === "hospital"
-                                        ? "from-blue-50 to-blue-100/30"
-                                        : "from-green-50 to-green-100/30"
-                                    } opacity-50`}
-                                  />
+                                        ? "hover:border-blue-200"
+                                        : "hover:border-green-200"
+                                    }`}
+                                  >
+                                    {/* 그라데이션 배경 */}
+                                    <div
+                                      className={`absolute inset-0 bg-gradient-to-r ${
+                                        schedule.type === "hospital"
+                                          ? "from-blue-50 to-blue-100/30"
+                                          : "from-green-50 to-green-100/30"
+                                      } opacity-50`}
+                                    />
 
-                                  <div className="relative p-4">
-                                    <div className="flex items-start justify-between">
-                                      <div className="flex-1">
-                                        {/* 상단: 아이콘, 제목, 시간 */}
-                                        <div className="flex items-center gap-3 mb-3">
-                                          <div
-                                            className={`flex items-center justify-center w-8 h-8 rounded-full ${
-                                              schedule.type === "hospital"
-                                                ? "bg-blue-100 text-blue-600"
-                                                : "bg-green-100 text-green-600"
-                                            }`}
-                                          >
-                                            <span className="text-sm">
-                                              {schedule.type === "hospital"
-                                                ? "🏥"
-                                                : "📅"}
-                                            </span>
+                                    <div className="relative p-4">
+                                      <div className="flex items-start justify-between">
+                                        <div className="flex-1">
+                                          {/* 상단: 아이콘, 제목, 시간 */}
+                                          <div className="flex items-center gap-3 mb-3">
+                                            <div
+                                              className={`flex items-center justify-center w-8 h-8 rounded-full ${
+                                                schedule.type === "hospital"
+                                                  ? "bg-blue-100 text-blue-600"
+                                                  : "bg-green-100 text-green-600"
+                                              }`}
+                                            >
+                                              <span className="text-sm">
+                                                {schedule.type === "hospital"
+                                                  ? "🏥"
+                                                  : "📅"}
+                                              </span>
+                                            </div>
+                                            <div className="flex-1">
+                                              <div className="flex items-center gap-2">
+                                                <span className="font-semibold text-gray-900 text-sm">
+                                                  {schedule.title}
+                                                </span>
+                                                <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                                                  {schedule.time}
+                                                </span>
+                                                <span>
+                                                  {isWithinVideoCallTime(
+                                                    schedule.startedAt,
+                                                    schedule.endedAt
+                                                  ) && (
+                                                    <Button
+                                                      size="small"
+                                                      type="primary"
+                                                      className="bg-blue-600 hover:bg-blue-700 border-0"
+                                                    >
+                                                      <Link
+                                                        to={`/video-call/${schedule.id}`}
+                                                      >
+                                                        화상채팅 바로가기
+                                                      </Link>
+                                                    </Button>
+                                                  )}
+                                                </span>
+                                              </div>
+                                            </div>
                                           </div>
-                                          <div className="flex-1">
+
+                                          {/* 하단: 환자 정보 */}
+                                          <div className="flex items-center gap-3">
                                             <div className="flex items-center gap-2">
-                                              <span className="font-semibold text-gray-900 text-sm">
-                                                {schedule.title}
-                                              </span>
-                                              <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-                                                {schedule.time}
+                                              <div className="w-2 h-2 bg-gray-400 rounded-full" />
+                                              <span className="font-semibold text-gray-900">
+                                                {schedule.patient}
                                               </span>
                                             </div>
+                                            {schedule.doctor && (
+                                              <div className="flex items-center gap-1">
+                                                <span className="text-xs text-gray-500">
+                                                  담당의
+                                                </span>
+                                                <span className="text-xs font-medium text-gray-700">
+                                                  {schedule.doctor}
+                                                </span>
+                                              </div>
+                                            )}
+                                            {schedule.guardian && (
+                                              <div className="flex items-center gap-1">
+                                                <span className="text-xs text-gray-500">
+                                                  보호자
+                                                </span>
+                                                <span className="text-xs font-medium text-gray-700">
+                                                  {schedule.guardian}
+                                                </span>
+                                              </div>
+                                            )}
                                           </div>
                                         </div>
 
-                                        {/* 하단: 환자 정보 */}
-                                        <div className="flex items-center gap-3">
-                                          <div className="flex items-center gap-2">
-                                            <div className="w-2 h-2 bg-gray-400 rounded-full" />
-                                            <span className="font-semibold text-gray-900">
-                                              {schedule.patient}
-                                            </span>
-                                          </div>
-                                          {schedule.doctor && (
-                                            <div className="flex items-center gap-1">
-                                              <span className="text-xs text-gray-500">
-                                                담당의
-                                              </span>
-                                              <span className="text-xs font-medium text-gray-700">
-                                                {schedule.doctor}
-                                              </span>
-                                            </div>
-                                          )}
-                                          {schedule.guardian && (
-                                            <div className="flex items-center gap-1">
-                                              <span className="text-xs text-gray-500">
-                                                보호자
-                                              </span>
-                                              <span className="text-xs font-medium text-gray-700">
-                                                {schedule.guardian}
-                                              </span>
-                                            </div>
-                                          )}
-                                        </div>
-                                      </div>
-
-                                      {/* 버튼 */}
-                                      <div className="ml-4">
-                                        <Button
-                                          size="small"
-                                          type="primary"
-                                          className={`${
-                                            schedule.type === "hospital"
-                                              ? "bg-blue-600 hover:bg-blue-700"
-                                              : "bg-green-600 hover:bg-green-700"
-                                          } border-0`}
-                                        >
-                                          <Link
-                                            to={
+                                        {/* 버튼 */}
+                                        <div className="ml-4">
+                                          <Button
+                                            size="small"
+                                            type="primary"
+                                            className={`${
                                               schedule.type === "hospital"
-                                                ? `/nurse/hospital-schedules`
-                                                : `/nurse/consultation-schedules`
-                                            }
+                                                ? "bg-blue-600 hover:bg-blue-700"
+                                                : "bg-green-600 hover:bg-green-700"
+                                            } border-0`}
                                           >
-                                            일정보기
-                                          </Link>
-                                        </Button>
+                                            <Link
+                                              to={
+                                                schedule.type === "hospital"
+                                                  ? `/nurse/hospital-schedules`
+                                                  : `/nurse/consultation-schedules`
+                                              }
+                                            >
+                                              일정보기
+                                            </Link>
+                                          </Button>
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
-                                </div>
-                              ))}
+                                ))}
+                              </div>
                             </div>
-                          </div>
-                        ),
-                      }),
-                    )}
-                />
+                          ),
+                        })
+                      )}
+                  />
+                ) : (
+                  <div className="text-gray-400 text-sm italic text-center py-8 bg-gray-50 rounded-lg">
+                    오늘 예정된 병원 및 상담 일정이 없습니다
+                  </div>
+                )}
               </div>
             </div>
 
@@ -356,7 +407,10 @@ export default function TodayWorkListCard({
                 </h3>
               </div>
 
-              <div ref={medicationScrollRef} className="max-h-[500px] overflow-y-auto">
+              <div
+                ref={medicationScrollRef}
+                className="max-h-[500px] overflow-y-auto"
+              >
                 <Timeline
                   mode="left"
                   items={medicationTimeCategories.map(
@@ -369,7 +423,7 @@ export default function TodayWorkListCard({
                             ? (category.color as any)
                             : "gray",
                         children: (
-                          <div 
+                          <div
                             className="mb-4"
                             data-category={category.category}
                           >
@@ -384,10 +438,12 @@ export default function TodayWorkListCard({
                                       {category.label}
                                     </span>
                                     <span className="text-xs text-gray-500">
-                                      {schedulesForCategory.length > 0 
-                                        ? dayjs(schedulesForCategory[0].medicationExactTime).format("HH:mm")
-                                        : "복약 없음"
-                                      }
+                                      {schedulesForCategory.length > 0
+                                        ? dayjs(
+                                            schedulesForCategory[0]
+                                              .medicationExactTime
+                                          ).format("HH:mm")
+                                        : "복약 없음"}
                                     </span>
                                   </div>
                                 </div>
@@ -401,9 +457,10 @@ export default function TodayWorkListCard({
                                     key={`${schedule.id}-${schedule.schedulesId}`}
                                     className="relative overflow-hidden border border-gray-100 bg-white shadow-sm transition-all duration-200 hover:border-green-200"
                                     styles={{
-                                      body: { 
-                                        background: "linear-gradient(to right, rgba(240, 253, 244, 0.5), rgba(220, 252, 231, 0.3))",
-                                      }
+                                      body: {
+                                        background:
+                                          "linear-gradient(to right, rgba(240, 253, 244, 0.5), rgba(220, 252, 231, 0.3))",
+                                      },
                                     }}
                                   >
                                     <div className="flex items-start justify-between">
@@ -432,7 +489,7 @@ export default function TodayWorkListCard({
                                               </span>
                                               <span className="text-xs font-medium text-gray-700">
                                                 {dayjs(
-                                                  schedule.medicatedAt,
+                                                  schedule.medicatedAt
                                                 ).format("HH:mm")}
                                               </span>
                                             </div>
@@ -442,20 +499,20 @@ export default function TodayWorkListCard({
 
                                       {/* 버튼 */}
                                       {!schedule.medicatedAt && (
-                                      <div className="ml-4">
-                                        <Button
-                                          onClick={() => {
-                                            navigate(
-                                              `/nurse/patients/${schedule.seniorId}`,
-                                            );
-                                          }}
-                                          size="small"
-                                          type="primary"
-                                          className="bg-green-600 hover:bg-green-700 border-0 shadow-sm"
-                                        >
-                                          복용등록
-                                        </Button>
-                                      </div>
+                                        <div className="ml-4">
+                                          <Button
+                                            onClick={() => {
+                                              navigate(
+                                                `/nurse/patients/${schedule.seniorId}`
+                                              );
+                                            }}
+                                            size="small"
+                                            type="primary"
+                                            className="bg-green-600 hover:bg-green-700 border-0 shadow-sm"
+                                          >
+                                            복용등록
+                                          </Button>
+                                        </div>
                                       )}
                                     </div>
                                   </Card>
@@ -474,7 +531,7 @@ export default function TodayWorkListCard({
                           </div>
                         ),
                       };
-                    },
+                    }
                   )}
                 />
               </div>

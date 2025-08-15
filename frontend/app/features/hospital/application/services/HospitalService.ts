@@ -1,6 +1,6 @@
 import type {
-  OffsetPaginatedRequestParams,
   OffsetPaginatedResponseDto,
+  OffsetPaginatedWithDateRequestParams,
 } from "~/shared/infrastructure/api/dto";
 import type { AllSchedules, AllSchedulesResponse } from "../../domain/Hospital";
 import { hospitalApi } from "../../infrastructure/api/hospitalApi";
@@ -30,7 +30,7 @@ export class HospitalService {
     searchParams: {
       meetingType: "withDoctor" | "withEmployee";
     },
-    paginationParams: OffsetPaginatedRequestParams
+    paginationParams: OffsetPaginatedWithDateRequestParams
   ): Promise<OffsetPaginatedResponseDto<AllSchedulesResponse>> {
     try {
       const response = await hospitalApi.getAllSchedules(

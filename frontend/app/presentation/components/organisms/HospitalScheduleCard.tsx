@@ -1,4 +1,4 @@
-import { Spin } from "antd";
+import { Empty, Spin } from "antd";
 import { Link } from "react-router";
 import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
 import { Card } from "../atoms/Card";
@@ -43,9 +43,13 @@ export default function HospitalScheduleCard({
         </div>
       ) : (
         <div className="flex flex-col gap-4 max-h-[392px] overflow-y-auto">
-          {schedules.map((schedule) => (
-            <ScheduleItem key={schedule.id} hospital={schedule} />
-          ))}
+          {schedules.length === 0 && !isLoading ? (
+            <Empty description="병원 일정이 없습니다." />
+          ) : (
+            schedules.map((schedule) => (
+              <ScheduleItem key={schedule.id} hospital={schedule} />
+            ))
+          )}
         </div>
       )}
     </Card>

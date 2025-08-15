@@ -1,6 +1,6 @@
 import { httpClient } from "../../../../shared/infrastructure/api/httpClient";
 import type { AllSchedulesResponseDto } from "../dto/HospitalDto";
-import type { OffsetPaginatedResponseDto } from "../../../../shared/infrastructure/api/dto";
+import type { OffsetPaginatedResponseDto, OffsetPaginatedWithDateRequestParams } from "../../../../shared/infrastructure/api/dto";
 import type { OffsetPaginatedRequestParams } from "../../../../shared/infrastructure/api/dto";
 
 
@@ -11,7 +11,7 @@ export const hospitalApi = {
    */
   getAllSchedules: async (searchParams: {
     meetingType: "withDoctor" | "withEmployee";
-  }, paginationParams: OffsetPaginatedRequestParams, ): Promise<OffsetPaginatedResponseDto<AllSchedulesResponseDto>> => {
+  }, paginationParams: OffsetPaginatedWithDateRequestParams, ): Promise<OffsetPaginatedResponseDto<AllSchedulesResponseDto>> => {
     const response = await httpClient.get<OffsetPaginatedResponseDto<AllSchedulesResponseDto>>(
       "/api/v1/meetings/meeting-type",
       { params: {...searchParams, ...paginationParams } }
