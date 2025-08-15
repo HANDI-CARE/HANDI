@@ -44,6 +44,8 @@ public class ObservationRecordService {
         observationRecords.setContent(requestDto.getContent());
         observationRecords.setLevel(requestDto.getLevel());
         observationRecords.setIsDeleted(false);
+        observationRecords.setCreatedAt(LocalDateTime.now());
+        observationRecords.setUpdatedAt(LocalDateTime.now());
 
         ObservationRecords observationLog = observationRecordsRepository.save(observationRecords);
 
@@ -62,6 +64,8 @@ public class ObservationRecordService {
         dto.setContent(observationLog.getContent());
         dto.setLevel(observationLog.getLevel());
         dto.setCreatedAt(dateTimeConverter.localDateTimeToString(observationLog.getCreatedAt()));
+        dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(observationLog.getUpdatedAt()));
+        dto.setIsDeleted(observationLog.getIsDeleted());
 
 
         Users nurse = findRelatedUser(observationLog.getSenior(), Role.EMPLOYEE);
@@ -139,6 +143,8 @@ public class ObservationRecordService {
         dto.setContent(observation.getContent());
         dto.setLevel(observation.getLevel());
         dto.setCreatedAt(dateTimeConverter.localDateTimeToString(observation.getCreatedAt()));
+        dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(observation.getUpdatedAt()));
+        dto.setIsDeleted(observation.getIsDeleted());
 
 
         Users nurse = findRelatedUser(observation.getSenior(), Role.EMPLOYEE);
@@ -182,6 +188,8 @@ public class ObservationRecordService {
             dto.setContent(observationLog.getContent());
             dto.setLevel(observationLog.getLevel());
             dto.setCreatedAt(dateTimeConverter.localDateTimeToString(observationLog.getCreatedAt()));
+            dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(observationLog.getUpdatedAt()));
+            dto.setIsDeleted(observationLog.getIsDeleted());
 
 
             Users nurse = findRelatedUser(observationLog.getSenior(), Role.EMPLOYEE);
@@ -324,6 +332,8 @@ public class ObservationRecordService {
             dto.setContent(observation.getContent());
             dto.setLevel(observation.getLevel());
             dto.setCreatedAt(dateTimeConverter.localDateTimeToString(observation.getCreatedAt()));
+            dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(observation.getUpdatedAt()));
+            dto.setIsDeleted(observation.getIsDeleted());
 
             Users nurse = findRelatedUser(observation.getSenior(), Role.EMPLOYEE);
             Nurse nowNurse = new Nurse();
