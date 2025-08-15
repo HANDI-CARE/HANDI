@@ -215,14 +215,9 @@ class RabbitMQConsumer:
                             
                             updated_drug_candidates.append(updated_candidate)
                     
-                    except json.JSONDecodeError:
-                        print(f"   ⚠️ LLM 결과가 JSON 형태가 아님 - 첫 번째 약물에 텍스트 형태로 저장")
-                        # JSON이 아닌 경우 첫 번째 약물에만 전체 텍스트 추가
-                        for i, existing_candidate in enumerate(existing_drug_candidates):
-                            updated_candidate = existing_candidate.copy()
-                            if i == 0:
-                                updated_candidate["description"] = {"분석결과": langchain_result.analysis_result}
-                            updated_drug_candidates.append(updated_candidate)
+                    except json.JSONDecodeError as e:
+                        logger.error(f"LLM 결과 JSON 파싱 실패: {str(e)}")
+                        raise
                     
                     # 4. 최종 결과 구조 생성
                     final_result = {
@@ -237,9 +232,9 @@ class RabbitMQConsumer:
                     try:
                         self._update_medication_schedule_description_sync(medication_id, json.dumps(final_result, ensure_ascii=False))
                     except Exception as db_error:
-                        print(f"⚠️ 데이터베이스 업데이트 실패했지만 약물 분석은 성공: {str(db_error)}")
-                        logger.warning(f"Database update failed but drug analysis succeeded for id {medication_id}: {str(db_error)}")
-                    
+                        logger.error(f"Database update failed for medication_schedule id {medication_id}: {str(db_error)}")
+                        raise
+                
                 except Exception as langchain_error:
                     print(f"❌ 약물 분석 실패: {langchain_error}")
                     raise Exception(f"약물 분석 실패: {langchain_error}")
@@ -254,6 +249,7 @@ class RabbitMQConsumer:
         except Exception as e:
             print(f"Error processing drug summary comparison: {str(e)}")
             logger.error(f"Drug summary comparison failed: {str(e)}")
+            raise
     
     @traceable(
         name="drug_analysis_langchain_llm_processing",
@@ -280,7 +276,7 @@ class RabbitMQConsumer:
             if not link:
                 print(f"❌ Video summary processing failed: No link provided")
                 logger.error(f"Video summary processing failed for pk {pk}: No link provided")
-                return
+                raise Exception("Video summary processing failed: No link provided")
             
             print(f"\n--- 🎥 비디오 요약 처리 시작 (pk: {pk}) ---")
             print(f"파일 경로: {link}")
@@ -323,11 +319,12 @@ class RabbitMQConsumer:
                             # 별도의 루프에서 데이터베이스 업데이트 실행
                             self._update_meeting_match_content_sync(pk, result.llm_result)
                         except Exception as db_error:
-                            print(f"⚠️ 데이터베이스 업데이트 실패했지만 비디오 요약은 성공: {str(db_error)}")
-                            logger.warning(f"Database update failed but video summary succeeded for pk {pk}: {str(db_error)}")
+                            logger.error(f"Database update failed for meeting_match id {pk}: {str(db_error)}")
+                            raise
                     else:
                         print(f"❌ 비디오 요약 처리 실패: {result.message}")
                         logger.error(f"Video summary processing failed for pk {pk}: {result.message}")
+                        raise Exception(f"Video summary processing failed: {result.message}")
                     
                     # 최종 업데이트 로그
                     current_time = time.strftime("%Y-%m-%d %H:%M:%S")
@@ -338,10 +335,12 @@ class RabbitMQConsumer:
             else:
                 print(f"❌ Invalid link format: {link}")
                 logger.error(f"Invalid link format for pk {pk}: {link}")
+                raise Exception(f"Invalid link format for pk {pk}: {link}")
                 
         except Exception as e:
             print(f"❌ Error processing video summary: {str(e)}")
             logger.error(f"Video summary processing failed for pk {data.get('id', 'unknown')}: {str(e)}")
+            raise
     
     def _update_meeting_match_content_sync(self, meeting_match_id: int, content: str):
         """meeting_matches 테이블의 content를 업데이트 (동기 방식)"""
@@ -398,16 +397,16 @@ class RabbitMQConsumer:
         if medication_schedule_id == 'unknown' or medication_schedule_id is None:
             print(f"❌ 잘못된 medication_schedule_id: {medication_schedule_id}")
             logger.error(f"Invalid medication_schedule_id: {medication_schedule_id}")
-            return
+            raise ValueError(f"Invalid medication_schedule_id: {medication_schedule_id}")
         
         try:
             # 문자열인 경우 정수로 변환 시도
             if isinstance(medication_schedule_id, str):
                 medication_schedule_id = int(medication_schedule_id)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as convert_error:
             print(f"❌ medication_schedule_id를 정수로 변환할 수 없음: {medication_schedule_id}")
             logger.error(f"Cannot convert medication_schedule_id to integer: {medication_schedule_id}")
-            return
+            raise convert_error
         
         def sync_db_update():
             """동기 방식으로 데이터베이스 업데이트"""
@@ -630,8 +629,9 @@ class RabbitMQConsumer:
                 else:
                     logger.warning(f"Unknown message type received: {message_type}")
                     
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as e:
                 logger.warning(f"Non-JSON message received: {message}")
+                raise e
             
             ch.basic_ack(delivery_tag=method.delivery_tag)
             
