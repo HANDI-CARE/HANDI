@@ -35,3 +35,12 @@ export interface UpdateConsultationRequestDto {
   status?: "위험" | "주의" | "양호";
   note?: string;
 }
+
+export interface RegisterEmployeeScheduleRequestDto {
+  checkedTime: string[];
+}
+
+// 간호사가 선택한 상담 일정 조회 응답 DTO 추가
+export interface EmployeeScheduleResponseDto {
+  checkedTime: string[];
+}

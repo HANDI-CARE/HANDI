@@ -45,6 +45,10 @@ export const nurseRoutes = [
     "nurse/hospital-schedules",
     "presentation/pages/nurse/HospitalSchedules.tsx"
   ),
+  route(
+    "nurse/hospital-schedules-management",
+    "presentation/pages/nurse/HospitalSchedulesManagement.tsx"
+  ),
   route("nurse/patients", "presentation/pages/nurse/Patients.tsx"),
   route(
     "nurse/patients/:patientId",
@@ -69,11 +73,20 @@ export const guardianRoutes = [
     "guardian/consultation",
     "presentation/pages/guardian/Consultation.tsx"
   ),
+  route(
+    "guardian/consultation-schedules",
+    "presentation/pages/guardian/ConsultationSchedules.tsx"
+  ),
+  route(
+    "guardian/consultation-schedule-management",
+    "presentation/pages/guardian/ConsultationScheduleManagement.tsx"
+  ),
 ] satisfies RouteConfig;
 
 // 관리자 모드 라우트
 export const adminRoutes = [
   route("admin/users", "presentation/pages/admin/users/Users.tsx"),
+  route("admin/users/:id", "presentation/pages/admin/users/UserDetail.tsx"),
   route("admin/seniors", "presentation/pages/admin/seniors/Seniors.tsx"),
   route(
     "admin/organization",

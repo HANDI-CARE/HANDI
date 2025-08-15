@@ -25,9 +25,9 @@ export default function GuardianDashboard() {
   const {
     data: allEmployeeSchedulesData,
     isLoading: allEmployeeSchedulesLoading,
-  } = useAllSchedules({ meetingType: "withEmployee" }, { page: 1, size: 10 });
+  } = useAllSchedules({ meetingType: "withEmployee" }, { page: 1, size: 10, startDate: dayjs().add(1, 'day').format("YYYYMMDD"), endDate: dayjs().add(10000, 'day').format("YYYYMMDD") });
   const { data: allDoctorSchedulesData, isLoading: allDoctorSchedulesLoading } =
-    useAllSchedules({ meetingType: "withDoctor" }, { page: 1, size: 10 });
+    useAllSchedules({ meetingType: "withDoctor" }, { page: 1, size: 10, startDate: dayjs().add(1, 'day').format("YYYYMMDD"), endDate: dayjs().add(10000, 'day').format("YYYYMMDD") });
   const {
     data: recentObservationRecordData,
     isLoading: recentObservationRecordLoading,

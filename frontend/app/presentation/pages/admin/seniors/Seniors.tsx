@@ -43,7 +43,6 @@ export default function AdminSeniorsPage() {
   );
 
   const listQuery = useOrganizationSeniors({
-    organizationId,
     page,
     size,
     sort,
@@ -93,7 +92,6 @@ export default function AdminSeniorsPage() {
 
   const matchingOrgId = matchingSenior?.organizationId ?? organizationId;
   const orgUsersQuery = useOrganizationUsers({
-    organizationId: matchingOrgId,
     page: userPage,
     size: userSize,
     sort: ["name", "ASC"],

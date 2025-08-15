@@ -1,5 +1,10 @@
-import type { Consultation } from "../../domain/Consultation";
+import type { 
+  Consultation, 
+  RegisterEmployeeScheduleRequest,
+  EmployeeScheduleResponse 
+} from "../../domain/Consultation";
 import { consultationApi } from "../../infrastructure/api/consultationApi";
+import { ConsultationMapper } from "../mappers/ConsultationMapper";
 
 export class ConsultationService {
   private readonly basePath = "/api/v1/consultation-schedules";
@@ -29,6 +34,21 @@ export class ConsultationService {
       // API가 없는 경우 목업 데이터 반환
       console.warn("Consultations API not available, using mock data");
       return this.getMockConsultations();
+    }
+  }
+
+  async registerEmployeeSchedule(request: RegisterEmployeeScheduleRequest): Promise<void> {
+    return await consultationApi.registerEmployeeSchedule(ConsultationMapper.toDto(request));
+  }
+
+  // 간호사가 선택한 상담 일정 조회 메서드 추가
+  async getEmployeeSchedule(): Promise<EmployeeScheduleResponse> {
+    try {
+      const response = await consultationApi.getEmployeeSchedule();
+      return ConsultationMapper.toEmployeeScheduleEntity(response);
+    } catch (error) {
+      console.warn("Employee schedule API not available, returning empty array");
+      return { checkedTime: [] };
     }
   }
 
@@ -77,7 +97,7 @@ export class ConsultationService {
         title: "당뇨 관리 상담",
         guardianName: "김아들",
         employeeName: "박간호사",
-        meetingTime: `${todayStr}T10:00:00+09:00`,
+        meetingTime: `2030-08-15T10:00:00+09:00`,
       },
       {
         id: 2,
@@ -85,7 +105,7 @@ export class ConsultationService {
         title: "관절염 관리 상담",
         guardianName: "이딸",
         employeeName: "김간호사",
-        meetingTime: `${todayStr}T13:00:00+09:00`,
+        meetingTime: `2030-08-15T13:00:00+09:00`,
       },
       {
         id: 3,
@@ -93,7 +113,7 @@ export class ConsultationService {
         title: "혈압 관리 상담",
         guardianName: "박아들",
         employeeName: "이간호사",
-        meetingTime: `${todayStr}T15:00:00+09:00`,
+        meetingTime: `2030-08-15T15:00:00+09:00`,
       },
       {
         id: 4,
@@ -101,7 +121,7 @@ export class ConsultationService {
         title: "천식 관리 상담",
         guardianName: "최딸",
         employeeName: "정간호사",
-        meetingTime: `${todayStr}T16:30:00+09:00`,
+        meetingTime: `2030-08-15T16:30:00+09:00`,
       },
     ];
   }
