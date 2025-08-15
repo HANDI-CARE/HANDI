@@ -590,8 +590,8 @@ pipeline {
                                                         echo "🚀 새 버전 배포: ${BUILD_TAG}"
                                                         
                                                         # Stop existing services
-                                                        docker-compose -f docker-compose-prod.yml stop backend redis minio || true
-                                                        docker-compose -f docker-compose-prod.yml rm -f backend redis minio || true
+                                                        docker-compose -f docker-compose-prod.yml stop backend redis handi-minio || true
+                                                        docker-compose -f docker-compose-prod.yml rm -f backend redis handi-minio || true
                                                         
                                                         
                                                         # Start new services
@@ -615,8 +615,8 @@ pipeline {
                                                     echo "💥 배포 실패! 롤백 시작..."
                                                     sh '''
                                                         echo "🧹 실패한 서비스 정리 중..."
-                                                        docker-compose -f docker-compose-prod.yml stop backend redis minio || true
-                                                        docker-compose -f docker-compose-prod.yml rm -f backend redis minio || true
+                                                        docker-compose -f docker-compose-prod.yml stop backend redis handi-minio || true
+                                                        docker-compose -f docker-compose-prod.yml rm -f backend redis handi-minio || true
                                                         
                                                         echo "🔄 롤백 실행: latest 버전으로 복구"
                                                         export BUILD_TAG=latest
