@@ -6,8 +6,7 @@ import { useUserStore } from "~/presentation/stores/userStore";
 
 const { Title, Text } = Typography;
 
-// TODO: FIX AFTER DEPLOY
-const BASE_URL = "https://api.brewprint.xyz";
+const BASE_URL = import.meta.env.VITE_API_URL;
 
 export default function SocialLogin() {
   const navigate = useNavigate();

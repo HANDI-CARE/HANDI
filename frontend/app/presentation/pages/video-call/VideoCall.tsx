@@ -24,10 +24,8 @@ import { useParams } from "react-router";
 import { AppLayout } from "~/presentation/components/templates/AppLayout";
 import { useUserStore } from "~/presentation/stores/userStore";
 import { useVideoCallStore } from "~/presentation/stores/videoCallStore";
-import {
-  DEFAULT_LIVEKIT_URL,
-  VIDEO_CALL_SERVER_URL,
-} from "~/shared/constants/url";
+import { DEFAULT_LIVEKIT_URL } from "~/shared/constants/url";
+import { httpClient } from "~/shared/infrastructure/api/httpClient";
 import { CustomControlBar } from "./components/CustomControlBar";
 
 const { Title, Text } = Typography;
@@ -74,37 +72,19 @@ export default function VideoCall() {
 
   const getToken = useCallback(
     async (roomName: string, participantName: string) => {
-      const response = await fetch(VIDEO_CALL_SERVER_URL + "/token", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          roomName: roomName,
-          participantName: participantName,
-        }),
+      const response = await httpClient.post("/api/v1/video/token", {
+        roomName: roomName,
+        participantName: participantName,
       });
 
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(`Failed to get token: ${error.errorMessage}`);
-      }
-
-      const data = await response.json();
-      return data.result.token;
+      return response.data.result.token;
     },
     []
   );
 
   const startRecording = useCallback(async (roomName: string) => {
-    await fetch(VIDEO_CALL_SERVER_URL + "/start", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        roomName: roomName,
-      }),
+    await httpClient.post("/api/v1/video/start", {
+      roomName: roomName,
     });
   }, []);
 
