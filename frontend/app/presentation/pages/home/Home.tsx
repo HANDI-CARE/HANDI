@@ -1,12 +1,4 @@
-import {
-  BellOutlined,
-  CalendarOutlined,
-  FileProtectOutlined,
-  FileTextOutlined,
-  LineChartOutlined,
-  MessageOutlined,
-} from "@ant-design/icons";
-import { Button, Card, Col, Row, Typography } from "antd";
+import { Button, Typography } from "antd";
 import { useNavigate } from "react-router";
 import Footer from "../../components/templates/components/Footer";
 import { Header } from "../../components/templates/components/Header";
@@ -23,7 +15,10 @@ export default function Home() {
   };
 
   return (
-    <div className="bg-gray-50">
+    <div
+      className="bg-gray-50"
+      style={{ ["--responsiveBase" as any]: "clamp(24px, 6vw, 48px)" }}
+    >
       <Header />
 
       {/* Hero Section */}
@@ -38,26 +33,49 @@ export default function Home() {
 
           {/* Content Overlay */}
           <div className="absolute inset-0 flex items-center">
-            <div className="text-left px-12 max-w-6xl mx-auto w-full">
+            <div
+              className="text-left px-6 md:px-12 max-w-6xl mx-auto w-full"
+              style={{ ["--heroSize" as any]: "var(--responsiveBase)" }}
+            >
               <Title
                 level={1}
-                className="text-4xl mb-4"
-                style={{ fontSize: "40px", color: "#006d75" }}
+                className="text-3xl md:text-5xl mb-4"
+                style={{ color: "#006D75", fontSize: "var(--heroSize)" }}
               >
-                <span className="font-noto-sans font-semibold">ᄒᆞᆫ디</span>
-                <span className="font-pretendard font-extralight">
+                <span
+                  className="font-noto-sans font-semibold"
+                  style={{ fontSize: "inherit" }}
+                >
+                  ᄒᆞᆫ디
+                </span>
+                <span
+                  className="font-pretendard font-extralight"
+                  style={{ fontSize: "inherit" }}
+                >
                   와 함께하는
                   <br /> 스마트한 돌봄
                 </span>
               </Title>
               <Paragraph
-                className="text-xl mb-8"
-                style={{ fontSize: "20px", color: "#006d75" }}
+                className="text-base md:text-xl mb-6 md:mb-8"
+                style={{
+                  color: "#006D75",
+                  fontSize: "calc(var(--heroSize) * 0.5)",
+                }}
               >
-                <span className="font-pretendard font-normal">
-                  케어에 몰입할 수 있게,{" "}
+                <span
+                  className="font-pretendard font-normal"
+                  style={{ fontSize: "inherit" }}
+                >
+                  케어에 몰입할 수 있게,
                 </span>
-                <span className="font-pretendard font-bold">Handi</span>
+                <span
+                  className="font-pretendard font-bold"
+                  style={{ fontSize: "inherit" }}
+                >
+                  {" "}
+                  Handi
+                </span>
               </Paragraph>
 
               <Button
@@ -71,8 +89,8 @@ export default function Home() {
                   color: "#08979c",
                   fontFamily: "Noto Sans",
                   fontWeight: 600,
-                  fontSize: "14px",
-                  padding: "16px 24px",
+                  fontSize: "clamp(12px, 3.5vw, 14px)",
+                  padding: "12px 20px",
                   border: "none",
                   outline: "none",
                   borderRadius: "36px",
@@ -86,13 +104,13 @@ export default function Home() {
                 type="default"
                 size="large"
                 onClick={handleStart}
-                className="bg-white border-white hover:bg-gray-100"
+                className="hidden sm:inline-flex bg-white border-white hover:bg-gray-100"
                 style={{
                   color: "#08979c",
                   fontFamily: "Noto Sans",
                   fontWeight: 600,
-                  fontSize: "20px",
-                  padding: "25px 20px",
+                  fontSize: "clamp(14px, 4.5vw, 20px)",
+                  padding: "20px 20px",
                   height: "25px",
                   minWidth: "200px",
                   border: "none",
@@ -121,184 +139,321 @@ export default function Home() {
       </section>
 
       {/* Features Section */}
-      <section className="max-w-6xl mx-auto px-8 py-20">
-        <div className="text-center mb-16">
-          <Title level={2} className="text-3xl font-bold text-gray-800 mb-6">
-            ᄒᆞᆫ디만의 특별한 기능
-          </Title>
-          <Paragraph className="text-lg text-gray-600 max-w-3xl mx-auto">
-            AI 기술과 따뜻한 마음으로 보호자, 요양보호사, 입소자를 연결하여 더욱
-            안전하고 체계적인 케어를 제공하는 스마트 케어 솔루션입니다.
-          </Paragraph>
+      <section className="w-full" style={{ backgroundColor: "#FFFFFF" }}>
+        <div className="max-w-6xl mx-auto px-6 md:px-8 py-16 md:py-20">
+          <div className="text-center mb-12 md:mb-16">
+            <Title
+              level={2}
+              className="text-2xl md:text-3xl font-bold text-gray-800 mb-6"
+              style={{
+                color: "#006D75",
+                fontSize: "calc(var(--responsiveBase) * 0.8)",
+              }}
+            >
+              ᄒᆞᆫ디만의 특별한 기능
+            </Title>
+            <Paragraph
+              className="text-base md:text-lg text-gray-600 max-w-3xl mx-auto"
+              style={{ fontSize: "clamp(12px, 3vw, 16px)" }}
+            >
+              <strong>
+                <span style={{ fontSize: "inherit" }}>
+                  보호자와 근로자, 입소자를 하나로 연결하는 스마트 케어 솔루션
+                </span>
+              </strong>
+              <br />
+              <span style={{ fontSize: "inherit" }}>
+                AI 기술, 따뜻한 마음이 만나 더 편리하고 체계적인 돌봄을
+                제공합니다.
+              </span>
+            </Paragraph>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 sm:gap-x-8 md:gap-x-16 gap-y-8 sm:gap-y-12 md:gap-y-20">
+            {/* 복약 알리미 */}
+            <div className="flex flex-col items-center text-center w-36 sm:w-40 md:w-44 mx-auto">
+              <div
+                className="w-28 h-24 sm:w-32 sm:h-28 md:w-40 md:h-32 rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
+                style={{ boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)" }}
+              >
+                <img
+                  src="/images/Green pill box.png"
+                  alt="복약 알리미"
+                  className="object-contain w-2/3 md:w-3/4 h-auto"
+                />
+              </div>
+              <h3
+                className="text-lg sm:text-xl md:text-2xl font-bold mb-1 md:mb-2"
+                style={{
+                  color: "#006D75",
+                  fontSize: "clamp(16px, 4.5vw, 24px)",
+                }}
+              >
+                복약 알리미
+              </h3>
+              <p
+                className="text-sm md:text-base text-gray-600 leading-5 md:leading-6"
+                style={{ fontSize: "clamp(10px, 3vw, 16px)" }}
+              >
+                <strong>처방전으로 약품 자동 등록</strong>
+                <br />
+                환자별 일일 복약 일정을 체크하고, 알림을 받을 수 있습니다.
+              </p>
+            </div>
+
+            {/* 의료문서 마스킹 */}
+            <div className="flex flex-col items-center text-center w-36 sm:w-40 md:w-44 mx-auto">
+              <div
+                className="w-28 h-24 sm:w-32 sm:h-28 md:w-40 md:h-32 rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
+                style={{ boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)" }}
+              >
+                <img
+                  src="/images/secure document.png"
+                  alt="의료문서 마스킹"
+                  className="object-contain w-2/3 md:w-3/4 h-auto"
+                />
+              </div>
+              <h3
+                className="text-lg sm:text-xl md:text-2xl font-bold mb-1 md:mb-2"
+                style={{
+                  color: "#006D75",
+                  fontSize: "clamp(16px, 4.5vw, 24px)",
+                }}
+              >
+                의료문서 마스킹
+              </h3>
+              <p
+                className="text-sm md:text-base text-gray-600 leading-5 md:leading-6"
+                style={{ fontSize: "clamp(10px, 3vw, 16px)" }}
+              >
+                <strong>원하는 부분 선택해 마스킹</strong>
+                <br />
+                의료 문서에서 개인정보를 마스킹 처리해 보관할 수 있습니다.
+              </p>
+            </div>
+
+            {/* 건강정보 추적 */}
+            <div className="flex flex-col items-center text-center w-36 sm:w-40 md:w-44 mx-auto">
+              <div
+                className="w-28 h-24 sm:w-32 sm:h-28 md:w-40 md:h-32 rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
+                style={{ boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)" }}
+              >
+                <img
+                  src="/images/documents with diagram and pen.png"
+                  alt="건강정보 추적"
+                  className="object-contain w-2/3 md:w-3/4 h-auto"
+                />
+              </div>
+              <h3
+                className="text-lg sm:text-xl md:text-2xl font-bold mb-1 md:mb-2"
+                style={{
+                  color: "#006D75",
+                  fontSize: "clamp(16px, 4.5vw, 24px)",
+                }}
+              >
+                건강정보 추적
+              </h3>
+              <p
+                className="text-sm md:text-base text-gray-600 leading-5 md:leading-6"
+                style={{ fontSize: "clamp(10px, 3vw, 16px)" }}
+              >
+                <strong>수기 기록은 이제 안녕!</strong>
+                <br />
+                혈압, 혈당, 체온의 차트 확인 및 실시간 건강 모니터링이
+                가능합니다.
+              </p>
+            </div>
+
+            {/* 원격 의료 상담 */}
+            <div className="flex flex-col items-center text-center w-36 sm:w-40 md:w-44 mx-auto">
+              <div
+                className="w-28 h-24 sm:w-32 sm:h-28 md:w-40 md:h-32 rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
+                style={{ boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)" }}
+              >
+                <img
+                  src="/images/two speech bubbles.png"
+                  alt="원격 의료 상담"
+                  className="object-contain w-2/3 md:w-3/4 h-auto"
+                />
+              </div>
+              <h3
+                className="text-lg sm:text-xl md:text-2xl font-bold mb-1 md:mb-2"
+                style={{
+                  color: "#006D75",
+                  fontSize: "clamp(16px, 4.5vw, 24px)",
+                }}
+              >
+                원격 의료 상담
+              </h3>
+              <p
+                className="text-sm md:text-base text-gray-600 leading-5 md:leading-6"
+                style={{ fontSize: "clamp(10px, 3vw, 16px)" }}
+              >
+                <strong>떨어져 사는 보호자분들에게</strong>
+                <br />
+                멀리 사는 보호자도 원격으로 병원 상담에 참가할 수 있습니다.
+              </p>
+            </div>
+
+            {/* 스마트 일정 조율 */}
+            <div className="flex flex-col items-center text-center w-36 sm:w-40 md:w-44 mx-auto">
+              <div
+                className="w-28 h-24 sm:w-32 sm:h-28 md:w-40 md:h-32 rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
+                style={{ boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)" }}
+              >
+                <img
+                  src="/images/calendar with notes and reminders.png"
+                  alt="스마트 일정 조율"
+                  className="object-contain w-2/3 md:w-3/4 h-auto"
+                />
+              </div>
+              <h3
+                className="text-lg sm:text-xl md:text-2xl font-bold mb-1 md:mb-2"
+                style={{
+                  color: "#006D75",
+                  fontSize: "clamp(16px, 4.5vw, 24px)",
+                }}
+              >
+                스마트 일정 조율
+              </h3>
+              <p
+                className="text-sm md:text-base text-gray-600 leading-5 md:leading-6"
+                style={{ fontSize: "clamp(10px, 3vw, 16px)" }}
+              >
+                <strong>번거로운 일정 조율은 그만</strong>
+                <br />
+                보호자와 근로자 사이에 전화로 이루어지던 일정 조율을 온라인으로
+                진행할 수 있습니다.
+              </p>
+            </div>
+
+            {/* 상담일지 생성 */}
+            <div className="flex flex-col items-center text-center w-36 sm:w-40 md:w-44 mx-auto">
+              <div
+                className="w-28 h-24 sm:w-32 sm:h-28 md:w-40 md:h-32 rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
+                style={{ boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)" }}
+              >
+                <img
+                  src="/images/candidate resumes and briefcase.png"
+                  alt="상담일지 생성"
+                  className="object-contain w-2/3 md:w-3/4 h-auto"
+                />
+              </div>
+              <h3
+                className="text-lg sm:text-xl md:text-2xl font-bold mb-1 md:mb-2"
+                style={{
+                  color: "#006D75",
+                  fontSize: "clamp(16px, 4.5vw, 24px)",
+                }}
+              >
+                상담일지 생성
+              </h3>
+              <p
+                className="text-sm md:text-base text-gray-600 leading-5 md:leading-6"
+                style={{ fontSize: "clamp(10px, 3vw, 16px)" }}
+              >
+                <strong>문서 보관함에서 확인 가능</strong>
+                <br />
+                화상 상담으로 생성된 상담일지와 마스킹한 의료 문서들을 열람하고,
+                인수인계시 공유할 수 있습니다.
+              </p>
+            </div>
+          </div>
         </div>
-
-        <Row gutter={[32, 32]}>
-          <Col xs={24} sm={12} lg={8}>
-            <Card className="text-center h-full shadow-sm hover:shadow-md transition-shadow border-0 rounded-2xl bg-white">
-              <div className="p-8">
-                <div className="w-20 h-20 bg-cyan-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <BellOutlined className="text-3xl text-cyan-600" />
-                </div>
-                <Title level={3} className="mb-4">
-                  복약 알리미
-                </Title>
-                <Text className="text-gray-600 text-base">
-                  처방전 기반 자동 복약 알림으로 약물 복용을 놓치지 않도록
-                  도와드립니다
-                </Text>
-              </div>
-            </Card>
-          </Col>
-
-          <Col xs={24} sm={12} lg={8}>
-            <Card className="text-center h-full shadow-sm hover:shadow-md transition-shadow border-0 rounded-2xl bg-white">
-              <div className="p-8">
-                <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <FileProtectOutlined className="text-3xl text-blue-600" />
-                </div>
-                <Title level={3} className="mb-4">
-                  의료문서 마스킹
-                </Title>
-                <Text className="text-gray-600 text-base">
-                  의료문서의 특정 부분을 마스킹하여 개인정보를 안전하게
-                  보호합니다
-                </Text>
-              </div>
-            </Card>
-          </Col>
-
-          <Col xs={24} sm={12} lg={8}>
-            <Card className="text-center h-full shadow-sm hover:shadow-md transition-shadow border-0 rounded-2xl bg-white">
-              <div className="p-8">
-                <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <LineChartOutlined className="text-3xl text-green-600" />
-                </div>
-                <Title level={3} className="mb-4">
-                  건강정보 추적
-                </Title>
-                <Text className="text-gray-600 text-base">
-                  혈당 등 건강정보를 체계적으로 추적하여 건강 상태를 실시간으로
-                  모니터링합니다
-                </Text>
-              </div>
-            </Card>
-          </Col>
-
-          <Col xs={24} sm={12} lg={8}>
-            <Card className="text-center h-full shadow-sm hover:shadow-md transition-shadow border-0 rounded-2xl bg-white">
-              <div className="p-8">
-                <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <MessageOutlined className="text-3xl text-purple-600" />
-                </div>
-                <Title level={3} className="mb-4">
-                  원격의료 상담
-                </Title>
-                <Text className="text-gray-600 text-base">
-                  화상 상담을 통해 원격으로 의료 상담을 받을 수 있는 서비스를
-                  제공합니다
-                </Text>
-              </div>
-            </Card>
-          </Col>
-
-          <Col xs={24} sm={12} lg={8}>
-            <Card className="text-center h-full shadow-sm hover:shadow-md transition-shadow border-0 rounded-2xl bg-white">
-              <div className="p-8">
-                <div className="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <CalendarOutlined className="text-3xl text-orange-600" />
-                </div>
-                <Title level={3} className="mb-4">
-                  스마트 일정 조율
-                </Title>
-                <Text className="text-gray-600 text-base">
-                  복잡한 일정 조율을 간단하게 만들어 효율적인 케어 일정을
-                  관리합니다
-                </Text>
-              </div>
-            </Card>
-          </Col>
-
-          <Col xs={24} sm={12} lg={8}>
-            <Card className="text-center h-full shadow-sm hover:shadow-md transition-shadow border-0 rounded-2xl bg-white">
-              <div className="p-8">
-                <div className="w-20 h-20 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <FileTextOutlined className="text-3xl text-pink-600" />
-                </div>
-                <Title level={3} className="mb-4">
-                  상담일지 생성
-                </Title>
-                <Text className="text-gray-600 text-base">
-                  상담일지를 자동으로 생성하고 문서를 공유하여 효율적인 업무를
-                  지원합니다
-                </Text>
-              </div>
-            </Card>
-          </Col>
-        </Row>
       </section>
 
       {/* Dashboard Section */}
-      <section className="max-w-6xl mx-auto px-8 py-20">
-        <div className="flex items-center justify-between mb-16">
-          <div className="flex-1 pr-12">
-            <Title level={2} className="text-3xl font-bold text-gray-800 mb-6">
-              대시보드 확인
-            </Title>
-            <Paragraph className="text-lg text-gray-600">
-              타이포그래피와 디자인 시스템을 활용하여 일관된 사용자 경험을
-              제공합니다.
-            </Paragraph>
-          </div>
-          <div className="flex-1">
-            <img
-              src="/images/mockup01.png"
-              alt="Dashboard Mockup"
-              className="w-full h-auto shadow-lg rounded-2xl"
-            />
+      <section className="w-full" style={{ backgroundColor: "#F5F5F5" }}>
+        <div className="max-w-6xl mx-auto px-6 md:px-8 py-16 md:py-20">
+          <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-8 md:gap-12 mb-12 md:mb-16">
+            <div className="w-full md:w-7/12 md:pr-12 text-center md:text-left">
+              <Title
+                level={2}
+                className="text-4xl md:text-6xl font-pretendard-black mb-4 md:mb-6"
+                style={{ color: "#006D75", fontSize: "clamp(24px, 7vw, 48px)" }}
+              >
+                대시보드 확인
+              </Title>
+              <Paragraph
+                className="text-base md:text-lg text-gray-600 max-w-xs md:max-w-none mx-auto md:mx-0"
+                style={{ fontSize: "clamp(14px, 3.6vw, 18px)" }}
+              >
+                필요한 정보를 한 눈에 확인할 수 있습니다. <br />
+                오늘의 일정, 이후 상담 및 병원 일정, 담당 환자 리스트 확인, 복약
+                체크가 가능합니다.
+              </Paragraph>
+            </div>
+            <div className="w-full md:w-5/12">
+              <img
+                src="/images/mockup01.png"
+                alt="Dashboard Mockup"
+                className="w-full h-auto shadow-lg rounded-2xl"
+              />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Health Monitoring Section */}
-      <section className="max-w-6xl mx-auto px-8 py-20">
-        <div className="flex items-center justify-between mb-16">
-          <div className="flex-1">
-            <img
-              src="/images/mockup01.png"
-              alt="Health Monitoring Mockup"
-              className="w-full h-auto shadow-lg rounded-2xl"
-            />
-          </div>
-          <div className="flex-1 pl-12">
-            <Title level={2} className="text-3xl font-bold text-gray-800 mb-6">
-              건강 모니터링
-            </Title>
-            <Paragraph className="text-lg text-gray-600">
-              타이포그래피와 디자인 시스템을 활용하여 일관된 사용자 경험을
-              제공합니다.
-            </Paragraph>
+      <section className="w-full" style={{ backgroundColor: "#F5F5F5" }}>
+        <div className="max-w-6xl mx-auto px-6 md:px-8 py-16 md:py-20">
+          <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-8 md:gap-12 mb-12 md:mb-16">
+            <div className="w-full md:w-5/12">
+              <img
+                src="/images/mockup01.png"
+                alt="Health Monitoring Mockup"
+                className="w-full h-auto shadow-lg rounded-2xl"
+              />
+            </div>
+            <div className="w-full md:w-7/12 md:pl-12 text-center md:text-left">
+              <Title
+                level={2}
+                className="text-4xl md:text-6xl font-pretendard-black mb-4 md:mb-6"
+                style={{ color: "#006D75", fontSize: "clamp(24px, 7vw, 48px)" }}
+              >
+                건강 모니터링
+              </Title>
+              <Paragraph
+                className="text-base md:text-lg text-gray-600 max-w-xs md:max-w-none mx-auto md:mx-0"
+                style={{ fontSize: "clamp(14px, 3.6vw, 18px)" }}
+              >
+                매일 측정하는 혈압, 혈당, 체온과 환자 관찰 일지, 메모를 작성하고
+                확인할 수 있고, 복약 내역 및 의료 문서를 자세히 확인할 수
+                있습니다.
+              </Paragraph>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Schedule Matching Section */}
-      <section className="max-w-6xl mx-auto px-8 py-20">
-        <div className="flex items-center justify-between mb-16">
-          <div className="flex-1 pr-12">
-            <Title level={2} className="text-3xl font-bold text-gray-800 mb-6">
-              자동 일정 매칭
-            </Title>
-            <Paragraph className="text-lg text-gray-600">
-              타이포그래피와 디자인 시스템을 활용하여 일관된 사용자 경험을
-              제공합니다.
-            </Paragraph>
-          </div>
-          <div className="flex-1">
-            <img
-              src="/images/mockup01.png"
-              alt="Schedule Matching Mockup"
-              className="w-full h-auto shadow-lg rounded-2xl"
-            />
+      <section className="w-full" style={{ backgroundColor: "#F5F5F5" }}>
+        <div className="max-w-6xl mx-auto px-6 md:px-8 py-16 md:py-20">
+          <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-8 md:gap-12 mb-12 md:mb-16">
+            <div className="w-full md:w-7/12 md:pr-12 text-center md:text-left">
+              <Title
+                level={2}
+                className="text-4xl md:text-6xl font-pretendard-black mb-4 md:mb-6"
+                style={{ color: "#006D75", fontSize: "clamp(24px, 7vw, 48px)" }}
+              >
+                스마트 일정 매칭
+              </Title>
+              <Paragraph
+                className="text-base md:text-lg text-gray-600 max-w-xs md:max-w-none mx-auto md:mx-0"
+                style={{ fontSize: "clamp(14px, 3.6vw, 18px)" }}
+              >
+                전화로 진행되던 상담 문의를 온라인으로 진행할 수 있습니다.
+                스마트 매칭으로 원하시는 날짜 중 적합한 날짜에 상담을
+                매칭해드립니다.
+              </Paragraph>
+            </div>
+            <div className="w-full md:w-5/12">
+              <img
+                src="/images/mockup01.png"
+                alt="Schedule Matching Mockup"
+                className="w-full h-auto shadow-lg rounded-2xl"
+              />
+            </div>
           </div>
         </div>
       </section>
