@@ -37,8 +37,8 @@ public class MockDataController {
     @Tag(name = "임시 테스트 데이터 넣기")
     @Transactional
     public ResponseEntity<CommonResponseDto<?>> createData(
-        @Parameter(name = "간호사 Id") @RequestParam Integer nurseId,
-        @Parameter(name = "보호자 Id") @RequestParam Integer guardianId
+         @RequestParam Integer nurseId,
+         @RequestParam Integer guardianId
     ){
         Users employee = usersRepository.findById(nurseId).orElse(null);
         Users guardian = usersRepository.findById(guardianId).orElse(null);
