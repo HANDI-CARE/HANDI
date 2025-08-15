@@ -1,6 +1,7 @@
 import axios, { HttpStatusCode } from "axios";
 import { UserService } from "~/features/user/application/services/UserService";
 import { useUserStore } from "~/presentation/stores/userStore";
+import { DEFAULT_API_URL } from "~/shared/constants/url";
 
 // 공통 API 응답 타입
 export interface ApiResponse<T> {
@@ -9,13 +10,13 @@ export interface ApiResponse<T> {
   result: T;
 }
 
+const baseUrl =
+  import.meta.env.VITE_USE_PROXY !== "1" ? DEFAULT_API_URL : undefined;
+
 // Vite Proxy를 사용하지 않을 경우에는 Base URL을 여기서 설정
 // 사용할 경우 Vite config(`vite.config.ts`)에서 설정
 export const httpClient = axios.create({
-  baseURL:
-    import.meta.env.VITE_USE_PROXY !== "1"
-      ? "https://api.brewprint.xyz"
-      : undefined,
+  baseURL: baseUrl,
   timeout: 10000,
   headers: {
     "Content-Type": "application/json",
@@ -43,17 +44,17 @@ httpClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // refresh 요청 자체는 인터셉터에서 제외하여 무한 루프 방지
-    // TODO: FIX AFTER DEPLOY
-    if (originalRequest.url?.includes("/auth/refresh")) {
-      return Promise.reject(error);
-    }
-
     // 401 에러이고, 재시도하지 않은 요청인 경우
     if (
       error.response?.status === HttpStatusCode.Unauthorized &&
       !originalRequest._retry
     ) {
+      // refresh 요청 자체는 인터셉터에서 제외하여 무한 루프 방지
+      // TODO: FIX AFTER DEPLOY
+      if (originalRequest.url?.includes("/auth/refresh")) {
+        return Promise.reject(error);
+      }
+
       originalRequest._retry = true;
 
       const userStore = useUserStore.getState();
@@ -70,17 +71,20 @@ httpClient.interceptors.response.use(
           } else {
             // Refresh Token도 만료된 경우 사용자 정보 삭제하고 로그인 페이지로 이동
             userStore.removeUser();
+            // TODO: FIX AFTER DEPLOY
             // window.location.href = "/";
             return Promise.reject(new Error("Refresh token expired"));
           }
         } else {
           // 사용자 정보가 없는 경우 로그인 페이지로 이동
+          // TODO: FIX AFTER DEPLOY
           // window.location.href = "/";
           return Promise.reject(new Error("User not authenticated"));
         }
       } catch (refreshError) {
         // 토큰 갱신 중 오류 발생 시 사용자 정보 삭제하고 로그인 페이지로 이동
         userStore.removeUser();
+        // TODO: FIX AFTER DEPLOY
         // window.location.href = "/";
         return Promise.reject(refreshError);
       }
