@@ -3,7 +3,6 @@ import { Avatar, Button, Card, Col, Descriptions, Radio, Row, Tag } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { useConsultations } from "../../../features/consultation/application/hooks/useConsultations";
 import {
   useAllSchedules,
 } from "../../../features/hospital/application/hooks/useHospitals";
