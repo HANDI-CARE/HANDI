@@ -6,7 +6,7 @@ interface PatientOverviewItemProps {
   patientId: string;
   name: string;
   age: number;
-  diagnosis: string;
+  diagnosis: string | null;
   lastVisit: string;
   status: "HIGH" | "MEDIUM" | "LOW";
   onStatusClick: () => void;
@@ -82,9 +82,7 @@ export default function PatientOverviewItem({
               <h3 className="font-semibold text-gray-900 text-base mb-1">
                 {name}
               </h3>
-              <p className="text-sm text-gray-600 mb-1">
-                {age}세
-              </p>
+              <p className="text-sm text-gray-600 mb-1">{age}세</p>
               <p className="text-xs text-gray-500">최근 진료: {lastVisit}</p>
             </div>
           </div>
@@ -105,7 +103,12 @@ export default function PatientOverviewItem({
                 color={getStatusColor(status)}
                 className="font-medium text-sm px-3 py-1"
               >
-                {getStatusIcon(status)} {status === "HIGH" ? "위험" : status === "MEDIUM" ? "주의" : "양호"}
+                {getStatusIcon(status)}{" "}
+                {status === "HIGH"
+                  ? "위험"
+                  : status === "MEDIUM"
+                  ? "주의"
+                  : "양호"}
               </Tag>
             </Button>
           </div>

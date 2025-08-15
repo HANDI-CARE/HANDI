@@ -191,7 +191,7 @@ export default function ObservationRecordDetail({
             <Text>{record.content}</Text>
           ) : (
             <TextArea
-              value={record?.content}
+              value={record?.content ?? ""}
               onChange={(e) =>
                 setRecord((prev) => ({
                   ...prev,

@@ -4,7 +4,7 @@ export interface TodayMedicationScheduleDto {
   medicationName: string;
   seniorId: number;
   seniorName: string;
-  medicationPhotoPath: string;
+  medicationPhotoPath: string | null;
   medicatedAt: string | null;
   medicationDate: string;
   medicationTime: string;

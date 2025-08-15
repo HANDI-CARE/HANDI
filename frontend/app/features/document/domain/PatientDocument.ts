@@ -1,10 +1,14 @@
 export interface PatientDocument {
-  id: number;
-  patientId: number;
-  patientName: string;
-  name: string;
+  documentId: number;
+  senior: {
+    id: number;
+    name: string;
+    gender: string;
+    note: string | null;
+    age: number;
+  };
+  documentName: string;
   originalPhotoPaths: string;
-  imageUrls: string[];
   uploadedAt: Date;
   createdAt: Date;
   updatedAt: Date;

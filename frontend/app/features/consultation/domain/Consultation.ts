@@ -13,7 +13,7 @@ export interface CreateConsultationRequest {
   guardian: string;
   dateTime: string;
   status: "위험" | "주의" | "양호";
-  note?: string;
+  note: string | null;
 }
 
 export interface UpdateConsultationRequest {
@@ -23,7 +23,7 @@ export interface UpdateConsultationRequest {
   guardian?: string;
   dateTime?: string;
   status?: "위험" | "주의" | "양호";
-  note?: string;
+  note: string | null;
 }
 
 export interface RegisterEmployeeScheduleRequest {

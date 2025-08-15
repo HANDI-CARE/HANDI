@@ -4,7 +4,7 @@ export interface TodayMedicationSchedule {
   medicationName: string;
   seniorId: number;
   seniorName: string;
-  medicationPhotoPath: string;
+  medicationPhotoPath: string | null;
   medicatedAt: Date | null;
   medicationDate: Date;
   medicationTime: string;

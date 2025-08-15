@@ -7,7 +7,7 @@ export interface DocumentItemDto {
     id: number;
     name: string;
     gender: string;
-    note: string;
+    note: string | null;
     age: number;
   };
   documentName: string;

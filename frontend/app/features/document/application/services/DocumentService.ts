@@ -17,14 +17,8 @@ export class DocumentService {
   }
 
   private mapDtoToDomain(dto: DocumentItemDto): PatientDocument {
-    const imageUrls = this.parseImageUrls(dto.originalPhotoPaths);
     return {
-      id: dto.documentId,
-      patientId: dto.senior.id,
-      patientName: dto.senior.name,
-      name: dto.documentName,
-      originalPhotoPaths: dto.originalPhotoPaths,
-      imageUrls,
+      ...dto,
       uploadedAt: parseDateTime(dto.uploadedAt),
       createdAt: parseDateTime(dto.createdAt),
       updatedAt: parseDateTime(dto.updatedAt),
@@ -33,16 +27,7 @@ export class DocumentService {
 
   private mapDomainToDto(entity: PatientDocument): DocumentItemDto {
     return {
-      documentId: entity.id,
-      senior: {
-        id: entity.patientId,
-        name: entity.patientName,
-        gender: "",
-        note: "",
-        age: 0,
-      },
-      documentName: entity.name,
-      originalPhotoPaths: entity.originalPhotoPaths,
+      ...entity,
       uploadedAt: formatDateTime(entity.uploadedAt),
       createdAt: formatDateTime(entity.createdAt),
       updatedAt: formatDateTime(entity.updatedAt),

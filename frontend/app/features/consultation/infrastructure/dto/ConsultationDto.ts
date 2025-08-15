@@ -14,7 +14,7 @@ export interface ConsultationTypeDto {
   guardian: string;
   dateTime: string;
   status: "위험" | "주의" | "양호";
-  note?: string;
+  note: string | null;
 }
 
 export interface CreateConsultationRequestDto {
@@ -23,7 +23,7 @@ export interface CreateConsultationRequestDto {
   guardian: string;
   dateTime: string;
   status: "위험" | "주의" | "양호";
-  note?: string;
+  note: string | null;
 }
 
 export interface UpdateConsultationRequestDto {
@@ -33,7 +33,7 @@ export interface UpdateConsultationRequestDto {
   guardian?: string;
   dateTime?: string;
   status?: "위험" | "주의" | "양호";
-  note?: string;
+  note: string | null;
 }
 
 export interface RegisterEmployeeScheduleRequestDto {

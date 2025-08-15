@@ -195,10 +195,10 @@ export const patientApi = {
     patientId: number,
     params: { date: string },
     data: {
-      systolic?: number;
-      diastolic?: number;
-      bloodGlucose?: number;
-      temperature?: number;
+      systolic: number | null;
+      diastolic: number | null;
+      bloodGlucose: number | null;
+      temperature: number | null;
     }
   ): Promise<VitalSignResponseDto> {
     const response = await httpClient.put<ApiResponse<VitalSignResponseDto>>(
