@@ -41,13 +41,39 @@ public class MeetingMatchingService {
     /**
      * 특정 날짜에 대해 간호사와 보호자 간의 최적 매칭을 수행
      */
-
     // 매일 자정에 자동으로 실행
     @Scheduled(cron = "0 0 0 * * *")
-    public List<MatchedMeeting> performMatching(String targetDate) {
-        
+    public List<MatchedMeeting> autoPerformMatching() {
+
         //  매일 3일 전 날짜로 최적 매핑 수행
-        targetDate = dateTimeConverter.localDateToString(LocalDate.now().minusDays(3));
+        String targetDate = dateTimeConverter.localDateToString(LocalDate.now().minusDays(3));
+        try {
+            List<MatchedMeeting> matchedMeetings = new ArrayList<>();
+
+            // 1. 모든 간호사(EMPLOYEE) 사용자 조회
+            List<Users> employees = usersRepository.findByRole(Role.EMPLOYEE);
+
+            if (employees.isEmpty()) {
+                log.info("매칭할 간호사가 없습니다.");
+                return matchedMeetings;
+            }
+
+            // 간호사별 매칭 시도
+            for (Users employee : employees) {
+                List<MatchedMeeting> employeeMatches = matchEmployeeWithGuardians(employee.getId(), targetDate);
+                matchedMeetings.addAll(employeeMatches);
+            }
+
+            return matchedMeetings;
+
+        } catch (Exception e) {
+            log.error("매칭 처리 중 오류 발생: {}", e.getMessage(), e);
+            throw new RuntimeException("매칭 처리에 실패했습니다.", e);
+        }
+    }
+    
+    // 직접 날짜 설정해서 매칭
+    public List<MatchedMeeting> performMatching(String targetDate) {
         try {
             List<MatchedMeeting> matchedMeetings = new ArrayList<>();
             
