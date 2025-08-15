@@ -63,12 +63,15 @@ public class MockDataController {
             employeeRelation.setSenior(seniors[i]);
             employeeRelation.setUser(employee);
             employeeRelation.setRole(Role.EMPLOYEE);
+            employeeRelation.setId(new SeniorUserRelationsId(employee.getId(), seniors[i].getId()));
             seniorUserRelationsRepository.save(employeeRelation);
+
 
             SeniorUserRelations guardianRelation = new SeniorUserRelations();
             guardianRelation.setSenior(seniors[i]);
             guardianRelation.setUser(guardian);
             guardianRelation.setRole(Role.GUARDIAN);
+            guardianRelation.setId(new SeniorUserRelationsId(guardian.getId(), seniors[i].getId()));
             seniorUserRelationsRepository.save(guardianRelation);
         }
 
