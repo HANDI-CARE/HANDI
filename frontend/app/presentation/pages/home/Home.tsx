@@ -17,7 +17,7 @@ export default function Home() {
   return (
     <div
       className="bg-gray-50"
-      style={{ ["--responsiveBase" as any]: "clamp(24px, 6vw, 48px)" }}
+      style={{ ["--responsiveBase" as any]: "clamp(16px, 5vw, 48px)" }}
     >
       <Header />
 
@@ -30,6 +30,7 @@ export default function Home() {
             alt="Onboarding-banner"
             className="w-full h-full object-cover"
           />
+          <div className="absolute inset-0 pointer-events-none" />
 
           {/* Content Overlay */}
           <div className="absolute inset-0 flex items-center">
@@ -81,30 +82,8 @@ export default function Home() {
               <Button
                 type="default"
                 size="large"
-                onClick={() => {
-                  navigate("/video-call/1");
-                }}
-                className="bg-white border-white"
-                style={{
-                  color: "#08979c",
-                  fontFamily: "Noto Sans",
-                  fontWeight: 600,
-                  fontSize: "clamp(12px, 3.5vw, 14px)",
-                  padding: "12px 20px",
-                  border: "none",
-                  outline: "none",
-                  borderRadius: "36px",
-                  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
-                }}
-              >
-                화상 상담 체험
-              </Button>
-
-              <Button
-                type="default"
-                size="large"
                 onClick={handleStart}
-                className="hidden sm:inline-flex bg-white border-white hover:bg-gray-100"
+                className="hidden sm:inline-flex bg-white border-transparent transition-colors duration-200 hover:bg-teal-50"
                 style={{
                   color: "#08979c",
                   fontFamily: "Noto Sans",
@@ -122,13 +101,6 @@ export default function Home() {
                   zIndex: 1000,
                   borderRadius: "25px",
                   boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
-                }}
-                onMouseEnter={(e) => {
-                  (e.target as HTMLButtonElement).style.border =
-                    "2px solid #13c2c2";
-                }}
-                onMouseLeave={(e) => {
-                  (e.target as HTMLButtonElement).style.border = "none";
                 }}
               >
                 지금 시작하기
@@ -169,31 +141,54 @@ export default function Home() {
             </Paragraph>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 sm:gap-x-8 md:gap-x-16 gap-y-8 sm:gap-y-12 md:gap-y-20">
+          <style>{`
+            @media (min-width: 820px) and (max-width: 1023.98px) {
+              .features-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            }
+            @media (max-width: 499.98px) {
+              .features-grid { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+            }
+            @media (min-width: 500px) and (max-width: 819.98px) {
+              .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            }
+          `}</style>
+
+          <div className="features-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 sm:gap-x-8 md:gap-x-16 gap-y-8 sm:gap-y-12 md:gap-y-20">
             {/* 복약 알리미 */}
-            <div className="flex flex-col items-center text-center w-36 sm:w-40 md:w-44 mx-auto">
+            <div
+              className="flex flex-col items-center text-center mx-auto"
+              style={{ width: "clamp(9rem, 22vw, 18rem)" }}
+            >
               <div
-                className="w-28 h-24 sm:w-32 sm:h-28 md:w-40 md:h-32 rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
-                style={{ boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)" }}
+                className="rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
+                style={{
+                  width: "clamp(6rem, 12vw, 10rem)",
+                  height: "clamp(4.5rem, 8.5vw, 8rem)",
+                  boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)",
+                }}
               >
                 <img
                   src="/images/Green pill box.png"
                   alt="복약 알리미"
-                  className="object-contain w-2/3 md:w-3/4 h-auto"
+                  className="object-contain"
+                  style={{
+                    width: "clamp(3.2rem, 6.5vw, 7.5rem)",
+                    height: "auto",
+                  }}
                 />
               </div>
               <h3
                 className="text-lg sm:text-xl md:text-2xl font-bold mb-1 md:mb-2"
                 style={{
                   color: "#006D75",
-                  fontSize: "clamp(16px, 4.5vw, 24px)",
+                  fontSize: "clamp(14px, 4vw, 22px)",
                 }}
               >
                 복약 알리미
               </h3>
               <p
                 className="text-sm md:text-base text-gray-600 leading-5 md:leading-6"
-                style={{ fontSize: "clamp(10px, 3vw, 16px)" }}
+                style={{ fontSize: "clamp(9px, 2.8vw, 15px)" }}
               >
                 <strong>처방전으로 약품 자동 등록</strong>
                 <br />
@@ -202,29 +197,40 @@ export default function Home() {
             </div>
 
             {/* 의료문서 마스킹 */}
-            <div className="flex flex-col items-center text-center w-36 sm:w-40 md:w-44 mx-auto">
+            <div
+              className="flex flex-col items-center text-center mx-auto"
+              style={{ width: "clamp(9rem, 22vw, 18rem)" }}
+            >
               <div
-                className="w-28 h-24 sm:w-32 sm:h-28 md:w-40 md:h-32 rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
-                style={{ boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)" }}
+                className="rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
+                style={{
+                  width: "clamp(6rem, 12vw, 10rem)",
+                  height: "clamp(4.5rem, 8.5vw, 8rem)",
+                  boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)",
+                }}
               >
                 <img
                   src="/images/secure document.png"
                   alt="의료문서 마스킹"
-                  className="object-contain w-2/3 md:w-3/4 h-auto"
+                  className="object-contain"
+                  style={{
+                    width: "clamp(3.2rem, 6.5vw, 7.5rem)",
+                    height: "auto",
+                  }}
                 />
               </div>
               <h3
                 className="text-lg sm:text-xl md:text-2xl font-bold mb-1 md:mb-2"
                 style={{
                   color: "#006D75",
-                  fontSize: "clamp(16px, 4.5vw, 24px)",
+                  fontSize: "clamp(14px, 4vw, 22px)",
                 }}
               >
                 의료문서 마스킹
               </h3>
               <p
                 className="text-sm md:text-base text-gray-600 leading-5 md:leading-6"
-                style={{ fontSize: "clamp(10px, 3vw, 16px)" }}
+                style={{ fontSize: "clamp(9px, 2.8vw, 15px)" }}
               >
                 <strong>원하는 부분 선택해 마스킹</strong>
                 <br />
@@ -233,29 +239,40 @@ export default function Home() {
             </div>
 
             {/* 건강정보 추적 */}
-            <div className="flex flex-col items-center text-center w-36 sm:w-40 md:w-44 mx-auto">
+            <div
+              className="flex flex-col items-center text-center mx-auto"
+              style={{ width: "clamp(9rem, 22vw, 18rem)" }}
+            >
               <div
-                className="w-28 h-24 sm:w-32 sm:h-28 md:w-40 md:h-32 rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
-                style={{ boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)" }}
+                className="rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
+                style={{
+                  width: "clamp(6rem, 12vw, 10rem)",
+                  height: "clamp(4.5rem, 8.5vw, 8rem)",
+                  boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)",
+                }}
               >
                 <img
                   src="/images/documents with diagram and pen.png"
                   alt="건강정보 추적"
-                  className="object-contain w-2/3 md:w-3/4 h-auto"
+                  className="object-contain"
+                  style={{
+                    width: "clamp(3.2rem, 6.5vw, 7.5rem)",
+                    height: "auto",
+                  }}
                 />
               </div>
               <h3
                 className="text-lg sm:text-xl md:text-2xl font-bold mb-1 md:mb-2"
                 style={{
                   color: "#006D75",
-                  fontSize: "clamp(16px, 4.5vw, 24px)",
+                  fontSize: "clamp(14px, 4vw, 22px)",
                 }}
               >
                 건강정보 추적
               </h3>
               <p
                 className="text-sm md:text-base text-gray-600 leading-5 md:leading-6"
-                style={{ fontSize: "clamp(10px, 3vw, 16px)" }}
+                style={{ fontSize: "clamp(9px, 2.8vw, 15px)" }}
               >
                 <strong>수기 기록은 이제 안녕!</strong>
                 <br />
@@ -265,29 +282,40 @@ export default function Home() {
             </div>
 
             {/* 원격 의료 상담 */}
-            <div className="flex flex-col items-center text-center w-36 sm:w-40 md:w-44 mx-auto">
+            <div
+              className="flex flex-col items-center text-center mx-auto"
+              style={{ width: "clamp(9rem, 22vw, 18rem)" }}
+            >
               <div
-                className="w-28 h-24 sm:w-32 sm:h-28 md:w-40 md:h-32 rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
-                style={{ boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)" }}
+                className="rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
+                style={{
+                  width: "clamp(6rem, 12vw, 10rem)",
+                  height: "clamp(4.5rem, 8.5vw, 8rem)",
+                  boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)",
+                }}
               >
                 <img
                   src="/images/two speech bubbles.png"
                   alt="원격 의료 상담"
-                  className="object-contain w-2/3 md:w-3/4 h-auto"
+                  className="object-contain"
+                  style={{
+                    width: "clamp(3.2rem, 6.5vw, 7.5rem)",
+                    height: "auto",
+                  }}
                 />
               </div>
               <h3
                 className="text-lg sm:text-xl md:text-2xl font-bold mb-1 md:mb-2"
                 style={{
                   color: "#006D75",
-                  fontSize: "clamp(16px, 4.5vw, 24px)",
+                  fontSize: "clamp(14px, 4vw, 22px)",
                 }}
               >
                 원격 의료 상담
               </h3>
               <p
                 className="text-sm md:text-base text-gray-600 leading-5 md:leading-6"
-                style={{ fontSize: "clamp(10px, 3vw, 16px)" }}
+                style={{ fontSize: "clamp(9px, 2.8vw, 15px)" }}
               >
                 <strong>떨어져 사는 보호자분들에게</strong>
                 <br />
@@ -296,29 +324,40 @@ export default function Home() {
             </div>
 
             {/* 스마트 일정 조율 */}
-            <div className="flex flex-col items-center text-center w-36 sm:w-40 md:w-44 mx-auto">
+            <div
+              className="flex flex-col items-center text-center mx-auto"
+              style={{ width: "clamp(9rem, 22vw, 18rem)" }}
+            >
               <div
-                className="w-28 h-24 sm:w-32 sm:h-28 md:w-40 md:h-32 rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
-                style={{ boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)" }}
+                className="rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
+                style={{
+                  width: "clamp(6rem, 12vw, 10rem)",
+                  height: "clamp(4.5rem, 8.5vw, 8rem)",
+                  boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)",
+                }}
               >
                 <img
                   src="/images/calendar with notes and reminders.png"
                   alt="스마트 일정 조율"
-                  className="object-contain w-2/3 md:w-3/4 h-auto"
+                  className="object-contain"
+                  style={{
+                    width: "clamp(3.2rem, 6.5vw, 7.5rem)",
+                    height: "auto",
+                  }}
                 />
               </div>
               <h3
                 className="text-lg sm:text-xl md:text-2xl font-bold mb-1 md:mb-2"
                 style={{
                   color: "#006D75",
-                  fontSize: "clamp(16px, 4.5vw, 24px)",
+                  fontSize: "clamp(14px, 4vw, 22px)",
                 }}
               >
                 스마트 일정 조율
               </h3>
               <p
                 className="text-sm md:text-base text-gray-600 leading-5 md:leading-6"
-                style={{ fontSize: "clamp(10px, 3vw, 16px)" }}
+                style={{ fontSize: "clamp(9px, 2.8vw, 15px)" }}
               >
                 <strong>번거로운 일정 조율은 그만</strong>
                 <br />
@@ -328,29 +367,40 @@ export default function Home() {
             </div>
 
             {/* 상담일지 생성 */}
-            <div className="flex flex-col items-center text-center w-36 sm:w-40 md:w-44 mx-auto">
+            <div
+              className="flex flex-col items-center text-center mx-auto"
+              style={{ width: "clamp(9rem, 22vw, 18rem)" }}
+            >
               <div
-                className="w-28 h-24 sm:w-32 sm:h-28 md:w-40 md:h-32 rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
-                style={{ boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)" }}
+                className="rounded-2xl flex items-center justify-center mb-3 md:mb-4 bg-gray-100"
+                style={{
+                  width: "clamp(6rem, 12vw, 10rem)",
+                  height: "clamp(4.5rem, 8.5vw, 8rem)",
+                  boxShadow: "inset 0 4px 6px rgba(0,0,0,0.06)",
+                }}
               >
                 <img
                   src="/images/candidate resumes and briefcase.png"
                   alt="상담일지 생성"
-                  className="object-contain w-2/3 md:w-3/4 h-auto"
+                  className="object-contain"
+                  style={{
+                    width: "clamp(3.2rem, 6.5vw, 7.5rem)",
+                    height: "auto",
+                  }}
                 />
               </div>
               <h3
                 className="text-lg sm:text-xl md:text-2xl font-bold mb-1 md:mb-2"
                 style={{
                   color: "#006D75",
-                  fontSize: "clamp(16px, 4.5vw, 24px)",
+                  fontSize: "clamp(14px, 4vw, 22px)",
                 }}
               >
                 상담일지 생성
               </h3>
               <p
                 className="text-sm md:text-base text-gray-600 leading-5 md:leading-6"
-                style={{ fontSize: "clamp(10px, 3vw, 16px)" }}
+                style={{ fontSize: "clamp(9px, 2.8vw, 15px)" }}
               >
                 <strong>문서 보관함에서 확인 가능</strong>
                 <br />
