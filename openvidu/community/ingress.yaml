@@ -6,7 +6,7 @@ redis:
 
 api_key: ${LIVEKIT_API_KEY}
 api_secret: ${LIVEKIT_API_SECRET}
-ws_url: ws://openvidu:7880
+ws_url: ws://openvidu:8010
 
 rtmp_port: 1935
 whip_port: 8085

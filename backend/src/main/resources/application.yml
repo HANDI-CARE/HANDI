@@ -28,7 +28,7 @@ spring:
   # seed.sql을 애플리케이션 기동 시 자동 실행
   sql:
     init:
-      mode: always
+      mode: never
       data-locations: classpath:seed.sql
 
   data:
@@ -43,7 +43,7 @@ spring:
     # Redis configuration
     redis:
       host: ${SPRING_DATA_REDIS_HOST:localhost}
-      port: ${SPRING_DATA_REDIS_PORT:6380}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
       timeout: 2000ms
       connection-timeout: 2000ms
       lettuce:
@@ -144,8 +144,8 @@ livekit:
   api:
     key: ${LIVEKIT_API_KEY:devkey}
     secret: ${LIVEKIT_API_SECRET:secret}
-    http-url: ${LIVEKIT_HTTP_URL:http://localhost:7880}
-  # url: ${LIVEKIT_URL:ws://localhost:7880}
+    http-url: ${LIVEKIT_HTTP_URL:http://localhost:8010}
+  # url: ${LIVEKIT_URL:ws://localhost:8010}
 
 fastapi:
   http-url: ${FASTAPI_HTTP_URL:http://localhost:5500/api/v1}

@@ -87,13 +87,14 @@ public class VitalSignsService {
 
     // 특정 시간 사이 활력 징후
     public List<VitalSignsResponseDto> getVitalSignsByDate(Integer seniorId, String start, String end) {
+        LocalDate startDate;
+        if(start != null ) startDate = dateTimeConverter.stringToLocalDate(start);
+        else startDate = LocalDate.now().minusYears(100);
 
-        LocalDate startDate = dateTimeConverter.stringToLocalDate(start);
-        LocalDate endDate = dateTimeConverter.stringToLocalDate(end);
+        LocalDate endDate;
+        if(end != null)endDate = dateTimeConverter.stringToLocalDate(end);
+        else endDate = LocalDate.now().plusYears(100);
 
-        if (startDate.isAfter(LocalDate.now())) {
-            throw new RuntimeException("해당 날짜는 조회할 수 없습니다.");
-        }
 
         // 1. 시니어 존재 확인
         Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId)
