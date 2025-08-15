@@ -34,8 +34,12 @@ const VitalSignCard: React.FC<VitalSignCardProps> = ({
     const allValues = records.flatMap((record) =>
       dataKey.map((key) => record[key])
     );
-    const min = Math.min(...allValues.filter((value) => value !== undefined));
-    const max = Math.max(...allValues.filter((value) => value !== undefined));
+    const min = Math.min(
+      ...allValues.filter((value) => value !== undefined && value !== null)
+    );
+    const max = Math.max(
+      ...allValues.filter((value) => value !== undefined && value !== null)
+    );
     return { min, max };
   }, [records, dataKey]);
 

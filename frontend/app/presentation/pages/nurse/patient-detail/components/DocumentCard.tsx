@@ -66,22 +66,21 @@ const DocumentItemCard: React.FC<DocumentItemCardProps> = ({
         <div className="flex items-center w-full">
           {getIcon()}
           <div className="flex flex-1 flex-col min-w-0">
-            <Text strong>{document.name}</Text>
+            <Text strong>{document.documentName}</Text>
             <Text type="secondary">
               {document.uploadedAt.toLocaleDateString()}
             </Text>
           </div>
         </div>
-        {document.imageUrls.length > 0 && (
-          <Image
-            src={document.imageUrls[0]}
-            className="hidden"
-            preview={{
-              visible: isImageModalOpen,
-              onVisibleChange: setIsImageModalOpen,
-            }}
-          />
-        )}
+
+        <Image
+          src={document.originalPhotoPaths}
+          className="hidden"
+          preview={{
+            visible: isImageModalOpen,
+            onVisibleChange: setIsImageModalOpen,
+          }}
+        />
       </Card>
     </>
   );

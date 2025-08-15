@@ -733,7 +733,7 @@ export default function PatientDetail() {
             <Row gutter={[16, 16]}>
               {documents?.data?.length
                 ? documents.data.map((item) => (
-                    <Col xs={24} sm={12} md={8} key={item.id}>
+                    <Col xs={24} sm={12} md={8} key={item.documentId}>
                       <DocumentItemCard document={item} />
                     </Col>
                   ))

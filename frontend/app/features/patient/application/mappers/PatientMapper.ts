@@ -439,12 +439,12 @@ export class PatientMapper {
       content: entity.observationRecord?.content || "관찰일지 없음",
       level,
       levelText,
-      createdAt:
-        entity.observationRecord?.createdAt?.toISOString() ||
-        new Date().toISOString(),
-      lastHospitalVisit:
-        entity.observationRecord?.lastHospitalVisit.toISOString() ||
-        "정보 없음",
+      createdAt: formatDateTime(
+        entity.observationRecord?.createdAt ?? new Date()
+      ),
+      lastHospitalVisit: formatDateTime(
+        entity.observationRecord?.lastHospitalVisit ?? new Date()
+      ),
       nurse: entity.observationRecord?.nurse || {
         id: 0,
         name: "정보 없음",
