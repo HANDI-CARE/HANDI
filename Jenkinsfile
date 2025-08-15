@@ -105,70 +105,75 @@ pipeline {
                     steps {
                         script {
                             dir('frontend') {
-                                sh '''
-                                    echo "⚙️ Frontend 빌드 및 테스트 시작..."
-                                    
-                                    # 환경 설정
-                                    export NODE_OPTIONS="--max_old_space_size=4096"
-                                    export NPM_CONFIG_REGISTRY="https://registry.npmjs.org/"
-                                    
-                                    # npm 버전 확인
-                                    echo "📋 npm 버전: $(npm --version)"
-                                    echo "📋 node 버전: $(node --version)"
-                                    
-                                    # package-lock.json 확인
-                                    if [ ! -f "package-lock.json" ]; then
-                                        echo "⚠️ package-lock.json 없음, npm install로 생성"
-                                        npm install --package-lock-only
-                                    fi
-                                    
-                                    # npm 캐시 정리 및 재구성
-                                    npm cache clean --force
-                                    npm cache verify
-                                    
-                                    # node_modules 완전 제거
-                                    rm -rf node_modules
-                                    
-                                    # 재시도 로직 (더 짧은 타임아웃)
-                                    for i in {1..3}; do
-                                        echo "🔄 의존성 설치 시도 $i/3..."
-                                        # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
-                                        if timeout 180 npm ci --no-optional --no-audit --progress=false &&
-                                            timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
-                                            echo "✅ 의존성 설치 완료"
-                                            break
-                                        else
-                                            echo "⚠️ 시도 $i 실패"
-                                            if [ $i -lt 3 ]; then
-                                                echo "🧹 정리 후 재시도..."
-                                                rm -rf node_modules package-lock.json
-                                                npm cache clean --force
-                                                npm install --package-lock-only
-                                                # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
-                                                npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
-                                                sleep 10
-                                            else
-                                                echo "❌ 의존성 설치 최종 실패"
-                                                exit 1
-                                            fi
+                                withCredentials([
+                                    string(credentialsId: 'VITE_API_URL', variable: 'VITE_API_URL'),
+                                    string(credentialsId: 'VITE_USE_PROXY', variable: 'VITE_USE_PROXY'),
+                                ]) {
+                                    sh '''
+                                        echo "⚙️ Frontend 빌드 및 테스트 시작..."
+                                        
+                                        # 환경 설정
+                                        export NODE_OPTIONS="--max_old_space_size=4096"
+                                        export NPM_CONFIG_REGISTRY="https://registry.npmjs.org/"
+                                        
+                                        # npm 버전 확인
+                                        echo "📋 npm 버전: $(npm --version)"
+                                        echo "📋 node 버전: $(node --version)"
+                                        
+                                        # package-lock.json 확인
+                                        if [ ! -f "package-lock.json" ]; then
+                                            echo "⚠️ package-lock.json 없음, npm install로 생성"
+                                            npm install --package-lock-only
                                         fi
-                                    done
-                                    
-                                    if npm run test:ci; then
-                                        echo "✅ CI 테스트 통과"
-                                    else
-                                        echo "❌ CI 테스트 실패"
-                                        exit 1
-                                    fi
-                                    
-                                    if npm run build; then
-                                        echo "✅ CI 빌드 완료"
-                                    else
-                                        echo "❌ CI 빌드 실패"
-                                        exit 1
-                                    fi
-                                    echo "✅ Frontend CI 완료"
-                                '''
+                                        
+                                        # npm 캐시 정리 및 재구성
+                                        npm cache clean --force
+                                        npm cache verify
+                                        
+                                        # node_modules 완전 제거
+                                        rm -rf node_modules
+                                        
+                                        # 재시도 로직 (더 짧은 타임아웃)
+                                        for i in {1..3}; do
+                                            echo "🔄 의존성 설치 시도 $i/3..."
+                                            # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                            if timeout 180 npm ci --no-optional --no-audit --progress=false &&
+                                                timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
+                                                echo "✅ 의존성 설치 완료"
+                                                break
+                                            else
+                                                echo "⚠️ 시도 $i 실패"
+                                                if [ $i -lt 3 ]; then
+                                                    echo "🧹 정리 후 재시도..."
+                                                    rm -rf node_modules package-lock.json
+                                                    npm cache clean --force
+                                                    npm install --package-lock-only
+                                                    # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                    npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
+                                                    sleep 10
+                                                else
+                                                    echo "❌ 의존성 설치 최종 실패"
+                                                    exit 1
+                                                fi
+                                            fi
+                                        done
+                                        
+                                        if npm run test:ci; then
+                                            echo "✅ CI 테스트 통과"
+                                        else
+                                            echo "❌ CI 테스트 실패"
+                                            exit 1
+                                        fi
+                                        
+                                        if npm run build; then
+                                            echo "✅ CI 빌드 완료"
+                                        else
+                                            echo "❌ CI 빌드 실패"
+                                            exit 1
+                                        fi
+                                        echo "✅ Frontend CI 완료"
+                                    '''
+                                }
                             }
                         }
                     }
@@ -466,146 +471,151 @@ pipeline {
                                 script {
                                     // Frontend Build & Test & Deploy
                                     dir('frontend') {
-                                        // 의존성 설치 및 테스트 실행
-                                        sh '''
-                                            echo "📦 Frontend 의존성 설치 시작..."
-                                            
-                                            # 환경 설정
-                                            export NODE_OPTIONS="--max_old_space_size=4096"
-                                            export NPM_CONFIG_REGISTRY="https://registry.npmjs.org/"
-                                            
-                                            # npm 버전 확인
-                                            echo "📋 npm 버전: $(npm --version)"
-                                            echo "📋 node 버전: $(node --version)"
-                                            
-                                            # package-lock.json 확인
-                                            if [ ! -f "package-lock.json" ]; then
-                                                echo "⚠️ package-lock.json 없음, npm install로 생성"
-                                                npm install --package-lock-only
-                                            fi
-                                            
-                                            # npm 캐시 정리 및 재구성
-                                            npm cache clean --force
-                                            npm cache verify
-                                            
-                                            # node_modules 완전 제거
-                                            rm -rf node_modules
-                                            
-                                            # 재시도 로직 (더 짧은 타임아웃)
-                                            for i in {1..3}; do
-                                                echo "🔄 의존성 설치 시도 $i/3..."
-                                                # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
-                                                if timeout 180 npm ci --no-optional --no-audit --progress=false &&
-                                                    timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
-                                                    echo "✅ 의존성 설치 완료"
-                                                    break
-                                                else
-                                                    echo "⚠️ 시도 $i 실패"
-                                                    if [ $i -lt 3 ]; then
-                                                        echo "🧹 정리 후 재시도..."
-                                                        rm -rf node_modules package-lock.json
-                                                        npm cache clean --force
-                                                        npm install --package-lock-only
-                                                        # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
-                                                        npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
-                                                        sleep 10
-                                                    else
-                                                        echo "❌ 의존성 설치 최종 실패"
-                                                        exit 1
-                                                    fi
-                                                fi
-                                            done
-                                            
-                                            echo "🧪 Frontend 테스트 실행 중..."
-                                            if npm run test:ci; then
-                                                echo "✅ 테스트 통과"
-                                            else
-                                                echo "❌ 테스트 실패"
-                                                exit 1
-                                            fi
-                                            
-                                            echo "⚙️ Frontend 빌드 시작..."
-                                            if NODE_OPTIONS="--max_old_space_size=4096" npm run build; then
-                                                echo "✅ Frontend 빌드 완료"
-                                            else
-                                                echo "❌ Frontend 빌드 실패"
-                                                exit 1
-                                            fi
-                                        '''
-                                        
-                                        // S3 배포 및 CloudFront 캐시 무효화
-                                        withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'aws_credentials']]) {
+                                        withCredentials([
+                                            string(credentialsId: 'VITE_API_URL', variable: 'VITE_API_URL'),
+                                            string(credentialsId: 'VITE_USE_PROXY', variable: 'VITE_USE_PROXY'),
+                                        ]) {
+                                            // 의존성 설치 및 테스트 실행
                                             sh '''
-                                                echo "🚀 프론트엔드 배포 시작..."
+                                                echo "📦 Frontend 의존성 설치 시작..."
                                                 
-                                                # 환경변수 확인
-                                                if [ -z "$S3_BUCKET" ] || [ -z "$CLOUDFRONT_DISTRIBUTION_ID" ]; then
-                                                    echo "❗ 필요한 환경변수가 설정되지 않았습니다."
-                                                    exit 1
+                                                # 환경 설정
+                                                export NODE_OPTIONS="--max_old_space_size=4096"
+                                                export NPM_CONFIG_REGISTRY="https://registry.npmjs.org/"
+                                                
+                                                # npm 버전 확인
+                                                echo "📋 npm 버전: $(npm --version)"
+                                                echo "📋 node 버전: $(node --version)"
+                                                
+                                                # package-lock.json 확인
+                                                if [ ! -f "package-lock.json" ]; then
+                                                    echo "⚠️ package-lock.json 없음, npm install로 생성"
+                                                    npm install --package-lock-only
                                                 fi
                                                 
-                                                echo "S3 버킷: $S3_BUCKET"
-                                                echo "CloudFront 배포 ID: $CLOUDFRONT_DISTRIBUTION_ID"
+                                                # npm 캐시 정리 및 재구성
+                                                npm cache clean --force
+                                                npm cache verify
                                                 
-                                                # build 디렉토리 존재 확인
-                                                if [ ! -d "build" ]; then
-                                                    echo "❌ build 디렉토리가 존재하지 않습니다"
-                                                    exit 1
-                                                fi
+                                                # node_modules 완전 제거
+                                                rm -rf node_modules
                                                 
-                                                echo "📁 S3에 정적 파일 업로드 중..."
-                                                if ! aws s3 sync build/client/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60; then
-                                                    echo "⚠️ S3 업로드 재시도 중..."
-                                                    sleep 5
-                                                    if ! aws s3 sync build/client/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60; then
-                                                        echo "❌ S3 업로드 최종 실패"
-                                                        exit 1
+                                                # 재시도 로직 (더 짧은 타임아웃)
+                                                for i in {1..3}; do
+                                                    echo "🔄 의존성 설치 시도 $i/3..."
+                                                    # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                    if timeout 180 npm ci --no-optional --no-audit --progress=false &&
+                                                        timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
+                                                        echo "✅ 의존성 설치 완료"
+                                                        break
+                                                    else
+                                                        echo "⚠️ 시도 $i 실패"
+                                                        if [ $i -lt 3 ]; then
+                                                            echo "🧹 정리 후 재시도..."
+                                                            rm -rf node_modules package-lock.json
+                                                            npm cache clean --force
+                                                            npm install --package-lock-only
+                                                            # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                            npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
+                                                            sleep 10
+                                                        else
+                                                            echo "❌ 의존성 설치 최종 실패"
+                                                            exit 1
+                                                        fi
                                                     fi
-                                                fi
-                                                echo "✅ S3 업로드 완료"
+                                                done
                                                 
-                                                echo "🔄 index.html 캐시 설정 재지정..."
-                                                if ! aws s3 cp build/client/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60; then
-                                                    echo "⚠️ index.html 업로드 재시도 중..."
-                                                    sleep 5
-                                                    if ! aws s3 cp build/client/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60; then
-                                                        echo "❌ index.html 업로드 최종 실패"
-                                                        exit 1
-                                                    fi
-                                                fi
-                                                echo "✅ index.html 캐시 설정 완료"
-                                                
-                                                echo "♻️ CloudFront 캐시 무효화 요청 중..."
-                                                INVALIDATION_ID=$(aws cloudfront create-invalidation \
-                                                --distribution-id $CLOUDFRONT_DISTRIBUTION_ID \
-                                                --paths "/*" \
-                                                --query "Invalidation.Id" \
-                                                --output text 2>/dev/null)
-                                                
-                                                if [ -z "$INVALIDATION_ID" ] || [ "$INVALIDATION_ID" = "None" ]; then
-                                                    echo "❌ CloudFront 무효화 요청 실패"
+                                                echo "🧪 Frontend 테스트 실행 중..."
+                                                if npm run test:ci; then
+                                                    echo "✅ 테스트 통과"
+                                                else
+                                                    echo "❌ 테스트 실패"
                                                     exit 1
                                                 fi
-                                                echo "📋 무효화 ID: $INVALIDATION_ID"
                                                 
-                                                echo "⏳ 무효화 완료 대기 중..."
-                                                if ! aws cloudfront wait invalidation-completed \
-                                                --distribution-id $CLOUDFRONT_DISTRIBUTION_ID \
-                                                --id $INVALIDATION_ID; then
-                                                    echo "❌ CloudFront 무효화 대기 실패"
+                                                echo "⚙️ Frontend 빌드 시작..."
+                                                if NODE_OPTIONS="--max_old_space_size=4096" npm run build; then
+                                                    echo "✅ Frontend 빌드 완료"
+                                                else
+                                                    echo "❌ Frontend 빌드 실패"
                                                     exit 1
                                                 fi
-                                                echo "✅ CloudFront 무효화 완료"
-                                                
-                                                echo "🔍 배포 상태 확인..."
-                                                if ! aws s3 ls s3://$S3_BUCKET/dist/index.html > /dev/null 2>&1; then
-                                                    echo "❌ 배포 상태 확인 실패"
-                                                    exit 1
-                                                fi
-                                                echo "✅ 배포 상태 확인 완료"
-                                                
-                                                echo "🎉 프론트엔드 배포 완료!"
                                             '''
+                                            
+                                            // S3 배포 및 CloudFront 캐시 무효화
+                                            withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'aws_credentials']]) {
+                                                sh '''
+                                                    echo "🚀 프론트엔드 배포 시작..."
+                                                    
+                                                    # 환경변수 확인
+                                                    if [ -z "$S3_BUCKET" ] || [ -z "$CLOUDFRONT_DISTRIBUTION_ID" ]; then
+                                                        echo "❗ 필요한 환경변수가 설정되지 않았습니다."
+                                                        exit 1
+                                                    fi
+                                                    
+                                                    echo "S3 버킷: $S3_BUCKET"
+                                                    echo "CloudFront 배포 ID: $CLOUDFRONT_DISTRIBUTION_ID"
+                                                    
+                                                    # build 디렉토리 존재 확인
+                                                    if [ ! -d "build" ]; then
+                                                        echo "❌ build 디렉토리가 존재하지 않습니다"
+                                                        exit 1
+                                                    fi
+                                                    
+                                                    echo "📁 S3에 정적 파일 업로드 중..."
+                                                    if ! aws s3 sync build/client/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                        echo "⚠️ S3 업로드 재시도 중..."
+                                                        sleep 5
+                                                        if ! aws s3 sync build/client/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                            echo "❌ S3 업로드 최종 실패"
+                                                            exit 1
+                                                        fi
+                                                    fi
+                                                    echo "✅ S3 업로드 완료"
+                                                    
+                                                    echo "🔄 index.html 캐시 설정 재지정..."
+                                                    if ! aws s3 cp build/client/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                        echo "⚠️ index.html 업로드 재시도 중..."
+                                                        sleep 5
+                                                        if ! aws s3 cp build/client/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                            echo "❌ index.html 업로드 최종 실패"
+                                                            exit 1
+                                                        fi
+                                                    fi
+                                                    echo "✅ index.html 캐시 설정 완료"
+                                                    
+                                                    echo "♻️ CloudFront 캐시 무효화 요청 중..."
+                                                    INVALIDATION_ID=$(aws cloudfront create-invalidation \
+                                                    --distribution-id $CLOUDFRONT_DISTRIBUTION_ID \
+                                                    --paths "/*" \
+                                                    --query "Invalidation.Id" \
+                                                    --output text 2>/dev/null)
+                                                    
+                                                    if [ -z "$INVALIDATION_ID" ] || [ "$INVALIDATION_ID" = "None" ]; then
+                                                        echo "❌ CloudFront 무효화 요청 실패"
+                                                        exit 1
+                                                    fi
+                                                    echo "📋 무효화 ID: $INVALIDATION_ID"
+                                                    
+                                                    echo "⏳ 무효화 완료 대기 중..."
+                                                    if ! aws cloudfront wait invalidation-completed \
+                                                    --distribution-id $CLOUDFRONT_DISTRIBUTION_ID \
+                                                    --id $INVALIDATION_ID; then
+                                                        echo "❌ CloudFront 무효화 대기 실패"
+                                                        exit 1
+                                                    fi
+                                                    echo "✅ CloudFront 무효화 완료"
+                                                    
+                                                    echo "🔍 배포 상태 확인..."
+                                                    if ! aws s3 ls s3://$S3_BUCKET/dist/index.html > /dev/null 2>&1; then
+                                                        echo "❌ 배포 상태 확인 실패"
+                                                        exit 1
+                                                    fi
+                                                    echo "✅ 배포 상태 확인 완료"
+                                                    
+                                                    echo "🎉 프론트엔드 배포 완료!"
+                                                '''
+                                            }
                                         }
                                     }
                                 }
