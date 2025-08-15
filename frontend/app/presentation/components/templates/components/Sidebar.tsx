@@ -2,7 +2,6 @@ import {
   AppstoreOutlined,
   ClockCircleOutlined,
   DashboardOutlined,
-  EditOutlined,
   MenuOutlined,
   TeamOutlined,
   UserOutlined,
@@ -31,26 +30,61 @@ export const Sidebar: React.FC = () => {
     },
     {
       key: "patients",
-      icon: <EditOutlined />,
-      label: "환자 정보",
+      icon: <UserOutlined />,
+      label: <Link to="/nurse/patients">시니어 목록</Link>,
+    },
+    {
+      key: "consultation",
+      icon: <AppstoreOutlined />,
+      label: "상담 일정",
       children: [
         {
-          key: "patient-list",
-          label: <Link to="/nurse/patients">환자 목록</Link>,
+          key: "consultation-dashboard",
+          label: <Link to="/nurse/consultation">상담 일정 조회</Link>,
         },
         {
-          key: "patient-detail",
-          label: <Link to="/nurse/patients/detail">환자 상세</Link>,
+          key: "consultation-reservation",
+          label: <Link to="/nurse/consultation-schedules">상담 일정 생성</Link>,
         },
         {
-          key: "medication-check",
-          label: <Link to="/nurse/medication-check">복약 체크</Link>,
-        },
-        {
-          key: "document-archive",
-          label: <Link to="/nurse/document-archive">문서 보관함</Link>,
+          key: "consultation-schedule",
+          label: (
+            <Link to="/nurse/consultation-schedule-management">
+              상담 일정 관리
+            </Link>
+          ),
         },
       ],
+    },
+    {
+      key: "hospital",
+      icon: <AppstoreOutlined />,
+      label: "진료 일정",
+      children: [
+        {
+          key: "hospital-schedules",
+          label: <Link to="/nurse/hospital-schedules">진료 일정 조회</Link>,
+        },
+        {
+          key: "hospital-schedule-management",
+          label: (
+            <Link to="/nurse/hospital-schedule-management">진료 일정 생성</Link>
+          ),
+        },
+      ],
+    },
+  ];
+
+  const guardianMenuItems: MenuItem[] = [
+    {
+      key: "dashboard",
+      icon: <ClockCircleOutlined />,
+      label: <Link to="/guardian/dashboard">대시보드</Link>,
+    },
+    {
+      key: "patients",
+      icon: <UserOutlined />,
+      label: <Link to="/guardian/patients">시니어 목록</Link>,
     },
     {
       key: "consultation",
@@ -59,38 +93,32 @@ export const Sidebar: React.FC = () => {
       children: [
         {
           key: "consultation-dashboard",
-          label: <Link to="/nurse/consultation">상담 대시보드</Link>,
+          label: <Link to="/guardian/consultation">상담 일정 조회</Link>,
         },
         {
           key: "consultation-reservation",
-          label: <Link to="/nurse/consultation-schedules">상담 예약</Link>,
+          label: (
+            <Link to="/guardian/consultation-schedules">상담 일정 생성</Link>
+          ),
         },
         {
           key: "consultation-schedule",
           label: (
-            <Link to="/nurse/consultation-schedule-management">
-              상담 일정관리
+            <Link to="/guardian/consultation-schedule-management">
+              상담 일정 관리
             </Link>
           ),
-        },
-        {
-          key: "video-call",
-          label: <Link to="/nurse/video-call">상담 입장하기</Link>,
         },
       ],
     },
     {
-      key: "settings",
-      icon: <UserOutlined />,
-      label: "설정",
+      key: "hospital",
+      icon: <AppstoreOutlined />,
+      label: "진료 일정",
       children: [
         {
-          key: "institution-settings",
-          label: <Link to="/nurse/settings/institution">기관 설정</Link>,
-        },
-        {
-          key: "environment-settings",
-          label: <Link to="/nurse/settings/environment">환경 설정</Link>,
+          key: "hospital-schedules",
+          label: <Link to="/guardian/hospital-schedules">진료 일정 조회</Link>,
         },
       ],
     },
@@ -135,78 +163,106 @@ export const Sidebar: React.FC = () => {
     },
   ];
 
-  const menuItems =
-    !isAuthenticated || !user
-      ? guestMenuItems
-      : user.role === UserRole.NURSE
-      ? nurseMenuItems
-      : adminMenuItems;
+  const menuItems = !isAuthenticated
+    ? guestMenuItems
+    : user?.role === UserRole.NURSE
+    ? nurseMenuItems
+    : user?.role === UserRole.GUARDIAN
+    ? guardianMenuItems
+    : user?.role === UserRole.ADMIN
+    ? adminMenuItems
+    : guestMenuItems;
 
   // 현재 경로에 따라 선택된 메뉴 키를 결정
   const getSelectedKeys = () => {
     const path = location.pathname;
-    if (path.includes("/nurse/dashboard")) return ["overview"];
-    if (path.includes("/nurse/today-tasks")) return ["today-tasks"];
-    if (path.includes("/nurse/schedule")) return ["schedule"];
-    if (
-      path.includes("/nurse/patients") &&
-      !path.includes("/medication-check") &&
-      !path.includes("/document-archive") &&
-      !path.includes("/patients/detail")
-    )
-      return ["patient-list"];
-    if (path.includes("/nurse/patients/detail")) return ["patient-detail"];
-    if (path.includes("/nurse/medication-check")) return ["medication-check"];
-    if (path.includes("/nurse/document-archive")) return ["document-archive"];
+
+    // Nurse routes
+    if (path.includes("/nurse/dashboard")) return ["dashboard"];
+    if (path.includes("/nurse/patients")) return ["patients"];
     if (
       path.includes("/nurse/consultation") &&
       !path.includes("/consultation-schedules") &&
       !path.includes("/consultation-schedule-management")
-    )
+    ) {
       return ["consultation-dashboard"];
+    }
     if (path.includes("/nurse/consultation-schedules"))
       return ["consultation-reservation"];
     if (path.includes("/nurse/consultation-schedule-management"))
       return ["consultation-schedule"];
-    if (path.includes("/nurse/video-call")) return ["video-call"];
-    if (path.includes("/nurse/settings/institution"))
-      return ["institution-settings"];
-    if (path.includes("/nurse/settings/environment"))
-      return ["environment-settings"];
+    if (path.includes("/nurse/hospital-schedules"))
+      return ["hospital-schedules"];
+    if (path.includes("/nurse/hospital-schedule-management"))
+      return ["hospital-schedule-management"];
+
+    // Guardian routes
+    if (path.includes("/guardian/dashboard")) return ["dashboard"];
+    if (path.includes("/guardian/patients")) return ["patients"];
+    if (
+      path.includes("/guardian/consultation") &&
+      !path.includes("/consultation-schedules") &&
+      !path.includes("/consultation-schedule-management")
+    ) {
+      return ["consultation-dashboard"];
+    }
+    if (path.includes("/guardian/consultation-schedules"))
+      return ["consultation-reservation"];
+    if (path.includes("/guardian/consultation-schedule-management"))
+      return ["consultation-schedule"];
+    if (path.includes("/guardian/hospital-schedules"))
+      return ["hospital-schedules"];
+
+    // Admin routes
     if (path.includes("/admin/users")) return ["admin-users"];
     if (path.includes("/admin/seniors")) return ["admin-seniors"];
     if (path.includes("/admin/organization")) return ["admin-organization"];
+
     return [path];
   };
 
   // 현재 경로에 따라 열린 서브메뉴를 결정
   const getOpenKeys = () => {
     const path = location.pathname;
+
+    // Nurse routes
+    if (path.includes("/nurse/dashboard")) return ["dashboard"];
+    if (path.includes("/nurse/patients")) return ["patients"];
     if (
-      path.includes("/nurse/dashboard") ||
-      path.includes("/nurse/today-tasks") ||
-      path.includes("/nurse/schedule")
-    )
-      return ["dashboard"];
+      path.includes("/nurse/consultation") ||
+      path.includes("/nurse/consultation-schedules") ||
+      path.includes("/nurse/consultation-schedule-management")
+    ) {
+      return ["consultation"];
+    }
     if (
-      path.includes("/nurse/patients") ||
-      path.includes("/nurse/medication-check") ||
-      path.includes("/nurse/document-archive")
-    )
-      return ["patients"];
-    if (path.includes("/nurse/consultation")) return ["consultation"];
-    if (path.includes("/nurse/video-call")) return ["consultation"];
+      path.includes("/nurse/hospital-schedules") ||
+      path.includes("/nurse/hospital-schedule-management")
+    ) {
+      return ["hospital"];
+    }
+
+    // Guardian routes
+    if (path.includes("/guardian/dashboard")) return ["dashboard"];
+    if (path.includes("/guardian/patients")) return ["patients"];
     if (
-      path.includes("/nurse/settings/institution") ||
-      path.includes("/nurse/settings/environment")
-    )
-      return ["settings"];
+      path.includes("/guardian/consultation") ||
+      path.includes("/guardian/consultation-schedules") ||
+      path.includes("/guardian/consultation-schedule-management")
+    ) {
+      return ["consultation"];
+    }
+    if (path.includes("/guardian/hospital-schedules")) return ["hospital"];
+
+    // Admin routes
     if (
       path.includes("/admin/users") ||
       path.includes("/admin/seniors") ||
       path.includes("/admin/organization")
-    )
+    ) {
       return ["management"];
+    }
+
     return [];
   };
 

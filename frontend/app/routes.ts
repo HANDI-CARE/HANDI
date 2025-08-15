@@ -46,10 +46,6 @@ export const nurseRoutes = [
     "nurse/medication-check",
     "presentation/pages/nurse/MedicationCheck.tsx"
   ),
-  route(
-    "nurse/document-archive",
-    "presentation/pages/nurse/DocumentArchive.tsx"
-  ),
   route("nurse/video-call", "presentation/pages/nurse/VideoCall.tsx"),
 ] satisfies RouteConfig;
 
