@@ -43,7 +43,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/auth/refresh",
             "/error",
             "/mock-oauth",
-            "/api/v1/video"
+            "/api/v1/video",
+            "/api/v1/mock"
     );
 
     private boolean isExcludedPath(String requestURI) {
