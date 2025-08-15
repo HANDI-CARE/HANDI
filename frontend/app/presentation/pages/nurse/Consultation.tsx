@@ -16,7 +16,7 @@ export default function GuardianConsultationSchedules() {
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
   const { data: allSchedules, isLoading } = useAllSchedules(
     { meetingType: "withEmployee" },
-    { page: 1, size: 9999 }
+    { page: 1, size: 9999, startDate: dayjs().add(1, 'day').format("YYYYMMDD"), endDate: dayjs().add(10000, 'day').format("YYYYMMDD") }
   );
 
   const selectedDateConsultations =
