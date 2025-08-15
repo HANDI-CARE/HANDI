@@ -1,19 +1,22 @@
 package com.handi.backend.controller;
 
+import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.entity.*;
 import com.handi.backend.enums.*;
+import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.*;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -25,260 +28,164 @@ public class MockDataController {
     private final VitalSignsRepository vitalSignsRepository;
     private final MedicationSchedulesRepository medicationSchedulesRepository;
     private final MedicationsRepository medicationsRepository;
-    private final DocumentLibraryRepository documentLibraryRepository;
     private final MeetingMatchesRepository meetingMatchesRepository;
     private final SeniorUserRelationsRepository seniorUserRelationsRepository;
     private final SeniorsRepository seniorsRepository;
     private final UsersRepository usersRepository;
-    private final OrganizationsRepository organizationsRepository;
-    private final OauthUsersRepository oauthUsersRepository;
 
-    @DeleteMapping("/reset")
+    @PostMapping("/create/data")
+    @Tag(name = "임시 테스트 데이터 넣기")
     @Transactional
-    public void resetAll() {
-        observationRecordsRepository.deleteAll();
-        vitalSignsRepository.deleteAll();
-        medicationSchedulesRepository.deleteAll();
-        medicationsRepository.deleteAll();
-        documentLibraryRepository.deleteAll();
-        meetingMatchesRepository.deleteAll();
-        seniorUserRelationsRepository.deleteAll();
-        seniorsRepository.deleteAll();
-        usersRepository.deleteAll();
-        organizationsRepository.deleteAll();
-        oauthUsersRepository.deleteAll();
+    public ResponseEntity<CommonResponseDto<?>> createData(
+        @Parameter(name = "간호사 Id") @RequestParam Integer nurseId,
+        @Parameter(name = "보호자 Id") @RequestParam Integer guardianId
+    ){
+        Users employee = usersRepository.findById(nurseId).orElse(null);
+        Users guardian = usersRepository.findById(guardianId).orElse(null);
 
-        resetSequence("observation_records_id_seq");
-        resetSequence("vital_signs_id_seq");
-        resetSequence("medication_schedules_id_seq");
-        resetSequence("medications_id_seq");
-        resetSequence("document_library_id_seq");
-        resetSequence("meeting_matches_id_seq");
-        resetSequence("seniors_id_seq");
-        resetSequence("users_id_seq");
-        resetSequence("organizations_id_seq");
-        resetSequence("oauth_users_id_seq");
-
-        log.info("전체 데이터 삭제 완료");
-    }
-
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
-
-    private void resetSequence(String sequenceName) {
-        jdbcTemplate.execute("ALTER SEQUENCE " + sequenceName + " RESTART WITH 1");
-    }
-
-    @PostMapping("/oauth")
-    @Transactional
-    public void oauth(
-            @RequestParam String email,
-            @RequestParam String socialProvider,
-            @RequestParam String providerUserId){
-        OauthUsers oauthUser = new OauthUsers();
-        oauthUser.setEmail(email);
-        oauthUser.setSocialProvider(SocialProvider.valueOf(socialProvider));
-        oauthUser.setProviderUserId(providerUserId);
-        oauthUsersRepository.save(oauthUser);
-    }
-
-    @PostMapping("/generate")
-    @Transactional
-    public void generate(){
-        LocalDateTime now = LocalDateTime.now();
-        LocalDate today = LocalDate.now();
-
-        // 1. Organization 생성
-        Organizations organization = new Organizations();
-        organization.setName("조직1이름");
-        organization.setBreakfastTime(LocalTime.of(8, 0));
-        organization.setLunchTime(LocalTime.of(12, 0));
-        organization.setDinnerTime(LocalTime.of(18, 0));
-        organization.setSleepTime(LocalTime.of(22, 0));
-        organization = organizationsRepository.save(organization);
-
-        // 2. User 1번 (간호사) - OAuth 1번과 연결
-        OauthUsers oauthUser = oauthUsersRepository.findById(1).orElseThrow();
-
-        Users nurse = new Users();
-        nurse.setOauthUser(oauthUser);
-        nurse.setOrganizationId(organization.getId());
-        nurse.setRole(Role.EMPLOYEE);
-        nurse.setEmail("유저1이메일");
-        nurse.setName("유저1이름");
-        nurse.setPhoneNumber("유저1전화번호");
-        nurse.setProfileImageUrl("유저1프로필이미지");
-        nurse.setAddress("유저1주소");
-        nurse = usersRepository.save(nurse);
-
-        // 다음 정각 시간 계산 (API 호출 시간 기준)
-        LocalDateTime nextHour = now.withMinute(0).withSecond(0).withNano(0);
-        if (now.getMinute() > 0 || now.getSecond() > 0) {
-            nextHour = nextHour.plusHours(1);
+        if(employee == null || guardian == null) {
+            throw new NotFoundException("간호사 또는 보호자를 찾을 수 없습니다");
         }
 
-        // 3. Senior 5명 + Guardian 5명 생성
-        for (int i = 1; i <= 5; i++) {
-            // Guardian User 생성
-            Users guardian = new Users();
-            guardian.setOrganizationId(organization.getId());
-            guardian.setRole(Role.GUARDIAN);
-            guardian.setEmail("보호자" + i + "이메일");
-            guardian.setName("보호자" + i + "이름");
-            guardian.setPhoneNumber("보호자" + i + "전화번호");
-            guardian.setProfileImageUrl("보호자" + i + "프로필이미지");
-            guardian.setAddress("보호자" + i + "주소");
-            guardian = usersRepository.save(guardian);
+        // 환자 5명 만들기
+        Seniors[] seniors = new Seniors[5];
+        for(int i=0;i<5;i++){
+            seniors[i] = new Seniors();
+            seniors[i].setName("김할머니" + (i + 1));
+            seniors[i].setBirthDate(LocalDate.of(1940, 1 + i, 10 + i));
+            seniors[i].setGender(i % 2 == 0 ? Gender.FEMALE : Gender.MALE);
+            seniors[i].setAdmissionDate(LocalDate.now().minusDays(30));
+            seniors[i].setNote("시니어 " + (i + 1) + "번 메모");
+            seniors[i] = seniorsRepository.save(seniors[i]);
 
-            // Senior 생성
-            Seniors senior = new Seniors();
-            senior.setOrganization(organization);
-            senior.setName("시니어" + i + "이름");
-            senior.setBirthDate(LocalDate.of(1940 + i, i, 10 + i));
-            senior.setGender(i % 2 == 0 ? Gender.FEMALE : Gender.MALE);
-            senior.setAdmissionDate(today.minusDays(30 + i));
-            senior.setNote("시니어" + i + "메모");
-            senior.setIsActive(true);
-            senior = seniorsRepository.save(senior);
+            // 시니어-사용자 관계 생성
+            SeniorUserRelations employeeRelation = new SeniorUserRelations();
+            employeeRelation.setSenior(seniors[i]);
+            employeeRelation.setUser(employee);
+            seniorUserRelationsRepository.save(employeeRelation);
 
-            // SeniorUserRelations 생성 (간호사-환자, 보호자-환자)
-            SeniorUserRelations nurseRelation = new SeniorUserRelations(nurse, senior, Role.EMPLOYEE);
-            seniorUserRelationsRepository.save(nurseRelation);
-
-            SeniorUserRelations guardianRelation = new SeniorUserRelations(guardian, senior, Role.GUARDIAN);
+            SeniorUserRelations guardianRelation = new SeniorUserRelations();
+            guardianRelation.setSenior(seniors[i]);
+            guardianRelation.setUser(guardian);
             seniorUserRelationsRepository.save(guardianRelation);
+        }
 
-            // 4. VitalSigns 8일치 생성 (오늘~7일전)
-            for (int day = 0; day < 8; day++) {
-                LocalDate vitalDate = today.minusDays(day);
+        // 1명만 추가 데이터 넣기
+        Seniors mainSenior = seniors[0];
 
-                VitalSigns vitalSigns = new VitalSigns();
-                vitalSigns.setSenior(senior);
-                vitalSigns.setSystolic(120 + (i * 5) + day);
-                vitalSigns.setDiastolic(80 + (i * 3) + day);
-                vitalSigns.setBloodGlucose(100 + (i * 2) + day);
-                vitalSigns.setTemperature(BigDecimal.valueOf(36.5 + (i * 0.1) + (day * 0.05)));
-                vitalSigns.setHeight(BigDecimal.valueOf(160 + i));
-                vitalSigns.setWeight(BigDecimal.valueOf(60 + i + day));
-                vitalSigns.setMeasuredDate(vitalDate);
-                vitalSignsRepository.save(vitalSigns);
-            }
+        // VitalSigns (8일치)
+        for (int i = 0; i < 8; i++) {
+            VitalSigns vitalSign = new VitalSigns();
+            vitalSign.setSenior(mainSenior);
+            vitalSign.setSystolic(120 + (i % 3) * 5);
+            vitalSign.setDiastolic(80 + (i % 2) * 3);
+            vitalSign.setBloodGlucose(100 + (i % 4) * 10);
+            vitalSign.setTemperature(new BigDecimal("36.5").add(BigDecimal.valueOf((i % 3) * 0.2)));
+            vitalSign.setHeight(new BigDecimal("165.0"));
+            vitalSign.setWeight(new BigDecimal("65.0").subtract(new BigDecimal(i * 0.1)));
+            vitalSign.setMeasuredDate(LocalDate.now().minusDays(i));
+            vitalSign.setCreatedAt(LocalDateTime.now());
+            vitalSign.setUpdatedAt(LocalDateTime.now());
+            vitalSign.setIsDeleted(false);
+            vitalSignsRepository.save(vitalSign);
+        }
 
-            // 5. ObservationRecords 2개 (위험1개, 주의1개)
-            ObservationRecords highRecord = new ObservationRecords();
-            highRecord.setSenior(senior);
-            highRecord.setContent("관찰기록" + i + "위험내용");
-            highRecord.setLevel(Level.HIGH);
-            observationRecordsRepository.save(highRecord);
+        // 관찰일지 3개
+        String[] levels = {"LOW", "MEDIUM", "HIGH"};
+        String[] contents = {"경미한 관찰 사항입니다", "보통 수준의 관찰 사항입니다", "주의가 필요한 관찰 사항입니다"};
+        for (int i = 0; i < 3; i++) {
+            ObservationRecords observation = new ObservationRecords();
+            observation.setSenior(mainSenior);
+            observation.setLevel(Level.valueOf(levels[i]));
+            observation.setContent(contents[i]);
+            observation.setIsDeleted(false);
+            observation.setCreatedAt(LocalDateTime.now());
+            observation.setUpdatedAt(LocalDateTime.now());
+            observationRecordsRepository.save(observation);
+        }
 
-            ObservationRecords mediumRecord = new ObservationRecords();
-            mediumRecord.setSenior(senior);
-            mediumRecord.setContent("관찰기록" + i + "주의내용");
-            mediumRecord.setLevel(Level.MEDIUM);
-            observationRecordsRepository.save(mediumRecord);
+        // Medication Schedules 1개
+        MedicationSchedules medicationSchedule = new MedicationSchedules();
+        medicationSchedule.setSenior(mainSenior);
+        medicationSchedule.setMedicationName("감기약");
+        medicationSchedule.setMedicationStartdate(LocalDate.now().minusDays(3));
+        medicationSchedule.setMedicationEnddate(LocalDate.now().plusDays(3));
+        medicationSchedule.setCreatedAt(LocalDateTime.now());
+        medicationSchedule.setUpdatedAt(LocalDateTime.now());
+        Map<String,Object> description = new HashMap<>();
+        description.put("주의사항", "알레르기 주의");
+        medicationSchedule.setDescription(description);
+        String[] medicationTimes = {"AFTER_BREAKFAST", "AFTER_LUNCH", "AFTER_DINNER"};
+        medicationSchedule.setMedicationTime(medicationTimes);
+        medicationSchedule.setIsDeleted(false);
+        medicationSchedulesRepository.save(medicationSchedule);
 
-            // 6. MedicationSchedules 1개 생성
-            MedicationSchedules schedule = new MedicationSchedules();
-            schedule.setSenior(senior);
-            schedule.setMedicationName("투약스케줄" + i + "약물이름");
-            schedule.setMedicationStartdate(today.minusDays(10));
-            schedule.setMedicationEnddate(today.plusDays(10));
-            schedule.setDescription(Map.of("note", "투약스케줄" + i + "설명"));
-            schedule.setMedicationTime(new String[]{"AFTER_BREAKFAST", "AFTER_DINNER"});
-            schedule = medicationSchedulesRepository.save(schedule);
+        LocalDateTime now = LocalDateTime.now();
+        MedicationTime[] timeEnums = {MedicationTime.AFTER_BREAKFAST, MedicationTime.AFTER_LUNCH, MedicationTime.AFTER_DINNER};
+        for (int day = -3; day <= 3; day++) {
+            LocalDate medicationDate = LocalDate.now().plusDays(day);
 
-            // Medications 생성 (시작날짜부터 끝날짜까지)
-            LocalDate startDate = schedule.getMedicationStartdate();
-            LocalDate endDate = schedule.getMedicationEnddate();
+            for (int timeIdx = 0; timeIdx < 3; timeIdx++) {
+                Medications medication = new Medications();
+                medication.setMedicationSchedules(medicationSchedule);
+                medication.setMedicationPhotoPath(null);
+                medication.setMedicationSchedule(timeEnums[timeIdx]);
+                medication.setMedicationDate(medicationDate);
+                medication.setMedicationPhotoPath(null);
 
-            for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
-                for (String timeStr : schedule.getMedicationTime()) {
-                    Medications medication = new Medications();
-                    medication.setMedicationSchedules(schedule);
-                    medication.setMedicationDate(date);
-                    medication.setMedicationSchedule(MedicationTime.valueOf(timeStr));
-
-                    // 현재 시간 이전이면 투약시간과 사진 설정
-                    if (date.isBefore(today) || (date.equals(today) && isTimeBeforeNow(timeStr, now))) {
-                        medication.setMedicatedAt(getMedicationDateTime(date, timeStr));
-                        medication.setMedicationPhotoPath("투약기록" + i + "사진경로" + date + timeStr);
-                    }
-                    // 현재 시간 이후면 null
-
-                    medicationsRepository.save(medication);
-                }
-            }
-
-            // 7. Meeting 5개 생성
-            for (int meetingIndex = 0; meetingIndex < 5; meetingIndex++) {
-                LocalDateTime meetingTime = nextHour.plusHours(meetingIndex);
-
-                MeetingMatches meeting = new MeetingMatches();
-                meeting.setEmployee(nurse);
-                meeting.setGuardian(guardian);
-                meeting.setSenior(senior);
-                meeting.setMeetingTime(meetingTime);
-                meeting.setMatchedAt(now);
-                meeting.setCreatedAt(now);
-                meeting.setStatus(ConsultationStatus.PENDING);
-                meeting.setAlgorithmInfo("미팅매칭" + i + meetingIndex + "알고리즘정보");
-                meeting.setTitle("미팅매칭" + i + meetingIndex + "제목");
-
-                // 절반은 withDoctor, 나머지는 withEmployee
-                if (meetingIndex < 3) {
-                    meeting.setMeetingType("withDoctor");
-                    meeting.setClassification("미팅매칭" + i + meetingIndex + "분류");
-                    meeting.setDoctorName("미팅매칭" + i + meetingIndex + "의사이름");
-                    meeting.setHospitalName("미팅매칭" + i + meetingIndex + "병원");
+                // 현재 시간 이전인 경우만 복용 시간 설정
+                LocalDateTime medicationDateTime = medicationDate.atTime(8 + timeIdx * 4, 0); // 8시, 12시, 16시
+                if (medicationDateTime.isBefore(now)) {
+                    medication.setMedicatedAt(medicationDateTime);
                 } else {
-                    meeting.setMeetingType("withEmployee");
-                    meeting.setClassification(null);
-                    meeting.setDoctorName(null);
-                    meeting.setHospitalName(null);
+                    medication.setMedicatedAt(null);
                 }
 
-                meetingMatchesRepository.save(meeting);
+                medication.setCreatedAt(LocalDateTime.now());
+                medication.setUpdatedAt(LocalDateTime.now());
+                medication.setIsDeleted(false);
+                medicationsRepository.save(medication);
             }
         }
 
-        log.info("샘플 데이터 생성 완료");
-    }
+        // Meeting 4개
+        LocalDateTime nextHour = now.plusHours(1).withMinute(0).withSecond(0).withNano(0);
+        for (int i = 0; i < 4; i++) {
+            MeetingMatches meeting = new MeetingMatches();
+            meeting.setEmployee(employee);
+            meeting.setGuardian(guardian);
+            meeting.setSenior(mainSenior);
+            meeting.setMeetingTime(nextHour.plusHours(i));
+            meeting.setMatchedAt(LocalDateTime.now());
+            meeting.setCreatedAt(LocalDateTime.now());
+            meeting.setStatus(ConsultationStatus.PENDING);
+            meeting.setAlgorithmInfo("임시 데이터 생성");
+            meeting.setTitle("미팅제목예시" + (i + 1));
+            meeting.setStartedAt(meeting.getMeetingTime().minusMinutes(20));
+            meeting.setEndedAt(meeting.getMeetingTime().plusMinutes(40));
+            meeting.setIsDeleted(false);
 
-    private boolean isTimeBeforeNow(String medicationTime, LocalDateTime now) {
-        LocalTime mealTime;
-        switch (medicationTime) {
-            case "AFTER_BREAKFAST":
-                mealTime = LocalTime.of(9, 0); // 아침식사 후
-                break;
-            case "AFTER_LUNCH":
-                mealTime = LocalTime.of(13, 0); // 점심식사 후
-                break;
-            case "AFTER_DINNER":
-                mealTime = LocalTime.of(19, 0); // 저녁식사 후
-                break;
-            default:
-                mealTime = LocalTime.of(12, 0); // 기본값
+            if (i < 2) {
+                // withEmployee
+                meeting.setMeetingType("withEmployee");
+                meeting.setContent("간호사와의 상담 예시 " + (i + 1) + "번입니다.");
+                meeting.setClassification(null);
+                meeting.setHospitalName(null);
+                meeting.setDoctorName(null);
+            } else {
+                // withDoctor
+                meeting.setMeetingType("withDoctor");
+                meeting.setContent("의사와의 진료 예시 " + (i - 1) + "번입니다.");
+                meeting.setClassification(i == 2 ? "내과" : "정형외과");
+                meeting.setHospitalName(i == 2 ? "서울예시병원" : "부산예시병원");
+                meeting.setDoctorName(i == 2 ? "김의사" : "이의사");
+            }
+
+            meetingMatchesRepository.save(meeting);
         }
-        return now.toLocalTime().isAfter(mealTime);
-    }
 
-    private LocalDateTime getMedicationDateTime(LocalDate date, String medicationTime) {
-        LocalTime mealTime;
-        switch (medicationTime) {
-            case "AFTER_BREAKFAST":
-                mealTime = LocalTime.of(9, 0);
-                break;
-            case "AFTER_LUNCH":
-                mealTime = LocalTime.of(13, 0);
-                break;
-            case "AFTER_DINNER":
-                mealTime = LocalTime.of(19, 0);
-                break;
-            default:
-                mealTime = LocalTime.of(12, 0);
-        }
-        return LocalDateTime.of(date, mealTime);
-    }
+        return ResponseEntity.ok(CommonResponseDto.success("Mock 데이터 생성 완료", null));
 
+    }
 
 }

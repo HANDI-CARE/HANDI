@@ -128,9 +128,9 @@ public class UserService {
                 oauthUsersRepository.findById(oauthUserId).orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + oauthUserId)); // 직접 조회를 하지 않아도 프록시만 생성해서 JPA가 자동으로 관계를 설정해줌
 
         // 휴대폰 번호 중복 검증
-        if (requestDto.getPhoneNumber() != null) {
-            validateUniquePhoneNumber(requestDto.getPhoneNumber());
-        }
+//        if (requestDto.getPhoneNumber() != null) {
+//            validateUniquePhoneNumber(requestDto.getPhoneNumber());
+//        }
 
         // DTO -> Entity 변환
         Users user = userMapper.toEntity(requestDto);
