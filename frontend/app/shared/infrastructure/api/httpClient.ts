@@ -50,7 +50,7 @@ httpClient.interceptors.response.use(
       !originalRequest._retry
     ) {
       // refresh 요청 자체는 인터셉터에서 제외하여 무한 루프 방지
-      // TODO: FIX AFTER DEPLOY
+      // refresh 요청이 실패했으면 그냥 끝인 거임
       if (originalRequest.url?.includes("/auth/refresh")) {
         return Promise.reject(error);
       }
@@ -69,23 +69,27 @@ httpClient.interceptors.response.use(
             // 토큰 갱신 성공 시 원래 요청 재시도
             return httpClient(originalRequest);
           } else {
-            // Refresh Token도 만료된 경우 사용자 정보 삭제하고 로그인 페이지로 이동
+            // Refresh Token도 만료된 경우 사용자 정보 삭제하고,
+            // 현재 페이지가 로그인 페이지가 아닐 경우 로그인 페이지로 이동
             userStore.removeUser();
-            // TODO: FIX AFTER DEPLOY
-            // window.location.href = "/";
+            if (window.location.pathname !== "/login") {
+              window.location.href = "/login";
+            }
             return Promise.reject(new Error("Refresh token expired"));
           }
         } else {
-          // 사용자 정보가 없는 경우 로그인 페이지로 이동
-          // TODO: FIX AFTER DEPLOY
-          // window.location.href = "/";
+          // 사용자 정보가 없고 현재 페이지가 로그인 페이지가 아닐 경우 로그인 페이지로 이동
+          if (window.location.pathname !== "/login") {
+            window.location.href = "/login";
+          }
           return Promise.reject(new Error("User not authenticated"));
         }
       } catch (refreshError) {
         // 토큰 갱신 중 오류 발생 시 사용자 정보 삭제하고 로그인 페이지로 이동
         userStore.removeUser();
-        // TODO: FIX AFTER DEPLOY
-        // window.location.href = "/";
+        if (window.location.pathname !== "/login") {
+          window.location.href = "/login";
+        }
         return Promise.reject(refreshError);
       }
     }
