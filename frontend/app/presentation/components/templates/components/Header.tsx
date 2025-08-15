@@ -6,6 +6,7 @@ import {
 import type { MenuProps } from "antd";
 import { Avatar, Dropdown, Layout, Segmented } from "antd";
 import { useNavigate } from "react-router";
+import type { User } from "~/features/user/domain/User";
 import { useUserStore } from "../../../stores/userStore";
 import { Button } from "../../atoms";
 
@@ -67,6 +68,17 @@ export const Header: React.FC = () => {
     },
   ];
 
+  const getUserDisplayName = (user: User) => {
+    if (user.role === "nurse") {
+      return "간호사";
+    } else if (user.role === "guardian") {
+      return "보호자";
+    } else if (user.role === "admin") {
+      return "관리자";
+    }
+    return "게스트";
+  };
+
   return (
     <AntHeader
       className="bg-white shadow-sm border-b border-gray-200 px-6 flex items-center justify-between"
@@ -98,11 +110,10 @@ export const Header: React.FC = () => {
                 <Avatar icon={<UserOutlined />} size="small" />
                 <div className="flex flex-col">
                   <span className="text-sm font-medium text-gray-500 dark:text-gray-200">
-                    {user.name ||
-                      (user.role === "nurse" ? "김간호사" : "김관리자")}
+                    {user.name}
                   </span>
                   <span className="text-xs text-gray-500 dark:text-gray-400">
-                    {user.role === "nurse" ? "간호사" : "관리자"}
+                    {getUserDisplayName(user)}
                   </span>
                 </div>
               </div>
