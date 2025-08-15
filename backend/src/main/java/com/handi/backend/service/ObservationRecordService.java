@@ -294,9 +294,13 @@ public class ObservationRecordService {
 
     // startDate - endDate 조회
     public PageResponseDto<ObservationRecordResponseFullDto> getListByDate(Integer seniorId, String startDate, String endDate, Pageable pageable) {
+        LocalDate start;
+        if(startDate != null) start = dateTimeConverter.stringToLocalDate(startDate);
+        else start = LocalDate.now().minusYears(100);
 
-        LocalDate start = dateTimeConverter.stringToLocalDate(startDate);
-        LocalDate end = dateTimeConverter.stringToLocalDate(endDate);
+        LocalDate end;
+        if(endDate != null) end = dateTimeConverter.stringToLocalDate(endDate);
+        else end = LocalDate.now().plusYears(100);
 
         LocalDateTime startDateTime = start.atStartOfDay();
         LocalDateTime endDateTime = end.atTime(23, 59, 59);

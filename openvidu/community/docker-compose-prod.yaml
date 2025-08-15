@@ -27,12 +27,12 @@ services:
     ports:
       - 8880:8880
       - 8443:8443
-      - 7880:7880
+      - 8010:8010
       # - 5443:5443 # 제거해도 될듯
       # - 6443:6443 # 제거해도 될듯
       # - 7443:7443
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:7880"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:8010"]
       interval: 30s
       timeout: 5s
       retries: 5
@@ -152,8 +152,8 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
     ports:
       - 3478:3478/udp
-      - 7881:7881/tcp # TCP 폴백 쓸 경우
-      - 7900-7999:7900-7999/udp
+      - 8011:8011/tcp # TCP 폴백 쓸 경우
+      - 8020-8199:8020-8119/udp
       # - 40000-50000:40000-50000/udp   # TURN 릴레이 필요 시
     entrypoint: /bin/sh /scripts/entrypoint.sh
     command: --config /etc/livekit.yaml

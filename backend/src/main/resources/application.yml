@@ -144,8 +144,8 @@ livekit:
   api:
     key: ${LIVEKIT_API_KEY:devkey}
     secret: ${LIVEKIT_API_SECRET:secret}
-    http-url: ${LIVEKIT_HTTP_URL:http://localhost:7880}
-  # url: ${LIVEKIT_URL:ws://localhost:7880}
+    http-url: ${LIVEKIT_HTTP_URL:http://localhost:8010}
+  # url: ${LIVEKIT_URL:ws://localhost:8010}
 
 fastapi:
   http-url: ${FASTAPI_HTTP_URL:http://localhost:5500/api/v1}
