@@ -153,7 +153,7 @@ services:
     ports:
       - 3478:3478/udp
       - 8011:8011/tcp # TCP 폴백 쓸 경우
-      - 8020-8199:8020-8199/udp
+      - 8020-8119:8020-8119/udp
       # - 40000-50000:40000-50000/udp   # TURN 릴레이 필요 시
     entrypoint: /bin/sh /scripts/entrypoint.sh
     command: --config /etc/livekit.yaml
@@ -224,7 +224,7 @@ services:
       - AGENTS_CONFIG_DIR=/agents-config
       - NETWORK_NAME=handi-network
       - AGENTS_CONFIG_VOLUME=openvidu-agents-config
-      - LIVEKIT_URL=ws://openvidu:7880/
+      - LIVEKIT_URL=ws://openvidu:8010/
       - LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
       - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-}
       - REDIS_ADDRESS=localhost:6379
