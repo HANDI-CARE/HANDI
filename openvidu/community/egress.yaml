@@ -1,32 +1,36 @@
 redis:
     address: redis-a:6379
-    password: ${REDIS_PASSWORD}
+    password: StrongRedisPass!234
     db: 0
     use_tls: false
 
-api_key: ${LIVEKIT_API_KEY}
-api_secret: ${LIVEKIT_API_SECRET}
+api_key: APIabcdefgAPIabcdefgAPIabcdefgAPIabcdefgAPIabcdefg
+api_secret: lkbase64style_AbCdEfGhIjKlMnOpQrStUvWxYz1234567890AbCdEfGhIjKlMnOpQrStUvWxYz1234567890AbCdEfGhIjKlMnOpQrStUvWxYz1234567890
+
 ws_url: ws://openvidu:7880
 health_port: 9091
 
+audio:
+  driver: "pulse"  # 또는 "pulse", "alsa"
+  sample_rate: 48000
+  channels: 2
+
 # Files will be moved here when uploads fail.
+# 주소로 못찾아가면 이 경로로
 backup:
     prefix: /home/egress/backup_storage
 
 # Storage for recordings.
 storage:
     s3:
-        access_key: ${MINIO_ACCESS_KEY}
-        secret_key: ${MINIO_SECRET_KEY}
+        access_key: openvidu_minio_admin
+        secret: OVminioSecret!234
         # Default region for minio
         region: us-east-1
         endpoint: http://minio:9000
         bucket: openvidu-appdata
         force_path_style: true
-    #azure:
-    #    account_name: your_account_name
-    #    account_key: your_account_key
-    #    container_name: openvidu-appdata
+
 
 # CPU cost for each type of Egress operation.
 cpu_cost:
