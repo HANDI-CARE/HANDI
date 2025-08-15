@@ -44,15 +44,7 @@ export const Sidebar: React.FC = () => {
         },
         {
           key: "consultation-reservation",
-          label: <Link to="/nurse/consultation-schedules">상담 일정 생성</Link>,
-        },
-        {
-          key: "consultation-schedule",
-          label: (
-            <Link to="/nurse/consultation-schedule-management">
-              상담 일정 관리
-            </Link>
-          ),
+          label: <Link to="/nurse/consultation-schedules">상담 일정 관리</Link>,
         },
       ],
     },
@@ -98,15 +90,7 @@ export const Sidebar: React.FC = () => {
         {
           key: "consultation-reservation",
           label: (
-            <Link to="/guardian/consultation-schedules">상담 일정 생성</Link>
-          ),
-        },
-        {
-          key: "consultation-schedule",
-          label: (
-            <Link to="/guardian/consultation-schedule-management">
-              상담 일정 관리
-            </Link>
+            <Link to="/guardian/consultation-schedules">상담 일정 관리</Link>
           ),
         },
       ],
@@ -182,8 +166,7 @@ export const Sidebar: React.FC = () => {
     if (path.includes("/nurse/patients")) return ["patients"];
     if (
       path.includes("/nurse/consultation") &&
-      !path.includes("/consultation-schedules") &&
-      !path.includes("/consultation-schedule-management")
+      !path.includes("/consultation-schedules")
     ) {
       return ["consultation-dashboard"];
     }
@@ -201,8 +184,7 @@ export const Sidebar: React.FC = () => {
     if (path.includes("/guardian/patients")) return ["patients"];
     if (
       path.includes("/guardian/consultation") &&
-      !path.includes("/consultation-schedules") &&
-      !path.includes("/consultation-schedule-management")
+      !path.includes("/consultation-schedules")
     ) {
       return ["consultation-dashboard"];
     }

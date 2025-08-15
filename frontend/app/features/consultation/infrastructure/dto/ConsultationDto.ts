@@ -40,7 +40,18 @@ export interface RegisterEmployeeScheduleRequestDto {
   checkedTime: string[];
 }
 
-// 간호사가 선택한 상담 일정 조회 응답 DTO 추가
+// 간호사가 선택한 상담 일정 조회 응답 DTO
 export interface EmployeeScheduleResponseDto {
+  checkedTime: string[];
+}
+
+export interface RegisterGuardianScheduleRequestDto {
+  seniorId: number;
+  checkedTime: string[];
+}
+
+// 보호자가 선택한 상담 일정 조회 응답 DTO
+export interface GuardianScheduleResponseDto {
+  seniorId: number;
   checkedTime: string[];
 }
