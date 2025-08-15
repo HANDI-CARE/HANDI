@@ -37,6 +37,10 @@ export const nurseRoutes = [
     "nurse/hospital-schedules",
     "presentation/pages/nurse/HospitalSchedules.tsx"
   ),
+  route(
+    "nurse/hospital-schedules-management",
+    "presentation/pages/nurse/HospitalSchedulesManagement.tsx"
+  ),
   route("nurse/patients", "presentation/pages/nurse/Patients.tsx"),
   route(
     "nurse/patients/:patientId",
@@ -64,6 +68,14 @@ export const guardianRoutes = [
   route(
     "guardian/consultation",
     "presentation/pages/guardian/Consultation.tsx"
+  ),
+  route(
+    "guardian/consultation-schedules",
+    "presentation/pages/guardian/ConsultationSchedules.tsx"
+  ),
+  route(
+    "guardian/consultation-schedule-management",
+    "presentation/pages/guardian/ConsultationScheduleManagement.tsx"
   ),
 ] satisfies RouteConfig;
 
