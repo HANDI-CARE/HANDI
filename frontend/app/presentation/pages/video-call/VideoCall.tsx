@@ -24,10 +24,15 @@ import { useParams } from "react-router";
 import { AppLayout } from "~/presentation/components/templates/AppLayout";
 import { useUserStore } from "~/presentation/stores/userStore";
 import { useVideoCallStore } from "~/presentation/stores/videoCallStore";
-import { LIVEKIT_URL, VIDEO_CALL_SERVER_URL } from "~/shared/constants/url";
+import {
+  DEFAULT_LIVEKIT_URL,
+  VIDEO_CALL_SERVER_URL,
+} from "~/shared/constants/url";
 import { CustomControlBar } from "./components/CustomControlBar";
 
 const { Title, Text } = Typography;
+
+const LIVEKIT_URL = import.meta.env.VITE_LIVEKIT_URL ?? DEFAULT_LIVEKIT_URL;
 
 export default function VideoCall() {
   const room = useRoomContext();

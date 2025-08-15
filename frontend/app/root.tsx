@@ -30,7 +30,9 @@ import {
   nurseRoutes,
   onboardingRoutes,
 } from "./routes";
-import { LIVEKIT_URL } from "./shared/constants/url";
+import { DEFAULT_LIVEKIT_URL } from "./shared/constants/url";
+
+const LIVEKIT_URL = import.meta.env.VITE_LIVEKIT_URL ?? DEFAULT_LIVEKIT_URL;
 
 // QueryClient 인스턴스 생성
 const queryClient = new QueryClient({
