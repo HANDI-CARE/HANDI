@@ -637,8 +637,57 @@ class RabbitMQConsumer:
             
         except Exception as e:
             logger.error(f"Error processing message: {str(e)}")
-            ch.basic_nack(delivery_tag=method.delivery_tag, requeue=True)
-    
+            # 무한 재큐 방지: 바디의 'nacked' 플래그 또는 헤더 'x-nacked'로 2차 실패 드롭
+            already_nacked = False
+            parsed_json = None
+            try:
+                parsed_json = json.loads(message)
+                if isinstance(parsed_json, dict) and parsed_json.get("nacked") is True:
+                    already_nacked = True
+            except Exception:
+                # 바디가 JSON이 아니면 헤더 기준으로만 판단
+                pass
+            try:
+                msg_headers = getattr(properties, 'headers', None) or {}
+                if msg_headers.get('x-nacked') is True:
+                    already_nacked = True
+            except Exception:
+                pass
+
+            if already_nacked:
+                # 두 번째 실패: 메시지 드롭(ACK 후 재발행 없음)
+                logger.error("Message failed again after being NACKed once. Dropping message (ACK, no republish).")
+                ch.basic_ack(delivery_tag=method.delivery_tag)
+            else:
+                # 첫 번째 실패: 바디에 'nacked': true 추가 또는 헤더에 표기 후 재발행
+                try:
+                    if isinstance(parsed_json, dict):
+                        parsed_json["nacked"] = True
+                        new_body = json.dumps(parsed_json, ensure_ascii=False).encode('utf-8')
+                        content_type = "application/json"
+                    else:
+                        # JSON 파싱 실패 시, 원문 바디 유지하고 헤더에만 마킹
+                        new_body = body
+                        content_type = getattr(properties, 'content_type', None) or "application/octet-stream"
+
+                    # 재발행 (동일 exchange/routing)
+                    ch.basic_publish(
+                        exchange=self.config.exchange_name,
+                        routing_key=self.config.routing_key,
+                        body=new_body,
+                        properties=pika.BasicProperties(
+                            content_type=content_type,
+                            headers={"x-nacked": True}
+                        )
+                    )
+                    logger.info("Republished message with nacked flag for retry")
+                    # 원본 메시지 ACK (중복 처리 방지)
+                    ch.basic_ack(delivery_tag=method.delivery_tag)
+                except Exception as republish_error:
+                    logger.error(f"Failed to republish message with nacked flag: {republish_error}")
+                    # 재발행까지 실패하면 안전하게 드롭하지 않고 재큐 시도
+                    ch.basic_nack(delivery_tag=method.delivery_tag, requeue=True)
+         
     def start_consuming(self):
         if not self.connect():
             raise Exception("Failed to connect to RabbitMQ")
