@@ -6,9 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.List;
 import java.util.Map;
-import java.time.LocalDateTime;
 
 @Schema(description = "투약 스케줄 응답")
 @Getter

@@ -1,6 +1,5 @@
 package com.handi.backend.dto.admin;
 
-import com.handi.backend.dto.user.UserResponseDto;
 import com.handi.backend.enums.Role;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;

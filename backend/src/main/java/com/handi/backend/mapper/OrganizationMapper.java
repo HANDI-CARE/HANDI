@@ -3,6 +3,7 @@ package com.handi.backend.mapper;
 import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.organization.OrganizationRequestDto;
 import com.handi.backend.dto.organization.OrganizationResponseDto;
+import com.handi.backend.dto.organization.OrganizationResponseSimpleDto;
 import com.handi.backend.entity.Organizations;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -25,6 +26,16 @@ public class OrganizationMapper {
                 dateTimeConverter.localDateTimeToString(organization.getUpdatedAt())
         );
     }
+
+    public OrganizationResponseSimpleDto toResponseSimpleDto(Organizations organization) {
+        return new OrganizationResponseSimpleDto(
+                organization.getId(),
+                organization.getName(),
+                dateTimeConverter.localDateTimeToString(organization.getCreatedAt()),
+                dateTimeConverter.localDateTimeToString(organization.getUpdatedAt())
+        );
+    }
+
 
     public Organizations toEntity(OrganizationRequestDto requestDto) {
         Organizations organization = new Organizations();

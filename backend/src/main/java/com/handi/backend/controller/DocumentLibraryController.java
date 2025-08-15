@@ -1,7 +1,7 @@
 package com.handi.backend.controller;
 
-import com.handi.backend.dto.ai.document.request.DocumentMaskRequest;
-import com.handi.backend.dto.ai.document.response.DocumentMaskResponse;
+import com.handi.backend.dto.ai.document.DocumentMaskRequest;
+import com.handi.backend.dto.ai.document.DocumentMaskResponse;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.document.library.DocumentResponseDto;
@@ -23,9 +23,6 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.List;
-
 
 @RestController
 @RequestMapping("/api/v1/documents")

@@ -1,6 +1,5 @@
-package com.handi.backend.dto.ai.drug.request;
+package com.handi.backend.dto.ai.drug;
 
-import com.handi.backend.dto.ai.drug.DrugInfoSimple;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -14,4 +13,7 @@ public class DrugSummaryRequest {
 
     @Schema(description = "약물 요약 정보 목록")
     private List<DrugInfoSimple> drug_summary;
+
+    @Schema(description = "시니어 관련 정보")
+    private String note;
 }

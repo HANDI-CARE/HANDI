@@ -7,16 +7,20 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:handi}
     password: ${SPRING_DATASOURCE_PASSWORD:ssafyhandia306}
     driver-class-name: org.postgresql.Driver
-
+    hikari:
+      # 풀 초기화에서 DB가 없어도 애플리케이션은 기동(지연 실패)
+      initialization-fail-timeout: 0
+      connection-timeout: 30000
+      validation-timeout: 5000
   
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: ${JPA_HIBERNATE_DDL_AUTO:create-drop}
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
-    show-sql: true
+    show-sql: false
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     # Hibernate가 스키마를 만든 뒤 data.sql(seed.sql)이 실행되도록 지연 초기화
     defer-datasource-initialization: true
@@ -35,7 +39,7 @@ spring:
         default-page-size: 10
         max-page-size: 200
         one-indexed-parameters: true
-        
+
     # Redis configuration
     redis:
       host: ${SPRING_DATA_REDIS_HOST:localhost}
@@ -49,10 +53,10 @@ spring:
           min-idle: 0
 
   rabbitmq:
-    host: localhost
-    port: 5672
-    username: user
-    password: pass
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:user}
+    password: ${SPRING_RABBITMQ_PASSWORD:pass}
     exchange:
       name: handi.exchange
     queue:
@@ -123,9 +127,8 @@ spring:
       max-file-size: -1  # 파일 크기 제한 없음
       max-request-size: -1  # 요청 크기 제한 없음
 
-
 minio:
-  endpoint: ${MINIO_ENDPOINT:http://localhost:9100}
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
   access-key: ${MINIO_ACCESS_KEY:handi}
   secret-key: ${MINIO_SECRET_KEY:handi123}
   bucket: handi-documents
@@ -141,16 +144,23 @@ livekit:
   api:
     key: ${LIVEKIT_API_KEY:devkey}
     secret: ${LIVEKIT_API_SECRET:secret}
-  url: ${LIVEKIT_URL:http://localhost:7880}
+    http-url: ${LIVEKIT_HTTP_URL:http://localhost:7880}
+  # url: ${LIVEKIT_URL:ws://localhost:7880}
 
+fastapi:
+  http-url: ${FASTAPI_HTTP_URL:http://localhost:5500/api/v1}
+
+frontend:
+  redirect-url: https://handi.brewprint.xyz/oauth-callback.html
 
 server:
   port: 8080
+  forward-headers-strategy: native
 
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
   api-docs:
     path: /api-docs
- # Pageable의 sort 파라미터 숨기기
+  # Pageable의 sort 파라미터 숨기기
   show-spring-cloud-functions: true

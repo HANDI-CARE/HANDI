@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Schema(description = "활력징후 응답")
 @Getter
@@ -40,12 +39,10 @@ public class VitalSignsResponseDto {
     private BigDecimal weight;
 
     @Schema(description = "업데이트 시간", example = "20250806230538")
-    private String updateAt;
+    private String updatedAt;
 
     @Schema(description = "생성일자", example = "20250806100000")
     private String createdAt;
 
-    @Schema(description = "수정일자", example = "20250806100500")
-    private String updatedAt;
 
 }

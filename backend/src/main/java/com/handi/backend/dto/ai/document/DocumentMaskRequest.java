@@ -1,4 +1,4 @@
-package com.handi.backend.dto.ai.document.request;
+package com.handi.backend.dto.ai.document;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;

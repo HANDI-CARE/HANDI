@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
@@ -15,7 +16,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
 import java.util.Date;
-
 
 // 인증 성공 후 프론트엔드로 리다이렉트
 @Component
@@ -26,6 +26,9 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
     private final AuthService authService;
     private final JwtTokenProvider jwtTokenProvider;
     private final CookieUtil cookieUtil;
+
+    @Value("${frontend.redirect-url}")
+    private String redirectUrl;
 
     public void onAuthenticationSuccess(HttpServletRequest request,
                                         HttpServletResponse response,
@@ -39,6 +42,8 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         // localhost나 127.0.0.1인 경우 스웨거로, 그 외에는 정적 페이지로 리다이렉트
         if (host.contains("localhost") || host.contains("127.0.0.1")) {
             frontendUrl += "/swagger-ui/index.html";
+        } else {
+            frontendUrl = redirectUrl;
         }
 
         String targetUrl = UriComponentsBuilder
@@ -79,18 +84,18 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
             // accessToken
             String accessToken = Jwts.builder()
-                                     .subject(email)                   // subject : JWT 토큰이 누구것인지 확인
-                                     .claim("type", "access")
-                                     .claim("oauthUserId", oauthUserId)
-                                     .claim("userId", userId)
-                                     .claim("name", name)
-                                     .claim("phoneNumber", phoneNumber)
-                                     .claim("profileImageUrl", profileImageUrl)
-                                     .claim("needsAdditionalInfo", needsAdditionalInfo)
-                                     .issuedAt(now)
-                                     .expiration(expiration)
-                                     .signWith(jwtTokenProvider.getSecretKey())
-                                     .compact();
+                    .subject(email)                   // subject : JWT 토큰이 누구것인지 확인
+                    .claim("type", "access")
+                    .claim("oauthUserId", oauthUserId)
+                    .claim("userId", userId)
+                    .claim("name", name)
+                    .claim("phoneNumber", phoneNumber)
+                    .claim("profileImageUrl", profileImageUrl)
+                    .claim("needsAdditionalInfo", needsAdditionalInfo)
+                    .issuedAt(now)
+                    .expiration(expiration)
+                    .signWith(jwtTokenProvider.getSecretKey())
+                    .compact();
             String refreshToken = jwtTokenProvider.generateRefreshToken(oauthUserId);
 
             // redis에 저장
@@ -100,7 +105,7 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
             cookieUtil.createAccessTokenCookie(response, accessToken);
             cookieUtil.createRefreshTokenCookie(response, refreshToken);
 
-            log.info("토큰 생성 및 Redis + 쿠키에 저장 완료 : oauthUserId={}", oauthUserId);
+            log.info("[AUTH:COOKIES] 토큰 생성 및 Redis + 쿠키에 저장 완료 : oauthUserId={}", oauthUserId);
         } catch (Exception e) {
             log.error("쿠키 설정 중 오류 발생: {}", e.getMessage());
         }
