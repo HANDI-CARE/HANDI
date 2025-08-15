@@ -123,11 +123,32 @@ export default function App() {
       return;
     }
 
+    const currentPath = location.pathname;
+    const isOnboardingRoute = onboardingRoutes.some(
+      (route) => route.path && matchPath(route.path, currentPath)
+    );
+    const isNurseRoute = nurseRoutes.some(
+      (route) => route.path && matchPath(route.path, currentPath)
+    );
+    const isGuardianRoute = guardianRoutes.some(
+      (route) => route.path && matchPath(route.path, currentPath)
+    );
+    const isAdminRoute = adminRoutes.some(
+      (route) => route.path && matchPath(route.path, currentPath)
+    );
+
+    // 로그인되어 있고 초기 정보 입력까지 전부 끝나서 사용할 준비가 된 경우
+    const isLoggedInAndRegistered =
+      authStore.isAuthenticated && !authStore.user?.needsAdditionalInfo;
+
     if (
-      location.pathname === "/" &&
-      authStore.isAuthenticated &&
-      !authStore.user?.needsAdditionalInfo
+      !isLoggedInAndRegistered &&
+      (isNurseRoute || isGuardianRoute || isAdminRoute)
     ) {
+      // 로그인 안 되어 있고 로그인이 필요한(역할이 있어야 하는) 페이지에 들어 있을 경우
+      // 로그인 페이지로 이동
+      window.location.href = "/login";
+    } else if (location.pathname === "/" && isLoggedInAndRegistered) {
       // 로그인 되어 있고 정보 입력도 다 되어 있는데 온보딩 페이지로 올 경우 대시보드로 이동
       const role = authStore.user?.role;
       if (role === UserRole.NURSE) {
@@ -137,30 +158,12 @@ export default function App() {
       } else if (role === UserRole.ADMIN) {
         window.location.href = "/admin/users";
       }
-    } else if (
-      authStore.isAuthenticated &&
-      !authStore.user?.needsAdditionalInfo
-    ) {
+    } else if (isLoggedInAndRegistered) {
       // 로그인 되어 있고 정보 입력도 다 되어 있는데 다른 역할의 페이지나 로그인, 온보딩 관련 페이지에 접근하려 한 경우
       const role = authStore.user?.role;
-      const currentPath = location.pathname;
-
-      const isOnboardingRoute = onboardingRoutes.some(
-        (route) => route.path && matchPath(route.path, currentPath)
-      );
       if (isOnboardingRoute) {
         window.location.href = "/";
       }
-
-      const isNurseRoute = nurseRoutes.some(
-        (route) => route.path && matchPath(route.path, currentPath)
-      );
-      const isGuardianRoute = guardianRoutes.some(
-        (route) => route.path && matchPath(route.path, currentPath)
-      );
-      const isAdminRoute = adminRoutes.some(
-        (route) => route.path && matchPath(route.path, currentPath)
-      );
 
       if (role === UserRole.NURSE) {
         // 간호사는 보호자나 관리자 페이지에 접근 불가
