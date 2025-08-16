@@ -1,14 +1,16 @@
 package com.handi.backend.controller;
 
+import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.entity.*;
 import com.handi.backend.enums.*;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.*;
-import io.swagger.v3.oas.annotations.Parameter;
+import com.handi.backend.service.RedisService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +18,9 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -24,14 +28,92 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Slf4j
 public class MockDataController {
-    private final ObservationRecordsRepository observationRecordsRepository;
+    private final DateTimeConverter dateTimeConverter;
     private final VitalSignsRepository vitalSignsRepository;
-    private final MedicationSchedulesRepository medicationSchedulesRepository;
+    private final ObservationRecordsRepository observationRecordsRepository;
+    private final DocumentLibraryRepository documentLibraryRepository;
     private final MedicationsRepository medicationsRepository;
+    private final MedicationSchedulesRepository medicationSchedulesRepository;
     private final MeetingMatchesRepository meetingMatchesRepository;
     private final SeniorUserRelationsRepository seniorUserRelationsRepository;
-    private final SeniorsRepository seniorsRepository;
     private final UsersRepository usersRepository;
+    private final SeniorsRepository seniorsRepository;
+    private final OrganizationsRepository organizationsRepository;
+    private final OauthUsersRepository oauthUsersRepository;
+    private final RedisService redisService;
+
+    @GetMapping("/drop/data")
+    @Tag(name = "모든 데이터 삭제 (누르지마세요!!!!!!!)", description = "발표용 데이터 삭제")
+    @Transactional
+    public ResponseEntity<CommonResponseDto<?>> dropData() {
+        try {
+            log.warn("=== 전체 데이터 삭제 시작 ===");
+
+            // 1. Redis 데이터 삭제 (Refresh Token들)
+            log.info("1. Redis 데이터 삭제 중...");
+            redisService.deleteAll(); // 이 메서드는 RedisService에 추가 필요
+
+            // 2. 자식 테이블들 삭제 (FK 참조하는 테이블들)
+            log.info("2. 자식 테이블들 삭제 중...");
+
+            // 2-1. VitalSigns 삭제 (senior_id 참조)
+            vitalSignsRepository.deleteAll();
+            log.info("2-1. VitalSigns 삭제 완료");
+
+            // 2-2. ObservationRecords 삭제 (senior_id 참조)
+            observationRecordsRepository.deleteAll();
+            log.info("2-2. ObservationRecords 삭제 완료");
+
+            // 2-3. DocumentLibrary 삭제 (senior_id 참조)
+            documentLibraryRepository.deleteAll();
+            log.info("2-3. DocumentLibrary 삭제 완료");
+
+            // 2-4. Medications 삭제 (medication_schedules_id 참조)
+            medicationsRepository.deleteAll();
+            log.info("2-4. Medications 삭제 완료");
+
+            // 2-5. MedicationSchedules 삭제 (senior_id 참조)
+            medicationSchedulesRepository.deleteAll();
+            log.info("2-5. MedicationSchedules 삭제 완료");
+
+            // 2-6. MeetingMatches 삭제 (employee_id, guardian_id, senior_id 참조)
+            meetingMatchesRepository.deleteAll();
+            log.info("2-6. MeetingMatches 삭제 완료");
+
+            // 2-7. SeniorUserRelations 삭제 (user_id, senior_id 참조)
+            seniorUserRelationsRepository.deleteAll();
+            log.info("2-7. SeniorUserRelations 삭제 완료");
+
+            // 3. 부모 테이블들 삭제
+            log.info("3. 부모 테이블들 삭제 중...");
+
+            // 3-1. Users 삭제 (oauth_user_id, organization_id 참조)
+            usersRepository.deleteAll();
+            log.info("3-1. Users 삭제 완료");
+
+            // 3-2. Seniors 삭제 (독립적)
+            seniorsRepository.deleteAll();
+            log.info("3-2. Seniors 삭제 완료");
+
+            // 3-3. Organizations 삭제 (독립적)
+            organizationsRepository.deleteAll();
+            log.info("3-3. Organizations 삭제 완료");
+
+            // 3-4. OauthUsers 삭제 (최상위 독립적)
+            oauthUsersRepository.deleteAll();
+            log.info("3-4. OauthUsers 삭제 완료");
+
+            log.warn("=== 전체 데이터 삭제 완료 ===");
+
+            return ResponseEntity.ok(CommonResponseDto.success("모든 데이터가 성공적으로 삭제되었습니다."));
+
+        } catch (Exception e) {
+            log.error("데이터 삭제 중 오류 발생: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(CommonResponseDto.error("데이터 삭제 중 오류가 발생했습니다: " + e.getMessage()));
+        }
+    }
+
 
     @PostMapping("/create/data")
     @Tag(name = "임시 테스트 데이터 넣기")
@@ -48,14 +130,21 @@ public class MockDataController {
         }
 
         // 환자 5명 만들기
+        String[] names = {"박금자","김말순","이순자","최광호","오영수"};
+        String[] birthday = {"19400418","19470203","19430708","19500113","19411115"};
+        Gender[] gender = {Gender.FEMALE, Gender.FEMALE, Gender.FEMALE, Gender.MALE, Gender.MALE};
+        Integer[] admissionDate = {60,50,40,30,40,50};
+        String[] memo = {"딱딱한 것을 드시기 힘들어 하심","걸음이 불편하셔서 항상 주의 및 관찰 요망",
+                "감기 기운이 있으셔서 추위를 많이 타심.","매우 건강하심.","보호자가 당분간 찾아오기 힘들다고 하심."};
+
         Seniors[] seniors = new Seniors[5];
         for(int i=0;i<5;i++){
             seniors[i] = new Seniors();
-            seniors[i].setName("김할머니" + (i + 1));
-            seniors[i].setBirthDate(LocalDate.of(1940, 1 + i, 10 + i));
-            seniors[i].setGender(i % 2 == 0 ? Gender.FEMALE : Gender.MALE);
-            seniors[i].setAdmissionDate(LocalDate.now().minusDays(30));
-            seniors[i].setNote("시니어 " + (i + 1) + "번 메모");
+            seniors[i].setName(names[i]);
+            seniors[i].setBirthDate(dateTimeConverter.stringToLocalDate(birthday[i]));
+            seniors[i].setGender(gender[i]);
+            seniors[i].setAdmissionDate(LocalDate.now().minusDays(admissionDate[i]));
+            seniors[i].setNote(memo[i]);
             seniors[i] = seniorsRepository.save(seniors[i]);
 
             // 시니어-사용자 관계 생성
@@ -78,16 +167,23 @@ public class MockDataController {
         // 1명만 추가 데이터 넣기
         Seniors mainSenior = seniors[0];
 
-        // VitalSigns (8일치)
+        // VitalSign ( 8일치 )
+        Integer[] systolic = {120,130,110,135,126,118,124,129};
+        Integer[] diastolic = {80,75,77,84,63,81,76,71};
+        Integer[] bloodGlucose = {97,116,136,101,141,120,128,101};
+        String[] temperature = {"36.5","36.9","36.2","37.0","36.4","37.3","35.9","36.7"};
+        String[] height = {"165.0","165.0","165.0","165.0","165.0","165.0","165.0","165.0"};
+        String[] weight = {"65.0","65.0","65.0","65.0","65.0","65.0","65.0","65.0"};
+
         for (int i = 0; i < 8; i++) {
             VitalSigns vitalSign = new VitalSigns();
             vitalSign.setSenior(mainSenior);
-            vitalSign.setSystolic(120 + (i % 3) * 5);
-            vitalSign.setDiastolic(80 + (i % 2) * 3);
-            vitalSign.setBloodGlucose(100 + (i % 4) * 10);
-            vitalSign.setTemperature(new BigDecimal("36.5").add(BigDecimal.valueOf((i % 3) * 0.2)));
-            vitalSign.setHeight(new BigDecimal("165.0"));
-            vitalSign.setWeight(new BigDecimal("65.0").subtract(new BigDecimal(i * 0.1)));
+            vitalSign.setSystolic(systolic[i]);
+            vitalSign.setDiastolic(diastolic[i]);
+            vitalSign.setBloodGlucose(bloodGlucose[i]);
+            vitalSign.setTemperature(new BigDecimal(temperature[i]));
+            vitalSign.setHeight(new BigDecimal(height[i]));
+            vitalSign.setWeight(new BigDecimal(weight[i]));
             vitalSign.setMeasuredDate(LocalDate.now().minusDays(i));
             vitalSign.setCreatedAt(LocalDateTime.now());
             vitalSign.setUpdatedAt(LocalDateTime.now());
@@ -96,12 +192,15 @@ public class MockDataController {
         }
 
         // 관찰일지 3개
-        String[] levels = {"LOW", "MEDIUM", "HIGH"};
-        String[] contents = {"경미한 관찰 사항입니다", "보통 수준의 관찰 사항입니다", "주의가 필요한 관찰 사항입니다"};
+        Level[] levels = {Level.LOW, Level.MEDIUM, Level.HIGH};
+        String[] contents = {"걸으실 때 구부정하게 걸으십니다.",
+                "수면장애가 심하셔서 쉽게 잠들지 못하십니다.",
+                "치매가 있으셔 보호자 및 간호사를 기억하지 못하십니다."};
+
         for (int i = 0; i < 3; i++) {
             ObservationRecords observation = new ObservationRecords();
             observation.setSenior(mainSenior);
-            observation.setLevel(Level.valueOf(levels[i]));
+            observation.setLevel(levels[i]);
             observation.setContent(contents[i]);
             observation.setIsDeleted(false);
             observation.setCreatedAt(LocalDateTime.now());
@@ -113,14 +212,30 @@ public class MockDataController {
         // Medication Schedules 1개
         MedicationSchedules medicationSchedule = new MedicationSchedules();
         medicationSchedule.setSenior(mainSenior);
-        medicationSchedule.setMedicationName("감기약");
+        medicationSchedule.setMedicationName("소화제");
         medicationSchedule.setMedicationStartdate(LocalDate.now().minusDays(3));
         medicationSchedule.setMedicationEnddate(LocalDate.now().plusDays(3));
         medicationSchedule.setCreatedAt(LocalDateTime.now());
         medicationSchedule.setUpdatedAt(LocalDateTime.now());
+
         Map<String,Object> description = new HashMap<>();
-        description.put("주의사항", "알레르기 주의");
+        List<Map<String, Object>> candidates = new ArrayList<>();
+        Map<String, Object> candidate = new HashMap<>();
+        candidate.put("image", "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0");
+        candidate.put("dosage", "");
+        candidate.put("category", "소화성궤양용제");
+        candidate.put("extraInfo", "시메티딘");
+        candidate.put("appearance", "이약은연녹색의원형정제이다.");
+        candidate.put("dosageForm", "원형");
+        candidate.put("productName", "타가틴정");
+        candidate.put("thicknessMm", "4.7");
+        candidate.put("formCodeName", "나정");
+        candidate.put("manufacturer", "위더스제약(주)");
+        candidate.put("similarity_score", 1);
+        candidates.add(candidate);
+        description.put("drug_candidates", candidates);
         medicationSchedule.setDescription(description);
+
         String[] medicationTimes = {"AFTER_BREAKFAST", "AFTER_LUNCH", "AFTER_DINNER"};
         medicationSchedule.setMedicationTime(medicationTimes);
         medicationSchedule.setIsDeleted(false);
@@ -155,36 +270,42 @@ public class MockDataController {
         }
 
         // Meeting 4개
+        String[] title = {"최근 건강 변화 상담", "8월 정기 상담", "임플란트 예약 상담", "재활치료 경과 상담"};
+//        String[] content = {"내용1", "내용2", "내용3", "내용4"};
+        String[] classification = {null, null, "치과", "정형외과"};
+        String[] hospital = {null, null, "서울미소치과의원", "서울삼성정형외과의원"};
+        String[] doctor = {null, null, "고영우", "김영규"};
         LocalDateTime nextHour = now.plusHours(1).withMinute(0).withSecond(0).withNano(0);
         for (int i = 0; i < 4; i++) {
             MeetingMatches meeting = new MeetingMatches();
             meeting.setEmployee(employee);
             meeting.setGuardian(guardian);
-            meeting.setSenior(mainSenior);
+            meeting.setSenior(seniors[i]);
             meeting.setMeetingTime(nextHour.plusHours(i));
             meeting.setMatchedAt(LocalDateTime.now());
             meeting.setCreatedAt(LocalDateTime.now());
             meeting.setStatus(ConsultationStatus.PENDING);
-            meeting.setAlgorithmInfo("임시 데이터 생성");
-            meeting.setTitle("미팅제목예시" + (i + 1));
-            meeting.setStartedAt(meeting.getMeetingTime().minusMinutes(20));
+            meeting.setAlgorithmInfo("BackTracking Algorithm");
+            meeting.setTitle(title[i]);
+            if(i==0) meeting.setStartedAt(meeting.getMeetingTime().minusMinutes(60));  // 시연용으로 일단 열어두기
+            else meeting.setStartedAt(meeting.getMeetingTime().minusMinutes(20));
             meeting.setEndedAt(meeting.getMeetingTime().plusMinutes(40));
             meeting.setIsDeleted(false);
 
             if (i < 2) {
                 // withEmployee
                 meeting.setMeetingType("withEmployee");
-                meeting.setContent("간호사와의 상담 예시 " + (i + 1) + "번입니다.");
+                meeting.setContent(null);
                 meeting.setClassification(null);
                 meeting.setHospitalName(null);
                 meeting.setDoctorName(null);
             } else {
                 // withDoctor
                 meeting.setMeetingType("withDoctor");
-                meeting.setContent("의사와의 진료 예시 " + (i - 1) + "번입니다.");
-                meeting.setClassification(i == 2 ? "내과" : "정형외과");
-                meeting.setHospitalName(i == 2 ? "서울예시병원" : "부산예시병원");
-                meeting.setDoctorName(i == 2 ? "김의사" : "이의사");
+                meeting.setContent(null);
+                meeting.setClassification(classification[i]);
+                meeting.setHospitalName(hospital[i]);
+                meeting.setDoctorName(doctor[i]);
             }
 
             meetingMatchesRepository.save(meeting);
