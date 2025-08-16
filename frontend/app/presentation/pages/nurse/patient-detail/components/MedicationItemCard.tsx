@@ -1,6 +1,5 @@
 import { InfoCircleOutlined } from "@ant-design/icons";
-import type { TableColumnsType } from "antd";
-import { Button, Card, Divider, Table, Tooltip, Typography } from "antd";
+import { Alert, Button, Card, Divider, Tooltip, Typography } from "antd";
 import dayjs from "dayjs";
 import { useMemo, useState } from "react";
 import { useMedicationSchedule } from "~/features/patient/application/hooks/usePatients";
@@ -97,7 +96,7 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <div className="flex flex-row items-center justify-between">
-              <Text strong>설명</Text>
+              <Text strong>약물 설명</Text>
               {!scheduleLoading &&
                 schedule?.description?.drug_candidates?.[0]?.description && (
                   <Button
@@ -113,44 +112,61 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
               <Text type="secondary">설명을 불러오는 중...</Text>
             ) : schedule?.description?.drug_candidates?.[0]?.description ? (
               (() => {
-                const desc =
-                  schedule.description.drug_candidates[0].description;
-
-                type KVRow = { key: number; name: string; value: string };
-                const columns: TableColumnsType<KVRow> = [
-                  { title: "키", dataIndex: "name", key: "name" },
-                  { title: "값", dataIndex: "value", key: "value" },
-                ];
-
-                const keywordRows: KVRow[] = desc?.["키워드"]
-                  ? Object.entries(desc["키워드"]).map(([k, v], idx) => ({
-                      key: idx,
-                      name: k,
-                      value: String(v ?? ""),
-                    }))
-                  : [];
-
-                const detailRows: KVRow[] = desc?.상세
-                  ? Object.entries(desc.상세).map(([k, v], idx) => ({
-                      key: idx,
-                      name: k,
-                      value: String(v ?? ""),
-                    }))
-                  : [];
-
-                const dataSource = showDetail ? detailRows : keywordRows;
-
-                return dataSource.length ? (
-                  <Table<KVRow>
-                    size="small"
-                    columns={columns}
-                    dataSource={dataSource}
-                    pagination={false}
-                    rowKey="key"
-                    showHeader={false}
-                  />
-                ) : (
-                  <Text type="secondary">설명 정보가 없어요.</Text>
+                return (
+                  <div
+                    className={`flex flex-col gap-2 ${
+                      showDetail || "md:flex-row"
+                    }`}
+                  >
+                    <Alert
+                      type="success"
+                      message={
+                        <div className="flex flex-col gap-2">
+                          <Text strong>용법 및 용량</Text>
+                          <Text>
+                            {
+                              schedule?.description?.drug_candidates?.[0]
+                                .description?.[showDetail ? "상세" : "키워드"][
+                                "용법 및 용량"
+                              ]
+                            }
+                          </Text>
+                        </div>
+                      }
+                    />
+                    <Alert
+                      type="warning"
+                      message={
+                        <div className="flex flex-col gap-2">
+                          <Text strong>효능 및 효과</Text>
+                          <Text>
+                            {
+                              schedule?.description?.drug_candidates?.[0]
+                                .description?.[showDetail ? "상세" : "키워드"][
+                                "효능 및 효과"
+                              ]
+                            }
+                          </Text>
+                        </div>
+                      }
+                    />
+                    <Alert
+                      type="error"
+                      message={
+                        <div className="flex flex-col gap-2">
+                          <Text strong>복약 시 주의 사항</Text>
+                          <Text>
+                            {
+                              schedule?.description?.drug_candidates?.[0]
+                                .description?.[showDetail ? "상세" : "키워드"][
+                                "복약 시 주의 사항"
+                              ]
+                            }
+                          </Text>
+                        </div>
+                      }
+                    />
+                  </div>
                 );
               })()
             ) : (
