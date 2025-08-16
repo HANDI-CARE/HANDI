@@ -30,7 +30,7 @@ export const consultationApi = {
     request: RegisterGuardianScheduleRequestDto
   ): Promise<void> => {
     const response = await httpClient.post<ResponseDto<void>>(
-      "/api/v1/meeting/redis/schedule/register/employee",
+      "/api/v1/meeting/redis/schedule/register/guardian",
       request
     );
     return response.data.result ?? undefined;

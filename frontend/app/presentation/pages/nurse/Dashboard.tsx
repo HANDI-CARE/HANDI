@@ -29,11 +29,17 @@ export default function NurseDashboard() {
     useAllSchedules({ meetingType: "withEmployee" }, { page: 1, size: 5, startDate: dayjs().add(1, 'day').format("YYYYMMDD"), endDate: dayjs().add(10000, 'day').format("YYYYMMDD") });
   const { data: allDoctorSchedulesData, isLoading: allDoctorSchedulesLoading } =
     useAllSchedules({ meetingType: "withDoctor" }, { page: 1, size: 5, startDate: dayjs().add(1, 'day').format("YYYYMMDD"), endDate: dayjs().add(10000, 'day').format("YYYYMMDD") });
+  const { data: todayHospitalSchedulesData, isLoading: todayHospitalSchedulesLoading } =
+    useAllSchedules({ meetingType: "withDoctor" }, { page: 1, size: 9999, startDate: dayjs().format("YYYYMMDD"), endDate: dayjs().format("YYYYMMDD") });
+  const { data: todayConsultationSchedulesData, isLoading: todayConsultationSchedulesLoading } =
+    useAllSchedules({ meetingType: "withEmployee" }, { page: 1, size: 9999, startDate: dayjs().format("YYYYMMDD"), endDate: dayjs().format("YYYYMMDD") });
 
   const todayMedicationSchedules = todayMedicationSchedulesData || [];
   const allEmployeeSchedules = allEmployeeSchedulesData?.result || [];
   const allDoctorSchedules = allDoctorSchedulesData?.result || [];
   const recentObservationRecord = recentObservationRecordData || [];
+  const todayHospitalSchedules = todayHospitalSchedulesData?.result || [];
+  const todayConsultationSchedules = todayConsultationSchedulesData?.result || [];
 
   return (
     <AppLayout>
@@ -56,8 +62,8 @@ export default function NurseDashboard() {
           <Col xs={24}>
             <div className="min-h-[600px]">
               <TodayWorkListCard
-                hospitalSchedules={allDoctorSchedules}
-                consultationSchedules={allEmployeeSchedules}
+                hospitalSchedules={todayHospitalSchedules}
+                consultationSchedules={todayConsultationSchedules}
                 medicationSchedules={todayMedicationSchedules}
                 isLoading={
                   allEmployeeSchedulesLoading ||
@@ -76,8 +82,8 @@ export default function NurseDashboard() {
           {/* 병원 일정 */}
           <Col xs={24} lg={12}>
             <HospitalScheduleCard
-              schedules={allEmployeeSchedules}
-              isLoading={allEmployeeSchedulesLoading}
+              schedules={allDoctorSchedules}
+              isLoading={allDoctorSchedulesLoading}
               useGuardianItem={false}
               linkTo="/nurse/hospital-schedules"
             />
@@ -86,8 +92,8 @@ export default function NurseDashboard() {
           {/* 상담 일정 */}
           <Col xs={24} lg={12}>
             <ConsultationScheduleCard
-              schedules={allDoctorSchedules}
-              isLoading={allDoctorSchedulesLoading}
+              schedules={allEmployeeSchedules}
+              isLoading={allEmployeeSchedulesLoading}
               useGuardianItem={false}
               linkTo="/nurse/consultation"
             />

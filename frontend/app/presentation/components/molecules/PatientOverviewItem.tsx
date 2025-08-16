@@ -7,7 +7,7 @@ interface PatientOverviewItemProps {
   name: string;
   age: number;
   diagnosis: string | null;
-  lastVisit: string;
+  lastVisit: string | null;
   status: "HIGH" | "MEDIUM" | "LOW";
   onStatusClick: () => void;
 }
@@ -83,7 +83,7 @@ export default function PatientOverviewItem({
                 {name}
               </h3>
               <p className="text-sm text-gray-600 mb-1">{age}세</p>
-              <p className="text-xs text-gray-500">최근 진료: {lastVisit}</p>
+              <p className="text-xs text-gray-500">최근 진료: {lastVisit ? lastVisit : "최근 병원 방문일정이 없습니다."}</p>
             </div>
           </div>
 

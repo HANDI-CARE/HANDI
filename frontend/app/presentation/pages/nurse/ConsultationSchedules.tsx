@@ -94,13 +94,58 @@ export default function ConsultationSchedules() {
       : mockEmployeeSchedule;
   }, [employeeSchedule, mockEmployeeSchedule]);
 
+  // 오늘 날짜 기준 +3일 전인지 확인하는 함수 (과거 날짜는 일정 유무와 관계없이 수정 불가)
+  const isPastDate = (date: Dayjs) => {
+    const today = dayjs();
+    const threeDaysAfter = today.add(3, 'day');
+    return date.isBefore(threeDaysAfter, 'day');
+  };
+
+  // 해당 날짜에 상담 일정이 있는지 확인하는 함수
+  const hasScheduleOnDate = (date: Dayjs) => {
+    const dateString = date.format("YYYY-MM-DD");
+    
+    // effectiveEmployeeSchedule에서 해당 날짜에 시간이 있는지 확인
+    const hasFromEffective = effectiveEmployeeSchedule?.checkedTime?.some((time) => {
+      const timeDate = dayjs(time).format("YYYY-MM-DD");
+      return timeDate === dateString;
+    }) || false;
+    
+    // allSelectedSchedules에서 해당 날짜에 저장된 시간이 있는지 확인
+    const hasFromSaved = allSelectedSchedules[dateString] && allSelectedSchedules[dateString].length > 0;
+    
+    return hasFromEffective || hasFromSaved;
+  };
+
   // selectedDate가 변경될 때마다 해당 날짜의 시간 설정
   useEffect(() => {
     const dateString = selectedDate.format("YYYY-MM-DD");
-
+    
+    // 과거 날짜인 경우 수정 불가 (일정 유무와 관계없이)
+    if (isPastDate(selectedDate)) {
+      // 과거 날짜에 일정이 있는 경우에만 기존 데이터 표시, 없으면 빈 배열
+      if (hasScheduleOnDate(selectedDate)) {
+        const employeeSelectedTimes: string[] = [];
+        if (effectiveEmployeeSchedule?.checkedTime) {
+          effectiveEmployeeSchedule.checkedTime.forEach((time) => {
+            const date = dayjs(time);
+            const timeDate = date.format("YYYY-MM-DD");
+            if (timeDate === dateString) {
+              const timeStr = date.format("HH:mm");
+              employeeSelectedTimes.push(timeStr);
+            }
+          });
+        }
+        setSelectedDateSchedules(employeeSelectedTimes);
+      } else {
+        setSelectedDateSchedules([]);
+      }
+      return;
+    }
+    
     // 1. allSelectedSchedules에서 해당 날짜의 저장된 시간 확인 (우선순위 1)
     const savedTimes = allSelectedSchedules[dateString] || [];
-
+    
     // 2. 간호사가 선택한 상담 일정에서 해당 날짜의 시간 확인 (우선순위 2)
     // 단, allSelectedSchedules에 저장된 데이터가 있으면 effectiveEmployeeSchedule은 무시
     const employeeSelectedTimes: string[] = [];
@@ -115,7 +160,7 @@ export default function ConsultationSchedules() {
         }
       });
     }
-
+    
     // 3. 저장된 데이터가 있으면 그것을 사용, 없으면 effectiveEmployeeSchedule 사용
     const allTimes = savedTimes.length > 0 ? savedTimes : employeeSelectedTimes;
     setSelectedDateSchedules(allTimes);
@@ -126,8 +171,13 @@ export default function ConsultationSchedules() {
     setSelectedDate(date);
   };
 
-  // 시간 슬롯 토글
+  // 시간 슬롯 토글 (과거 날짜는 일정 유무와 관계없이 수정 불가)
   const toggleTimeSlot = (timeSlot: string) => {
+    if (isPastDate(selectedDate)) {
+      message.warning("과거 날짜는 수정/생성 할 수 없습니다.");
+      return;
+    }
+    
     setSelectedDateSchedules((prev) => {
       const newSchedules = prev.includes(timeSlot)
         ? prev.filter((t) => t !== timeSlot)
@@ -137,14 +187,24 @@ export default function ConsultationSchedules() {
     });
   };
 
-  // 전체 선택/취소
+  // 전체 선택/취소 (과거 날짜는 일정 유무와 관계없이 수정 불가)
   const toggleAllTimes = (selectAll: boolean) => {
+    if (isPastDate(selectedDate)) {
+      message.warning("과거 날짜는 수정할 수 없습니다.");
+      return;
+    }
+    
     const newSchedules = selectAll ? [...timeSlots] : [];
     setSelectedDateSchedules(newSchedules);
   };
 
-  // 현재 선택된 날짜의 시간을 전체 일정에 저장
+  // 현재 선택된 날짜의 시간을 전체 일정에 저장 (과거 날짜는 일정 유무와 관계없이 저장 불가)
   const saveCurrentDateSchedule = () => {
+    if (isPastDate(selectedDate)) {
+      message.warning("과거 날짜는 저장할 수 없습니다.");
+      return;
+    }
+    
     const dateString = selectedDate.format("YYYY-MM-DD");
     setAllSelectedSchedules((prev) => {
       const newSchedules = {
@@ -160,7 +220,7 @@ export default function ConsultationSchedules() {
   // 모든 선택된 일정을 API로 전송 (기존 데이터 + 새로 추가된 데이터 합쳐서)
   const handleSaveAll = () => {
     const allCheckedTimes: Date[] = [];
-
+    
     // 1. 기존에 useEmployeeSchedule에서 받아온 데이터 추가 (effectiveEmployeeSchedule 사용)
     // 단, 새로 선택한 날짜의 시간은 제외 (나중에 새로 선택한 데이터로 대체)
     if (effectiveEmployeeSchedule?.checkedTime) {
@@ -168,14 +228,14 @@ export default function ConsultationSchedules() {
         // ISO 문자열 형식 파싱
         const date = dayjs(timeStr);
         const timeDate = date.format("YYYY-MM-DD");
-
+        
         // 새로 선택한 날짜가 아닌 경우에만 기존 데이터 유지
         if (!allSelectedSchedules[timeDate]) {
           allCheckedTimes.push(date.toDate());
         }
       });
     }
-
+    
     // 2. 새로 선택한 일정 데이터 추가 (기존 데이터를 대체)
     Object.entries(allSelectedSchedules).forEach(([dateStr, times]) => {
       times.forEach((timeStr) => {
@@ -196,17 +256,20 @@ export default function ConsultationSchedules() {
     registerEmployeeSchedule({
       checkedTime: allCheckedTimes, // 기존 데이터 + 새로 추가된 데이터 합쳐서 전송
     });
-
+    
     message.success("모든 상담 일정이 저장되었습니다.");
-
+    
     // 저장 후 임시 저장 데이터 초기화
     setAllSelectedSchedules({});
   };
 
-  // 달력 셀 렌더링에서도 mock 데이터 포함
+  // 달력 셀 렌더링 (과거 날짜는 일정 유무와 관계없이 회색으로 표시)
   const dateCellRender = (value: Dayjs) => {
     const dateString = value.format("YYYY-MM-DD");
-
+    
+    // 과거 날짜인지 확인
+    const isPast = isPastDate(value);
+    
     // effectiveEmployeeSchedule에서 해당 날짜에 시간이 있는지 확인
     const hasConsultations =
       effectiveEmployeeSchedule?.checkedTime?.some((time) => {
@@ -215,10 +278,17 @@ export default function ConsultationSchedules() {
         return timeDate === dateString;
       }) || false;
 
-    if (hasConsultations) {
+    // allSelectedSchedules에서 해당 날짜에 저장된 시간이 있는지 확인
+    const hasSavedSchedules = allSelectedSchedules[dateString] && allSelectedSchedules[dateString].length > 0;
+
+    if (hasConsultations || hasSavedSchedules) {
       return (
         <div className="events">
-          <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+          <div 
+            className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold ${
+              isPast ? 'bg-gray-400' : 'bg-blue-500'
+            }`}
+          >
             {value.date()}
           </div>
         </div>
@@ -341,12 +411,18 @@ export default function ConsultationSchedules() {
                 >
                   <span style={{ fontSize: "16px", fontWeight: 600 }}>
                     {selectedDate.format("YYYY년 M월 D일")} 상담 시간 설정
+                    {isPastDate(selectedDate) && (
+                      <span style={{ color: "#ff4d4f", fontSize: "14px", marginLeft: "8px" }}>
+                        (수정 불가)
+                      </span>
+                    )}
                   </span>
                   <Space size="small">
                     <AntButton
                       size="small"
                       type="text"
                       onClick={() => toggleAllTimes(true)}
+                      disabled={isPastDate(selectedDate)}
                     >
                       전체선택
                     </AntButton>
@@ -354,6 +430,7 @@ export default function ConsultationSchedules() {
                       size="small"
                       type="text"
                       onClick={() => toggleAllTimes(false)}
+                      disabled={isPastDate(selectedDate)}
                     >
                       전체취소
                     </AntButton>
@@ -366,8 +443,12 @@ export default function ConsultationSchedules() {
               }}
             >
               <Alert
-                message="달력에서 날짜를 선택하면 해당 날짜의 상담 시간을 설정할 수 있습니다."
-                type="info"
+                message={
+                  isPastDate(selectedDate)
+                    ? "오늘로부터 3일 이후의 날짜만 수정/생성 할 수 있습니다."
+                    : "달력에서 날짜를 선택하면 해당 날짜의 상담 시간을 설정할 수 있습니다."
+                }
+                type={isPastDate(selectedDate) ? "warning" : "info"}
                 showIcon
                 style={{ marginBottom: "16px" }}
                 closable
@@ -383,16 +464,23 @@ export default function ConsultationSchedules() {
               >
                 {timeSlots.map((timeSlot) => {
                   const isSelected = selectedDateSchedules.includes(timeSlot);
+                  const isPast = isPastDate(selectedDate);
+                  
                   return (
                     <AntButton
                       key={timeSlot}
                       size="small"
                       type={isSelected ? "primary" : "default"}
                       onClick={() => toggleTimeSlot(timeSlot)}
+                      disabled={isPast}
                       style={{
                         fontSize: "12px",
                         height: "28px",
                         borderRadius: "4px",
+                        backgroundColor: isPast ? (isSelected ? "#1677ff" : "#f5f5f5") : undefined,
+                        borderColor: isPast ? (isSelected ? "#1677ff" : "#d9d9d9") : undefined,
+                        color: isPast ? (isSelected ? "#ffffff" : "#bfbfbf") : undefined,
+                        opacity: isPast ? 0.7 : 1,
                       }}
                     >
                       {timeSlot}
@@ -422,7 +510,7 @@ export default function ConsultationSchedules() {
                   type="primary"
                   size="small"
                   onClick={saveCurrentDateSchedule}
-                  disabled={selectedDateSchedules.length === 0}
+                  disabled={selectedDateSchedules.length === 0 || isPastDate(selectedDate)}
                   style={{ flex: 1 }}
                   className="text-white"
                 >
@@ -431,7 +519,7 @@ export default function ConsultationSchedules() {
                 <AntButton
                   size="small"
                   onClick={() => setSelectedDateSchedules([])}
-                  disabled={selectedDateSchedules.length === 0}
+                  disabled={selectedDateSchedules.length === 0 || isPastDate(selectedDate)}
                 >
                   초기화
                 </AntButton>
