@@ -17,6 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -99,6 +100,22 @@ public class RedisMeetingController {
         log.info("보호자 스케줄 조회 : email : {}, seniorId : {}, ", user.getEmail(), seniorId);
 
         MeetingScheduleGuardiantDto result = redisMeetingService.getGuardianScheduleData(user, seniorId);
+
+        return ResponseEntity.ok().body(CommonResponseDto.success("보호자 스케줄 데이터 조회 완료", result));
+    }
+
+    @GetMapping("/schedule/guardian")
+    @Operation(summary = "✅ 모든 보호자 관련 스케줄 데이터 조회", description = "Redis에 저장된 모든 보호자 일정을 가져옵니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "조회 성공"),
+            @ApiResponse(responseCode = "500", description = "서버 오류")
+    })
+    public ResponseEntity<CommonResponseDto<List<MeetingScheduleGuardiantDto>>> getAllGuardianMeetingSchedule(
+            @AuthenticationPrincipal Users user){
+
+        log.info("보호자 담당 모든 환자 스케줄 조회 : email : {} ", user.getEmail());
+
+        List<MeetingScheduleGuardiantDto> result = redisMeetingService.getAllGuardianScheduleData(user);
 
         return ResponseEntity.ok().body(CommonResponseDto.success("보호자 스케줄 데이터 조회 완료", result));
     }
