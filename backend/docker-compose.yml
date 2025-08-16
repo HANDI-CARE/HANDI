@@ -48,7 +48,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-  minio:
+  handi-minio:
     image: minio/minio:latest
     container_name: minio-db
     restart: unless-stopped
