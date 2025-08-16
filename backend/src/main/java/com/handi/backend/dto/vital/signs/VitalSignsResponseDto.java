@@ -44,5 +44,8 @@ public class VitalSignsResponseDto {
     @Schema(description = "생성일자", example = "20250806100000")
     private String createdAt;
 
+    @Schema(description = "측정일자", example = "20250101")
+    private String measuredDate;
+
 
 }
