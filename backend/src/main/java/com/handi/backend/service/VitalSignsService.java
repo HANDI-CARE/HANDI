@@ -114,6 +114,7 @@ public class VitalSignsService {
             dto.setSeniorId(senior.getId());
             dto.setSeniorName(senior.getName());
             dto.setSystolic(vitalSigns.getSystolic());
+            dto.setDiastolic(vitalSigns.getDiastolic());
             dto.setBloodGlucose(vitalSigns.getBloodGlucose());
             dto.setTemperature(vitalSigns.getTemperature());
             dto.setHeight(vitalSigns.getHeight());
