@@ -105,12 +105,57 @@ public class MockDataController {
 
             log.warn("=== 전체 데이터 삭제 완료 ===");
 
+            // 4. AUTO_INCREMENT 값 리셋 (PK를 1부터 다시 시작)
+            resetAutoIncrementValues();
+
             return ResponseEntity.ok(CommonResponseDto.success("모든 데이터가 성공적으로 삭제되었습니다."));
 
         } catch (Exception e) {
             log.error("데이터 삭제 중 오류 발생: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(CommonResponseDto.error("데이터 삭제 중 오류가 발생했습니다: " + e.getMessage()));
+        }
+    }
+
+    private void resetAutoIncrementValues() {
+        try {
+            // 자식 테이블들부터 리셋
+            vitalSignsRepository.resetAutoIncrement();
+            log.info("VitalSigns AUTO_INCREMENT 리셋 완료");
+
+            observationRecordsRepository.resetAutoIncrement();
+            log.info("ObservationRecords AUTO_INCREMENT 리셋 완료");
+
+            documentLibraryRepository.resetAutoIncrement();
+            log.info("DocumentLibrary AUTO_INCREMENT 리셋 완료");
+
+            medicationsRepository.resetAutoIncrement();
+            log.info("Medications AUTO_INCREMENT 리셋 완료");
+
+            medicationSchedulesRepository.resetAutoIncrement();
+            log.info("MedicationSchedules AUTO_INCREMENT 리셋 완료");
+
+            meetingMatchesRepository.resetAutoIncrement();
+            log.info("MeetingMatches AUTO_INCREMENT 리셋 완료");
+
+            // SeniorUserRelations는 복합키라서 AUTO_INCREMENT 없음
+
+            // 부모 테이블들 리셋
+            usersRepository.resetAutoIncrement();
+            log.info("Users AUTO_INCREMENT 리셋 완료");
+
+            seniorsRepository.resetAutoIncrement();
+            log.info("Seniors AUTO_INCREMENT 리셋 완료");
+
+            organizationsRepository.resetAutoIncrement();
+            log.info("Organizations AUTO_INCREMENT 리셋 완료");
+
+            oauthUsersRepository.resetAutoIncrement();
+            log.info("OauthUsers AUTO_INCREMENT 리셋 완료");
+
+        } catch (Exception e) {
+            log.error("AUTO_INCREMENT 리셋 중 오류 발생: {}", e.getMessage());
+            throw new RuntimeException("AUTO_INCREMENT 리셋 실패: " + e.getMessage());
         }
     }
 
@@ -269,9 +314,8 @@ public class MockDataController {
             }
         }
 
-        // Meeting 4개
+        // 오늘 Meeting 4개
         String[] title = {"최근 건강 변화 상담", "8월 정기 상담", "임플란트 예약 상담", "재활치료 경과 상담"};
-//        String[] content = {"내용1", "내용2", "내용3", "내용4"};
         String[] classification = {null, null, "치과", "정형외과"};
         String[] hospital = {null, null, "서울미소치과의원", "서울삼성정형외과의원"};
         String[] doctor = {null, null, "고영우", "김영규"};
@@ -281,13 +325,13 @@ public class MockDataController {
             meeting.setEmployee(employee);
             meeting.setGuardian(guardian);
             meeting.setSenior(seniors[i]);
-            meeting.setMeetingTime(nextHour.plusHours(i));
+            meeting.setMeetingTime(nextHour.plusHours(i+1));
             meeting.setMatchedAt(LocalDateTime.now());
             meeting.setCreatedAt(LocalDateTime.now());
             meeting.setStatus(ConsultationStatus.PENDING);
             meeting.setAlgorithmInfo("BackTracking Algorithm");
             meeting.setTitle(title[i]);
-            if(i==0) meeting.setStartedAt(meeting.getMeetingTime().minusMinutes(60));  // 시연용으로 일단 열어두기
+            if(i==0) meeting.setStartedAt(meeting.getMeetingTime().minusHours(3));  // 시연용으로 일단 열어두기
             else meeting.setStartedAt(meeting.getMeetingTime().minusMinutes(20));
             meeting.setEndedAt(meeting.getMeetingTime().plusMinutes(40));
             meeting.setIsDeleted(false);
@@ -310,6 +354,48 @@ public class MockDataController {
 
             meetingMatchesRepository.save(meeting);
         }
+
+
+        // 다른날 Meeting 4개
+        String[] titleNext = {"가족 면담", "투약 관련 상담", "수슬 예약 상담", "시력 저하 진료"};
+        String[] classificationNext = {null, null, "외과", "안과"};
+        String[] hospitalNext = {null, null, "삼성병원", "서울멀티안과의원"};
+        String[] doctorNext = {null, null, "최경민", "양재원"};
+
+        for (int i = 0; i < 4; i++) {
+            MeetingMatches meeting = new MeetingMatches();
+            meeting.setEmployee(employee);
+            meeting.setGuardian(guardian);
+            meeting.setSenior(seniors[i]);
+            meeting.setMeetingTime(now.plusDays(i*2 + 5).withHour(i + 12).withMinute(0).withSecond(0).withNano(0));
+            meeting.setMatchedAt(LocalDateTime.now());
+            meeting.setCreatedAt(LocalDateTime.now());
+            meeting.setStatus(ConsultationStatus.PENDING);
+            meeting.setAlgorithmInfo("BackTracking Algorithm");
+            meeting.setTitle(titleNext[i]);
+            meeting.setStartedAt(meeting.getMeetingTime().minusMinutes(20));
+            meeting.setEndedAt(meeting.getMeetingTime().plusMinutes(40));
+            meeting.setIsDeleted(false);
+
+            if (i < 2) {
+                // withEmployee
+                meeting.setMeetingType("withEmployee");
+                meeting.setContent(null);
+                meeting.setClassification(null);
+                meeting.setHospitalName(null);
+                meeting.setDoctorName(null);
+            } else {
+                // withDoctor
+                meeting.setMeetingType("withDoctor");
+                meeting.setContent(null);
+                meeting.setClassification(classificationNext[i]);
+                meeting.setHospitalName(hospitalNext[i]);
+                meeting.setDoctorName(doctorNext[i]);
+            }
+
+            meetingMatchesRepository.save(meeting);
+        }
+
 
         return ResponseEntity.ok(CommonResponseDto.success("Mock 데이터 생성 완료", null));
 

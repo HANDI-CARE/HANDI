@@ -4,6 +4,7 @@ import com.handi.backend.entity.Seniors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -104,4 +105,8 @@ public interface SeniorsRepository extends JpaRepository<Seniors, Integer> {
      */
     @Query("SELECT s FROM Seniors s JOIN s.seniorUserRelations sur WHERE s.isDeleted = false AND sur.isDeleted = false AND sur.user.id = :userId AND s.isActive = true")
     Page<Seniors> findByRelatedUserIdAndIsActiveTrue(@Param("userId") Integer userId, Pageable pageable);
+
+    @Modifying
+    @Query(value = "ALTER TABLE seniors AUTO_INCREMENT = 1", nativeQuery = true)
+    void resetAutoIncrement();
 }

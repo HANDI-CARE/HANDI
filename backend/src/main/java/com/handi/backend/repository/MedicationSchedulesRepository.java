@@ -5,6 +5,8 @@ import com.handi.backend.entity.Seniors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -36,4 +38,8 @@ public interface MedicationSchedulesRepository extends JpaRepository<MedicationS
 
     // 삭제되지 않은 것 중 오늘것들만
     List<MedicationSchedules> findBySeniorAndIsDeletedFalseAndMedicationStartdateLessThanEqualAndMedicationEnddateGreaterThanEqual(Seniors senior, LocalDate today1, LocalDate today2);
+
+    @Modifying
+    @Query(value = "ALTER TABLE medication_schedules AUTO_INCREMENT = 1", nativeQuery = true)
+    void resetAutoIncrement();
 }
