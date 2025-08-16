@@ -68,6 +68,12 @@ public class MedicationSchedulesService {
         Seniors senior =  seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(
                 () -> new NotFoundException("해당 환자를 찾을 수 없습니다."));
 
+        try {
+            requestDto.parseFromData();
+        } catch (Exception e) {
+            log.error("JSON 파싱 오류: {}", e.getMessage());
+            throw new IllegalArgumentException("잘못된 JSON 형식입니다: " + e.getMessage());
+        }
 
         MedicationSchedules medicationSchedules = new MedicationSchedules();
         medicationSchedules.setSenior(senior);
