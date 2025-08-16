@@ -16,5 +16,5 @@ public interface ObservationRecordsRepository extends JpaRepository<ObservationR
 
     Page<ObservationRecords> findBySeniorIdAndCreatedAtBetweenAndIsDeletedFalse(Integer seniorId, LocalDateTime start, LocalDateTime end, Pageable pageable);
 
-    ObservationRecords findBySeniorAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(Seniors senior, LocalDateTime startDate, LocalDateTime endDate);
+    ObservationRecords findFirstBySeniorAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(Seniors senior, LocalDateTime startDate, LocalDateTime endDate);
 }

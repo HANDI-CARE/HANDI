@@ -251,7 +251,7 @@ public class ObservationRecordService {
             }
 
             // 조건에 맞는 일지 조회
-            ObservationRecords observationRecords = observationRecordsRepository.findBySeniorAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(senior, startDate, endDate);
+            ObservationRecords observationRecords = observationRecordsRepository.findFirstBySeniorAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(senior, startDate, endDate);
 
             // 환자 dto 넣기
             Senior nowSenior = new Senior();
