@@ -166,6 +166,12 @@ export default function PatientDetail() {
 
   const employeeConsultationRecords = allEmployeeSchedulesData?.result || [];
 
+  // 복약 내역을 보여줄 기준 날짜. 즉 해당 날짜에 촬영이 완료됐는지 여부 등
+  // 특별한 일이 없으면 무조건 오늘을 기준으로 보여줌.
+  const [selectedMedicationDate, setSelectedMedicationDate] = useState(
+    new Date()
+  );
+
   // 문서보관함 목록
   const [docPage, setDocPage] = useState(1);
   const [docSize] = useState(6);
@@ -721,6 +727,7 @@ export default function PatientDetail() {
                       scheduleId={Number(scheduleId)}
                       items={items.medications}
                       patientId={patientId}
+                      date={selectedMedicationDate}
                     />
                   ))
                 : !medicationsLoading && (
