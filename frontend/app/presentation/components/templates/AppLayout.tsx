@@ -17,7 +17,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
       <Header />
       <Layout>
         <Sidebar />
-        <Layout className="bg-gray-50">
+        <Layout className="!min-h-screen bg-gray-50">
           <Content className={`${isAuthenticated ? "p-6" : "p-0"}`}>
             {children}
           </Content>

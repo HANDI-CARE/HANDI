@@ -40,7 +40,9 @@ const VitalSignCard: React.FC<VitalSignCardProps> = ({
     const max = Math.max(
       ...allValues.filter((value) => value !== undefined && value !== null)
     );
-    return { min, max };
+    const diff = max - min;
+    const margin = diff * 0.8;
+    return { min: min - margin, max: max + margin };
   }, [records, dataKey]);
 
   return (

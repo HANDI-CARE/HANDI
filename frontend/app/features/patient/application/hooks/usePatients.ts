@@ -95,6 +95,19 @@ export const useMedicationSchedule = (id: number) => {
 };
 
 /**
+ * 특정 투약 내역 조회 훅
+ */
+export const useMedication = (medicationId: number) => {
+  return useQuery({
+    queryKey: ["medication", medicationId],
+    queryFn: () => patientService.getMedication(medicationId),
+    enabled: !!medicationId,
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  });
+};
+
+/**
  * 보호자용 환자 데이터 조회 훅
  */
 export const usePatientsForGuardian = (guardianId?: number) => {

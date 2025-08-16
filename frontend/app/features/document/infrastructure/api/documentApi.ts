@@ -13,6 +13,7 @@ export const documentApi = {
     const formData = new FormData();
     formData.append("file", file);
     formData.append("fileName", file.name);
+    formData.append("word_boxes", JSON.stringify([]));
 
     const response = await httpClient.post<GetDocumentResponseDto>(
       `/api/v1/documents/seniors/${patientId}`,

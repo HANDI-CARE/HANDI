@@ -4,6 +4,7 @@ import {
   parseDate,
   parseDateTime,
 } from "../../../../shared/utils/dateUtils";
+import type { MedicationItem } from "../../domain/MedicationItem";
 import type {
   ObservationRecord,
   ObservationRecordLevel,
@@ -27,6 +28,7 @@ import type {
   ConsultationScheduleResponseDto,
   GetObservationRecordResponseDto,
   GuardianDto,
+  MedicatationDto,
   MedicationScheduleDto,
   NurseDto,
   ObservationRecordsDto,
@@ -313,6 +315,19 @@ export class PatientMapper {
     return dtos.map((dto) =>
       PatientMapper.todayMedicationScheduleToEntity(dto)
     );
+  }
+
+  /**
+   * MedicationDto를 MedicationItem으로 변환
+   */
+  static medicationToEntity(dto: MedicatationDto): MedicationItem {
+    return {
+      ...dto,
+      medicatedAt: dto.medicatedAt ? parseDateTime(dto.medicatedAt) : null,
+      medicationDate: parseDate(dto.medicationDate),
+      createdAt: parseDateTime(dto.createdAt),
+      updatedAt: parseDateTime(dto.updatedAt),
+    };
   }
 
   static seniorEmployeeToEntity(

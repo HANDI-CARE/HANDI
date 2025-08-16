@@ -1,4 +1,4 @@
-import { CloseOutlined, SearchOutlined } from "@ant-design/icons";
+import { SearchOutlined } from "@ant-design/icons";
 import {
   Button,
   Card,
@@ -22,6 +22,7 @@ import type { MedicationScheduleTime } from "~/features/patient/domain/Medicatio
 import { formatDate } from "~/shared/utils/dateUtils";
 import MedicationTimingTag from "../MedicationTimingTag";
 import DetectPrescriptionModal from "./DetectPrescriptionModal";
+import DrugInfoItem from "./DrugInfoItem";
 
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
@@ -283,29 +284,10 @@ function AddPrescriptionModalContent({
               <div className="bg-gray-50 p-6 rounded-lg space-y-3">
                 {drugInfoList.map((drugInfo, index) => (
                   <>
-                    <div className="flex flex-row gap-4 items-start">
-                      <img
-                        src={drugInfo.image}
-                        alt={drugInfo.productName}
-                        className="max-w-48 md:max-w-56 lg:max-w-64 rounded-lg"
-                      />
-                      <div className="flex flex-col flex-1">
-                        <Title level={5}>{drugInfo.productName}</Title>
-                        {drugInfo.dosage ? (
-                          <Text>{drugInfo.dosage}</Text>
-                        ) : (
-                          <Text type="secondary">용량 미상</Text>
-                        )}
-                        {drugInfo.manufacturer ? (
-                          <Text>{drugInfo.manufacturer}</Text>
-                        ) : (
-                          <Text type="secondary">제조사 미상</Text>
-                        )}
-                      </div>
-                      <CloseOutlined
-                        onClick={() => removeDrugFromList(index)}
-                      />
-                    </div>
+                    <DrugInfoItem
+                      drugInfo={drugInfo}
+                      onRemove={() => removeDrugFromList(index)}
+                    />
                     {index !== drugInfoList.length - 1 && <Divider />}
                   </>
                 ))}

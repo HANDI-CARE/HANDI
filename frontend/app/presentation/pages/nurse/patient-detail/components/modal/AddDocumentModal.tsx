@@ -118,12 +118,6 @@ function SelectDocumentContent({
     return allowedTypes.includes(file.type);
   };
 
-  // 파일 업로드 처리 함수 (빈 함수로 구현)
-  const handleFileUpload = (file: File) => {
-    // TODO: 실제 파일 업로드 로직 구현
-    console.log("파일 업로드:", file.name);
-  };
-
   const uploadProps: UploadProps = {
     name: "file",
     multiple: false,
@@ -139,7 +133,7 @@ function SelectDocumentContent({
       setUploading(true);
 
       const response = await httpClient.postForm<DetectionResultDto>(
-        "/ai/document/detectEntitiesFromImage",
+        "/api/v1/ai/document/detectEntitiesFromImage",
         {
           file: file,
         }
@@ -148,19 +142,7 @@ function SelectDocumentContent({
       setUploading(false);
       onDetectDone({ file, result: response.data });
 
-      return true;
-
-      // 파일을 fileList에 추가
-      const newFile: UploadFile = {
-        uid: file.uid || `-${Date.now()}`,
-        name: file.name,
-        status: "done",
-        originFileObj: file,
-      };
-
-      setFileList([newFile]);
-      handleFileUpload(file);
-      return false; // 자동 업로드 방지
+      return false; // 자동 업로드 방지?
     },
     onRemove: () => {
       setFileList([]);
