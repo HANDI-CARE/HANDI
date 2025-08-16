@@ -61,6 +61,7 @@ public class VitalSignsService {
         result.setWeight(existingVitalSigns.getWeight());
         result.setUpdatedAt(dateTimeConverter.localDateTimeToString(existingVitalSigns.getUpdatedAt()));
         result.setCreatedAt(dateTimeConverter.localDateTimeToString(existingVitalSigns.getCreatedAt()));
+        result.setMeasuredDate(dateTimeConverter.localDateToString(existingVitalSigns.getMeasuredDate()));
 
         return result;
 
@@ -113,13 +114,13 @@ public class VitalSignsService {
             dto.setSeniorId(senior.getId());
             dto.setSeniorName(senior.getName());
             dto.setSystolic(vitalSigns.getSystolic());
-            dto.setDiastolic(vitalSigns.getDiastolic());
             dto.setBloodGlucose(vitalSigns.getBloodGlucose());
             dto.setTemperature(vitalSigns.getTemperature());
             dto.setHeight(vitalSigns.getHeight());
             dto.setWeight(vitalSigns.getWeight());
             dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(vitalSigns.getUpdatedAt()));
             dto.setCreatedAt(dateTimeConverter.localDateTimeToString(vitalSigns.getCreatedAt()));
+            dto.setMeasuredDate(dateTimeConverter.localDateToString(vitalSigns.getMeasuredDate()));
             result.add(dto);
         }
 
@@ -165,6 +166,7 @@ public class VitalSignsService {
         result.setWeight(existingVitalSigns.getWeight());
         result.setUpdatedAt(dateTimeConverter.localDateTimeToString(existingVitalSigns.getUpdatedAt()));
         result.setCreatedAt(dateTimeConverter.localDateTimeToString(existingVitalSigns.getCreatedAt()));
+        result.setMeasuredDate(dateTimeConverter.localDateToString(existingVitalSigns.getMeasuredDate()));
 
         return result;
     }
