@@ -110,9 +110,54 @@ export default function ConsultationSchedules() {
       : mockGuardianSchedule;
   }, [guardianSchedule, mockGuardianSchedule]);
 
+  // 오늘 날짜 기준 +3일 전인지 확인하는 함수
+  const isPastDate = (date: Dayjs) => {
+    const today = dayjs();
+    const threeDaysAgo = today.add(3, 'day');
+    return date.isBefore(threeDaysAgo, 'day');
+  };
+
+  // 해당 날짜에 상담 일정이 있는지 확인하는 함수
+  const hasScheduleOnDate = (date: Dayjs) => {
+    const dateString = date.format("YYYY-MM-DD");
+    
+    // effectiveGuardianSchedule에서 해당 날짜에 시간이 있는지 확인
+    const hasFromEffective = effectiveGuardianSchedule?.checkedTime?.some((time) => {
+      const timeDate = dayjs(time).format("YYYY-MM-DD");
+      return timeDate === dateString;
+    }) || false;
+    
+    // allSelectedSchedules에서 해당 날짜에 시간이 있는지 확인
+    const hasFromSelected = allSelectedSchedules[dateString]?.length > 0 || false;
+    
+    return hasFromEffective || hasFromSelected;
+  };
+
   // selectedDate가 변경될 때마다 해당 날짜의 시간 설정
   useEffect(() => {
     const dateString = selectedDate.format("YYYY-MM-DD");
+
+    // 과거 날짜인 경우 수정 불가
+    if (isPastDate(selectedDate)) {
+      // 과거 날짜에 일정이 있는 경우에만 기존 데이터 표시, 없으면 빈 배열
+      if (hasScheduleOnDate(selectedDate)) {
+        const guardianSelectedTimes: string[] = [];
+        if (effectiveGuardianSchedule?.checkedTime) {
+          effectiveGuardianSchedule.checkedTime.forEach((time) => {
+            const date = dayjs(time);
+            const timeDate = date.format("YYYY-MM-DD");
+            if (timeDate === dateString) {
+              const timeStr = date.format("HH:mm");
+              guardianSelectedTimes.push(timeStr);
+            }
+          });
+        }
+        setSelectedDateSchedules(guardianSelectedTimes);
+      } else {
+        setSelectedDateSchedules([]);
+      }
+      return;
+    }
 
     // 1. allSelectedSchedules에서 해당 날짜의 저장된 시간 확인 (우선순위 1)
     const savedTimes = allSelectedSchedules[dateString] || [];
@@ -236,10 +281,20 @@ export default function ConsultationSchedules() {
         return timeDate === dateString;
       }) || false;
 
-    if (hasConsultations) {
+    // allSelectedSchedules에서 해당 날짜에 시간이 있는지 확인
+    const hasSelectedSchedules = allSelectedSchedules[dateString]?.length > 0 || false;
+
+    // 상담 일정이 있는 날짜인지 확인
+    const hasSchedule = hasConsultations || hasSelectedSchedules;
+
+    if (hasSchedule) {
+      // 과거 날짜이면 회색, 아니면 파란색
+      const isPast = isPastDate(value);
+      const bgColor = isPast ? "bg-gray-400" : "bg-blue-500";
+      
       return (
         <div className="events">
-          <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+          <div className={`w-6 h-6 ${bgColor} rounded-full flex items-center justify-center text-white text-xs font-bold`}>
             {value.date()}
           </div>
         </div>
@@ -383,6 +438,7 @@ export default function ConsultationSchedules() {
                         size="small"
                         type="text"
                         onClick={() => toggleAllTimes(true)}
+                        disabled={isPastDate(selectedDate)}
                       >
                         전체선택
                       </AntButton>
@@ -390,6 +446,7 @@ export default function ConsultationSchedules() {
                         size="small"
                         type="text"
                         onClick={() => toggleAllTimes(false)}
+                        disabled={isPastDate(selectedDate)}
                       >
                         전체취소
                       </AntButton>
@@ -401,13 +458,22 @@ export default function ConsultationSchedules() {
                   boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
                 }}
               >
-                <Alert
-                  message="달력에서 날짜를 선택하면 해당 날짜의 상담 시간을 설정할 수 있습니다."
-                  type="info"
-                  showIcon
-                  style={{ marginBottom: "16px" }}
-                  closable
-                />
+                {isPastDate(selectedDate) ? (
+                  <Alert
+                    message={`오늘로부터 3일 이후의 날짜만 수정/생성 할 수 있습니다.`}
+                    type="warning"
+                    showIcon
+                    style={{ marginBottom: "16px" }}
+                  />
+                ) : (
+                  <Alert
+                    message="달력에서 날짜를 선택하면 해당 날짜의 상담 시간을 설정할 수 있습니다."
+                    type="info"
+                    showIcon
+                    style={{ marginBottom: "16px" }}
+                    closable
+                  />
+                )}
 
                 <div
                   style={{
@@ -419,16 +485,21 @@ export default function ConsultationSchedules() {
                 >
                   {timeSlots.map((timeSlot) => {
                     const isSelected = selectedDateSchedules.includes(timeSlot);
+                    const isDisabled = isPastDate(selectedDate);
                     return (
                       <AntButton
                         key={timeSlot}
                         size="small"
                         type={isSelected ? "primary" : "default"}
                         onClick={() => toggleTimeSlot(timeSlot)}
+                        disabled={isDisabled}
                         style={{
                           fontSize: "12px",
                           height: "28px",
                           borderRadius: "4px",
+                          backgroundColor: isDisabled ? "#f5f5f5" : undefined,
+                          borderColor: isDisabled ? "#d9d9d9" : undefined,
+                          color: isDisabled ? "#bfbfbf" : undefined,
                         }}
                       >
                         {timeSlot}
@@ -458,16 +529,15 @@ export default function ConsultationSchedules() {
                     type="primary"
                     size="small"
                     onClick={saveCurrentDateSchedule}
-                    disabled={selectedDateSchedules.length === 0}
-                    style={{ flex: 1 }}
-                    className="text-white"
+                    disabled={selectedDateSchedules.length === 0 || isPastDate(selectedDate)}
+                    style={{ flex: 1, color: "white" }}
                   >
                     현재 날짜 저장
                   </AntButton>
                   <AntButton
                     size="small"
                     onClick={() => setSelectedDateSchedules([])}
-                    disabled={selectedDateSchedules.length === 0}
+                    disabled={selectedDateSchedules.length === 0 || isPastDate(selectedDate)}
                   >
                     초기화
                   </AntButton>

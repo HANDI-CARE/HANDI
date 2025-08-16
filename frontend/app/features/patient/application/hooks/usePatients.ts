@@ -264,6 +264,10 @@ export const useUpdatePatientObservationRecord = () => {
         queryKey: ["observationRecords"],
         exact: false,
       });
+      queryClient.invalidateQueries({
+        queryKey: ["recentObservationRecord"],
+        exact: false,
+      });
     },
   });
 };

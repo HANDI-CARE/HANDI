@@ -21,8 +21,8 @@ export default function HospitalSchedules() {
     {
       page: 1,
       size: 9999,
-      startDate: dayjs().add(1, 'day').format("YYYYMMDD"),
-      endDate: dayjs().add(10000, 'day').format("YYYYMMDD"),
+      startDate: "19900101",
+      endDate: "20501231",
     }
   );
 

@@ -89,10 +89,14 @@ export default function HospitalSchedulesManagement() {
   // withDoctor 스케줄 조회
   const { data: schedulesData } = useAllSchedules(
     { meetingType: "withDoctor" },
-    { page: 1, size: 99999 }
+    { page: 1, size: 99999, startDate:'19900101', endDate: '20501231' }
   );
 
-  // 보호자-시니어 관계는 훅에서 제공
+  // 오늘 이전 날짜인지 확인하는 함수 (오늘과 오늘 이후만 선택 가능)
+  const isPastDate = (date: Dayjs) => {
+    const today = dayjs();
+    return date.isBefore(today, 'day');
+  };
 
   // 날짜 선택 시 시간 초기화
   const handleDateSelect = (date: Dayjs) => {
@@ -115,12 +119,22 @@ export default function HospitalSchedulesManagement() {
     disabledTimesForSelectedDate.includes(timeSlot);
 
   const onClickTimeSlot = (timeSlot: string) => {
+    if (isPastDate(selectedDate)) {
+      message.warning("과거 날짜는 수정/생성 할 수 없습니다.");
+      return;
+    }
     if (isTimeDisabled(timeSlot)) return;
     setSelectedTimeSlot((prev) => (prev === timeSlot ? null : timeSlot));
   };
 
   // 모달 제어 및 생성 실행
-  const openRequestModal = () => setIsModalOpen(true);
+  const openRequestModal = () => {
+    if (isPastDate(selectedDate)) {
+      message.warning("과거 날짜는 상담을 신청할 수 없습니다.");
+      return;
+    }
+    setIsModalOpen(true);
+  };
   const closeRequestModal = () => setIsModalOpen(false);
 
   const handleConfirmRequest = () => {
@@ -200,10 +214,18 @@ export default function HospitalSchedulesManagement() {
     const hasConsultations = (schedulesData?.result || []).some(
       (item) => dayjs(item.meetingTime).format("YYYY-MM-DD") === dateString
     );
+    
+    // 과거 날짜인지 확인
+    const isPast = isPastDate(value);
+    
     if (hasConsultations) {
       return (
         <div className="events">
-          <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+          <div 
+            className={`w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold ${
+              isPast ? 'bg-gray-400' : 'bg-blue-500'
+            }`}
+          >
             {value.date()}
           </div>
         </div>
@@ -313,6 +335,11 @@ export default function HospitalSchedulesManagement() {
                 >
                   <span style={{ fontSize: "16px", fontWeight: 600 }}>
                     {selectedDate.format("YYYY년 M월 D일")} 상담 시간 설정
+                    {isPastDate(selectedDate) && (
+                      <span style={{ color: "#ff4d4f", fontSize: "14px", marginLeft: "8px" }}>
+                        (수정 불가)
+                      </span>
+                    )}
                   </span>
                   <Space size="small"></Space>
                 </div>
@@ -337,6 +364,7 @@ export default function HospitalSchedulesManagement() {
                   }}
                   allowClear
                   style={{ width: "100%" }}
+                  disabled={isPastDate(selectedDate)}
                 >
                   {guardianOptions.map((g) => (
                     <Option key={g.id} value={g.id}>
@@ -348,7 +376,7 @@ export default function HospitalSchedulesManagement() {
                   placeholder="시니어를 선택하세요"
                   value={selectedSeniorId ?? undefined}
                   onChange={setSelectedSeniorId}
-                  disabled={!selectedGuardianId}
+                  disabled={!selectedGuardianId || isPastDate(selectedDate)}
                   allowClear
                   style={{ width: "100%" }}
                 >
@@ -364,8 +392,12 @@ export default function HospitalSchedulesManagement() {
               </Space>
 
               <Alert
-                message="달력에서 날짜를 선택하면 해당 날짜의 상담 시간을 설정할 수 있습니다."
-                type="info"
+                message={
+                  isPastDate(selectedDate)
+                    ? "과거 날짜는 수정/생성 할 수 없습니다."
+                    : "달력에서 날짜를 선택하면 해당 날짜의 상담 시간을 설정할 수 있습니다."
+                }
+                type={isPastDate(selectedDate) ? "warning" : "info"}
                 showIcon
                 style={{ marginBottom: "16px" }}
                 closable
@@ -382,17 +414,20 @@ export default function HospitalSchedulesManagement() {
                 {timeSlots.map((timeSlot) => {
                   const isSelected = selectedTimeSlot === timeSlot;
                   const isDisabled = isTimeDisabled(timeSlot);
+                  const isPast = isPastDate(selectedDate);
+                  
                   return (
                     <AntButton
                       key={timeSlot}
                       size="small"
                       type={isSelected ? "primary" : "default"}
-                      disabled={isDisabled}
+                      disabled={isDisabled || isPast}
                       onClick={() => onClickTimeSlot(timeSlot)}
                       style={{
                         fontSize: "12px",
                         height: "28px",
                         borderRadius: "4px",
+                        opacity: (isDisabled || isPast) ? 0.5 : 1,
                       }}
                     >
                       {timeSlot}
@@ -420,12 +455,13 @@ export default function HospitalSchedulesManagement() {
                 <AntButton
                   type="primary"
                   size="middle"
-                  onClick={() => setIsModalOpen(true)}
+                  onClick={openRequestModal}
                   disabled={
                     !selectedGuardianId ||
                     !selectedSeniorId ||
                     !selectedTimeSlot ||
-                    !user?.id
+                    !user?.id ||
+                    isPastDate(selectedDate)
                   }
                 >
                   상담 신청
@@ -458,6 +494,7 @@ export default function HospitalSchedulesManagement() {
                           danger
                           size="small"
                           onClick={() => openDeleteModal(item)}
+                          disabled={isPastDate(selectedDate)}
                         >
                           삭제
                         </AntButton>,
