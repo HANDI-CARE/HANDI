@@ -175,6 +175,7 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
         onSaved={() => {}}
         patientId={patientId}
         medicationId={medicationId}
+        scheduleId={scheduleId}
       />
     </>
   );

@@ -26,7 +26,6 @@ import {
   useUpdateVitalSign,
   useVitalSignByDate,
 } from "~/features/patient/application/hooks/usePatients";
-import { PatientService } from "~/features/patient/application/services/PatientService";
 import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
 import type { TodayMedicationSchedule } from "~/features/patient/domain/Patient";
 import { useUserStore } from "~/presentation/stores/userStore";
@@ -36,6 +35,7 @@ import type { AllSchedules } from "../../../../features/hospital/domain/Hospital
 import {
   usePatient,
   usePatientObservationRecords,
+  useTodayMedicationSchedulesNew,
   useVitalSignsByRange,
 } from "../../../../features/patient/application/hooks/usePatients";
 import { AppLayout } from "../../../components/templates/AppLayout";
@@ -259,37 +259,22 @@ export default function PatientDetail() {
     setIsEmployeeConsultationHistoryModalOpen(true);
   };
 
-  // 오늘 복약 내역 로딩/그룹 상태
-  // 복약 내역을 전부 불러온 후 ID(즉 동일 처방전 내의 약물들)로 그룹핑
-  const [todayMedicationGroups, setTodayMedicationGroups] = useState<
-    TodayMedicationSchedule[][]
-  >([]);
-  const [todayMedicationLoading, setTodayMedicationLoading] =
-    useState<boolean>(true);
-
-  const loadTodayMedications = async () => {
-    try {
-      const service = PatientService.getInstance();
-      const schedules = await service.getTodayMedicationSchedulesNew();
-      const filtered = schedules.filter((s) => s.seniorId === patientId);
-
-      const groupedMap = new Map<number, TodayMedicationSchedule[]>();
-      for (const s of filtered) {
-        const key = s.schedulesId;
-        const bucket = groupedMap.get(key) ?? [];
-        bucket.push(s);
-        groupedMap.set(key, bucket);
-      }
-      const grouped = Array.from(groupedMap.values());
-      setTodayMedicationGroups(grouped);
-    } finally {
-      setTodayMedicationLoading(false);
+  // 오늘 복약 내역: 훅 사용 후 환자별 필터 및 그룹핑
+  const { data: todaySchedules, isLoading: todayMedicationLoading } =
+    useTodayMedicationSchedulesNew();
+  const todayMedicationGroups = useMemo(() => {
+    const filtered = (todaySchedules || []).filter(
+      (s) => s.seniorId === patientId
+    );
+    const groupedMap = new Map<number, TodayMedicationSchedule[]>();
+    for (const s of filtered) {
+      const key = s.schedulesId;
+      const bucket = groupedMap.get(key) ?? [];
+      bucket.push(s);
+      groupedMap.set(key, bucket);
     }
-  };
-
-  useEffect(() => {
-    loadTodayMedications();
-  }, [patientId]);
+    return Array.from(groupedMap.values());
+  }, [todaySchedules, patientId]);
 
   // 날짜별 보기 상태: 편집 모드 및 해당 날짜 데이터
   const { data: vitalByDate, isLoading: vitalByDateLoading } =
@@ -737,9 +722,10 @@ export default function PatientDetail() {
               {todayMedicationGroups.length > 0
                 ? todayMedicationGroups.map((items) => (
                     <MedicationItemCard
-                      key={items[0]?.schedulesId ?? Math.random()}
+                      key={items[0]?.schedulesId}
                       items={items}
                       patientId={patientId}
+                      medicationId={items[0]?.id}
                     />
                   ))
                 : !todayMedicationLoading && (

@@ -47,15 +47,14 @@ export const patientApi = {
     patientId: number,
     data: CreateDrugRequestDto
   ): Promise<void> {
-    const testData: any = JSON.stringify({ ...data });
-    // testData.description = JSON.stringify(testData.description);
-    // console.log("testData:", typeof testData, testData);
+    const modifiedData = {
+      ...data,
+      medicationTime: data.medicationTimes,
+    };
+    const serialized: any = JSON.stringify(modifiedData);
     await httpClient.post<void>(
       `/api/v1/medicationSchedules/senior/${patientId}`,
-      // { data: testData }
-      {
-        data: '{    "medicationName": "녹색영양제",    "startDate": "20250810",    "endDate": "20250817",    "description": {      "drug_candidates": [        {          "image": "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",          "dosage": "",          "category": "소화성궤양용제",          "extraInfo": "시메티딘",          "appearance": "이약은연녹색의원형정제이다.",          "dosageForm": "원형",          "productName": "타가틴정",          "thicknessMm": "4.7",          "formCodeName": "나정",          "manufacturer": "위더스제약(주)",          "similarity_score": 1        }      ]    },    "medicationTime": [      "BEFORE_LUNCH"    ],    "drug_summary": [      {        "name": "팜시버정",        "capacity": "250mg"      }    ]  },  "medicationName": "string",  "startDate": "string",  "endDate": "string",  "description": {    "additionalProp1": "string",    "additionalProp2": "string",    "additionalProp3": "string"  },  "medicationTime": [    "string"  ],  "drug_summary": [    {      "name": "팜시버정",      "capacity": "250mg"    }  ]}',
-      }
+      { data: serialized }
     );
   },
   /**
