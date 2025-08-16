@@ -105,12 +105,57 @@ public class MockDataController {
 
             log.warn("=== 전체 데이터 삭제 완료 ===");
 
+            // 4. AUTO_INCREMENT 값 리셋 (PK를 1부터 다시 시작)
+            resetAutoIncrementValues();
+
             return ResponseEntity.ok(CommonResponseDto.success("모든 데이터가 성공적으로 삭제되었습니다."));
 
         } catch (Exception e) {
             log.error("데이터 삭제 중 오류 발생: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(CommonResponseDto.error("데이터 삭제 중 오류가 발생했습니다: " + e.getMessage()));
+        }
+    }
+
+    private void resetAutoIncrementValues() {
+        try {
+            // 자식 테이블들부터 리셋
+            vitalSignsRepository.resetAutoIncrement();
+            log.info("VitalSigns AUTO_INCREMENT 리셋 완료");
+
+            observationRecordsRepository.resetAutoIncrement();
+            log.info("ObservationRecords AUTO_INCREMENT 리셋 완료");
+
+            documentLibraryRepository.resetAutoIncrement();
+            log.info("DocumentLibrary AUTO_INCREMENT 리셋 완료");
+
+            medicationsRepository.resetAutoIncrement();
+            log.info("Medications AUTO_INCREMENT 리셋 완료");
+
+            medicationSchedulesRepository.resetAutoIncrement();
+            log.info("MedicationSchedules AUTO_INCREMENT 리셋 완료");
+
+            meetingMatchesRepository.resetAutoIncrement();
+            log.info("MeetingMatches AUTO_INCREMENT 리셋 완료");
+
+            // SeniorUserRelations는 복합키라서 AUTO_INCREMENT 없음
+
+            // 부모 테이블들 리셋
+            usersRepository.resetAutoIncrement();
+            log.info("Users AUTO_INCREMENT 리셋 완료");
+
+            seniorsRepository.resetAutoIncrement();
+            log.info("Seniors AUTO_INCREMENT 리셋 완료");
+
+            organizationsRepository.resetAutoIncrement();
+            log.info("Organizations AUTO_INCREMENT 리셋 완료");
+
+            oauthUsersRepository.resetAutoIncrement();
+            log.info("OauthUsers AUTO_INCREMENT 리셋 완료");
+
+        } catch (Exception e) {
+            log.error("AUTO_INCREMENT 리셋 중 오류 발생: {}", e.getMessage());
+            throw new RuntimeException("AUTO_INCREMENT 리셋 실패: " + e.getMessage());
         }
     }
 

@@ -6,6 +6,8 @@ import com.handi.backend.enums.Role;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 import java.util.Optional;
@@ -94,4 +96,8 @@ public interface UsersRepository extends JpaRepository<Users, Integer> {
     Page<Users> findByOrganizationIdAndRoleAndNameContainingAndIsDeletedFalse(Integer organizationId, Role role, String keyword, Pageable pageable);
 
     Page<Users> findByOrganizationIdAndRoleAndNameContaining(Integer id, Role role, String keyword, Pageable pageable);
+
+    @Modifying
+    @Query(value = "ALTER TABLE users AUTO_INCREMENT = 1", nativeQuery = true)
+    void resetAutoIncrement();
 }
