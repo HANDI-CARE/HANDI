@@ -44,6 +44,10 @@ public class NaverResponse implements OAuth2Response {
 
     @Override
     public String getProfileImageUrl() {
-        return attributes.get("profile_image").toString();
+        Object profileImage = attributes.get("profile_image");
+        if (profileImage == null) {
+            return null;
+        }
+        return profileImage.toString();
     }
 }
