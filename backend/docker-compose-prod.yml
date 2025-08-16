@@ -69,7 +69,7 @@ services:
     environment:
       # JPA ddl auto
       # db 밀때 이거 참고하세요
-      JPA_HIBERNATE_DDL_AUTO: none
+#      JPA_HIBERNATE_DDL_AUTO: update
 
       FASTAPI_HTTP_URL: ${FASTAPI_HTTP_URL}
 
@@ -97,7 +97,7 @@ services:
 
       SPRING_JPA_HIBERNATE_DDL_AUTO: update # validate
       SPRING_JPA_SHOW_SQL: false
-      SPRING_SQL_INIT_MODE: always # 초기 실행하고 never로 돌리기
+      SPRING_SQL_INIT_MODE: never # 초기 실행하고 never로 돌리기
       
       NAVER_ID: ${NAVER_ID}
       NAVER_SECRET: ${NAVER_SECRET}
