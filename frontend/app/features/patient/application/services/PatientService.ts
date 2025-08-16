@@ -1,7 +1,7 @@
 import type { DrugInfo } from "~/features/drug/application/domain/DrugInfo";
 import type { DrugSummary } from "~/features/drug/application/domain/DrugSummary";
 import type { OffsetPaginated } from "~/shared/domain/pagination";
-import { formatDate, parseDateTime } from "~/shared/utils/dateUtils";
+import { formatDate, parseDate, parseDateTime } from "~/shared/utils/dateUtils";
 import type { MedicationItem } from "../../domain/MedicationItem";
 import type { ObservationRecord } from "../../domain/ObservationRecord";
 import type {
@@ -1376,6 +1376,7 @@ export class PatientService {
         updateAt: parseDateTime(response.updateAt),
         createdAt: parseDateTime(response.createdAt),
         updatedAt: parseDateTime(response.updatedAt),
+        measuredDate: parseDate(response.measuredDate),
       };
     } catch (error) {
       throw new Error("Failed to get patient vital signs");
@@ -1406,6 +1407,7 @@ export class PatientService {
         updateAt: parseDateTime(response.updateAt),
         createdAt: parseDateTime(response.createdAt),
         updatedAt: parseDateTime(response.updatedAt),
+        measuredDate: parseDate(response.measuredDate),
       };
     } catch (error) {
       throw new Error("Failed to update patient vital sign");
@@ -1431,6 +1433,7 @@ export class PatientService {
         updateAt: parseDateTime(dto.updateAt),
         createdAt: parseDateTime(dto.createdAt),
         updatedAt: parseDateTime(dto.updatedAt),
+        measuredDate: parseDate(dto.measuredDate),
       }));
     } catch (error) {
       throw new Error("Failed to get patient vital signs");

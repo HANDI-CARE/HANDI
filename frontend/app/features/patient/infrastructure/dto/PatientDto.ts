@@ -160,6 +160,7 @@ export interface VitalSignResponseDto {
   updateAt: string;
   createdAt: string;
   updatedAt: string;
+  measuredDate: string;
 }
 
 // 특정 날짜 활력징후 조회 DTO
@@ -176,6 +177,7 @@ export type VitalSignsByRangeResponseDto = Array<{
   updateAt: string;
   createdAt: string;
   updatedAt: string;
+  measuredDate: string;
 }>;
 
 /**
