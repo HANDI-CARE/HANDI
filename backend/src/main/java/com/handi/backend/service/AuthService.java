@@ -46,7 +46,7 @@ public class AuthService {
             }
 
             // 5. 사용자 정보 조회
-            Users user = usersRepository.findById(oauthUserId).orElseThrow(() -> new NotFoundException("[AUTH] 사용자 없음"));
+            Users user = usersRepository.findByOauthUserId(oauthUserId).orElseThrow(() -> new NotFoundException("[AUTH] 사용자 없음"));
 
             // 6. 새로운 Access Token 생성
             // oauthUserId
