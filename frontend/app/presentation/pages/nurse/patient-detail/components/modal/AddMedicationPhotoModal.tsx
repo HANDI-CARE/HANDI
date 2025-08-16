@@ -115,6 +115,10 @@ function AddMedicationPhotoModalContent({
         queryKey: ["todayMedicationSchedulesNew"],
         exact: false,
       });
+      qc.invalidateQueries({
+        queryKey: ["medications"],
+        exact: false,
+      });
       message.success("복용 사진이 저장되었어요.");
       onSaved();
       onClose();
