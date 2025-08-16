@@ -1,4 +1,5 @@
 import { PictureOutlined } from "@ant-design/icons";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Button,
   ConfigProvider,
@@ -15,10 +16,7 @@ import {
   type UploadProps,
 } from "antd";
 import { useEffect, useMemo, useState } from "react";
-import {
-  useMedication,
-  useMedicationSchedule,
-} from "~/features/patient/application/hooks/usePatients";
+import { useMedicationSchedule } from "~/features/patient/application/hooks/usePatients";
 import { httpClient } from "~/shared/infrastructure/api/httpClient";
 import DrugInfoItem from "./DrugInfoItem";
 
@@ -35,6 +33,7 @@ interface AddMedicationPhotoModalProps {
   onSaved: () => void;
   patientId: number;
   medicationId: number;
+  scheduleId: number;
 }
 
 export default function AddMedicationPhotoModal({
@@ -43,6 +42,7 @@ export default function AddMedicationPhotoModal({
   onSaved,
   patientId,
   medicationId,
+  scheduleId,
 }: AddMedicationPhotoModalProps) {
   const handleCancel = () => {
     onClose();
@@ -64,6 +64,7 @@ export default function AddMedicationPhotoModal({
           onSaved={onSaved}
           patientId={patientId}
           medicationId={medicationId}
+          scheduleId={scheduleId}
         />
       </Modal>
     </ConfigProvider>
@@ -75,26 +76,27 @@ function AddMedicationPhotoModalContent({
   onSaved,
   patientId,
   medicationId,
+  scheduleId,
 }: {
   onClose: () => void;
   onSaved: () => void;
   patientId: number;
   medicationId: number;
+  scheduleId: number;
 }) {
   const [form] = Form.useForm();
 
   // 약물 정보를 모두 추가한 후 저장 중 상태
   const [isSaving, setIsSaving] = useState(false);
 
-  // 약물 정보 및 스케줄 조회
-  const { data: medication, isLoading: isLoadingMedication } =
-    useMedication(medicationId);
-  const scheduleId = medication?.schedulesId ?? 0;
+  // 스케줄 상세 조회 (부모에서 scheduleId를 직접 전달)
   const { data: medicationSchedule, isLoading: isLoadingSchedule } =
     useMedicationSchedule(scheduleId);
 
   // 이미지가 있으면 기본적으로 약물 정보 리스트는 숨김
   const [showDrugInfo, setShowDrugInfo] = useState(true);
+
+  const qc = useQueryClient();
 
   const handleSave = async () => {
     if (!fileList?.length || !fileList[0]?.originFileObj) {
@@ -108,6 +110,10 @@ function AddMedicationPhotoModalContent({
       await httpClient.putForm(`/api/v1/medications/${medicationId}`, {
         multipartFile: file,
         seniorId: patientId,
+      });
+      qc.invalidateQueries({
+        queryKey: ["todayMedicationSchedulesNew"],
+        exact: false,
       });
       message.success("복용 사진이 저장되었어요.");
       onSaved();
@@ -156,8 +162,6 @@ function AddMedicationPhotoModalContent({
     return URL.createObjectURL(fileList[0]?.originFileObj);
   }, [fileList]);
 
-  console.log("file", fileList[0]?.originFileObj);
-
   // 이미지 존재 여부에 따라 리스트 표시 상태 초기화/동기화
   useEffect(() => {
     if (fileUrl) {
@@ -174,7 +178,7 @@ function AddMedicationPhotoModalContent({
           className="space-y-4 flex flex-col gap-4"
         >
           {/* 약물 정보 (스케줄 기반 DrugInfo 리스트) */}
-          {isLoadingMedication || isLoadingSchedule ? (
+          {isLoadingSchedule ? (
             <Spin size="small" />
           ) : (
             medicationSchedule?.description?.drug_candidates &&
@@ -186,7 +190,7 @@ function AddMedicationPhotoModalContent({
                     size="small"
                     onClick={() => setShowDrugInfo((v) => !v)}
                   >
-                    {showDrugInfo ? "숨기기" : "보이기"}
+                    {showDrugInfo ? "약물 정보 숨기기" : "약물 정보 펼치기"}
                   </Button>
                 </div>
                 {showDrugInfo && (

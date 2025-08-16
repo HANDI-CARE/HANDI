@@ -297,7 +297,7 @@ export class PatientMapper {
       seniorId: dto.seniorId,
       seniorName: dto.seniorName,
       medicationName: dto.medicationName,
-      medicationsId: dto.medicationsId,
+      id: dto.id,
       medicationPhotoPath: dto.medicationPhotoPath,
       medicatedAt: dto.medicatedAt,
       medicationTime: dto.medicationTime,
