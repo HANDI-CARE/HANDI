@@ -56,7 +56,7 @@ export default function AddMedicationPhotoModal({
         title="복용 사진 등록"
         destroyOnHidden
         footer={null}
-        width={800}
+        width={1200}
         className="max-h-[90vh] overflow-auto"
       >
         <AddMedicationPhotoModalContent
@@ -205,6 +205,7 @@ function AddMedicationPhotoModalContent({
                           <DrugInfoItem
                             key={`${drugInfo.productName}-${index}`}
                             drugInfo={drugInfo}
+                            showImportantInfoOnly
                           />
                           {index !==
                             medicationSchedule.description.drug_candidates

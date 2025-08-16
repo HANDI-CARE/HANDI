@@ -1,3 +1,4 @@
+import { parseDateTime } from "~/shared/utils/dateUtils";
 import type { Organization } from "../../domain/Organization";
 import type { OrganizationDto } from "../../infrastructure/dto/AdminDto";
 
@@ -10,8 +11,8 @@ export class OrganizationMapper {
       lunchTime: dto.lunchTime,
       dinnerTime: dto.dinnerTime,
       sleepTime: dto.sleepTime,
-      createdAt: new Date(dto.createdAt),
-      updatedAt: new Date(dto.updatedAt),
+      createdAt: parseDateTime(dto.createdAt),
+      updatedAt: parseDateTime(dto.updatedAt),
     };
   }
 }

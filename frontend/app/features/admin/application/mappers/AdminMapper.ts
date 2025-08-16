@@ -1,3 +1,4 @@
+import { parseDateTime } from "~/shared/utils/dateUtils";
 import type { AdminUser } from "../../domain/Admin";
 import type { AdminUserDto } from "../../infrastructure/dto/AdminDto";
 
@@ -14,8 +15,8 @@ export class AdminMapper {
       profileImageUrl: dto.profileImageUrl,
       address: dto.address,
       fcmToken: dto.fcmToken,
-      createdAt: new Date(dto.createdAt),
-      updatedAt: new Date(dto.updatedAt),
+      createdAt: parseDateTime(dto.createdAt),
+      updatedAt: parseDateTime(dto.updatedAt),
       isDeleted: dto.isDeleted,
       needsAdditionalInfo: dto.needsAdditionalInfo,
     };
