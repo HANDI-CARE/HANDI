@@ -228,3 +228,26 @@ svg.recharts-surface {
 .font-pretendard {
   font-family: "Pretendard", sans-serif;
 }
+
+/* Global scrollbar styles */
+
+/* WebKit (Chrome, Edge, Safari) */
+*::-webkit-scrollbar {
+  width: 12px;  /* vertical */
+  height: 12px; /* horizontal */
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #d1d5db; /* light gray */
+  border-radius: 9999px;
+  border: 2px solid transparent; /* creates padding for slimmer look */
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #b9c0c7; /* slightly darker on hover */
+}
