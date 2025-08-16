@@ -21,7 +21,7 @@ export default function GuardianHospitalSchedules() {
     {
       page: 1,
       size: 9999,
-      startDate: dayjs().add(1, 'day').format("YYYYMMDD"),
+      startDate: "19900816",
       endDate: dayjs().add(10000, 'day').format("YYYYMMDD"),
     }
   );

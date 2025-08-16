@@ -22,8 +22,8 @@ export default function GuardianConsultationSchedules() {
       {
         page: 1,
         size: 9999,
-        startDate: dayjs().add(1, "day").format("YYYYMMDD"),
-        endDate: dayjs().add(10000, "day").format("YYYYMMDD"),
+        startDate: "19900816",
+        endDate: dayjs().add(10000, 'day').format("YYYYMMDD"),
       }
     );
 
@@ -60,20 +60,20 @@ export default function GuardianConsultationSchedules() {
     },
     {
       title: "질병 관리",
-      value: currentMonthConsultations.filter((c) => c.title.includes("관리"))
+      value: currentMonthConsultations.filter((c) => c.title?.includes("관리"))
         .length,
       color: "#059669",
     },
     {
       title: "일반 상담",
       value: currentMonthConsultations.filter(
-        (c) => !c.title.includes("관리") && !c.title.includes("지도")
+        (c) => !c.title?.includes("관리") && !c.title?.includes("지도")
       ).length,
       color: "#2563eb",
     },
     {
       title: "지도 상담",
-      value: currentMonthConsultations.filter((c) => c.title.includes("지도"))
+      value: currentMonthConsultations.filter((c) => c.title?.includes("지도"))
         .length,
       color: "#7c3aed",
     },

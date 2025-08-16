@@ -100,7 +100,7 @@ export default function PatientListCard({
                 name={patient.senior.name}
                 age={patient.senior.age}
                 diagnosis={patient.senior.note}
-                lastVisit={dayjs(patient.lastHospitalVisit).format("YYYY-MM-DD")}
+                lastVisit={patient.lastHospitalVisit ? dayjs(patient.lastHospitalVisit).format("YYYY-MM-DD") : ""}
                 status={patient.level as "HIGH" | "MEDIUM" | "LOW"}
                 onStatusClick={() => handleStatusClick(patient)}
               />
@@ -135,7 +135,7 @@ export default function PatientListCard({
                   {selectedPatient.content || "최근 7일 이내의 관찰일지가 없습니다."}
                 </Descriptions.Item>
                 <Descriptions.Item label="최근 진료일">
-                  {dayjs(selectedPatient.lastHospitalVisit).format("YYYY-MM-DD")}
+                  {selectedPatient.lastHospitalVisit ? dayjs(selectedPatient.lastHospitalVisit).format("YYYY-MM-DD") : "최근 병원 방문일정이 없습니다."}
                 </Descriptions.Item>
                 <Descriptions.Item label="상태">
                   <Tag

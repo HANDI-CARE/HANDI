@@ -190,14 +190,22 @@ export default function TodayWorkListCard({
     if (!isLoading && medicationSchedules.length > 0) {
       const firstPending = findFirstPendingMedication();
       if (firstPending && medicationScrollRef.current) {
-        // 해당 카테고리로 스크롤
+        // 해당 카테고리로 스크롤 (복약관리 섹션 내에서만)
         const categoryElement = medicationScrollRef.current.querySelector(
           `[data-category="${firstPending.category.category}"]`
         );
         if (categoryElement) {
-          categoryElement.scrollIntoView({
+          const scrollContainer = medicationScrollRef.current;
+          const containerRect = scrollContainer.getBoundingClientRect();
+          const elementRect = categoryElement.getBoundingClientRect();
+          
+          // 컨테이너 내에서의 상대적 위치 계산
+          const scrollTop = elementRect.top - containerRect.top + scrollContainer.scrollTop;
+          
+          // 복약관리 섹션 내에서만 스크롤
+          scrollContainer.scrollTo({
+            top: scrollTop,
             behavior: "smooth",
-            block: "start",
           });
         }
       }

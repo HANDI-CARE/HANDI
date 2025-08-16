@@ -16,7 +16,7 @@ export default function GuardianConsultationSchedules() {
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
   const { data: allSchedules, isLoading } = useAllSchedules(
     { meetingType: "withEmployee" },
-    { page: 1, size: 9999, startDate: dayjs().add(1, 'day').format("YYYYMMDD"), endDate: dayjs().add(10000, 'day').format("YYYYMMDD") }
+    { page: 1, size: 9999, startDate: '19900101', endDate: '20501231' }
   );
 
   const selectedDateConsultations =
@@ -52,20 +52,20 @@ export default function GuardianConsultationSchedules() {
     },
     {
       title: "질병 관리",
-      value: currentMonthConsultations.filter((c) => c.title.includes("관리"))
+      value: currentMonthConsultations.filter((c) => c.title?.includes("관리"))
         .length,
       color: "#059669",
     },
     {
       title: "일반 상담",
       value: currentMonthConsultations.filter(
-        (c) => !c.title.includes("관리") && !c.title.includes("지도")
+        (c) => !c.title?.includes("관리") && !c.title?.includes("지도")
       ).length,
       color: "#2563eb",
     },
     {
       title: "지도 상담",
-      value: currentMonthConsultations.filter((c) => c.title.includes("지도"))
+      value: currentMonthConsultations.filter((c) => c.title?.includes("지도"))
         .length,
       color: "#7c3aed",
     },
