@@ -107,6 +107,6 @@ public interface SeniorsRepository extends JpaRepository<Seniors, Integer> {
     Page<Seniors> findByRelatedUserIdAndIsActiveTrue(@Param("userId") Integer userId, Pageable pageable);
 
     @Modifying
-    @Query(value = "ALTER TABLE seniors AUTO_INCREMENT = 1", nativeQuery = true)
+    @Query(value = "ALTER SEQUENCE seniors_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
 }

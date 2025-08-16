@@ -17,6 +17,6 @@ public interface DocumentLibraryRepository extends JpaRepository<DocumentLibrary
     List<DocumentLibrary> findBySeniorAndIsDeletedFalse(Seniors senior);
 
     @Modifying
-    @Query(value = "ALTER TABLE document_library AUTO_INCREMENT = 1", nativeQuery = true)
+    @Query(value = "ALTER SEQUENCE document_library_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
 }
