@@ -202,7 +202,7 @@ public class SeniorController {
             @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
             @Parameter(description = "요청 데이터")
-            @RequestBody SeniorMemoDto seniorMemoDto
+            @RequestBody SeniorMemoRequestDto seniorMemoDto
     ){
         log.info("시니어 메모 수정 요청 : {}", seniorId);
 

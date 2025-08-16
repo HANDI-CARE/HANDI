@@ -90,10 +90,10 @@ public class VitalSignController {
     public ResponseEntity<CommonResponseDto<List<VitalSignsResponseDto>>> getVitalInfoByDate(
             @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
-            @Parameter(description = "시작 날짜 (yyyyMMdd)", example = "20250801", required = false)
-            @RequestParam String startDate,
-            @Parameter(description = "종료 날짜 (yyyyMMdd)", example = "20250807", required = false)
-            @RequestParam String endDate) {
+            @Parameter(description = "시작 날짜 (yyyyMMdd)", example = "20250801")
+            @RequestParam(required = false) String startDate,
+            @Parameter(description = "종료 날짜 (yyyyMMdd)", example = "20250807")
+            @RequestParam(required = false) String endDate) {
 
         List<VitalSignsResponseDto> response = vitalSignsService.getVitalSignsByDate(seniorId, startDate, endDate);
 
