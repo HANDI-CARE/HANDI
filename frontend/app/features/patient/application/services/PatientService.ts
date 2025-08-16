@@ -1488,7 +1488,7 @@ export class PatientService {
         patientId,
         requestDto
       );
-      return PatientMapper.observationRecordDtoToEntity(response);
+      return PatientMapper.observationRecordDtoToEntity(response.result);
     } catch (error) {
       throw new Error("Failed to add patient observation record");
     }

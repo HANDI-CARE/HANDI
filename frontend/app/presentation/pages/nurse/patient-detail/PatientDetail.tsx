@@ -214,6 +214,9 @@ export default function PatientDetail() {
   const showObservationRecordModal = () => {
     setIsObservationRecordHistoryModalOpen(true);
   };
+  // 관찰 일지 추가 모달
+  const [isAddObservationRecordModalOpen, setIsAddObservationRecordModalOpen] =
+    useState(false);
 
   // 복약 내역 추가 모달
   const [isAddPrescriptionModalOpen, setIsAddPrescriptionModalOpen] =
@@ -544,9 +547,16 @@ export default function PatientDetail() {
               <Card
                 title="관찰 일지"
                 extra={
-                  <TypographyLink onClick={showObservationRecordModal}>
-                    더보기
-                  </TypographyLink>
+                  <Space size="middle">
+                    <TypographyLink
+                      onClick={() => setIsAddObservationRecordModalOpen(true)}
+                    >
+                      작성
+                    </TypographyLink>
+                    <TypographyLink onClick={showObservationRecordModal}>
+                      더보기
+                    </TypographyLink>
+                  </Space>
                 }
                 className="h-full"
                 styles={{
@@ -781,6 +791,24 @@ export default function PatientDetail() {
           <ObservationRecordHistory patientId={patientId} />
         </Modal>
       </ConfigProvider>
+      {/* 관찰 일지 작성 모달 - ObservationRecordDetail 재사용 */}
+      <ConfigProvider theme={{ token: { motion: false } }}>
+        <Modal
+          title="관찰 일지 작성"
+          open={isAddObservationRecordModalOpen}
+          onCancel={() => setIsAddObservationRecordModalOpen(false)}
+          onOk={() => setIsAddObservationRecordModalOpen(false)}
+          destroyOnHidden
+          footer={null}
+        >
+          <ObservationRecordDetail
+            patientId={patientId}
+            mode="new"
+            onClose={() => setIsAddObservationRecordModalOpen(false)}
+          />
+        </Modal>
+      </ConfigProvider>
+
       {/* 관찰 일지 상세보기 모달 */}
       <ConfigProvider theme={{ token: { motion: false } }}>
         <Modal

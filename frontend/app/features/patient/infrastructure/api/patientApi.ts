@@ -259,11 +259,10 @@ export const patientApi = {
   async addPatientObservationRecord(
     patientId: number,
     data: AddObservationRecordRequestDto
-  ): Promise<AddObservationRecordResponseDto> {
-    const response = await httpClient.post<AddObservationRecordResponseDto>(
-      `/significant/${patientId}`,
-      data
-    );
+  ): Promise<ApiResponse<AddObservationRecordResponseDto>> {
+    const response = await httpClient.post<
+      ApiResponse<AddObservationRecordResponseDto>
+    >(`/api/v1/observation-records/seniors/${patientId}`, data);
     return response.data;
   },
 

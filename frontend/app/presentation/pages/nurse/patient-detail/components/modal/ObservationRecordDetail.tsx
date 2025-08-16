@@ -57,6 +57,9 @@ interface ObservationRecordDetailProps {
   onClose?: () => void;
 }
 
+/**
+ * mode가 new가 아닐 때는 반드시 initialRecord를 넘겨주어야 함
+ */
 export default function ObservationRecordDetail({
   patientId,
   record: initialRecord,
@@ -97,10 +100,6 @@ export default function ObservationRecordDetail({
     }
   );
 
-  if (mode !== "new" && !initialRecord) {
-    throw new Error("initialRecord is required when mode is not new");
-  }
-
   const { mutateAsync: addRecord, isPending: isAdding } =
     useAddPatientObservationRecord();
   const { mutateAsync: updateRecord, isPending: isUpdating } =
@@ -128,10 +127,13 @@ export default function ObservationRecordDetail({
 
   const handleSave = async () => {
     if (mode === "new") {
-      await addRecord({
+      const created = await addRecord({
         patientId,
         data: record,
       });
+      if (created) {
+        setRecord(created);
+      }
     } else {
       await updateRecord({
         recordId: record.id,
@@ -155,6 +157,8 @@ export default function ObservationRecordDetail({
       });
     }
   };
+
+  console.log("rec", record);
 
   return (
     <Spin spinning={isAdding || isUpdating}>
