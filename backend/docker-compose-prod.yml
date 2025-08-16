@@ -78,8 +78,9 @@ services:
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
 
       # MinIO : 전자 문서
-#      MINIO_ENDPOINT: http://handi-minio:9000
-      MINIO_ENDPOINT : https://ai.brewprint.xyz
+      # MINIO_ENDPOINT : http://handi-minio:9000
+      # MINIO_ENDPOINT : https://ai.brewprint.xyz
+      MINIO_ENDPOINT : https://docs.brewprint.xyz
       MINIO_ACCESS_KEY: handi
       MINIO_SECRET_KEY: ${PASS}
 
