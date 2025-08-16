@@ -2,6 +2,7 @@ package com.handi.backend.controller;
 
 import com.handi.backend.entity.OauthUsers;
 import com.handi.backend.entity.Users;
+import com.handi.backend.enums.Role;
 import com.handi.backend.enums.SocialProvider;
 import com.handi.backend.repository.OauthUsersRepository;
 import com.handi.backend.repository.UsersRepository;
@@ -228,5 +229,51 @@ public class MockAuthController {
                 <p>커스텀 이메일: <code>%s/mock-oauth?email=your@email.com</code></p>
                 <p>redirectUri 지정: <code>%s/mock-oauth?email=your@email.com&redirectUri=http://example.com</code></p>
                 """, host, baseUrl, baseUrl, baseUrl, baseUrl, baseUrl);
+    }
+
+    @PostMapping("/create-admin")
+    @Operation(summary = "Admin 계정 생성", description = "ADMIN 계정을 생성합니다. DB초기화 후 관리자 복구용입니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Admin 계정 생성 성공"),
+            @ApiResponse(responseCode = "400", description = "이미 존재하는 계정"),
+            @ApiResponse(responseCode = "500", description = "생성 실패")
+    })
+    public String createAdminAccount() {
+        try {
+            String adminEmail = "admin@test.com";
+
+            // 기존 계정 확인
+            if (oauthUsersRepository.findByEmail(adminEmail).isPresent()) {
+                return "이미 admin@test.com 계정이 존재합니다.";
+            }
+
+            // OAuthUser 생성
+            OauthUsers oauthUser = new OauthUsers();
+            oauthUser.setSocialProvider(SocialProvider.MOCK);
+            oauthUser.setProviderUserId("mock_admin_" + System.currentTimeMillis());
+            oauthUser.setEmail(adminEmail);
+            oauthUser.setName("시스템 관리자");
+            oauthUser.setPhoneNumber("01000000000");
+            oauthUser.setProfileImageUrl(null);
+            oauthUser = oauthUsersRepository.save(oauthUser);
+
+            // Users 생성
+            Users user = new Users();
+            user.setOauthUser(oauthUser);
+            user.setRole(Role.ADMIN);
+            user.setEmail(adminEmail);
+            user.setName("시스템 관리자");
+            user.setPhoneNumber("01000000000");
+            user.setProfileImageUrl(null);
+            user.setAddress("시스템 관리자 주소");
+            usersRepository.save(user);
+
+            log.info("Admin 계정 생성 완료: {}", adminEmail);
+            return "Admin 계정이 성공적으로 생성되었습니다: " + adminEmail;
+
+        } catch (Exception e) {
+            log.error("Admin 계정 생성 실패: {}", e.getMessage());
+            return "Admin 계정 생성 실패: " + e.getMessage();
+        }
     }
 }
