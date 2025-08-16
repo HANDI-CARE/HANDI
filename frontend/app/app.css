@@ -181,6 +181,8 @@ svg.recharts-surface {
   background-color: #006d75 !important;
 }
 
+// kykint: 의도를 모르겠어서 비활성화
+/*
 .ant-alert-success {
   border-color: #006d75 !important;
 }
@@ -188,6 +190,7 @@ svg.recharts-surface {
 .ant-alert-success .ant-alert-icon {
   color: #006d75 !important;
 }
+*/
 
 /* Steps 컴포넌트 색상 변경 */
 .ant-steps-item-process .ant-steps-item-icon {

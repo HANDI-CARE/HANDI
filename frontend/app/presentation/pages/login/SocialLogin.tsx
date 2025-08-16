@@ -21,6 +21,7 @@ export default function SocialLogin() {
     setIsLoading(provider);
 
     try {
+      let popupCheckIntervalId: number | null = null;
       // OAuth 인증 URL로 리다이렉트
       const oauthUrls = {
         google: BASE_URL + "/oauth2/authorization/google",
@@ -30,21 +31,43 @@ export default function SocialLogin() {
       };
 
       // 새 창에서 OAuth 인증 페이지 열기
-      window.open(
+      const authWindow = window.open(
         oauthUrls[provider],
         "oauth",
         "width=500,height=600,scrollbars=yes,resizable=yes"
       );
 
+      // 팝업이 차단되었거나 생성에 실패한 경우 처리
+      if (!authWindow) {
+        message.warning(
+          "팝업이 차단되었어요. 팝업을 허용한 뒤 다시 시도해주세요."
+        );
+        setIsLoading(null);
+        return;
+      }
+
       // OAuth 창에서 `/oauth-callback.html` 페이지로 이동하면 인증 결과를 확인
       const onMessage = (event: MessageEvent) => {
         if (event.data.type === "oauth-callback") {
           window.removeEventListener("message", onMessage);
+          // 콜백을 받았으므로 팝업 닫힘 감시 종료
+          if (popupCheckIntervalId !== null)
+            window.clearInterval(popupCheckIntervalId);
           checkAuthStatus();
         }
       };
 
       window.addEventListener("message", onMessage);
+
+      // 팝업이 콜백 없이 닫혔는지 주기적으로 확인
+      popupCheckIntervalId = window.setInterval(() => {
+        if (authWindow.closed) {
+          if (popupCheckIntervalId !== null)
+            window.clearInterval(popupCheckIntervalId);
+          window.removeEventListener("message", onMessage);
+          setIsLoading(null);
+        }
+      }, 500);
     } catch (error) {
       message.error(`${provider} 로그인 중 오류가 발생했습니다.`);
       setIsLoading(null);
