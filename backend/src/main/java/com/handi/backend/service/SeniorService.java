@@ -308,14 +308,16 @@ public class SeniorService {
     }
 
 
-    public SeniorMemoDto updateSeniorMemoById(Integer seniorId, SeniorMemoDto seniorMemoDto) {
+    public SeniorMemoDto updateSeniorMemoById(Integer seniorId, SeniorMemoRequestDto seniorMemoDto) {
         Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(() -> new NotFoundException("해당 시니어를 찾을 수 없습니다."));
         senior.setNote(seniorMemoDto.getNote());
         seniorsRepository.save(senior);
 
+        Seniors nowSenior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(() -> new NotFoundException("해당 시니어를 찾을 수 없습니다."));
+
         SeniorMemoDto result = new SeniorMemoDto();
-        result.setSeniorId(senior.getId());
-        result.setNote(senior.getNote());
+        result.setSeniorId(nowSenior.getId());
+        result.setNote(nowSenior.getNote());
 
         return result;
     }
