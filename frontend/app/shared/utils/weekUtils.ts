@@ -62,3 +62,30 @@ export const getWeekRange = (date: Date): { start: Date; end: Date } => {
     end: getWeekEnd(date),
   };
 };
+
+/**
+ * 최근 7일의 시작날짜를 구합니다 (7일 전)
+ * @returns 최근 7일 시작날짜 (Date 객체)
+ */
+export const getLast7DaysStart = (): Date => {
+  return dayjs().subtract(6, "day").startOf("day").toDate();
+};
+
+/**
+ * 최근 7일의 마지막날짜를 구합니다 (오늘)
+ * @returns 최근 7일 마지막날짜 (Date 객체)
+ */
+export const getLast7DaysEnd = (): Date => {
+  return dayjs().endOf("day").toDate();
+};
+
+/**
+ * 최근 7일의 시작날짜와 마지막날짜를 함께 구합니다
+ * @returns { start: Date, end: Date } 최근 7일 시작날짜와 마지막날짜
+ */
+export const getLast7DaysRange = (): { start: Date; end: Date } => {
+  return {
+    start: getLast7DaysStart(),
+    end: getLast7DaysEnd(),
+  };
+};

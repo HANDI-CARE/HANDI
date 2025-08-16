@@ -30,7 +30,7 @@ import { PatientService } from "~/features/patient/application/services/PatientS
 import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
 import type { TodayMedicationSchedule } from "~/features/patient/domain/Patient";
 import { useUserStore } from "~/presentation/stores/userStore";
-import { getThisWeekEnd, getThisWeekStart } from "~/shared/utils/weekUtils";
+import { getLast7DaysEnd, getLast7DaysStart } from "~/shared/utils/weekUtils";
 import { useAllSchedules } from "../../../../features/hospital/application/hooks/useHospitals";
 import type { AllSchedules } from "../../../../features/hospital/domain/Hospital";
 import {
@@ -114,13 +114,38 @@ export default function PatientDetail() {
     error: patientError,
   } = usePatient(patientId);
 
-  useEffect(() => {
-    console.log(patient);
-  }, [patient]);
+  // 탭 상태: 최근 내역 / 날짜별 보기
+  const [activeTab, setActiveTab] = useState<"recent" | "byDate">("recent");
+  const handleTabChange = (key: string) => {
+    setActiveTab(key === "byDate" ? "byDate" : "recent");
+  };
+
+  // 날짜별 보기 상태: 선택 날짜
+  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
+
+  // 최근 진료/상담 조회 기간: recent(최근 7일) | byDate(선택일)
+  const scheduleRange = useMemo(() => {
+    if (activeTab === "byDate") {
+      const d = dayjs(selectedDate).format("YYYYMMDD");
+      return { startDate: d, endDate: d };
+    }
+    return {
+      startDate: dayjs(getLast7DaysStart()).format("YYYYMMDD"),
+      endDate: dayjs(getLast7DaysEnd()).format("YYYYMMDD"),
+    };
+  }, [activeTab, selectedDate]);
 
   // 최근 진료 내역 조회 (useAllSchedules 훅 사용)
   const { data: allSchedulesData, isLoading: consultationLoading } =
-    useAllSchedules({ meetingType: "withDoctor" }, { page: 0, size: 10 });
+    useAllSchedules(
+      { meetingType: "withDoctor" },
+      {
+        page: 1,
+        size: 10,
+        startDate: scheduleRange.startDate,
+        endDate: scheduleRange.endDate,
+      }
+    );
 
   // AllSchedules 데이터를 직접 사용
   const consultationRecords = allSchedulesData?.result || [];
@@ -129,7 +154,15 @@ export default function PatientDetail() {
   const {
     data: allEmployeeSchedulesData,
     isLoading: employeeConsultationLoading,
-  } = useAllSchedules({ meetingType: "withEmployee" }, { page: 0, size: 10 });
+  } = useAllSchedules(
+    { meetingType: "withEmployee" },
+    {
+      page: 1,
+      size: 10,
+      startDate: scheduleRange.startDate,
+      endDate: scheduleRange.endDate,
+    }
+  );
 
   const employeeConsultationRecords = allEmployeeSchedulesData?.result || [];
 
@@ -147,13 +180,13 @@ export default function PatientDetail() {
   );
 
   const { data: vitalSigns, isLoading: vitalSignsLoading } =
-    useVitalSignsByRange(patientId, getThisWeekStart(), getThisWeekEnd());
+    useVitalSignsByRange(patientId, getLast7DaysStart(), getLast7DaysEnd());
 
   // 환자 관찰 일지 관련
   const { data: observationRecords, isLoading: observationRecordsLoading } =
     usePatientObservationRecords(patientId, {
-      startDate: getThisWeekStart(),
-      endDate: getThisWeekEnd(),
+      startDate: getLast7DaysStart(),
+      endDate: getLast7DaysEnd(),
       page: 1,
       size: 99999,
     });
@@ -255,14 +288,7 @@ export default function PatientDetail() {
     loadTodayMedications();
   }, [patientId]);
 
-  // 탭 상태: 모아보기 / 날짜별 보기
-  const [activeTab, setActiveTab] = useState<"summary" | "byDate">("summary");
-  const handleTabChange = (key: string) => {
-    setActiveTab(key === "byDate" ? "byDate" : "summary");
-  };
-
-  // 날짜별 보기 상태: 선택 날짜와 편집 모드
-  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
+  // 날짜별 보기 상태: 편집 모드 및 해당 날짜 데이터
   const { data: vitalByDate, isLoading: vitalByDateLoading } =
     useVitalSignByDate(patientId, selectedDate);
   const [isEditingVital, setIsEditingVital] = useState(false);
@@ -342,7 +368,7 @@ export default function PatientDetail() {
           activeKey={activeTab}
           onChange={handleTabChange}
           items={[
-            { key: "summary", label: "모아보기" },
+            { key: "recent", label: "최근 내역" },
             {
               key: "byDate",
               label: (
@@ -365,7 +391,7 @@ export default function PatientDetail() {
         />
 
         {/* 건강 지표 섹션: 탭에 따라 다르게 렌더 */}
-        {activeTab === "summary" ? (
+        {activeTab === "recent" ? (
           <Row gutter={[16, 16]}>
             <Col xs={24} sm={8}>
               <Card>
