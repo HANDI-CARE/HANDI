@@ -257,8 +257,8 @@ public class MeetingMatchesService {
         else end = LocalDateTime.now().plusYears(100);
 
         Page<MeetingMatches> page;
-        if(user.getRole().equals(Role.EMPLOYEE)) page = meetingMatchesRepository.findByEmployeeAndMeetingTypeAndMeetingTimeBetween(user, meetingType, start, end, pageable);
-        else if(user.getRole().equals(Role.GUARDIAN)) page = meetingMatchesRepository.findByGuardianAndMeetingTypeAndMeetingTimeBetween(user,meetingType, start, end, pageable);
+        if(user.getRole().equals(Role.EMPLOYEE)) page = meetingMatchesRepository.findByEmployeeAndMeetingTypeAndMeetingTimeBetweenOrderByMeetingTimeAsc(user, meetingType, start, end, pageable);
+        else if(user.getRole().equals(Role.GUARDIAN)) page = meetingMatchesRepository.findByGuardianAndMeetingTypeAndMeetingTimeBetweenOrderByMeetingTimeAsc(user,meetingType, start, end, pageable);
         else throw new IllegalArgumentException("지원되지 않는 역할입니다.");
 
         List<MeetingMatchesResponseDto> dtoList = page.getContent().stream().map(meetingMatches -> {
