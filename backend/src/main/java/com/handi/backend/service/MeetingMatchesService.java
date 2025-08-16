@@ -21,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -246,11 +247,13 @@ public class MeetingMatchesService {
 
     public PageResponseDto<MeetingMatchesResponseDto> findByMeetingType(Users user, String meetingType, Pageable pageable, String startDate, String endDate) {
         LocalDateTime start;
-        if(startDate != null) start = dateTimeConverter.stringToLocalDate(startDate).atStartOfDay();
+        LocalDate startLocalDate = dateTimeConverter.stringToLocalDate(startDate);
+        if(startLocalDate != null) start = startLocalDate.atStartOfDay();
         else start = LocalDateTime.now().minusYears(100);
 
         LocalDateTime end;
-        if(endDate != null) end = dateTimeConverter.stringToLocalDate(endDate).atTime(23,59,59);
+        LocalDate endLocalDate = dateTimeConverter.stringToLocalDate(endDate);
+        if(endLocalDate != null) end = endLocalDate.atTime(23,59,59);
         else end = LocalDateTime.now().plusYears(100);
 
         Page<MeetingMatches> page;
