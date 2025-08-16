@@ -15,6 +15,7 @@ import type {
   ObservationRecordResponseDto,
   PaginatedResponseDto,
   PatientDataDto,
+  PatientDetailAllResponseDto,
   PatientListDto,
   PatientMemoResponseDto,
   PatientResponseDto,
@@ -132,7 +133,19 @@ export const patientApi = {
     const response = await httpClient.get<ApiResponse<PatientResponseDto>>(
       `/api/v1/seniors/${patientId}`
     );
-    console.log(response.data);
+    return response.data.result;
+  },
+
+  /**
+   * 특정 환자와 관련된 모든 사용자들 조회 API
+   * GET /api/v1/seniors/:seniorId/detail/all
+   */
+  async getPatientDetailAll(
+    patientId: number
+  ): Promise<PatientDetailAllResponseDto> {
+    const response = await httpClient.get<
+      ApiResponse<PatientDetailAllResponseDto>
+    >(`/api/v1/seniors/${patientId}/detail/all`);
     return response.data.result;
   },
 

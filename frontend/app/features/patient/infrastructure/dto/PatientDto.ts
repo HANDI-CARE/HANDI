@@ -64,6 +64,18 @@ export interface PatientResponseDto {
   age: number;
 }
 
+export interface PatientDetailAllResponseDto extends PatientResponseDto {
+  relatedUsers: {
+    userId: number;
+    userName: string;
+    userEmail: string;
+    phoneNumber: string;
+    role: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
+    profileImageUrl: string | null;
+    relationCreatedAt: string;
+  }[];
+}
+
 // 대시보드용 환자 데이터 DTO
 export interface PatientDataDto {
   id: string;

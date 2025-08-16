@@ -1,14 +1,9 @@
-import { BellOutlined, UserOutlined } from "@ant-design/icons";
-import { Avatar, Button, Card, Col, Descriptions, Radio, Row, Tag } from "antd";
+import { Card, Col, Descriptions, Radio, Row, Tag } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import {
-  useAllSchedules,
-} from "../../../features/hospital/application/hooks/useHospitals";
-import {
-  useRecentObservationRecord,
-} from "../../../features/patient/application/hooks/usePatients";
+import { useAllSchedules } from "../../../features/hospital/application/hooks/useHospitals";
+import { useRecentObservationRecord } from "../../../features/patient/application/hooks/usePatients";
 import ConsultationScheduleCard from "../../components/organisms/ConsultationScheduleCard";
 import HospitalScheduleCard from "../../components/organisms/HospitalScheduleCard";
 import PatientListCard from "../../components/organisms/PatientListCard";
@@ -24,9 +19,25 @@ export default function GuardianDashboard() {
   const {
     data: allEmployeeSchedulesData,
     isLoading: allEmployeeSchedulesLoading,
-  } = useAllSchedules({ meetingType: "withEmployee" }, { page: 1, size: 10, startDate: dayjs().add(1, 'day').format("YYYYMMDD"), endDate: dayjs().add(10000, 'day').format("YYYYMMDD") });
+  } = useAllSchedules(
+    { meetingType: "withEmployee" },
+    {
+      page: 1,
+      size: 10,
+      startDate: dayjs().add(1, "day").format("YYYYMMDD"),
+      endDate: dayjs().add(10000, "day").format("YYYYMMDD"),
+    }
+  );
   const { data: allDoctorSchedulesData, isLoading: allDoctorSchedulesLoading } =
-    useAllSchedules({ meetingType: "withDoctor" }, { page: 1, size: 10, startDate: dayjs().add(1, 'day').format("YYYYMMDD"), endDate: dayjs().add(10000, 'day').format("YYYYMMDD") });
+    useAllSchedules(
+      { meetingType: "withDoctor" },
+      {
+        page: 1,
+        size: 10,
+        startDate: dayjs().add(1, "day").format("YYYYMMDD"),
+        endDate: dayjs().add(10000, "day").format("YYYYMMDD"),
+      }
+    );
   const {
     data: recentObservationRecordData,
     isLoading: recentObservationRecordLoading,
@@ -75,34 +86,6 @@ export default function GuardianDashboard() {
   return (
     <AppLayout>
       <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Header */}
-        <header className="bg-white shadow-sm px-6 py-4">
-          <div className="flex justify-between items-center">
-            <div
-              className="flex items-center space-x-3 cursor-pointer"
-              onClick={() => navigate("/")}
-            >
-              <div className="w-8 h-8 bg-teal-500 rounded-lg flex items-center justify-center">
-                <i className="fas fa-heartbeat text-white text-lg"></i>
-              </div>
-              <span className="text-xl font-semibold text-gray-900">Handi</span>
-            </div>
-            <div className="flex items-center space-x-4">
-              <Button
-                type="text"
-                icon={<BellOutlined />}
-                onClick={() => navigate("/guardian/notifications")}
-              >
-                알림
-              </Button>
-              <Avatar icon={<UserOutlined />} className="bg-teal-500" />
-              <span className="text-sm text-gray-600">
-                {user?.name || "보호자"}
-              </span>
-            </div>
-          </div>
-        </header>
-
         {/* 환자 선택 라디오 버튼 */}
         <div className="mb-6">
           <div className="flex items-center gap-4">

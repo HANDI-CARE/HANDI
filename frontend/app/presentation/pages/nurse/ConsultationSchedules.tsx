@@ -17,10 +17,12 @@ import {
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import isBetween from "dayjs/plugin/isBetween";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  useEmployeeSchedule,
+  useRegisterEmployeeSchedule,
+} from "../../../features/consultation/application/hooks/useConsultations";
 import { AppLayout } from "../../components/templates/AppLayout";
-import { useRegisterEmployeeSchedule } from "../../../features/consultation/application/hooks/useConsultations";
-import { useEmployeeSchedule } from "../../../features/consultation/application/hooks/useConsultations";
 
 dayjs.extend(isBetween);
 
@@ -53,48 +55,57 @@ const timeSlots = [
 export default function ConsultationSchedules() {
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
   const [viewType, setViewType] = useState<string>("Month");
-  const [selectedDateSchedules, setSelectedDateSchedules] = useState<string[]>([]);
-  
+  const [selectedDateSchedules, setSelectedDateSchedules] = useState<string[]>(
+    []
+  );
+
   // 전체 상담 일정을 관리하는 상태 추가
-  const [allSelectedSchedules, setAllSelectedSchedules] = useState<Record<string, string[]>>({});
-  
+  const [allSelectedSchedules, setAllSelectedSchedules] = useState<
+    Record<string, string[]>
+  >({});
+
   // consultations 상태와 관련 로직 삭제
   // const [consultations, setConsultations] = useState<Consultation[]>([]);
   // const [loading, setLoading] = useState(false);
-  
+
   const { mutate: registerEmployeeSchedule } = useRegisterEmployeeSchedule();
-  
+
   // 간호사가 선택한 상담 일정 조회
-  const { data: employeeSchedule, isLoading: scheduleLoading } = useEmployeeSchedule();
+  const { data: employeeSchedule, isLoading: scheduleLoading } =
+    useEmployeeSchedule();
 
   // Mock 데이터를 useMemo로 메모이제이션
-  const mockEmployeeSchedule = useMemo(() => ({
-    checkedTime: [
-      "2025-08-15T13:00:00+09:00", // 8월 15일 13:00
-      "2025-08-15T13:30:00+09:00", // 8월 15일 13:30
-      "2025-08-15T14:00:00+09:00"  // 8월 15일 14:00
-    ]
-  }), []);
+  const mockEmployeeSchedule = useMemo(
+    () => ({
+      checkedTime: [
+        // "2025-08-15T13:00:00+09:00", // 8월 15일 13:00
+        // "2025-08-15T13:30:00+09:00", // 8월 15일 13:30
+        // "2025-08-15T14:00:00+09:00"  // 8월 15일 14:00
+      ],
+    }),
+    []
+  );
 
   // 실제 데이터가 없으면 mock 데이터 사용 (useMemo로 메모이제이션)
   const effectiveEmployeeSchedule = useMemo(() => {
-    return employeeSchedule?.checkedTime && employeeSchedule.checkedTime.length > 0 
-      ? employeeSchedule 
+    return employeeSchedule?.checkedTime &&
+      employeeSchedule.checkedTime.length > 0
+      ? employeeSchedule
       : mockEmployeeSchedule;
   }, [employeeSchedule, mockEmployeeSchedule]);
 
   // selectedDate가 변경될 때마다 해당 날짜의 시간 설정
   useEffect(() => {
     const dateString = selectedDate.format("YYYY-MM-DD");
-    
+
     // 1. allSelectedSchedules에서 해당 날짜의 저장된 시간 확인 (우선순위 1)
     const savedTimes = allSelectedSchedules[dateString] || [];
-    
+
     // 2. 간호사가 선택한 상담 일정에서 해당 날짜의 시간 확인 (우선순위 2)
     // 단, allSelectedSchedules에 저장된 데이터가 있으면 effectiveEmployeeSchedule은 무시
     const employeeSelectedTimes: string[] = [];
     if (savedTimes.length === 0 && effectiveEmployeeSchedule?.checkedTime) {
-      effectiveEmployeeSchedule.checkedTime.forEach(time => {
+      effectiveEmployeeSchedule.checkedTime.forEach((time) => {
         // ISO 문자열 형식 파싱
         const date = dayjs(time);
         const timeDate = date.format("YYYY-MM-DD");
@@ -104,7 +115,7 @@ export default function ConsultationSchedules() {
         }
       });
     }
-    
+
     // 3. 저장된 데이터가 있으면 그것을 사용, 없으면 effectiveEmployeeSchedule 사용
     const allTimes = savedTimes.length > 0 ? savedTimes : employeeSelectedTimes;
     setSelectedDateSchedules(allTimes);
@@ -118,10 +129,10 @@ export default function ConsultationSchedules() {
   // 시간 슬롯 토글
   const toggleTimeSlot = (timeSlot: string) => {
     setSelectedDateSchedules((prev) => {
-      const newSchedules = prev.includes(timeSlot) 
+      const newSchedules = prev.includes(timeSlot)
         ? prev.filter((t) => t !== timeSlot)
         : [...prev, timeSlot];
-      
+
       return newSchedules;
     });
   };
@@ -135,12 +146,12 @@ export default function ConsultationSchedules() {
   // 현재 선택된 날짜의 시간을 전체 일정에 저장
   const saveCurrentDateSchedule = () => {
     const dateString = selectedDate.format("YYYY-MM-DD");
-    setAllSelectedSchedules(prev => {
+    setAllSelectedSchedules((prev) => {
       const newSchedules = {
         ...prev,
-        [dateString]: [...selectedDateSchedules]
+        [dateString]: [...selectedDateSchedules],
       };
-      
+
       return newSchedules;
     });
     message.success(`${dateString} 상담 일정이 저장되었습니다.`);
@@ -149,26 +160,26 @@ export default function ConsultationSchedules() {
   // 모든 선택된 일정을 API로 전송 (기존 데이터 + 새로 추가된 데이터 합쳐서)
   const handleSaveAll = () => {
     const allCheckedTimes: Date[] = [];
-    
+
     // 1. 기존에 useEmployeeSchedule에서 받아온 데이터 추가 (effectiveEmployeeSchedule 사용)
     // 단, 새로 선택한 날짜의 시간은 제외 (나중에 새로 선택한 데이터로 대체)
     if (effectiveEmployeeSchedule?.checkedTime) {
-      effectiveEmployeeSchedule.checkedTime.forEach(timeStr => {
+      effectiveEmployeeSchedule.checkedTime.forEach((timeStr) => {
         // ISO 문자열 형식 파싱
         const date = dayjs(timeStr);
         const timeDate = date.format("YYYY-MM-DD");
-        
+
         // 새로 선택한 날짜가 아닌 경우에만 기존 데이터 유지
         if (!allSelectedSchedules[timeDate]) {
           allCheckedTimes.push(date.toDate());
         }
       });
     }
-    
+
     // 2. 새로 선택한 일정 데이터 추가 (기존 데이터를 대체)
     Object.entries(allSelectedSchedules).forEach(([dateStr, times]) => {
-      times.forEach(timeStr => {
-        const [hours, minutes] = timeStr.split(':');
+      times.forEach((timeStr) => {
+        const [hours, minutes] = timeStr.split(":");
         const date = dayjs(dateStr)
           .hour(parseInt(hours))
           .minute(parseInt(minutes))
@@ -185,9 +196,9 @@ export default function ConsultationSchedules() {
     registerEmployeeSchedule({
       checkedTime: allCheckedTimes, // 기존 데이터 + 새로 추가된 데이터 합쳐서 전송
     });
-    
+
     message.success("모든 상담 일정이 저장되었습니다.");
-    
+
     // 저장 후 임시 저장 데이터 초기화
     setAllSelectedSchedules({});
   };
@@ -195,13 +206,14 @@ export default function ConsultationSchedules() {
   // 달력 셀 렌더링에서도 mock 데이터 포함
   const dateCellRender = (value: Dayjs) => {
     const dateString = value.format("YYYY-MM-DD");
-    
+
     // effectiveEmployeeSchedule에서 해당 날짜에 시간이 있는지 확인
-    const hasConsultations = effectiveEmployeeSchedule?.checkedTime?.some(time => {
-      const date = dayjs(time);
-      const timeDate = date.format("YYYY-MM-DD");
-      return timeDate === dateString;
-    }) || false;
+    const hasConsultations =
+      effectiveEmployeeSchedule?.checkedTime?.some((time) => {
+        const date = dayjs(time);
+        const timeDate = date.format("YYYY-MM-DD");
+        return timeDate === dateString;
+      }) || false;
 
     if (hasConsultations) {
       return (
@@ -390,7 +402,14 @@ export default function ConsultationSchedules() {
               </div>
 
               {selectedDateSchedules.length > 0 && (
-                <div style={{ marginTop: "16px", padding: "12px", background: "#f6ffed", borderRadius: "6px" }}>
+                <div
+                  style={{
+                    marginTop: "16px",
+                    padding: "12px",
+                    background: "#f6ffed",
+                    borderRadius: "6px",
+                  }}
+                >
                   <Text type="success" style={{ fontSize: "13px" }}>
                     선택된 시간: {selectedDateSchedules.join(", ")}
                   </Text>
@@ -405,7 +424,7 @@ export default function ConsultationSchedules() {
                   onClick={saveCurrentDateSchedule}
                   disabled={selectedDateSchedules.length === 0}
                   style={{ flex: 1 }}
-                  className='text-white'
+                  className="text-white"
                 >
                   현재 날짜 저장
                 </AntButton>
@@ -420,11 +439,22 @@ export default function ConsultationSchedules() {
 
               {/* 전체 저장된 일정 표시 */}
               {Object.keys(allSelectedSchedules).length > 0 && (
-                <div style={{ marginTop: "16px", padding: "12px", background: "#e6f7ff", borderRadius: "6px" }}>
-                  <Text type="secondary" style={{ fontSize: "13px", fontWeight: 500 }}>
-                    저장된 날짜: {Object.keys(allSelectedSchedules).map(date => 
-                      dayjs(date).format("M월 D일")
-                    ).join(", ")}
+                <div
+                  style={{
+                    marginTop: "16px",
+                    padding: "12px",
+                    background: "#e6f7ff",
+                    borderRadius: "6px",
+                  }}
+                >
+                  <Text
+                    type="secondary"
+                    style={{ fontSize: "13px", fontWeight: 500 }}
+                  >
+                    저장된 날짜:{" "}
+                    {Object.keys(allSelectedSchedules)
+                      .map((date) => dayjs(date).format("M월 D일"))
+                      .join(", ")}
                   </Text>
                 </div>
               )}
@@ -448,8 +478,8 @@ export default function ConsultationSchedules() {
             임시저장
           </AntButton>
           <div style={{ display: "flex", gap: "12px" }}>
-            <AntButton 
-              size="large" 
+            <AntButton
+              size="large"
               onClick={handleSaveAll}
               type="primary"
               disabled={Object.keys(allSelectedSchedules).length === 0}

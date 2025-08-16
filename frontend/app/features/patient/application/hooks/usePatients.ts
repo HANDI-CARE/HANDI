@@ -1,6 +1,7 @@
 import {
   keepPreviousData,
   useMutation,
+  useQueries,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
@@ -113,6 +114,16 @@ export const usePatient = (patientId: number) => {
   return useQuery({
     queryKey: ["patient", patientId],
     queryFn: () => patientService.getPatient(patientId),
+    enabled: !!patientId,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
+};
+
+export const usePatientDetailAll = (patientId: number) => {
+  return useQuery({
+    queryKey: ["patientDetailAll", patientId],
+    queryFn: () => patientService.getPatientDetailAll(patientId),
     enabled: !!patientId,
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
@@ -431,6 +442,78 @@ export const useRecentObservationRecord = () => {
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분
   });
+};
+
+/**
+ * 간호사에게 할당된 환자들과 그들의 관계(보호자)를 조회하는 훅
+ * - 간호사로 로그인된 상태로 사용해야 함
+ * - 간호사의 담당 환자 목록을 먼저 조회 (getSeniorEmployees)
+ * - 각 환자별로 useQueries를 통해 patientDetailAll을 병렬 조회
+ * - 보호자 기준으로 시니어 목록 매핑을 생성하여 반환
+ */
+export const useAssignedPatientsWithRelations = () => {
+  const seniorsQuery = useQuery({
+    queryKey: ["seniorEmployees"],
+    queryFn: () => patientService.getSeniorEmployees(),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
+
+  const detailQueries = useQueries({
+    queries: (seniorsQuery.data || []).map((senior) => ({
+      queryKey: ["patientDetailAll", senior.id],
+      queryFn: () => patientService.getPatientDetailAll(senior.id),
+      enabled: !!senior.id,
+      staleTime: 5 * 60 * 1000,
+      gcTime: 10 * 60 * 1000,
+    })),
+  });
+
+  const details = detailQueries.map((q) => q.data).filter(Boolean) as Array<
+    Awaited<ReturnType<typeof patientService.getPatientDetailAll>>
+  >;
+
+  const guardianMap: Record<number, { id: number; name: string }> = {};
+  const guardianToSeniors: Record<number, { id: number; name: string }[]> = {};
+  const guardianToSeniorsSet: Record<number, Set<number>> = {};
+
+  details.forEach((detail) => {
+    const seniorId = detail.id;
+    const seniorName = (detail as any).name as string;
+    const guardianUser = detail.relatedUsers.find((u) => u.role === "GUARDIAN");
+    if (guardianUser) {
+      guardianMap[guardianUser.userId] = {
+        id: guardianUser.userId,
+        name: guardianUser.userName,
+      };
+      if (!guardianToSeniors[guardianUser.userId])
+        guardianToSeniors[guardianUser.userId] = [];
+      if (!guardianToSeniorsSet[guardianUser.userId])
+        guardianToSeniorsSet[guardianUser.userId] = new Set<number>();
+      if (!guardianToSeniorsSet[guardianUser.userId].has(seniorId)) {
+        guardianToSeniors[guardianUser.userId].push({
+          id: seniorId,
+          name: seniorName,
+        });
+        guardianToSeniorsSet[guardianUser.userId].add(seniorId);
+      }
+    }
+  });
+
+  const guardianOptions = Object.values(guardianMap);
+
+  const isLoading =
+    seniorsQuery.isLoading || detailQueries.some((q) => q.isLoading);
+  const isFetching =
+    seniorsQuery.isFetching || detailQueries.some((q) => q.isFetching);
+
+  return {
+    seniors: seniorsQuery.data || [],
+    guardianOptions,
+    guardianToSeniors,
+    isLoading,
+    isFetching,
+  };
 };
 /**
  * 환자 메모 조회 훅
