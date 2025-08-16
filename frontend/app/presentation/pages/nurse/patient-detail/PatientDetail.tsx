@@ -21,21 +21,21 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { useDocuments } from "~/features/document/application/hooks/useDocuments";
 import {
+  useAllMedicationsByRange,
   usePatientMemo,
   useUpdatePatientMemo,
   useUpdateVitalSign,
   useVitalSignByDate,
 } from "~/features/patient/application/hooks/usePatients";
 import type { ObservationRecord } from "~/features/patient/domain/ObservationRecord";
-import type { TodayMedicationSchedule } from "~/features/patient/domain/Patient";
 import { useUserStore } from "~/presentation/stores/userStore";
+import { formatDate } from "~/shared/utils/dateUtils";
 import { getLast7DaysEnd, getLast7DaysStart } from "~/shared/utils/weekUtils";
 import { useAllSchedules } from "../../../../features/hospital/application/hooks/useHospitals";
 import type { AllSchedules } from "../../../../features/hospital/domain/Hospital";
 import {
   usePatient,
   usePatientObservationRecords,
-  useTodayMedicationSchedulesNew,
   useVitalSignsByRange,
 } from "../../../../features/patient/application/hooks/usePatients";
 import { AppLayout } from "../../../components/templates/AppLayout";
@@ -123,15 +123,15 @@ export default function PatientDetail() {
   // 날짜별 보기 상태: 선택 날짜
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
 
-  // 최근 진료/상담 조회 기간: recent(최근 7일) | byDate(선택일)
-  const scheduleRange = useMemo(() => {
+  // 활력 징후, 복약 내역, 최근 진료/상담 조회 기간: recent(최근 7일) | byDate(선택일)
+  const selectedDateRange = useMemo(() => {
     if (activeTab === "byDate") {
-      const d = dayjs(selectedDate).format("YYYYMMDD");
+      const d = dayjs(selectedDate).toDate();
       return { startDate: d, endDate: d };
     }
     return {
-      startDate: dayjs(getLast7DaysStart()).format("YYYYMMDD"),
-      endDate: dayjs(getLast7DaysEnd()).format("YYYYMMDD"),
+      startDate: getLast7DaysStart(),
+      endDate: getLast7DaysEnd(),
     };
   }, [activeTab, selectedDate]);
 
@@ -142,8 +142,8 @@ export default function PatientDetail() {
       {
         page: 1,
         size: 10,
-        startDate: scheduleRange.startDate,
-        endDate: scheduleRange.endDate,
+        startDate: formatDate(selectedDateRange.startDate),
+        endDate: formatDate(selectedDateRange.endDate),
       }
     );
 
@@ -159,8 +159,8 @@ export default function PatientDetail() {
     {
       page: 1,
       size: 10,
-      startDate: scheduleRange.startDate,
-      endDate: scheduleRange.endDate,
+      startDate: formatDate(selectedDateRange.startDate),
+      endDate: formatDate(selectedDateRange.endDate),
     }
   );
 
@@ -180,13 +180,17 @@ export default function PatientDetail() {
   );
 
   const { data: vitalSigns, isLoading: vitalSignsLoading } =
-    useVitalSignsByRange(patientId, getLast7DaysStart(), getLast7DaysEnd());
+    useVitalSignsByRange(
+      patientId,
+      selectedDateRange.startDate,
+      selectedDateRange.endDate
+    );
 
   // 환자 관찰 일지 관련
   const { data: observationRecords, isLoading: observationRecordsLoading } =
     usePatientObservationRecords(patientId, {
-      startDate: getLast7DaysStart(),
-      endDate: getLast7DaysEnd(),
+      startDate: selectedDateRange.startDate,
+      endDate: selectedDateRange.endDate,
       page: 1,
       size: 99999,
     });
@@ -259,22 +263,13 @@ export default function PatientDetail() {
     setIsEmployeeConsultationHistoryModalOpen(true);
   };
 
-  // 오늘 복약 내역: 훅 사용 후 환자별 필터 및 그룹핑
-  const { data: todaySchedules, isLoading: todayMedicationLoading } =
-    useTodayMedicationSchedulesNew();
-  const todayMedicationGroups = useMemo(() => {
-    const filtered = (todaySchedules || []).filter(
-      (s) => s.seniorId === patientId
-    );
-    const groupedMap = new Map<number, TodayMedicationSchedule[]>();
-    for (const s of filtered) {
-      const key = s.schedulesId;
-      const bucket = groupedMap.get(key) ?? [];
-      bucket.push(s);
-      groupedMap.set(key, bucket);
-    }
-    return Array.from(groupedMap.values());
-  }, [todaySchedules, patientId]);
+  // 복약 내역: 훅을 사용하여 기간 내 투약 스케줄 목록을 전부 조회한 뒤
+  // 각 스케줄 별로 투약 내역을 별도로 조회하여 묶음
+  const { data: medications, isLoading: medicationsLoading } =
+    useAllMedicationsByRange(patientId, {
+      startDate: formatDate(selectedDateRange.startDate),
+      endDate: formatDate(selectedDateRange.endDate),
+    });
 
   // 날짜별 보기 상태: 편집 모드 및 해당 날짜 데이터
   const { data: vitalByDate, isLoading: vitalByDateLoading } =
@@ -718,17 +713,17 @@ export default function PatientDetail() {
           }
         >
           <Space direction="vertical" style={{ width: "100%" }} size="large">
-            <Spin spinning={todayMedicationLoading}>
-              {todayMedicationGroups.length > 0
-                ? todayMedicationGroups.map((items) => (
+            <Spin spinning={medicationsLoading && !medications}>
+              {!!medications && Object.keys(medications!).length > 0
+                ? Object.entries(medications!).map(([scheduleId, items]) => (
                     <MedicationItemCard
-                      key={items[0]?.schedulesId}
-                      items={items}
+                      key={items.medications[0]?.id}
+                      scheduleId={Number(scheduleId)}
+                      items={items.medications}
                       patientId={patientId}
-                      medicationId={items[0]?.id}
                     />
                   ))
-                : !todayMedicationLoading && (
+                : !medicationsLoading && (
                     <Empty description="오늘 복약 내역이 없어요." />
                   )}
             </Spin>

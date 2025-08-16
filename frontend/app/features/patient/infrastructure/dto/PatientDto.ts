@@ -1,4 +1,5 @@
 import type { DrugInfoDto } from "~/features/drug/infrastructure/dto/DrugDto";
+import type { MedicationScheduleTime } from "../../domain/MedicationItem";
 import type { ObservationRecordLevel } from "../../domain/ObservationRecord";
 
 // 복약 시간 분류 타입
@@ -60,6 +61,25 @@ export interface MedicatationDto {
   medicationTime: MedicationTimeCategory;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface MedicationMinimalDto {
+  id: number;
+  medicationPhotoPath: string | null;
+  medicatedAt: string | null;
+  medicationTime: MedicationScheduleTime;
+  medicationDate: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// 투약 스케줄에 대해 조회했을 때 각 투약 내역에 대하여 반환되는, 일부 필드만 들어있는 DTO
+export interface MedicationSchedulesMinimalDto {
+  schedulesId: number;
+  seniorId: number;
+  seniorName: string;
+  medicationName: string;
+  medications: MedicationMinimalDto[];
 }
 
 // API 응답용 Patient DTO

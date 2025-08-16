@@ -6,6 +6,7 @@ import type { MedicationItem } from "../../domain/MedicationItem";
 import type { ObservationRecord } from "../../domain/ObservationRecord";
 import type {
   MedicationSchedule,
+  MedicationSchedulesMinimal,
   ObservationRecords,
   Patient,
   PatientData,
@@ -121,6 +122,36 @@ export class PatientService {
   }
 
   /**
+   * 특정 기간 동안의 시니어의 복약 내역 조회
+   */
+  async getMedicationSchedulesByRange(
+    seniorId: number,
+    params: {
+      page?: number;
+      size?: number;
+      startDate?: string;
+      endDate?: string;
+    }
+  ): Promise<MedicationSchedule[]> {
+    try {
+      const response = await patientApi.getMedicationSchedulesByRange(
+        seniorId,
+        {
+          ...params,
+          page: params.page ?? 1,
+          size: params.size ?? 10,
+        }
+      );
+      return PatientMapper.medicationScheduleToEntityList(response);
+    } catch (error) {
+      console.warn(
+        "Medication schedules by range API not available, using mock data"
+      );
+      return this.getMockMedicationSchedules();
+    }
+  }
+
+  /**
    * 투약 내역 한 건 조회
    */
   async getMedication(medicationId: number): Promise<MedicationItem> {
@@ -130,6 +161,23 @@ export class PatientService {
     } catch (error) {
       console.warn("Medication API not available, using mock data");
       throw new Error("Medication API not available");
+    }
+  }
+
+  /**
+   * 투약 스케줄의 각 복약 내역을 조회
+   */
+  async getMedicationsByScheduleId(
+    scheduleId: number
+  ): Promise<MedicationSchedulesMinimal> {
+    try {
+      const response = await patientApi.getMedicationsByScheduleId(scheduleId);
+      return PatientMapper.medicationSchedulesMinimalToEntity(response);
+    } catch (error) {
+      console.warn(
+        "Medication schedules by schedule ID API not available, using mock data"
+      );
+      throw new Error("Medication schedules by schedule ID API not available");
     }
   }
 

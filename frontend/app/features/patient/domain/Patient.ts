@@ -1,4 +1,5 @@
 import type { DrugInfo } from "~/features/drug/application/domain/DrugInfo";
+import type { MedicationScheduleTime } from "./MedicationItem";
 
 // 복약 시간 분류 타입
 export type MedicationTimeCategory =
@@ -44,6 +45,25 @@ export interface TodayMedicationSchedule {
   medicationDate: string; // "2025-08-06"
   isCompleted?: boolean;
   completedAt?: string;
+}
+
+export interface MedicationMinimal {
+  id: number;
+  medicationPhotoPath: string | null;
+  medicatedAt: Date | null;
+  medicationTime: MedicationScheduleTime;
+  medicationDate: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// 투약 스케줄에 대해 조회했을 때 각 투약 내역에 대하여 반환되는, 일부 필드만 들어있는 타입
+export interface MedicationSchedulesMinimal {
+  schedulesId: number;
+  seniorId: number;
+  seniorName: string;
+  medicationName: string;
+  medications: MedicationMinimal[];
 }
 
 // 환자 데이터 타입
