@@ -37,7 +37,7 @@ export interface TodayMedicationScheduleDto {
   seniorId: number;
   seniorName: string;
   medicationName: string;
-  medicationsId: number;
+  id: number;
   medicationPhotoPath: string | null;
   medicatedAt: string | null;
   medicationTime: MedicationTimeCategory; // "AFTER_BREAKFAST", "BEFORE_DINNER" 등

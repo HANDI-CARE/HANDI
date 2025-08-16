@@ -18,7 +18,7 @@ export default function DrugInfoItem({
       <img
         src={drugInfo.image}
         alt={drugInfo.productName}
-        className="max-w-48 md:max-w-56 lg:max-w-64 rounded-lg"
+        className="w-36 md:w-42 lg:w-48 rounded-lg"
       />
       <div className="flex flex-col flex-1">
         <Title level={5}>{drugInfo.productName}</Title>
