@@ -4,6 +4,7 @@ import com.handi.backend.entity.MedicationSchedules;
 import com.handi.backend.entity.Medications;
 import com.handi.backend.enums.MedicationTime;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -17,4 +18,8 @@ public interface MedicationsRepository extends JpaRepository<Medications, Intege
     List<Medications> findByMedicationSchedules(MedicationSchedules medicationSchedules);
 
     List<Medications> findByMedicationSchedulesAndMedicationDate(MedicationSchedules schedule, LocalDate today);
+
+    @Modifying
+    @Query(value = "ALTER TABLE medications AUTO_INCREMENT = 1", nativeQuery = true)
+    void resetAutoIncrement();
 }

@@ -3,6 +3,7 @@ package com.handi.backend.repository;
 import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.VitalSigns;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -14,4 +15,8 @@ public interface VitalSignsRepository extends JpaRepository<VitalSigns, Integer>
     VitalSigns findBySeniorIdAndMeasuredDate(@Param("seniorId") Integer seniorId, @Param("measuredDate") LocalDate measuredDate);
 
     List<VitalSigns> findBySeniorAndMeasuredDateBetweenOrderByMeasuredDateDesc(Seniors senior, LocalDate startDate, LocalDate endDate);
+
+    @Modifying
+    @Query(value = "ALTER TABLE vital_signs AUTO_INCREMENT = 1", nativeQuery = true)
+    void resetAutoIncrement();
 }
