@@ -3,6 +3,7 @@ import {
   Button,
   ConfigProvider,
   DatePicker,
+  Divider,
   Form,
   Input,
   message,
@@ -13,8 +14,13 @@ import {
   type UploadFile,
   type UploadProps,
 } from "antd";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  useMedication,
+  useMedicationSchedule,
+} from "~/features/patient/application/hooks/usePatients";
 import { httpClient } from "~/shared/infrastructure/api/httpClient";
+import DrugInfoItem from "./DrugInfoItem";
 
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
@@ -28,6 +34,7 @@ interface AddMedicationPhotoModalProps {
    */
   onSaved: () => void;
   patientId: number;
+  medicationId: number;
 }
 
 export default function AddMedicationPhotoModal({
@@ -35,6 +42,7 @@ export default function AddMedicationPhotoModal({
   onClose,
   onSaved,
   patientId,
+  medicationId,
 }: AddMedicationPhotoModalProps) {
   const handleCancel = () => {
     onClose();
@@ -55,6 +63,7 @@ export default function AddMedicationPhotoModal({
           onClose={onClose}
           onSaved={onSaved}
           patientId={patientId}
+          medicationId={medicationId}
         />
       </Modal>
     </ConfigProvider>
@@ -65,15 +74,27 @@ function AddMedicationPhotoModalContent({
   onClose,
   onSaved,
   patientId,
+  medicationId,
 }: {
   onClose: () => void;
   onSaved: () => void;
   patientId: number;
+  medicationId: number;
 }) {
   const [form] = Form.useForm();
 
   // 약물 정보를 모두 추가한 후 저장 중 상태
   const [isSaving, setIsSaving] = useState(false);
+
+  // 약물 정보 및 스케줄 조회
+  const { data: medication, isLoading: isLoadingMedication } =
+    useMedication(medicationId);
+  const scheduleId = medication?.schedulesId ?? 0;
+  const { data: medicationSchedule, isLoading: isLoadingSchedule } =
+    useMedicationSchedule(scheduleId);
+
+  // 이미지가 있으면 기본적으로 약물 정보 리스트는 숨김
+  const [showDrugInfo, setShowDrugInfo] = useState(true);
 
   const handleSave = async () => {
     if (!fileList?.length || !fileList[0]?.originFileObj) {
@@ -84,8 +105,9 @@ function AddMedicationPhotoModalContent({
     setIsSaving(true);
     try {
       const file = fileList[0].originFileObj as File;
-      await httpClient.putForm(`/api/v1/medications/${patientId}`, {
+      await httpClient.putForm(`/api/v1/medications/${medicationId}`, {
         multipartFile: file,
+        seniorId: patientId,
       });
       message.success("복용 사진이 저장되었어요.");
       onSaved();
@@ -136,6 +158,13 @@ function AddMedicationPhotoModalContent({
 
   console.log("file", fileList[0]?.originFileObj);
 
+  // 이미지 존재 여부에 따라 리스트 표시 상태 초기화/동기화
+  useEffect(() => {
+    if (fileUrl) {
+      setShowDrugInfo(false);
+    }
+  }, [fileUrl]);
+
   return (
     <Spin size="large" spinning={isSaving} tip="복용 사진을 저장 중이에요.">
       <div className="px-2">
@@ -144,6 +173,44 @@ function AddMedicationPhotoModalContent({
           layout="vertical"
           className="space-y-4 flex flex-col gap-4"
         >
+          {/* 약물 정보 (스케줄 기반 DrugInfo 리스트) */}
+          {isLoadingMedication || isLoadingSchedule ? (
+            <Spin size="small" />
+          ) : (
+            medicationSchedule?.description?.drug_candidates &&
+            medicationSchedule.description.drug_candidates.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between">
+                  <Text strong>약물 정보</Text>
+                  <Button
+                    size="small"
+                    onClick={() => setShowDrugInfo((v) => !v)}
+                  >
+                    {showDrugInfo ? "숨기기" : "보이기"}
+                  </Button>
+                </div>
+                {showDrugInfo && (
+                  <div className="bg-gray-50 p-6 rounded-lg space-y-3">
+                    {medicationSchedule.description.drug_candidates.map(
+                      (drugInfo, index) => (
+                        <>
+                          <DrugInfoItem
+                            key={`${drugInfo.productName}-${index}`}
+                            drugInfo={drugInfo}
+                          />
+                          {index !==
+                            medicationSchedule.description.drug_candidates
+                              .length -
+                              1 && <Divider />}
+                        </>
+                      )
+                    )}
+                  </div>
+                )}
+              </div>
+            )
+          )}
+
           {fileList.length === 0 ? (
             <Upload.Dragger {...uploadProps} className="w-full">
               <div className="flex flex-col items-center justify-center py-8">

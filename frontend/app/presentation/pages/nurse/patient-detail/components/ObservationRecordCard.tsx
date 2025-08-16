@@ -102,10 +102,12 @@ const ObservationRecordCard: React.FC<ObservationRecordCardProps> = ({
     <Card
       className={`${onClick ? "cursor-pointer" : ""}`}
       style={getCardStyles()}
-      bodyStyle={{
-        padding: "16px",
-        display: "flex",
-        alignItems: "flex-start",
+      styles={{
+        body: {
+          padding: "16px",
+          display: "flex",
+          alignItems: "flex-start",
+        },
       }}
       onClick={onClick}
     >

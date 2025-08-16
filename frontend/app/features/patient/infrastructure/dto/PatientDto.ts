@@ -47,6 +47,21 @@ export interface TodayMedicationScheduleDto {
   completedAt?: string;
 }
 
+// 투약 내역 DTO
+export interface MedicatationDto {
+  id: number;
+  schedulesId: number;
+  medicationName: string;
+  seniorId: number;
+  seniorName: string;
+  medicationPhotoPath: string | null;
+  medicatedAt: string | null;
+  medicationDate: string;
+  medicationTime: MedicationTimeCategory;
+  createdAt: string;
+  updatedAt: string;
+}
+
 // API 응답용 Patient DTO
 export interface PatientResponseDto {
   id: number;

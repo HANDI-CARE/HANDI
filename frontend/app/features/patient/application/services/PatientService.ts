@@ -2,6 +2,7 @@ import type { DrugInfo } from "~/features/drug/application/domain/DrugInfo";
 import type { DrugSummary } from "~/features/drug/application/domain/DrugSummary";
 import type { OffsetPaginated } from "~/shared/domain/pagination";
 import { formatDate, parseDateTime } from "~/shared/utils/dateUtils";
+import type { MedicationItem } from "../../domain/MedicationItem";
 import type { ObservationRecord } from "../../domain/ObservationRecord";
 import type {
   MedicationSchedule,
@@ -116,6 +117,19 @@ export class PatientService {
         "Today medication schedules new API not available, using mock data"
       );
       return this.getMockTodayMedicationSchedules();
+    }
+  }
+
+  /**
+   * 투약 내역 한 건 조회
+   */
+  async getMedication(medicationId: number): Promise<MedicationItem> {
+    try {
+      const response = await patientApi.getMedication(medicationId);
+      return PatientMapper.medicationToEntity(response);
+    } catch (error) {
+      console.warn("Medication API not available, using mock data");
+      throw new Error("Medication API not available");
     }
   }
 
@@ -1488,7 +1502,7 @@ export class PatientService {
         patientId,
         requestDto
       );
-      return PatientMapper.observationRecordDtoToEntity(response);
+      return PatientMapper.observationRecordDtoToEntity(response.result);
     } catch (error) {
       throw new Error("Failed to add patient observation record");
     }
