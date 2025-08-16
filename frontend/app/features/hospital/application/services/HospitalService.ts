@@ -1,11 +1,10 @@
 import type {
   OffsetPaginatedResponseDto,
-  OffsetPaginatedWithDateRequestParams,
+  OffsetPaginatedWithOptionalDateRequestParams,
 } from "~/shared/infrastructure/api/dto";
 import type { AllSchedules, AllSchedulesResponse } from "../../domain/Hospital";
 import { hospitalApi } from "../../infrastructure/api/hospitalApi";
 import { HospitalMapper } from "../mappers/HospitalMapper";
-import type { OffsetPaginatedWithOptionalDateRequestParams } from "~/shared/infrastructure/api/dto";
 
 export class HospitalService {
   private readonly basePath = "/api/v1/hospital-schedules";
@@ -49,6 +48,22 @@ export class HospitalService {
     }
   }
 
+  async createNewMeeting(meeting: {
+    employeeId: number;
+    guardianId: number;
+    seniorId: number;
+    meetingTime: string;
+    title: string;
+    meetingType: "withEmployee" | "withDoctor";
+  }): Promise<AllSchedules> {
+    const response = await hospitalApi.createNewMeeting(meeting);
+    try {
+      return HospitalMapper.createMeetingResponseDtoToEntity(response.result!);
+    } catch (error) {
+      console.log("Error creating schedule", error);
+      throw error;
+    }
+  }
 
   private getMockSchedules(): OffsetPaginatedResponseDto<AllSchedulesResponse> {
     // 모든 스케줄에서 동일한 nurse 정보 사용 (간호사 기준으로 모든 스케줄을 반환하므로)

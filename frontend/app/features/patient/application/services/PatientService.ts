@@ -8,6 +8,7 @@ import type {
   ObservationRecords,
   Patient,
   PatientData,
+  PatientDetailAll,
   PatientList,
   PatientMemo,
   SeniorEmployee,
@@ -1742,7 +1743,7 @@ export class PatientService {
   }
 
   /**
-   * 간호사 담당 환자들 조회 (필요없어진듯)
+   * 간호사 담당 환자들 조회
    */
   async getSeniorEmployees(): Promise<SeniorEmployee[]> {
     try {
@@ -1759,6 +1760,12 @@ export class PatientService {
       throw new Error("Failed to get senior employees");
     }
   }
+
+  async getPatientDetailAll(patientId: number): Promise<PatientDetailAll> {
+    const response = await patientApi.getPatientDetailAll(patientId);
+    return PatientMapper.patientDetailAllResponseDtoToEntity(response);
+  }
+
   /**
    * 모든 환자의 최근 관찰 기록 조회
    */

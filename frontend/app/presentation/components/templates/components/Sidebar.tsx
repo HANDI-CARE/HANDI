@@ -58,9 +58,11 @@ export const Sidebar: React.FC = () => {
           label: <Link to="/nurse/hospital-schedules">진료 일정 조회</Link>,
         },
         {
-          key: "hospital-schedule-management",
+          key: "hospital-schedules-management",
           label: (
-            <Link to="/nurse/hospital-schedule-management">진료 일정 생성</Link>
+            <Link to="/nurse/hospital-schedules-management">
+              진료 일정 관리
+            </Link>
           ),
         },
       ],
@@ -172,12 +174,10 @@ export const Sidebar: React.FC = () => {
     }
     if (path.includes("/nurse/consultation-schedules"))
       return ["consultation-reservation"];
-    if (path.includes("/nurse/consultation-schedule-management"))
-      return ["consultation-schedule"];
+    if (path.includes("/nurse/hospital-schedules-management"))
+      return ["hospital-schedules-management"];
     if (path.includes("/nurse/hospital-schedules"))
       return ["hospital-schedules"];
-    if (path.includes("/nurse/hospital-schedule-management"))
-      return ["hospital-schedule-management"];
 
     // Guardian routes
     if (path.includes("/guardian/dashboard")) return ["dashboard"];
@@ -190,8 +190,6 @@ export const Sidebar: React.FC = () => {
     }
     if (path.includes("/guardian/consultation-schedules"))
       return ["consultation-reservation"];
-    if (path.includes("/guardian/consultation-schedule-management"))
-      return ["consultation-schedule"];
     if (path.includes("/guardian/hospital-schedules"))
       return ["hospital-schedules"];
 
@@ -212,14 +210,13 @@ export const Sidebar: React.FC = () => {
     if (path.includes("/nurse/patients")) return ["patients"];
     if (
       path.includes("/nurse/consultation") ||
-      path.includes("/nurse/consultation-schedules") ||
-      path.includes("/nurse/consultation-schedule-management")
+      path.includes("/nurse/consultation-schedules")
     ) {
       return ["consultation"];
     }
     if (
       path.includes("/nurse/hospital-schedules") ||
-      path.includes("/nurse/hospital-schedule-management")
+      path.includes("/nurse/hospital-schedules-management")
     ) {
       return ["hospital"];
     }
@@ -229,8 +226,7 @@ export const Sidebar: React.FC = () => {
     if (path.includes("/guardian/patients")) return ["patients"];
     if (
       path.includes("/guardian/consultation") ||
-      path.includes("/guardian/consultation-schedules") ||
-      path.includes("/guardian/consultation-schedule-management")
+      path.includes("/guardian/consultation-schedules")
     ) {
       return ["consultation"];
     }

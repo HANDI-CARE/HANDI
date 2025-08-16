@@ -1,213 +1,250 @@
-import { DeleteOutlined, PlusOutlined, UserOutlined } from "@ant-design/icons";
+import { UserOutlined } from "@ant-design/icons";
+import type { CalendarProps } from "antd";
 import {
+  Alert,
   Button as AntButton,
   Avatar,
+  Calendar,
   Card,
   Col,
-  Collapse,
-  DatePicker,
-  Form,
   Input,
+  List,
+  message,
   Modal,
   Row,
   Select,
   Space,
-  Tag,
-  TimePicker,
   Typography,
-  message,
 } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
+import isBetween from "dayjs/plugin/isBetween";
 import { useMemo, useState } from "react";
-import { useAllSchedules } from "../../../features/hospital/application/hooks/useHospitals";
-import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
-import GenericCalendar from "../../components/organisms/GenericCalendar";
-import GenericStatistics from "../../components/organisms/GenericStatistics";
+import {
+  useAllSchedules,
+  useCreateNewMeeting,
+} from "~/features/hospital/application/hooks/useHospitals";
+import { useAssignedPatientsWithRelations } from "~/features/patient/application/hooks/usePatients";
+import { useUserStore } from "~/presentation/stores/userStore";
 import { AppLayout } from "../../components/templates/AppLayout";
-import { useUserStore } from "../../stores/userStore";
+
+dayjs.extend(isBetween);
 
 const { Title, Text } = Typography;
 const { Option } = Select;
-const { Panel } = Collapse;
+
+// 9:00부터 17:30까지 30분 단위로 시간 슬롯 생성
+const timeSlots = [
+  "09:00",
+  "09:30",
+  "10:00",
+  "10:30",
+  "11:00",
+  "11:30",
+  "12:00",
+  "12:30",
+  "13:00",
+  "13:30",
+  "14:00",
+  "14:30",
+  "15:00",
+  "15:30",
+  "16:00",
+  "16:30",
+  "17:00",
+  "17:30",
+];
+
+/**
+ * 간호사 진료 일정 관리 페이지
+ *
+ * 간호사 담당 환자들을 우선 조회한 뒤, 환자의 연관 사용자 정보가 담겨 있는
+ * 환자 상세 정보 API를 환자 별로 조회하여 보호자와 시니어를 매핑하여 사용
+ */
 
 export default function HospitalSchedulesManagement() {
   const { user } = useUserStore();
+
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
-  const { data, isLoading } = useAllSchedules(
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<string | null>(null);
+  const [selectedGuardianId, setSelectedGuardianId] = useState<number | null>(
+    null
+  );
+  const [selectedSeniorId, setSelectedSeniorId] = useState<number | null>(null);
+  const { guardianOptions, guardianToSeniors } =
+    useAssignedPatientsWithRelations();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [meetingTitle, setMeetingTitle] = useState("");
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [scheduleToDelete, setScheduleToDelete] = useState<{
+    id: number;
+    title: string;
+    meetingTime: Date | string | number;
+    guardian?: { id: number; name: string } | null;
+    senior?: { id: number; name: string } | null;
+  } | null>(null);
+
+  const { mutate: createMeeting, isPending: creating } = useCreateNewMeeting();
+
+  // withDoctor 스케줄 조회
+  const { data: schedulesData } = useAllSchedules(
     { meetingType: "withDoctor" },
-    { page: 1, size: 9999 }
+    { page: 1, size: 99999 }
   );
 
-  const [createModalOpen, setCreateModalOpen] = useState(false);
-  const [form] = Form.useForm();
-  const [localSchedules, setLocalSchedules] = useState<AllSchedules[]>([]);
+  // 보호자-시니어 관계는 훅에서 제공
 
-  const mergedSchedules: AllSchedules[] = useMemo(() => {
-    return [...(data?.result || []), ...localSchedules];
-  }, [data?.result, localSchedules]);
-
-  const selectedDateSchedules = useMemo(
-    () =>
-      mergedSchedules.filter(
-        (s) =>
-          dayjs(s.meetingTime).format("YYYY-MM-DD") ===
-          selectedDate.format("YYYY-MM-DD")
-      ),
-    [mergedSchedules, selectedDate]
-  );
-
-  const currentMonthSchedules = useMemo(
-    () =>
-      mergedSchedules.filter(
-        (s) =>
-          dayjs(s.meetingTime).format("YYYY-MM") ===
-          selectedDate.format("YYYY-MM")
-      ),
-    [mergedSchedules, selectedDate]
-  );
-
-  const handleDateSelect = (date: Dayjs) => setSelectedDate(date);
-
-  const handleOpenCreate = () => setCreateModalOpen(true);
-  const handleCloseCreate = () => {
-    setCreateModalOpen(false);
-    form.resetFields();
+  // 날짜 선택 시 시간 초기화
+  const handleDateSelect = (date: Dayjs) => {
+    setSelectedDate(date);
+    setSelectedTimeSlot(null);
   };
 
-  const handleCreate = async () => {
-    try {
-      const values = await form.validateFields();
+  // 선택 날짜의 비활성 시간 계산
+  const disabledTimesForSelectedDate = useMemo(() => {
+    const list = schedulesData?.result || [];
+    const dateKey = selectedDate.format("YYYY-MM-DD");
+    return list
+      .filter(
+        (item) => dayjs(item.meetingTime).format("YYYY-MM-DD") === dateKey
+      )
+      .map((item) => dayjs(item.meetingTime).format("HH:mm"));
+  }, [schedulesData, selectedDate]);
 
-      const date: Dayjs = values.date;
-      const time: Dayjs = values.time;
-      const meetingTime = dayjs(
-        `${date.format("YYYY-MM-DD")} ${time.format("HH:mm")}`,
-        "YYYY-MM-DD HH:mm"
-      ).toDate();
+  const isTimeDisabled = (timeSlot: string) =>
+    disabledTimesForSelectedDate.includes(timeSlot);
 
-      const newItem: AllSchedules = {
-        id: Date.now(),
-        title: values.title,
-        meetingTime,
-        status: "PENDING",
-        meetingType: "withDoctor",
-        content: values.note || "",
-        classification: values.department || null,
-        hospitalName: values.hospitalName || null,
-        doctorName: values.doctorName || null,
-        nurse: {
-          id: (user as any)?.id || 0,
-          name: (user as any)?.name || "간호사",
-          email: (user as any)?.email || "",
-          phoneNumber: (user as any)?.phoneNumber || "",
-        },
-        guardian: {
-          id: 0,
-          name: values.guardianName || "보호자",
-          email: "",
-          phoneNumber: "",
-        },
-        senior: {
-          id: 0,
-          name: values.patientName,
-          gender: "MALE",
-          note: "",
-          age: 0,
-        },
-        startedAt: meetingTime,
-        endedAt: dayjs(meetingTime).add(1, "hour").toDate(),
-      };
+  const onClickTimeSlot = (timeSlot: string) => {
+    if (isTimeDisabled(timeSlot)) return;
+    setSelectedTimeSlot((prev) => (prev === timeSlot ? null : timeSlot));
+  };
 
-      setLocalSchedules((prev) => [newItem, ...prev]);
-      message.success("병원 일정이 생성되었습니다.");
-      handleCloseCreate();
-    } catch (e) {
-      // validation errors are handled by antd
+  // 모달 제어 및 생성 실행
+  const openRequestModal = () => setIsModalOpen(true);
+  const closeRequestModal = () => setIsModalOpen(false);
+
+  const handleConfirmRequest = () => {
+    if (
+      !user?.id ||
+      !selectedGuardianId ||
+      !selectedSeniorId ||
+      !selectedTimeSlot
+    ) {
+      message.warning("보호자, 시니어, 시간, 제목을 모두 선택/입력하세요.");
+      return;
     }
-  };
+    if (!meetingTitle.trim()) {
+      message.warning("상담 제목을 입력하세요.");
+      return;
+    }
 
-  const handleDeleteLocal = (id: number) => {
-    Modal.confirm({
-      title: "일정 삭제",
-      content: "생성한 로컬 일정을 삭제하시겠습니까?",
-      okText: "삭제",
-      cancelText: "취소",
-      onOk: () => {
-        setLocalSchedules((prev) => prev.filter((s) => s.id !== id));
-        message.success("삭제되었습니다.");
-      },
-    });
-  };
+    const dateTime = dayjs(
+      `${selectedDate.format("YYYY-MM-DD")} ${selectedTimeSlot}`
+    );
+    const meetingTime = dateTime.format("YYYYMMDDHHmmss");
 
-  const renderHospitalInfo = (s: AllSchedules) => (
-    <>
-      {s.hospitalName && (
-        <p className="text-gray-700 text-sm mb-1">{s.hospitalName}</p>
-      )}
-      {s.classification && (
-        <p className="text-gray-600 text-sm mb-1">{s.classification}</p>
-      )}
-      {s.doctorName && (
-        <p className="text-gray-500 text-xs">담당의: {s.doctorName}</p>
-      )}
-    </>
-  );
-
-  const calculateDepartmentStatistics = () => {
-    const departmentCounts = currentMonthSchedules.reduce((acc, s) => {
-      const dept = s.hospitalName || "기타";
-      acc[dept] = (acc[dept] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
-
-    const colors = [
-      "#059669",
-      "#2563eb",
-      "#7c3aed",
-      "#dc2626",
-      "#ea580c",
-      "#65a30d",
-      "#0891b2",
-      "#7c2d12",
-      "#be185d",
-      "#1e40af",
-    ];
-
-    const statistics = [
+    createMeeting(
       {
-        title: "총 병원 일정",
-        value: currentMonthSchedules.length,
-        color: "#1f2937",
+        employeeId: user.id,
+        guardianId: selectedGuardianId,
+        seniorId: selectedSeniorId,
+        meetingTime,
+        title: meetingTitle.trim(),
+        meetingType: "withDoctor",
       },
-      ...Object.entries(departmentCounts).map(([dept, count], idx) => ({
-        title: dept,
-        value: count,
-        color: colors[idx % colors.length],
-      })),
-    ];
-    return statistics;
+      {
+        onSuccess: () => {
+          message.success("상담이 신청되었습니다.");
+          setIsModalOpen(false);
+          setMeetingTitle("");
+          setSelectedTimeSlot(null);
+        },
+        onError: () => {
+          message.error("상담 신청에 실패했습니다.");
+        },
+      }
+    );
   };
 
-  const getStatusColor = (status: AllSchedules["status"]) => {
-    switch (status) {
-      case "PENDING":
-        return "orange";
-      case "CONDUCTED":
-        return "green";
-      case "CANCELLED":
-        return "red";
-      default:
-        return "default";
+  // 선택된 날짜의 예약 목록
+  const selectedDateMeetings = useMemo(() => {
+    const list = schedulesData?.result || [];
+    const dateKey = selectedDate.format("YYYY-MM-DD");
+    return list
+      .filter(
+        (item) => dayjs(item.meetingTime).format("YYYY-MM-DD") === dateKey
+      )
+      .sort(
+        (a, b) =>
+          dayjs(a.meetingTime).valueOf() - dayjs(b.meetingTime).valueOf()
+      );
+  }, [schedulesData, selectedDate]);
+
+  const openDeleteModal = (item: any) => {
+    setScheduleToDelete(item);
+    setIsDeleteModalOpen(true);
+  };
+  const confirmDelete = () => {
+    setIsDeleteModalOpen(false);
+    setScheduleToDelete(null);
+    message.success("삭제되었습니다.");
+  };
+  const cancelDelete = () => {
+    setIsDeleteModalOpen(false);
+    setScheduleToDelete(null);
+  };
+
+  // 달력 셀 렌더링: 해당 날짜에 예약이 있으면 점 표시
+  const dateCellRender = (value: Dayjs) => {
+    const dateString = value.format("YYYY-MM-DD");
+    const hasConsultations = (schedulesData?.result || []).some(
+      (item) => dayjs(item.meetingTime).format("YYYY-MM-DD") === dateString
+    );
+    if (hasConsultations) {
+      return (
+        <div className="events">
+          <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+            {value.date()}
+          </div>
+        </div>
+      );
     }
+    return null;
+  };
+
+  const cellRender: CalendarProps<Dayjs>["cellRender"] = (current, info) => {
+    if (info.type === "date") return dateCellRender(current);
+    return info.originNode;
+  };
+
+  // 임시저장
+  const handleTempSave = () => {
+    message.info("임시저장되었습니다.");
   };
 
   return (
     <AppLayout>
-      <div className="w-full">
-        <div className="mb-6">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-3">
+      <div
+        style={{ padding: "24px", background: "#f5f5f5", minHeight: "100vh" }}
+      >
+        {/* 헤더 섹션 */}
+        <div
+          style={{
+            marginBottom: "24px",
+            background: "white",
+            padding: "24px",
+            borderRadius: "8px",
+            boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <Avatar
                 size={48}
                 style={{ backgroundColor: "#1890ff" }}
@@ -215,198 +252,269 @@ export default function HospitalSchedulesManagement() {
               />
               <div>
                 <Title level={3} style={{ margin: 0, color: "#262626" }}>
-                  병원 일정 관리
+                  김간호사님, 안녕하세요!
                 </Title>
-                <Text type="secondary" style={{ fontSize: 14 }}>
-                  병원 일정을 생성하고 관리할 수 있습니다.
+                <Text type="secondary" style={{ fontSize: "14px" }}>
+                  상담 일정과 상담 일지를 확인할 수 있습니다.
                 </Text>
               </div>
             </div>
-            <Space>
-              <AntButton
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={handleOpenCreate}
-              >
-                새 병원 일정 생성
-              </AntButton>
-            </Space>
+            <div style={{ textAlign: "right" }}>
+              <Text type="secondary" style={{ fontSize: "14px" }}>
+                오늘 날짜 {dayjs().format("YYYY년 M월 D일 dddd")}
+              </Text>
+            </div>
           </div>
         </div>
 
-        <Row gutter={[24, 24]} className="items-stretch">
+        <Row gutter={[24, 24]}>
+          {/* 상담 달력 */}
           <Col xs={24} lg={16}>
-            <Card className="h-full" styles={{ body: { padding: "16px" } }}>
-              <GenericCalendar
-                items={mergedSchedules}
-                selectedDate={selectedDate}
-                onDateSelect={handleDateSelect}
-                className="hospital-calendar"
+            <Card
+              title={
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <span style={{ fontSize: "16px", fontWeight: 600 }}>
+                    상담 달력
+                  </span>
+                  <Space></Space>
+                </div>
+              }
+              style={{
+                borderRadius: "8px",
+                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+              }}
+            >
+              <Calendar
+                cellRender={cellRender}
+                fullscreen={true}
+                value={selectedDate}
+                onSelect={handleDateSelect}
+                style={{ background: "white" }}
               />
             </Card>
           </Col>
 
+          {/* 선택된 날짜의 상담 시간 설정 */}
           <Col xs={24} lg={8}>
             <Card
-              className="h-full"
-              title="병원 일정 목록"
-              styles={{ body: { padding: "16px" } }}
+              title={
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <span style={{ fontSize: "16px", fontWeight: 600 }}>
+                    {selectedDate.format("YYYY년 M월 D일")} 상담 시간 설정
+                  </span>
+                  <Space size="small"></Space>
+                </div>
+              }
+              style={{
+                borderRadius: "8px",
+                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+              }}
             >
-              <Collapse ghost>
-                {mergedSchedules.map((s) => (
-                  <Panel
-                    key={s.id}
-                    header={
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          width: "100%",
-                        }}
-                      >
-                        <div>
-                          <span style={{ fontWeight: 500 }}>
-                            {dayjs(s.meetingTime).format(
-                              "YYYY년 M월 D일 (ddd) HH:mm"
-                            )}
-                          </span>
-                          <div
-                            style={{
-                              fontSize: 12,
-                              color: "#666",
-                              marginTop: 2,
-                            }}
-                          >
-                            {s.senior.name} 어르신{" "}
-                            {s.hospitalName ? `- ${s.hospitalName}` : ""}
-                          </div>
-                        </div>
-                        <Space size="small">
-                          <Tag color={getStatusColor(s.status)}>{s.status}</Tag>
-                          {localSchedules.some((ls) => ls.id === s.id) && (
-                            <AntButton
-                              size="small"
-                              type="text"
-                              danger
-                              icon={<DeleteOutlined />}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleDeleteLocal(s.id);
-                              }}
-                            >
-                              삭제
-                            </AntButton>
-                          )}
-                        </Space>
-                      </div>
-                    }
-                    style={{
-                      marginBottom: 8,
-                      border: "1px solid #f0f0f0",
-                      borderRadius: 6,
-                    }}
-                  >
-                    {renderHospitalInfo(s)}
-                    {s.content && (
-                      <div style={{ marginTop: 8 }}>
-                        <Text type="secondary">메모: {s.content}</Text>
-                      </div>
-                    )}
-                  </Panel>
-                ))}
-              </Collapse>
+              {/* 보호자/시니어 선택 */}
+              <Space
+                direction="vertical"
+                style={{ width: "100%" }}
+                size="small"
+              >
+                <Select
+                  placeholder="보호자를 선택하세요"
+                  value={selectedGuardianId ?? undefined}
+                  onChange={(v) => {
+                    setSelectedGuardianId(v);
+                    setSelectedSeniorId(null);
+                  }}
+                  allowClear
+                  style={{ width: "100%" }}
+                >
+                  {guardianOptions.map((g) => (
+                    <Option key={g.id} value={g.id}>
+                      {g.name}
+                    </Option>
+                  ))}
+                </Select>
+                <Select
+                  placeholder="시니어를 선택하세요"
+                  value={selectedSeniorId ?? undefined}
+                  onChange={setSelectedSeniorId}
+                  disabled={!selectedGuardianId}
+                  allowClear
+                  style={{ width: "100%" }}
+                >
+                  {(selectedGuardianId
+                    ? guardianToSeniors[selectedGuardianId] || []
+                    : []
+                  ).map((s) => (
+                    <Option key={s.id} value={s.id}>
+                      {s.name}
+                    </Option>
+                  ))}
+                </Select>
+              </Space>
+
+              <Alert
+                message="달력에서 날짜를 선택하면 해당 날짜의 상담 시간을 설정할 수 있습니다."
+                type="info"
+                showIcon
+                style={{ marginBottom: "16px" }}
+                closable
+              />
+
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(6, 1fr)",
+                  gap: "4px",
+                  marginTop: "12px",
+                }}
+              >
+                {timeSlots.map((timeSlot) => {
+                  const isSelected = selectedTimeSlot === timeSlot;
+                  const isDisabled = isTimeDisabled(timeSlot);
+                  return (
+                    <AntButton
+                      key={timeSlot}
+                      size="small"
+                      type={isSelected ? "primary" : "default"}
+                      disabled={isDisabled}
+                      onClick={() => onClickTimeSlot(timeSlot)}
+                      style={{
+                        fontSize: "12px",
+                        height: "28px",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      {timeSlot}
+                    </AntButton>
+                  );
+                })}
+              </div>
+
+              {selectedTimeSlot && (
+                <div
+                  style={{
+                    marginTop: "16px",
+                    padding: "12px",
+                    background: "#f6ffed",
+                    borderRadius: "6px",
+                  }}
+                >
+                  <Text type="success" style={{ fontSize: "13px" }}>
+                    선택된 시간: {selectedTimeSlot}
+                  </Text>
+                </div>
+              )}
+
+              <div style={{ marginTop: "16px", display: "flex", gap: "8px" }}>
+                <AntButton
+                  type="primary"
+                  size="middle"
+                  onClick={() => setIsModalOpen(true)}
+                  disabled={
+                    !selectedGuardianId ||
+                    !selectedSeniorId ||
+                    !selectedTimeSlot ||
+                    !user?.id
+                  }
+                >
+                  상담 신청
+                </AntButton>
+              </div>
+            </Card>
+
+            {/* 신청된 예약 목록 */}
+            <Card
+              style={{ marginTop: 16 }}
+              title={
+                <span style={{ fontSize: "16px", fontWeight: 600 }}>
+                  신청된 예약 목록
+                </span>
+              }
+            >
+              <List
+                locale={{ emptyText: "선택한 날짜에 예약이 없습니다." }}
+                dataSource={selectedDateMeetings}
+                renderItem={(item: any) => {
+                  const time = dayjs(item.meetingTime).format("HH:mm");
+                  const guardianName = item.guardian?.name || "-";
+                  const seniorName = item.senior?.name || "-";
+                  const title = item.title || "(제목 없음)";
+                  return (
+                    <List.Item
+                      actions={[
+                        <AntButton
+                          key="delete"
+                          danger
+                          size="small"
+                          onClick={() => openDeleteModal(item)}
+                        >
+                          삭제
+                        </AntButton>,
+                      ]}
+                    >
+                      <List.Item.Meta
+                        title={`${time} · ${title}`}
+                        description={`보호자: ${guardianName} / 시니어: ${seniorName}`}
+                      />
+                    </List.Item>
+                  );
+                }}
+              />
             </Card>
           </Col>
         </Row>
 
-        <GenericStatistics
-          title="이번 달 통계"
-          statistics={calculateDepartmentStatistics()}
-        />
-
+        {/* 상담 신청 모달 */}
         <Modal
-          title="새 병원 일정 생성"
-          open={createModalOpen}
-          onOk={handleCreate}
-          onCancel={handleCloseCreate}
-          okText="생성"
+          title="상담 제목 입력"
+          open={isModalOpen}
+          onOk={handleConfirmRequest}
+          confirmLoading={creating}
+          onCancel={() => setIsModalOpen(false)}
+          okText="신청"
           cancelText="취소"
-          width={640}
         >
-          <Form form={form} layout="vertical" style={{ marginTop: 8 }}>
-            <Row gutter={16}>
-              <Col span={12}>
-                <Form.Item
-                  name="patientName"
-                  label="환자명"
-                  rules={[{ required: true, message: "환자명을 입력해주세요" }]}
-                >
-                  <Input placeholder="환자명" />
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item name="guardianName" label="보호자명">
-                  <Input placeholder="보호자명" />
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row gutter={16}>
-              <Col span={12}>
-                <Form.Item
-                  name="hospitalName"
-                  label="병원명"
-                  rules={[{ required: true, message: "병원명을 입력해주세요" }]}
-                >
-                  <Input placeholder="예: 서울대병원" />
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item name="department" label="진료과">
-                  <Input placeholder="예: 내과" />
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row gutter={16}>
-              <Col span={12}>
-                <Form.Item name="doctorName" label="담당의">
-                  <Input placeholder="담당 의사명" />
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item
-                  name="title"
-                  label="제목"
-                  rules={[{ required: true, message: "제목을 입력해주세요" }]}
-                >
-                  <Input placeholder="일정 제목" />
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row gutter={16}>
-              <Col span={12}>
-                <Form.Item
-                  name="date"
-                  label="상담 날짜"
-                  rules={[{ required: true, message: "날짜를 선택해주세요" }]}
-                >
-                  <DatePicker style={{ width: "100%" }} />
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item
-                  name="time"
-                  label="상담 시간"
-                  rules={[{ required: true, message: "시간을 선택해주세요" }]}
-                >
-                  <TimePicker format="HH:mm" style={{ width: "100%" }} />
-                </Form.Item>
-              </Col>
-            </Row>
-            <Form.Item name="note" label="메모">
-              <Input placeholder="메모를 입력해주세요" />
-            </Form.Item>
-          </Form>
+          <Input
+            placeholder="상담 제목을 입력하세요"
+            value={meetingTitle}
+            onChange={(e) => setMeetingTitle(e.target.value)}
+            maxLength={100}
+          />
+        </Modal>
+
+        {/* 예약 삭제 확인 모달 (실제 삭제 미구현) */}
+        <Modal
+          title="예약 삭제"
+          open={isDeleteModalOpen}
+          onOk={confirmDelete}
+          onCancel={cancelDelete}
+          okText="삭제"
+          cancelText="취소"
+        >
+          <div>
+            {scheduleToDelete ? (
+              <span>
+                {`${dayjs(scheduleToDelete.meetingTime).format(
+                  "YYYY-MM-DD HH:mm"
+                )} · ${
+                  scheduleToDelete.title || "(제목 없음)"
+                } 예약을 삭제하시겠습니까?`}
+              </span>
+            ) : (
+              <span>예약을 삭제하시겠습니까?</span>
+            )}
+          </div>
         </Modal>
       </div>
     </AppLayout>

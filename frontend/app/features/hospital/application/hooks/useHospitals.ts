@@ -1,5 +1,10 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import type { OffsetPaginatedWithDateRequestParams, OffsetPaginatedWithOptionalDateRequestParams } from "~/shared/infrastructure/api/dto";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import type { OffsetPaginatedWithOptionalDateRequestParams } from "~/shared/infrastructure/api/dto";
 import { HospitalService } from "../services/HospitalService";
 
 const hospitalService = HospitalService.getInstance();
@@ -21,5 +26,25 @@ export const useAllSchedules = (
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분
     placeholderData: keepPreviousData,
+  });
+};
+
+/**
+ * 상담 일정 생성 훅
+ */
+export const useCreateNewMeeting = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (meeting: {
+      employeeId: number;
+      guardianId: number;
+      seniorId: number;
+      meetingTime: string;
+      title: string;
+      meetingType: "withEmployee" | "withDoctor";
+    }) => hospitalService.createNewMeeting(meeting),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["allSchedules"], exact: false });
+    },
   });
 };
