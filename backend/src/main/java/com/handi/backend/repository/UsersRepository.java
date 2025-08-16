@@ -98,6 +98,6 @@ public interface UsersRepository extends JpaRepository<Users, Integer> {
     Page<Users> findByOrganizationIdAndRoleAndNameContaining(Integer id, Role role, String keyword, Pageable pageable);
 
     @Modifying
-    @Query(value = "ALTER TABLE users AUTO_INCREMENT = 1", nativeQuery = true)
+    @Query(value = "ALTER SEQUENCE users_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
 }

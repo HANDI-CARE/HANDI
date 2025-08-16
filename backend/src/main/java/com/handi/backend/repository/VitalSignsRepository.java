@@ -17,6 +17,6 @@ public interface VitalSignsRepository extends JpaRepository<VitalSigns, Integer>
     List<VitalSigns> findBySeniorAndMeasuredDateBetweenOrderByMeasuredDateDesc(Seniors senior, LocalDate startDate, LocalDate endDate);
 
     @Modifying
-    @Query(value = "ALTER TABLE vital_signs AUTO_INCREMENT = 1", nativeQuery = true)
+    @Query(value = "ALTER SEQUENCE vital_signs_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
 }
