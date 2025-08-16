@@ -12,7 +12,9 @@ import type {
 import type {
   ConsultationSchedule,
   Guardian,
+  MedicationMinimal,
   MedicationSchedule,
+  MedicationSchedulesMinimal,
   Nurse,
   ObservationRecords,
   Patient,
@@ -29,7 +31,9 @@ import type {
   GetObservationRecordResponseDto,
   GuardianDto,
   MedicatationDto,
+  MedicationMinimalDto,
   MedicationScheduleDto,
+  MedicationSchedulesMinimalDto,
   NurseDto,
   ObservationRecordsDto,
   PatientDetailAllResponseDto,
@@ -327,6 +331,32 @@ export class PatientMapper {
       medicationDate: parseDate(dto.medicationDate),
       createdAt: parseDateTime(dto.createdAt),
       updatedAt: parseDateTime(dto.updatedAt),
+    };
+  }
+
+  /**
+   * MedicationMinimalDto를 MedicationMinimal로 변환
+   */
+  static medicationMinimalToEntity(
+    dto: MedicationMinimalDto
+  ): MedicationMinimal {
+    return {
+      ...dto,
+      medicatedAt: dto.medicatedAt ? parseDateTime(dto.medicatedAt) : null,
+      medicationDate: parseDate(dto.medicationDate),
+      createdAt: parseDateTime(dto.createdAt),
+      updatedAt: parseDateTime(dto.updatedAt),
+    };
+  }
+
+  static medicationSchedulesMinimalToEntity(
+    dto: MedicationSchedulesMinimalDto
+  ): MedicationSchedulesMinimal {
+    return {
+      ...dto,
+      medications: dto.medications.map((medication) =>
+        this.medicationMinimalToEntity(medication)
+      ),
     };
   }
 

@@ -2,6 +2,7 @@ import type { CreateDrugRequestDto } from "~/features/drug/infrastructure/dto/Dr
 import type {
   OffsetPaginatedRequestParams,
   OffsetPaginatedResponseDto,
+  OffsetPaginatedWithOptionalDateRequestParams,
 } from "~/shared/infrastructure/api/dto";
 import { httpClient } from "../../../../shared/infrastructure/api/httpClient";
 import type {
@@ -13,6 +14,7 @@ import type {
   GetObservationRecordResponseDto,
   MedicatationDto,
   MedicationScheduleDto,
+  MedicationSchedulesMinimalDto,
   ObservationRecordResponseDto,
   PaginatedResponseDto,
   PatientDataDto,
@@ -87,6 +89,32 @@ export const patientApi = {
     const response = await httpClient.get<ApiResponse<MedicationScheduleDto[]>>(
       "/api/v1/medicationSchedules/today"
     );
+    return response.data.result;
+  },
+
+  /**
+   * 특정 기간 동안의 시니어의 복약 스케줄 조회
+   */
+  async getMedicationSchedulesByRange(
+    seniorId: number,
+    params: OffsetPaginatedWithOptionalDateRequestParams
+  ): Promise<MedicationScheduleDto[]> {
+    const response = await httpClient.get<ApiResponse<MedicationScheduleDto[]>>(
+      `/api/v1/medicationSchedules/seniors/${seniorId}/range`,
+      { params }
+    );
+    return response.data.result;
+  },
+
+  /**
+   * 특정 복약 스케줄에 해당하는 복약 내역 조회
+   */
+  async getMedicationsByScheduleId(
+    scheduleId: number
+  ): Promise<MedicationSchedulesMinimalDto> {
+    const response = await httpClient.get<
+      ApiResponse<MedicationSchedulesMinimalDto>
+    >(`/api/v1/medications/schedules/${scheduleId}`);
     return response.data.result;
   },
 

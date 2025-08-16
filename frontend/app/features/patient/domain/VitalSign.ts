@@ -14,4 +14,5 @@ export interface VitalSign {
   updateAt: Date;
   createdAt: Date;
   updatedAt: Date;
+  measuredDate: Date;
 }
