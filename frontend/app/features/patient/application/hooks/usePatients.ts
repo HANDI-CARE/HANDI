@@ -8,6 +8,7 @@ import {
 import type { DrugSummary } from "~/features/drug/application/domain/DrugSummary";
 import type { ObservationRecord } from "../../domain/ObservationRecord";
 import type {
+  MedicationSchedulesMinimal,
   ObservationRecords,
   PatientMemo,
   SeniorEmployeeWithObservationRecord,
@@ -84,11 +85,28 @@ export const useTodayMedicationSchedulesNew = () => {
 /**
  * 특정 복약 스케줄 조회 훅
  */
-export const useMedicationSchedule = (id: number) => {
+export const useMedicationSchedule = (scheduleId: number) => {
   return useQuery({
-    queryKey: ["medicationSchedule", id],
-    queryFn: () => patientService.getMedicationSchedule(id),
-    enabled: !!id,
+    queryKey: ["medicationSchedule", scheduleId],
+    queryFn: () => patientService.getMedicationSchedule(scheduleId),
+    enabled: !!scheduleId,
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  });
+};
+
+/**
+ * 특정 기간 동안의 시니어의 복약 내역 조회 훅
+ */
+export const useMedicationSchedulesByRange = (
+  seniorId: number,
+  params: { startDate?: string; endDate?: string }
+) => {
+  return useQuery({
+    queryKey: ["medicationSchedules", "range", seniorId, params],
+    queryFn: () =>
+      patientService.getMedicationSchedulesByRange(seniorId, params),
+    enabled: !!seniorId,
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분
   });
@@ -102,6 +120,61 @@ export const useMedication = (medicationId: number) => {
     queryKey: ["medication", medicationId],
     queryFn: () => patientService.getMedication(medicationId),
     enabled: !!medicationId,
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  });
+};
+
+/**
+ * 특정 복약 스케줄의 각 투약 내역을 조회 훅
+ */
+export const useMedicationSchedulesByScheduleId = (scheduleId: number) => {
+  return useQuery({
+    queryKey: ["medicationSchedules", scheduleId],
+    queryFn: () => patientService.getMedicationsByScheduleId(scheduleId),
+    enabled: !!scheduleId,
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  });
+};
+
+/**
+ * 특정 기간에 대해 환자의 모든 복약 내역을 조회하는 훅
+ */
+export const useAllMedicationsByRange = (
+  seniorId: number,
+  params: { page?: number; size?: number; startDate?: string; endDate?: string }
+) => {
+  return useQuery<Record<number, MedicationSchedulesMinimal>>({
+    queryKey: ["medications", "allByRange", seniorId, params],
+    queryFn: async () => {
+      const schedules = await patientService.getMedicationSchedulesByRange(
+        seniorId,
+        params
+      );
+      if (!schedules || schedules.length === 0) return {};
+
+      try {
+        const obj: Record<number, MedicationSchedulesMinimal> = {};
+
+        for (const schedule of schedules) {
+          try {
+            const result = await patientService.getMedicationsByScheduleId(
+              schedule.id
+            );
+            obj[schedule.id] = result;
+          } catch (e) {
+            console.warn("schedule 처리 실패:", schedule.id, e);
+          }
+        }
+
+        return obj;
+      } catch (error) {
+        console.error("Error fetching medications by range:", error);
+        return {};
+      }
+    },
+    enabled: !!seniorId,
     staleTime: 5 * 60 * 1000, // 5분
     gcTime: 10 * 60 * 1000, // 10분
   });
