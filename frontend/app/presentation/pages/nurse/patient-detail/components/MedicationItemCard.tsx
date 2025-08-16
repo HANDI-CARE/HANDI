@@ -1,5 +1,5 @@
 import { InfoCircleOutlined } from "@ant-design/icons";
-import { Alert, Button, Card, Divider, Tooltip, Typography } from "antd";
+import { Card, Divider, Tooltip, Typography } from "antd";
 import dayjs from "dayjs";
 import { useMemo, useState } from "react";
 import { useMedicationSchedule } from "~/features/patient/application/hooks/usePatients";
@@ -94,85 +94,6 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
         }
       >
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-row items-center justify-between">
-              <Text strong>약물 설명</Text>
-              {!scheduleLoading &&
-                schedule?.description?.drug_candidates?.[0]?.description && (
-                  <Button
-                    type="link"
-                    size="small"
-                    onClick={() => setShowDetail((v) => !v)}
-                  >
-                    {showDetail ? "간단히 보기" : "자세히 보기"}
-                  </Button>
-                )}
-            </div>
-            {scheduleLoading ? (
-              <Text type="secondary">설명을 불러오는 중...</Text>
-            ) : schedule?.description?.drug_candidates?.[0]?.description ? (
-              (() => {
-                return (
-                  <div
-                    className={`flex flex-col gap-2 ${
-                      showDetail || "md:flex-row"
-                    }`}
-                  >
-                    <Alert
-                      type="success"
-                      message={
-                        <div className="flex flex-col gap-2">
-                          <Text strong>용법 및 용량</Text>
-                          <Text>
-                            {
-                              schedule?.description?.drug_candidates?.[0]
-                                .description?.[showDetail ? "상세" : "키워드"][
-                                "용법 및 용량"
-                              ]
-                            }
-                          </Text>
-                        </div>
-                      }
-                    />
-                    <Alert
-                      type="warning"
-                      message={
-                        <div className="flex flex-col gap-2">
-                          <Text strong>효능 및 효과</Text>
-                          <Text>
-                            {
-                              schedule?.description?.drug_candidates?.[0]
-                                .description?.[showDetail ? "상세" : "키워드"][
-                                "효능 및 효과"
-                              ]
-                            }
-                          </Text>
-                        </div>
-                      }
-                    />
-                    <Alert
-                      type="error"
-                      message={
-                        <div className="flex flex-col gap-2">
-                          <Text strong>복약 시 주의 사항</Text>
-                          <Text>
-                            {
-                              schedule?.description?.drug_candidates?.[0]
-                                .description?.[showDetail ? "상세" : "키워드"][
-                                "복약 시 주의 사항"
-                              ]
-                            }
-                          </Text>
-                        </div>
-                      }
-                    />
-                  </div>
-                );
-              })()
-            ) : (
-              <Text type="secondary">설명 정보가 없어요.</Text>
-            )}
-          </div>
           {/* 약물 정보 리스트 */}
           {schedule?.description?.drug_candidates &&
             schedule.description.drug_candidates.length > 0 && (
