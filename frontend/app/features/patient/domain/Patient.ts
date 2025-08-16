@@ -186,3 +186,18 @@ export interface PatientMemo {
   patientId: number;
   note: string | null;
 }
+
+/**
+ * 환자와 연관된 모든 사람들의 데이터 조회
+ */
+export interface PatientDetailAll extends Patient {
+  relatedUsers: {
+    userId: number;
+    userName: string;
+    userEmail: string;
+    phoneNumber: string;
+    role: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
+    profileImageUrl: string | null;
+    relationCreatedAt: Date;
+  }[];
+}

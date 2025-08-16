@@ -15,6 +15,7 @@ import type {
   Nurse,
   ObservationRecords,
   Patient,
+  PatientDetailAll,
   PatientList,
   Senior,
   SeniorEmployee,
@@ -29,6 +30,7 @@ import type {
   MedicationScheduleDto,
   NurseDto,
   ObservationRecordsDto,
+  PatientDetailAllResponseDto,
   PatientListDto,
   PatientResponseDto,
   SeniorDto,
@@ -71,6 +73,23 @@ export class PatientMapper {
         : null,
       createdAt: formatDateTime(entity.createdAt),
       updatedAt: formatDateTime(entity.updatedAt),
+    };
+  }
+
+  static patientDetailAllResponseDtoToEntity(
+    dto: PatientDetailAllResponseDto
+  ): PatientDetailAll {
+    return {
+      ...dto,
+      birthDate: parseDate(dto.birthDate),
+      admissionDate: dto.admissionDate ? parseDate(dto.admissionDate) : null,
+      dischargeDate: dto.dischargeDate ? parseDate(dto.dischargeDate) : null,
+      createdAt: parseDateTime(dto.createdAt),
+      updatedAt: parseDateTime(dto.updatedAt),
+      relatedUsers: dto.relatedUsers.map((user) => ({
+        ...user,
+        relationCreatedAt: parseDateTime(user.relationCreatedAt),
+      })),
     };
   }
 

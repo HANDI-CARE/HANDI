@@ -61,7 +61,7 @@ export const Sidebar: React.FC = () => {
           key: "hospital-schedules-management",
           label: (
             <Link to="/nurse/hospital-schedules-management">
-              진료 일정 생성
+              진료 일정 관리
             </Link>
           ),
         },

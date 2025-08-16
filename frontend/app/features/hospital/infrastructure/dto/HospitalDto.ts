@@ -32,3 +32,14 @@ export interface AllSchedulesDto {
 }
 
 export type AllSchedulesResponseDto = AllSchedulesDto[];
+
+export interface CreateMeetingRequestDto {
+  employeeId: number;
+  guardianId: number;
+  seniorId: number;
+  meetingTime: string;
+  title: string;
+  meetingType: "withEmployee" | "withDoctor";
+}
+
+export type CreateMeetingResponseDto = AllSchedulesDto;

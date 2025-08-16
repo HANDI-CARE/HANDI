@@ -3,7 +3,10 @@ import {
   parseDateTime,
 } from "../../../../shared/utils/dateUtils";
 import type { AllSchedules } from "../../domain/Hospital";
-import type { AllSchedulesDto } from "../../infrastructure/dto/HospitalDto";
+import type {
+  AllSchedulesDto,
+  CreateMeetingResponseDto,
+} from "../../infrastructure/dto/HospitalDto";
 
 export class HospitalMapper {
   static toEntity(dto: AllSchedulesDto): AllSchedules {
@@ -41,6 +44,17 @@ export class HospitalMapper {
       doctorName: entity.doctorName,
       startedAt: formatDateTime(entity.startedAt),
       endedAt: formatDateTime(entity.endedAt),
+    };
+  }
+
+  static createMeetingResponseDtoToEntity(
+    dto: CreateMeetingResponseDto
+  ): AllSchedules {
+    return {
+      ...dto,
+      meetingTime: parseDateTime(dto.meetingTime),
+      startedAt: parseDateTime(dto.startedAt),
+      endedAt: parseDateTime(dto.endedAt),
     };
   }
 }
