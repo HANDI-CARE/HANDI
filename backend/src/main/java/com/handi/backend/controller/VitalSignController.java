@@ -91,9 +91,9 @@ public class VitalSignController {
             @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
             @Parameter(description = "시작 날짜 (yyyyMMdd)", example = "20250801")
-            @RequestParam(required = false) String startDate,
+            @RequestParam(defaultValue = "") String startDate,
             @Parameter(description = "종료 날짜 (yyyyMMdd)", example = "20250807")
-            @RequestParam(required = false) String endDate) {
+            @RequestParam(defaultValue = "") String endDate) {
 
         List<VitalSignsResponseDto> response = vitalSignsService.getVitalSignsByDate(seniorId, startDate, endDate);
 

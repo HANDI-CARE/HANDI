@@ -125,9 +125,9 @@ public class MeetingController {
             @Parameter(description = "정렬 기준 필드 (createdAt: 생성일시)", example = "createdAt") @RequestParam(defaultValue = "createdAt") String sortBy,
             @Parameter(description = "정렬 방향", example = "asc") @RequestParam(defaultValue = "asc") SortDirection sortDirection,
             @Parameter(description = "시작 날짜 (yyyyMMdd)", example = "20250801")
-            @RequestParam(required = false) String startDate,
+            @RequestParam(defaultValue = "") String startDate,
             @Parameter(description = "종료 날짜 (yyyyMMdd)", example = "20250807")
-            @RequestParam(required = false) String endDate,
+            @RequestParam(defaultValue = "") String endDate,
             @AuthenticationPrincipal Users user
     ){
         log.info("{} 의 {} 타입 상담 전체 조회", user.getId(), meetingType);
