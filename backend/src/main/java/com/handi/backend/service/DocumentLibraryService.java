@@ -182,7 +182,7 @@ public class DocumentLibraryService {
         dto.setDocumentName(documentLibrary.getDocumentName());
         dto.setSenior(seniorDto);
         dto.setUploadedAt(dateTimeConverter.localDateTimeToString(LocalDateTime.now()));
-        dto.setOriginalPhotoPaths(documentLibrary.getOriginalPhotoPaths());
+        dto.setOriginalPhotoPaths(presignedUrl);
         dto.setCreatedAt(dateTimeConverter.localDateTimeToString(documentLibrary.getCreatedAt()));
         dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(documentLibrary.getUpdatedAt()));
 
