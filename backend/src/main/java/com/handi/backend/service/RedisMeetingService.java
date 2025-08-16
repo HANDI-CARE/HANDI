@@ -20,6 +20,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -197,5 +198,27 @@ public class RedisMeetingService {
         }catch (JsonProcessingException e){
             throw new RuntimeException("스케줄을 불러오는데 실패했습니다.");
         }
+    }
+
+    public List<MeetingScheduleGuardiantDto> getAllGuardianScheduleData(Users user) {
+        List<MeetingScheduleGuardiantDto> result = new ArrayList<>();
+
+        if(!user.getRole().equals(Role.GUARDIAN)) throw new RuntimeException("해당 기능은 보호자만 사용이 가능합니다");
+        List<Seniors> seniorsList = seniorsRepository.findByRelatedUserId(user.getId());
+        for (Seniors senior : seniorsList) {
+            String key = "senior:request:" + senior.getId();
+            String data = (String) redisTemplate.opsForValue().get(key);
+            if(data == null) return null;
+            try{
+                GuardianRequestData schedule = objectMapper.readValue(data, GuardianRequestData.class);
+                MeetingScheduleGuardiantDto dto = new  MeetingScheduleGuardiantDto();
+                dto.setSeniorId(senior.getId());
+                dto.setCheckedTime(schedule.getAvailableTime());
+                result.add(dto);
+            }catch (JsonProcessingException e){
+                throw new RuntimeException("스케줄을 불러오는데 실패했습니다.");
+            }
+        }
+        return result;
     }
 }
