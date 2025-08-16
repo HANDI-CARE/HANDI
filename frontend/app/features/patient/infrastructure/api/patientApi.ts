@@ -11,6 +11,7 @@ import type {
   CreateConsultationScheduleRequestDto,
   DeleteObservationRecordResponseDto,
   GetObservationRecordResponseDto,
+  MedicatationDto,
   MedicationScheduleDto,
   ObservationRecordResponseDto,
   PaginatedResponseDto,
@@ -46,9 +47,15 @@ export const patientApi = {
     patientId: number,
     data: CreateDrugRequestDto
   ): Promise<void> {
+    const testData: any = JSON.stringify({ ...data });
+    // testData.description = JSON.stringify(testData.description);
+    // console.log("testData:", typeof testData, testData);
     await httpClient.post<void>(
       `/api/v1/medicationSchedules/senior/${patientId}`,
-      data
+      // { data: testData }
+      {
+        data: '{    "medicationName": "녹색영양제",    "startDate": "20250810",    "endDate": "20250817",    "description": {      "drug_candidates": [        {          "image": "https://nedrug.mfds.go.kr/pbp/cmn/itemImageDownload/1Oi0vWfEzG0",          "dosage": "",          "category": "소화성궤양용제",          "extraInfo": "시메티딘",          "appearance": "이약은연녹색의원형정제이다.",          "dosageForm": "원형",          "productName": "타가틴정",          "thicknessMm": "4.7",          "formCodeName": "나정",          "manufacturer": "위더스제약(주)",          "similarity_score": 1        }      ]    },    "medicationTime": [      "BEFORE_LUNCH"    ],    "drug_summary": [      {        "name": "팜시버정",        "capacity": "250mg"      }    ]  },  "medicationName": "string",  "startDate": "string",  "endDate": "string",  "description": {    "additionalProp1": "string",    "additionalProp2": "string",    "additionalProp3": "string"  },  "medicationTime": [    "string"  ],  "drug_summary": [    {      "name": "팜시버정",      "capacity": "250mg"    }  ]}',
+      }
     );
   },
   /**
@@ -80,6 +87,17 @@ export const patientApi = {
   async getTodayMedicationSchedules(): Promise<MedicationScheduleDto[]> {
     const response = await httpClient.get<ApiResponse<MedicationScheduleDto[]>>(
       "/api/v1/medicationSchedules/today"
+    );
+    return response.data.result;
+  },
+
+  /**
+   * 투약 내역 한 건 조회 API
+   * GET /api/v1/medications/:medicationId
+   */
+  async getMedication(medicationId: number): Promise<MedicatationDto> {
+    const response = await httpClient.get<ApiResponse<MedicatationDto>>(
+      `/api/v1/medications/${medicationId}`
     );
     return response.data.result;
   },

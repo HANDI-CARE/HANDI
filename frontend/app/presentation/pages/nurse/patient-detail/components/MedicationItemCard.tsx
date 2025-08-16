@@ -1,11 +1,12 @@
 import { InfoCircleOutlined } from "@ant-design/icons";
 import type { TableColumnsType } from "antd";
-import { Button, Card, Table, Tooltip, Typography } from "antd";
+import { Button, Card, Divider, Table, Tooltip, Typography } from "antd";
 import { useMemo, useState } from "react";
 import { useMedicationSchedule } from "~/features/patient/application/hooks/usePatients";
 import type { TodayMedicationSchedule } from "~/features/patient/domain/Patient";
 import MedicationCheckTag from "./MedicationCheckTag";
 import AddMedicationPhotoModal from "./modal/AddMedicationPhotoModal";
+import DrugInfoItem from "./modal/DrugInfoItem";
 
 const { Text, Title } = Typography;
 
@@ -15,11 +16,13 @@ interface MedicationItemCardProps {
    */
   items: TodayMedicationSchedule[];
   patientId: number;
+  medicationId: number;
 }
 
 const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
   items,
   patientId,
+  medicationId,
 }) => {
   const today = useMemo(
     () => new Intl.DateTimeFormat("ko-KR").format(new Date()),
@@ -120,6 +123,29 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
               <Text type="secondary">설명 정보가 없어요.</Text>
             )}
           </div>
+          {/* 약물 정보 리스트 */}
+          {schedule?.description?.drug_candidates &&
+            schedule.description.drug_candidates.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <Text strong>약물 정보</Text>
+                <div className="bg-gray-50 p-6 rounded-lg space-y-3">
+                  {schedule.description.drug_candidates.map(
+                    (drugInfo, index) => (
+                      <>
+                        <DrugInfoItem
+                          key={`${drugInfo.productName}-${index}`}
+                          drugInfo={drugInfo}
+                        />
+                        {index !==
+                          schedule.description.drug_candidates.length - 1 && (
+                          <Divider />
+                        )}
+                      </>
+                    )
+                  )}
+                </div>
+              </div>
+            )}
           <div className="flex flex-col gap-2">
             <div className="flex flex-row gap-2">
               <Text strong>복용 시간</Text>
@@ -130,18 +156,15 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
               </Tooltip>
             </div>
             <div className="flex flex-row flex-wrap gap-2">
-              {items.map((schedule) => {
-                console.log(schedule.medicationPhotoPath);
-                return (
-                  <MedicationCheckTag
-                    timing={schedule.medicationTime}
-                    onClickTakePicture={showAddMedicationPhotoModal}
-                    onClickPictureTaken={() => {}}
-                    isCompleted={!!schedule.medicationPhotoPath}
-                    photoPath={schedule.medicationPhotoPath ?? undefined}
-                  />
-                );
-              })}
+              {items.map((schedule) => (
+                <MedicationCheckTag
+                  timing={schedule.medicationTime}
+                  onClickTakePicture={showAddMedicationPhotoModal}
+                  onClickPictureTaken={() => {}}
+                  isCompleted={!!schedule.medicationPhotoPath}
+                  photoPath={schedule.medicationPhotoPath ?? undefined}
+                />
+              ))}
             </div>
           </div>
         </div>
@@ -151,6 +174,7 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
         onClose={() => setIsAddMedicationPhotoModalOpen(false)}
         onSaved={() => {}}
         patientId={patientId}
+        medicationId={medicationId}
       />
     </>
   );
