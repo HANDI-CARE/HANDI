@@ -40,6 +40,6 @@ public interface MedicationSchedulesRepository extends JpaRepository<MedicationS
     List<MedicationSchedules> findBySeniorAndIsDeletedFalseAndMedicationStartdateLessThanEqualAndMedicationEnddateGreaterThanEqual(Seniors senior, LocalDate today1, LocalDate today2);
 
     @Modifying
-    @Query(value = "ALTER TABLE medication_schedules AUTO_INCREMENT = 1", nativeQuery = true)
+    @Query(value = "ALTER SEQUENCE medication_schedules_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
 }

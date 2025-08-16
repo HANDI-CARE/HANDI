@@ -21,6 +21,6 @@ public interface ObservationRecordsRepository extends JpaRepository<ObservationR
     ObservationRecords findFirstBySeniorAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(Seniors senior, LocalDateTime startDate, LocalDateTime endDate);
 
     @Modifying
-    @Query(value = "ALTER TABLE observation_records AUTO_INCREMENT = 1", nativeQuery = true)
+    @Query(value = "ALTER SEQUENCE observation_records_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
 }

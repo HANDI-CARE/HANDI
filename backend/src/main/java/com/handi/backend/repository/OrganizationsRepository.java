@@ -45,6 +45,6 @@ public interface OrganizationsRepository extends JpaRepository<Organizations, In
     java.util.Optional<com.handi.backend.entity.Organizations> findByIdAndIsDeletedFalse(@Param("id") Integer id);
 
     @Modifying
-    @Query(value = "ALTER TABLE organizations AUTO_INCREMENT = 1", nativeQuery = true)
+    @Query(value = "ALTER SEQUENCE organizations_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
 }

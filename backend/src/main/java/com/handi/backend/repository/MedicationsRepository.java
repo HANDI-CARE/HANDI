@@ -20,6 +20,6 @@ public interface MedicationsRepository extends JpaRepository<Medications, Intege
     List<Medications> findByMedicationSchedulesAndMedicationDate(MedicationSchedules schedule, LocalDate today);
 
     @Modifying
-    @Query(value = "ALTER TABLE medications AUTO_INCREMENT = 1", nativeQuery = true)
+    @Query(value = "ALTER SEQUENCE medications_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
 }

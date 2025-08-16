@@ -17,6 +17,6 @@ public interface OauthUsersRepository extends JpaRepository<OauthUsers, Integer>
     Optional<OauthUsers> findByEmail(String email);
 
     @Modifying
-    @Query(value = "ALTER TABLE oauth_users AUTO_INCREMENT = 1", nativeQuery = true)
+    @Query(value = "ALTER SEQUENCE oauth_users_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
 }

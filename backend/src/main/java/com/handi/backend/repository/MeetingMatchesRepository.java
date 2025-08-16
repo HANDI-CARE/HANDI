@@ -102,6 +102,6 @@ public interface MeetingMatchesRepository extends JpaRepository<MeetingMatches, 
     Page<MeetingMatches> findByGuardianAndMeetingTypeAndMeetingTimeBetweenOrderByMeetingTimeAsc(Users user, String meetingType, LocalDateTime start, LocalDateTime end, Pageable pageable);
 
     @Modifying
-    @Query(value = "ALTER TABLE meeting_matches AUTO_INCREMENT = 1", nativeQuery = true)
+    @Query(value = "ALTER SEQUENCE meeting_matches_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
 }
