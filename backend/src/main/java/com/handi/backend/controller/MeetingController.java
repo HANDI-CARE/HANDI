@@ -124,9 +124,9 @@ public class MeetingController {
             @PageableDefault(size = 10, page = 1) Pageable pageable,
             @Parameter(description = "정렬 기준 필드 (createdAt: 생성일시)", example = "createdAt") @RequestParam(defaultValue = "createdAt") String sortBy,
             @Parameter(description = "정렬 방향", example = "asc") @RequestParam(defaultValue = "asc") SortDirection sortDirection,
-            @Parameter(description = "시작 날짜 (yyyyMMdd)", example = "20250801")
+            @Parameter(description = "시작 날짜 (yyyyMMdd)", example = "20250801", required = false)
             @RequestParam String startDate,
-            @Parameter(description = "종료 날짜 (yyyyMMdd)", example = "20250807")
+            @Parameter(description = "종료 날짜 (yyyyMMdd)", example = "20250807", required = false)
             @RequestParam String endDate,
             @AuthenticationPrincipal Users user
     ){

@@ -69,7 +69,7 @@ services:
     environment:
       # JPA ddl auto
       # db 밀때 이거 참고하세요
-#      JPA_HIBERNATE_DDL_AUTO: none
+      JPA_HIBERNATE_DDL_AUTO: none
 
       FASTAPI_HTTP_URL: ${FASTAPI_HTTP_URL}
 

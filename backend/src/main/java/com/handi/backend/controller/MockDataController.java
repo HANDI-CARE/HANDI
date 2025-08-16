@@ -106,6 +106,7 @@ public class MockDataController {
             observation.setIsDeleted(false);
             observation.setCreatedAt(LocalDateTime.now());
             observation.setUpdatedAt(LocalDateTime.now());
+            observation.setIsDeleted(false);
             observationRecordsRepository.save(observation);
         }
 
