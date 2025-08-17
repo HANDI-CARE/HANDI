@@ -670,7 +670,7 @@ export default function PatientDetail() {
                         record={record}
                         ellipsis
                         onClick={() =>
-                          record.status === "CONDUCTED" &&
+                          record.content !== null &&
                           showConsultationDetailModal(record)
                         }
                       />
@@ -708,7 +708,7 @@ export default function PatientDetail() {
                         record={record}
                         ellipsis
                         onClick={() =>
-                          record.status === "CONDUCTED" &&
+                          record.content !== null &&
                           showConsultationDetailModal(record)
                         }
                       />
