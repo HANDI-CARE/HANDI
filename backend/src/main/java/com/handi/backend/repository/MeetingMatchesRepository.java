@@ -105,5 +105,7 @@ public interface MeetingMatchesRepository extends JpaRepository<MeetingMatches, 
     @Query(value = "ALTER SEQUENCE meeting_matches_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
 
-    void deleteBySeniorId(Integer id);
+    @Modifying
+    @Query("DELETE FROM MeetingMatches m WHERE m.senior.id = :seniorId")
+    void deleteBySeniorId(@Param("seniorId") Integer seniorId);
 }

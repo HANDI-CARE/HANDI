@@ -20,5 +20,7 @@ public interface VitalSignsRepository extends JpaRepository<VitalSigns, Integer>
     @Query(value = "ALTER SEQUENCE vital_signs_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
 
-    void deleteBySeniorId(Integer id);
+    @Modifying
+    @Query("DELETE FROM VitalSigns v WHERE v.senior.id = :seniorId")
+    void deleteBySeniorId(@Param("seniorId") Integer seniorId);
 }
