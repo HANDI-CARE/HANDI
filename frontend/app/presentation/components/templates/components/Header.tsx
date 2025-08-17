@@ -21,8 +21,16 @@ export const Header: React.FC = () => {
   };
 
   const handleLogoClick = () => {
-    // 모든 사용자가 Home으로 이동
-    navigate("/");
+    // 사용자별 메인 페이지로 이동
+    if (user?.role === "nurse") {
+      navigate("/nurse/dashboard");
+    } else if (user?.role === "guardian") {
+      navigate("/guardian/dashboard");
+    } else if (user?.role === "admin") {
+      navigate("/admin/users");
+    } else {
+      navigate("/");
+    }
   };
 
   const userMenuItems: MenuProps["items"] = [
