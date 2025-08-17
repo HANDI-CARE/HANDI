@@ -225,7 +225,7 @@ export const useVitalSignsByRange = (
   endDate: Date
 ) => {
   return useQuery({
-    queryKey: ["vitalSigns", { startDate, endDate }],
+    queryKey: ["vitalSigns", patientId, { startDate, endDate }],
     queryFn: () =>
       PatientService.getInstance().getPatientVitalSignsByRange(patientId, {
         startDate,
@@ -300,7 +300,7 @@ export const usePatientObservationRecords = (
   }
 ) => {
   return useQuery({
-    queryKey: ["observationRecords", filters],
+    queryKey: ["observationRecords", seniorId, filters],
     queryFn: () =>
       patientService.getPatientObservationRecords(seniorId, filters),
     enabled: !!filters,

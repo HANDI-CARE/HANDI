@@ -228,7 +228,7 @@ export default function DevSettings() {
 
   return (
     <>
-      <div className="fixed left-6 bottom-6 z-9999">
+      <div className="opacity-0 fixed right-6 bottom-6 z-9999">
         <Button
           type="primary"
           shape="circle"
