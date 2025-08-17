@@ -18,9 +18,6 @@ const config: CapacitorConfig = {
       overlaysWebView: false,
       style: "LIGHT",
     },
-    CapacitorCookies: {
-      enabled: true,
-    },
   },
 };
 

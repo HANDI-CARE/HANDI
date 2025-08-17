@@ -1,22 +1,27 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css");
 @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap");
+@import url("https://hangeul.pstatic.net/hangeul_static/css/NanumBarunGothicYetHangul.css");
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui,
+    Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR",
+    "Malgun Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+    sans-serif;
   --font-noto-sans: "Noto Sans KR", sans-serif;
   --font-pretendard: "Pretendard", sans-serif;
-  
+  --font-nanum-yethangul: "NanumBarunGothicYetHangul", serif;
+
   /* 기본 색상을 시안-8로 변경 */
   --color-primary: #006d75;
   --color-primary-hover: #00838f;
   --color-primary-active: #004d52;
-  
+
   /* Tailwind 기본 색상 재정의 */
   --color-blue-500: #006d75;
   --color-blue-600: #00838f;
   --color-blue-700: #004d52;
-  
+
   /* 시안 색상 팔레트 */
   --color-cyan-50: #e6fffb;
   --color-cyan-100: #b5f5ec;
@@ -33,7 +38,9 @@
 html,
 body {
   @apply bg-white dark:bg-gray-950;
-  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui,
+    Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR",
+    "Malgun Gothic", sans-serif;
 
   @media (prefers-color-scheme: dark) {
     color-scheme: dark;
@@ -211,15 +218,24 @@ svg.recharts-surface {
   color: white !important;
 }
 
-.ant-steps-item-finish > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title::after {
+.ant-steps-item-finish
+  > .ant-steps-item-container
+  > .ant-steps-item-content
+  > .ant-steps-item-title::after {
   background-color: #006d75 !important;
 }
 
-.ant-steps-item-process > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title {
+.ant-steps-item-process
+  > .ant-steps-item-container
+  > .ant-steps-item-content
+  > .ant-steps-item-title {
   color: #006d75 !important;
 }
 
-.ant-steps-item-finish > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title {
+.ant-steps-item-finish
+  > .ant-steps-item-container
+  > .ant-steps-item-content
+  > .ant-steps-item-title {
   color: #006d75 !important;
 }
 
@@ -232,11 +248,16 @@ svg.recharts-surface {
   font-family: "Pretendard", sans-serif;
 }
 
+/* 나눔바른고딕 옛한글 폰트 클래스 */
+.font-nanum-yethangul {
+  font-family: "NanumBarunGothicYetHangul", serif;
+}
+
 /* Global scrollbar styles */
 
 /* WebKit (Chrome, Edge, Safari) */
 *::-webkit-scrollbar {
-  width: 12px;  /* vertical */
+  width: 12px; /* vertical */
   height: 12px; /* horizontal */
 }
 

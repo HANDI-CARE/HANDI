@@ -57,9 +57,9 @@ export class MobilePushService {
       await PushNotifications.register();
 
       await PushNotifications.addListener("registration", (token: Token) => {
-        if (process.env.NODE_ENV === "development") {
-          console.log("FCM registration token:", token.value);
-        }
+        // if (process.env.NODE_ENV === "development") {
+        console.log("FCM registration token:", token.value);
+        // }
 
         const { setFcmToken, setTokenRegistered } = useFcmTokenStore.getState();
         setFcmToken(token.value);
