@@ -1,5 +1,13 @@
 import { SearchOutlined, UserOutlined } from "@ant-design/icons";
-import { Alert, Input as AntInput, Col, Row, Spin, Table } from "antd";
+import {
+  Alert,
+  Input as AntInput,
+  Col,
+  Row,
+  Spin,
+  Table,
+  Typography,
+} from "antd";
 import type { ColumnsType } from "antd/es/table";
 import dayjs from "dayjs";
 import { useState } from "react";
@@ -100,7 +108,11 @@ export default function Patients() {
           <div className="flex items-center gap-2 text-sm">
             {/* 입원일 수정필요 */}
             <span className="font-medium">최근 진료일:</span>
-            <span>{patient.lastHospitalVisit ? dayjs(patient.lastHospitalVisit).format("YYYY-MM-DD") : "최근 방문 없음"}</span>
+            <span>
+              {patient.lastHospitalVisit
+                ? dayjs(patient.lastHospitalVisit).format("YYYY-MM-DD")
+                : "최근 방문 없음"}
+            </span>
           </div>
           <div className="flex items-center gap-2 text-sm">
             <span className="font-medium">상태:</span>
@@ -145,7 +157,7 @@ export default function Patients() {
         <div className="mb-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">환자 관리</h1>
+              <Typography.Title level={3}>환자 관리</Typography.Title>
               <p className="text-gray-600 mt-1">
                 담당 환자들의 정보를 관리하고 건강 상태를 확인하세요
               </p>
@@ -236,13 +248,13 @@ export default function Patients() {
                   columns={tableColumns as ColumnsType<ObservationRecords>}
                   dataSource={filteredPatients}
                   rowKey="id"
-                  pagination={{ 
+                  pagination={{
                     pageSize: 10,
-                    style: { 
-                      display: 'flex', 
-                      justifyContent: 'center',
-                      width: '100%'
-                    }
+                    style: {
+                      display: "flex",
+                      justifyContent: "center",
+                      width: "100%",
+                    },
                   }}
                   scroll={{ x: 800 }}
                   onRow={(record) => ({
