@@ -1,6 +1,7 @@
 import { InfoCircleOutlined, UserOutlined } from "@ant-design/icons";
 import { Button, Card, Tag } from "antd";
 import { Link, useNavigate } from "react-router";
+import { useUserStore } from "../../stores/userStore";
 
 interface PatientOverviewItemProps {
   patientId: string;
@@ -21,6 +22,7 @@ export default function PatientOverviewItem({
   status,
   onStatusClick,
 }: PatientOverviewItemProps) {
+  const { user } = useUserStore();
   const navigate = useNavigate();
 
   const getStatusColor = (status: string) => {
@@ -48,18 +50,22 @@ export default function PatientOverviewItem({
         return "🟢";
     }
   };
-
+  
   const handleCardClick = () => {
+    if (user?.role === "nurse") {
     navigate(`/nurse/patients/${patientId}/`);
-  };
+  }};
 
   return (
     <Card
-      className="hover:shadow-lg hover:bg-cyan-50 hover:border-cyan-300 transition-all duration-200 cursor-pointer relative border border-gray-200"
+      className={`hover:shadow-lg hover:bg-cyan-50 hover:border-cyan-300 transition-all duration-200 relative border border-gray-200 ${
+        user?.role === "nurse" ? "cursor-pointer" : "cursor-default"
+      }`}
       onClick={handleCardClick}
       styles={{ body: { padding: "16px", height: "120px" } }}
     >
       {/* 상세보기 링크 - 더 우측 상단으로 */}
+      {user?.role === "nurse" && (
       <Link
         to={`/nurse/patients/${patientId}/`}
         className="absolute top-2 right-2 text-blue-600 hover:text-blue-800 text-sm font-medium hover:underline transition-colors z-10 bg-white px-2 py-1 rounded"
@@ -69,7 +75,7 @@ export default function PatientOverviewItem({
       >
         상세보기
       </Link>
-
+      )}
       {/* 환자 정보와 상태를 포함하는 영역 - 세로 중앙 정렬 */}
       <div className="h-full flex items-center">
         <div className="flex items-center justify-between w-full">
@@ -116,4 +122,4 @@ export default function PatientOverviewItem({
       </div>
     </Card>
   );
-}
+  }

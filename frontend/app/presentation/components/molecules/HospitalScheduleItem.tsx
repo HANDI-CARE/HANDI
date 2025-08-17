@@ -12,23 +12,21 @@ export default function HospitalScheduleItem({
 }: HospitalScheduleItemProps) {
   return (
     <Card
-      className="mb-2 h-[100px] transition-colors"
-      styles={{ body: { backgroundColor: "#f9fafb", height: "100%" } }}
+      className="mb-2 transition-colors"
+      styles={{ body: { backgroundColor: "#f9fafb", padding: "12px" } }}
     >
-      <div className="flex justify-between items-start h-full">
-        <div className="flex items-start gap-2">
-          <BuildOutlined style={{ fontSize: "20px", marginTop: 4 }} />
-          <div className="flex-1">
-            <div className="text-lg font-bold text-gray-800 mb-1">
-              {hospital.senior.name}
-            </div>
-            <div className="text-gray-600 text-sm">
+      <div className="flex justify-between items-center">
+        <div className="flex items-start gap-2 flex-1">
+          <BuildOutlined style={{ fontSize: "18px", marginTop: 2 }} />
+          <div className="flex-1 min-w-0">
+            <div className="font-semibold text-gray-900">{hospital.senior.name}</div>
+            <div className="text-gray-500 text-sm truncate">
               {hospital.hospitalName} {hospital.classification}
             </div>
           </div>
         </div>
-        <div className="text-right text-xs text-gray-500">
-          <div className="font-bold text-[10px] lg:text-[18px] leading-none mt-8">
+        <div className="text-right flex-shrink-0 ml-3">
+          <div className="font-semibold text-sm text-gray-700">
             {dayjs(hospital.meetingTime).format("M월 D일")}
           </div>
         </div>

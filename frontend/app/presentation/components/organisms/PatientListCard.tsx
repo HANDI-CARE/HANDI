@@ -1,8 +1,7 @@
-import { Descriptions, Empty, Spin, Tag } from "antd";
+import { Descriptions, Empty, Spin, Tag, Card} from "antd";
 import { useState } from "react";
 import { Link } from "react-router";
 import type { ObservationRecords, PatientList } from "../../../features/patient/domain/Patient";
-import { Card } from "../atoms/Card";
 import Modal from "../atoms/Modal";
 import PatientOverviewItem from "../molecules/PatientOverviewItem";
 import RegisteredPatientItem from "../molecules/RegisteredPatientItem";
@@ -22,7 +21,7 @@ export default function PatientListCard({
   patients,
   isLoading = false,
   title = "환자 리스트",
-  linkTo = "/nurse/patients",
+  linkTo,
   useGuardianItem = false,
   showModal = true,
 }: PatientListCardProps) {
@@ -69,15 +68,17 @@ export default function PatientListCard({
       title={
         <div className="flex items-center justify-between">
           <span className="text-xl font-bold text-gray-900">{title}</span>
-          <Link
-            to={linkTo}
-            className="text-blue-600 hover:text-blue-800 text-sm font-medium hover:underline transition-colors"
-          >
-            전체보기 →
-          </Link>
+          {linkTo && (
+            <Link
+              to={linkTo}
+              className="text-blue-600 hover:text-blue-800 text-sm font-medium hover:underline transition-colors"
+            >
+              전체보기 →
+            </Link>
+          )}
         </div>
       }
-      className="h-full shadow-lg border border-gray-200"
+      className="h-full border border-gray-200"
       styles={{ body: { padding: "20px" } }}
     >
       {isLoading ? (

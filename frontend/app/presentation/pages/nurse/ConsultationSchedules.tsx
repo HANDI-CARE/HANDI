@@ -23,6 +23,7 @@ import {
   useRegisterEmployeeSchedule,
 } from "../../../features/consultation/application/hooks/useConsultations";
 import { AppLayout } from "../../components/templates/AppLayout";
+import { useUserStore } from "~/presentation/stores/userStore";
 
 dayjs.extend(isBetween);
 
@@ -52,7 +53,9 @@ const timeSlots = [
   "17:30",
 ];
 
+
 export default function ConsultationSchedules() {
+  const { user } = useUserStore();
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
   const [viewType, setViewType] = useState<string>("Month");
   const [selectedDateSchedules, setSelectedDateSchedules] = useState<string[]>(
@@ -337,16 +340,16 @@ export default function ConsultationSchedules() {
               />
               <div>
                 <Title level={3} style={{ margin: 0, color: "#262626" }}>
-                  김간호사님, 안녕하세요!
+                  {user?.name || '김영규' }님, 안녕하세요!
                 </Title>
                 <Text type="secondary" style={{ fontSize: "14px" }}>
-                  상담 일정과 상담 일지를 확인할 수 있습니다.
+                  상담 일정을 관리할 수 있습니다.
                 </Text>
               </div>
             </div>
             <div style={{ textAlign: "right" }}>
               <Text type="secondary" style={{ fontSize: "14px" }}>
-                오늘 날짜 {dayjs().format("YYYY년 M월 D일 dddd")}
+                오늘 날짜 : {dayjs().format("YYYY년 M월 D일 dddd")}
               </Text>
             </div>
           </div>

@@ -60,7 +60,6 @@ export const nurseRoutes = [
 // 보호자 모드 라우트
 export const guardianRoutes = [
   route("guardian/dashboard", "presentation/pages/guardian/Dashboard.tsx"),
-  route("guardian/patients", "presentation/pages/guardian/Patients.tsx"),
   route(
     "guardian/hospital-schedules",
     "presentation/pages/guardian/HospitalSchedules.tsx"

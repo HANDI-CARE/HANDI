@@ -31,10 +31,6 @@ export default function GenericCalendar({
   const monthOptions = Array.from({ length: 12 }, (_, i) => i + 1);
 
   return (
-    <Card
-      className={`h-full ${className}`}
-      styles={{ body: { padding: "16px" } }}
-    >
       <AntCalendar
         value={selectedDate}
         onSelect={onDateSelect}
@@ -158,6 +154,5 @@ export default function GenericCalendar({
           return null;
         }}
       />
-    </Card>
   );
 }

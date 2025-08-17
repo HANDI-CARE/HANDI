@@ -2,9 +2,10 @@ import { ClockCircleOutlined, MedicineBoxOutlined } from "@ant-design/icons";
 import { Button, Card, Divider, Spin, Timeline } from "antd";
 import dayjs from "dayjs";
 import { Link, useNavigate } from "react-router";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
 import type { TodayMedicationSchedule } from "../../../features/task/domain/Task";
+import ConsultationDetailModal from "../../pages/nurse/patient-detail/components/modal/ConsultationDetailModal";
 
 interface TodayWorkListCardProps {
   hospitalSchedules: AllSchedules[];
@@ -50,7 +51,7 @@ const medicationTimeCategories = [
   },
   {
     category: "BEFORE_DINNER",
-    icon: "🌆",
+    icon: "🌇",
     color: "purple",
     label: "저녁 전",
   },
@@ -78,6 +79,7 @@ interface ScheduleItem {
   guardian?: string;
   startedAt: Date;
   endedAt: Date;
+  content?: string;
 }
 
 export default function TodayWorkListCard({
@@ -90,6 +92,12 @@ export default function TodayWorkListCard({
   const today = dayjs();
   const navigate = useNavigate();
   const medicationScrollRef = useRef<HTMLDivElement>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedSchedule, setSelectedSchedule] = useState<AllSchedules | null>(null);
+
+  const handleCancel = () => {
+    setIsModalOpen(false);
+  };
 
   // 오늘 일정 필터링
   const todayHospitalSchedules = hospitalSchedules.filter(
@@ -129,6 +137,7 @@ export default function TodayWorkListCard({
           doctor: schedule.doctorName || "",
           startedAt: schedule.startedAt,
           endedAt: schedule.endedAt,
+          content: schedule.content || "",
         });
       }
     });
@@ -146,6 +155,7 @@ export default function TodayWorkListCard({
           guardian: schedule.guardian.name,
           startedAt: schedule.startedAt,
           endedAt: schedule.endedAt,
+          content: schedule.content || "",
         });
       }
     });
@@ -314,7 +324,24 @@ export default function TodayWorkListCard({
                                                   {schedule.time}
                                                 </span>
                                                 <span>
-                                                  {isWithinVideoCallTime(
+                                                  {schedule.content && schedule.content !== "" ? (
+                                                    <Button
+                                                      size="small"
+                                                      type="primary"
+                                                      className="bg-blue-600 hover:bg-blue-700 border-0"
+                                                      onClick={() => {
+                                                        // 원본 schedule에서 AllSchedules 타입 찾기
+                                                        const originalSchedule = [...todayHospitalSchedules, ...todayConsultationSchedules]
+                                                          .find(s => s.id === schedule.id);
+                                                        if (originalSchedule) {
+                                                          setSelectedSchedule(originalSchedule);
+                                                          setIsModalOpen(true);
+                                                        }
+                                                      }}
+                                                    >
+                                                      요약 내용 확인하기
+                                                    </Button>
+                                                  ) : isWithinVideoCallTime(
                                                     schedule.startedAt,
                                                     schedule.endedAt
                                                   ) && (
@@ -547,6 +574,14 @@ export default function TodayWorkListCard({
           </div>
         </div>
       )}
+      
+      {/* 상담 상세 모달 */}
+      <ConsultationDetailModal
+        consultation={selectedSchedule}
+        open={isModalOpen}
+        onCancel={handleCancel}
+        title="상담 내용 요약"
+      />
     </Card>
   );
 }
