@@ -1,4 +1,5 @@
-import { Col, Row } from "antd";
+import { Col, Row, Typography } from "antd";
+import { Avatar } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { useState } from "react";
@@ -10,6 +11,9 @@ import GenericDetailList from "../../components/organisms/GenericDetailList";
 import GenericStatistics from "../../components/organisms/GenericStatistics";
 import { AppLayout } from "../../components/templates/AppLayout";
 import BackToDashboardButton from "./components/BackToDashboardButton";
+import { UserOutlined } from "@ant-design/icons";
+
+const { Title, Text } = Typography;
 
 export default function GuardianConsultationSchedules() {
   const { user } = useUserStore();
@@ -40,7 +44,6 @@ export default function GuardianConsultationSchedules() {
   const renderConsultationInfo = (consultation: AllSchedules) => (
     <>
       <p className="text-gray-700 text-sm mb-1">{consultation.title}</p>
-      <p className="text-gray-500 text-xs">{consultation.content}</p>
     </>
   );
 
@@ -73,28 +76,51 @@ export default function GuardianConsultationSchedules() {
 
   return (
     <AppLayout>
+      <div
+        style={{ padding: "24px", background: "#f5f5f5", minHeight: "100vh" }}
+      >
+      
       {/* 컨테이너 폭 제한 제거 + 좌우 카드가 화면을 채우도록 높이 부여 */}
       <div className="w-full">
         {/* Header */}
-        <div className="mb-6">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-1">
-                상담 일정 전체보기
-              </h1>
-              {user ? (
-                <p className="text-base text-gray-600">
-                  {user.name}님의 등록된 환자 상담 일정
-                </p>
-              ) : (
-                <p className="text-base text-gray-600">
-                  보호자님의 등록된 환자 상담 일정
-                </p>
-              )}
+        <div
+          style={{
+            marginBottom: "24px",
+            background: "white",
+            padding: "24px",
+            borderRadius: "8px",
+            boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <Avatar
+                size={48}
+                style={{ backgroundColor: "#1890ff" }}
+                icon={<UserOutlined />}
+              />
+              <div>
+                <Title level={3} style={{ margin: 0, color: "#262626" }}>
+                  {user?.name || '김영규' }님, 안녕하세요!
+                </Title>
+                <Text type="secondary" style={{ fontSize: "14px" }}>
+                  전체 상담 일정을 확인할 수 있습니다.
+                </Text>
+              </div>
             </div>
-            <BackToDashboardButton />
+            <div style={{ textAlign: "right" }}>
+              <Text type="secondary" style={{ fontSize: "14px" }}>
+                오늘 날짜 : {dayjs().format("YYYY년 M월 D일 dddd")}
+              </Text>
+            </div>
           </div>
-        </div>
+        </div>  
 
         {/* 좌: 달력 / 우: 리스트 - 화면 높이를 크게 사용 */}
         <Row gutter={[24, 24]} className="items-stretch">
@@ -128,6 +154,7 @@ export default function GuardianConsultationSchedules() {
           title="이번 달 통계 (등록된 환자)"
           statistics={consultationStatistics}
         />
+      </div>
       </div>
     </AppLayout>
   );

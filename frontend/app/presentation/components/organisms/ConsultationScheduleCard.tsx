@@ -1,7 +1,6 @@
-import { Empty, Spin } from "antd";
+import { Empty, Spin, Card } from "antd";
 import { Link } from "react-router";
 import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
-import { Card } from "../atoms/Card";
 import ConsultationScheduleItem from "../molecules/ConsultationScheduleItem";
 import GuardianConsultationScheduleItem from "../molecules/GuardianConsultationScheduleItem";
 
@@ -33,7 +32,7 @@ export default function ConsultationScheduleCard({
           전체보기 →
         </Link>
       }
-      className="h-full shadow-lg"
+      className="h-full"
       styles={{ body: { padding: "24px" } }}
     >
       {isLoading ? (

@@ -1,4 +1,4 @@
-import { Card, Col, Row } from "antd";
+import { Avatar, Card, Col, Row, Typography } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { useState } from "react";
@@ -10,6 +10,11 @@ import GenericStatistics from "../../components/organisms/GenericStatistics";
 import { AppLayout } from "../../components/templates/AppLayout";
 import { useUserStore } from "../../stores/userStore";
 import BackToDashboardButton from "./components/BackToDashboardButton";
+import { UserOutlined } from "@ant-design/icons";
+import "dayjs/locale/ko";
+
+const { Text, Title } = Typography;
+dayjs.locale("ko");
 
 export default function GuardianHospitalSchedules() {
   const { user } = useUserStore();
@@ -100,26 +105,46 @@ export default function GuardianHospitalSchedules() {
 
   return (
     <AppLayout>
-      <div className="w-full">
-        {/* Header */}
-        <div className="mb-6">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-1">
-                병원 일정 전체보기
-              </h1>
-              {user && (
-                <p className="text-base text-gray-600">
-                  {user.name}님의 등록된 환자 병원 일정
-                </p>
-              )}
-              {!user && (
-                <p className="text-base text-gray-600">
-                  고보호자님의 환자 병원 일정
-                </p>
-              )}
+      <div
+        style={{ padding: "24px", background: "#f5f5f5", minHeight: "100vh" }}
+      >
+        {/* 헤더 섹션 */}
+        <div
+          style={{
+            marginBottom: "24px",
+            background: "white",
+            padding: "24px",
+            borderRadius: "8px",
+            boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <Avatar
+                size={48}
+                style={{ backgroundColor: "#1890ff" }}
+                icon={<UserOutlined />}
+              />
+              <div>
+                <Title level={3} style={{ margin: 0, color: "#262626" }}>
+                  {user?.name}님, 안녕하세요!
+                </Title>
+                <Text type="secondary" style={{ fontSize: "14px" }}>
+                  전체 병원 일정을 확인할 수 있습니다.
+                </Text>
+              </div>
             </div>
-            <BackToDashboardButton />
+            <div style={{ textAlign: "right" }}>
+              <Text type="secondary" style={{ fontSize: "14px" }}>
+                오늘 날짜 : {dayjs().format("YYYY년 M월 D일 dddd")}
+              </Text>
+            </div>
           </div>
         </div>
 

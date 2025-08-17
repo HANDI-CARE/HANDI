@@ -76,11 +76,6 @@ export const Sidebar: React.FC = () => {
       label: <Link to="/guardian/dashboard">대시보드</Link>,
     },
     {
-      key: "patients",
-      icon: <UserOutlined />,
-      label: <Link to="/guardian/patients">시니어 목록</Link>,
-    },
-    {
       key: "consultation",
       icon: <AppstoreOutlined />,
       label: "원격 상담",

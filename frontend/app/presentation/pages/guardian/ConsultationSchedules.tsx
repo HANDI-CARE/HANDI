@@ -163,9 +163,11 @@ export default function ConsultationSchedules() {
     const savedTimes = allSelectedSchedules[dateString] || [];
 
     // 2. 보호자가 선택한 상담 일정에서 해당 날짜의 시간 확인 (우선순위 2)
-    // 단, allSelectedSchedules에 저장된 데이터가 있으면 effectiveGuardianSchedule은 무시
+    // 단, allSelectedSchedules에 해당 날짜가 저장되어 있으면 effectiveGuardianSchedule은 무시
     const guardianSelectedTimes: string[] = [];
-    if (savedTimes.length === 0 && effectiveGuardianSchedule?.checkedTime) {
+    const hasDateInSaved = allSelectedSchedules.hasOwnProperty(dateString);
+    
+    if (!hasDateInSaved && effectiveGuardianSchedule?.checkedTime) {
       effectiveGuardianSchedule.checkedTime.forEach((time) => {
         // ISO 문자열 형식 파싱
         const date = dayjs(time);
@@ -177,8 +179,8 @@ export default function ConsultationSchedules() {
       });
     }
 
-    // 3. 저장된 데이터가 있으면 그것을 사용, 없으면 effectiveGuardianSchedule 사용
-    const allTimes = savedTimes.length > 0 ? savedTimes : guardianSelectedTimes;
+    // 3. 저장된 데이터가 있으면 그것을 사용 (빈 배열 포함), 없으면 effectiveGuardianSchedule 사용
+    const allTimes = hasDateInSaved ? savedTimes : guardianSelectedTimes;
     setSelectedDateSchedules(allTimes);
   }, [selectedDate, effectiveGuardianSchedule, allSelectedSchedules]);
 
@@ -218,6 +220,49 @@ export default function ConsultationSchedules() {
     message.success(`${dateString} 상담 일정이 저장되었습니다.`);
   };
 
+  // 변경사항이 있는지 확인하는 함수
+  const hasChanges = () => {
+    // 기존 데이터가 있는지 확인
+    const hasExistingData = effectiveGuardianSchedule?.checkedTime && effectiveGuardianSchedule.checkedTime.length > 0;
+    
+    // 저장된 일정이 없는데 기존 데이터도 없으면 변경사항 없음
+    if (Object.keys(allSelectedSchedules).length === 0 && !hasExistingData) {
+      return false;
+    }
+
+    // 저장된 일정이 없는데 기존 데이터가 있으면 모든 일정 삭제로 간주 (변경사항 있음)
+    if (Object.keys(allSelectedSchedules).length === 0 && hasExistingData) {
+      return true;
+    }
+
+    // 저장된 일정과 기존 일정을 비교
+    for (const [dateString, newTimes] of Object.entries(allSelectedSchedules)) {
+      // 기존 데이터에서 해당 날짜의 시간들 추출
+      const existingTimes: string[] = [];
+      if (effectiveGuardianSchedule?.checkedTime) {
+        effectiveGuardianSchedule.checkedTime.forEach((time) => {
+          const date = dayjs(time);
+          const timeDate = date.format("YYYY-MM-DD");
+          if (timeDate === dateString) {
+            const timeStr = date.format("HH:mm");
+            existingTimes.push(timeStr);
+          }
+        });
+      }
+
+      // 시간 배열을 정렬해서 비교
+      const sortedNewTimes = [...newTimes].sort();
+      const sortedExistingTimes = [...existingTimes].sort();
+
+      // 배열이 다르면 변경사항 있음 (빈 배열로 변경하는 경우도 포함)
+      if (JSON.stringify(sortedNewTimes) !== JSON.stringify(sortedExistingTimes)) {
+        return true;
+      }
+    }
+
+    return false;
+  };
+
   // 모든 선택된 일정을 API로 전송 (기존 데이터 + 새로 추가된 데이터 합쳐서)
   const handleSaveAll = () => {
     if (!selectedSeniorId) {
@@ -253,17 +298,17 @@ export default function ConsultationSchedules() {
       });
     });
 
-    if (allCheckedTimes.length === 0) {
-      message.warning("저장할 상담 일정이 없습니다.");
-      return;
-    }
-
+    // 빈 배열이어도 API 호출 (모든 일정 삭제 의미)
     registerGuardianSchedule({
       seniorId: selectedSeniorId,
-      checkedTime: allCheckedTimes, // 기존 데이터 + 새로 추가된 데이터 합쳐서 전송
+      checkedTime: allCheckedTimes, // 기존 데이터 + 새로 추가된 데이터 합쳐서 전송 (빈 배열일 수 있음)
     });
 
-    message.success("모든 상담 일정이 저장되었습니다.");
+    if (allCheckedTimes.length === 0) {
+      message.success("모든 상담 일정이 삭제되었습니다.");
+    } else {
+      message.success("모든 상담 일정이 저장되었습니다.");
+    }
 
     // 저장 후 임시 저장 데이터 초기화
     setAllSelectedSchedules({});
@@ -308,10 +353,7 @@ export default function ConsultationSchedules() {
     return info.originNode;
   };
 
-  // 임시저장
-  const handleTempSave = () => {
-    message.info("임시저장되었습니다.");
-  };
+
 
   return (
     <AppLayout>
@@ -346,13 +388,13 @@ export default function ConsultationSchedules() {
                   {user?.name}님, 안녕하세요!
                 </Title>
                 <Text type="secondary" style={{ fontSize: "14px" }}>
-                  상담 일정과 상담 일지를 확인할 수 있습니다.
+                  상담 일정을 관리할 수 있습니다.
                 </Text>
               </div>
             </div>
             <div style={{ textAlign: "right" }}>
               <Text type="secondary" style={{ fontSize: "14px" }}>
-                오늘 날짜 {dayjs().format("YYYY년 M월 D일 dddd")}
+                오늘 날짜 : {dayjs().format("YYYY년 M월 D일 dddd")}
               </Text>
             </div>
           </div>
@@ -529,7 +571,7 @@ export default function ConsultationSchedules() {
                     type="primary"
                     size="small"
                     onClick={saveCurrentDateSchedule}
-                    disabled={selectedDateSchedules.length === 0 || isPastDate(selectedDate)}
+                    disabled={isPastDate(selectedDate)}
                     style={{ flex: 1, color: "white" }}
                   >
                     현재 날짜 저장
@@ -564,37 +606,36 @@ export default function ConsultationSchedules() {
                     </Text>
                   </div>
                 )}
+
+              </Card>
+            )}
+
+            {/* 저장 버튼 카드 */}
+            {typeof selectedSeniorId === "number" && (
+              <Card
+                style={{
+                  marginTop: "16px",
+                  borderRadius: "8px",
+                  boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "center" }}>
+                  <AntButton
+                    size="large"
+                    onClick={handleSaveAll}
+                    type="primary"
+                    disabled={!hasChanges()}
+                    style={{ width: "100%" }}
+                  >
+                    전체 저장하기
+                  </AntButton>
+                </div>
               </Card>
             )}
           </Col>
         </Row>
 
-        {/* 하단 버튼 - 전체 저장 기능 */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            marginTop: "24px",
-            padding: "16px",
-            background: "white",
-            borderRadius: "8px",
-            boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-          }}
-        >
-          <AntButton size="large" onClick={handleTempSave}>
-            임시저장
-          </AntButton>
-          <div style={{ display: "flex", gap: "12px" }}>
-            <AntButton
-              size="large"
-              onClick={handleSaveAll}
-              type="primary"
-              disabled={Object.keys(allSelectedSchedules).length === 0}
-            >
-              전체 저장하기
-            </AntButton>
-          </div>
-        </div>
+
       </div>
     </AppLayout>
   );
