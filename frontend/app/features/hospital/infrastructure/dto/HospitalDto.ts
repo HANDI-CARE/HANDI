@@ -40,6 +40,9 @@ export interface CreateMeetingRequestDto {
   meetingTime: string;
   title: string;
   meetingType: "withEmployee" | "withDoctor";
+  doctorName: string;
+  hospitalName: string;
+  classification: string;
 }
 
 export type CreateMeetingResponseDto = AllSchedulesDto;
