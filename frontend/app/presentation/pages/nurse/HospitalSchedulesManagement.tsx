@@ -78,6 +78,9 @@ export default function HospitalSchedulesManagement() {
     useAssignedPatientsWithRelations();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [meetingTitle, setMeetingTitle] = useState("");
+  const [doctorName, setDoctorName] = useState("");
+  const [hospitalName, setHospitalName] = useState("");
+  const [classification, setClassification] = useState("");
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [scheduleToDelete, setScheduleToDelete] = useState<{
     id: number;
@@ -154,6 +157,18 @@ export default function HospitalSchedulesManagement() {
       message.warning("상담 제목을 입력하세요.");
       return;
     }
+    if (!doctorName.trim()) {
+      message.warning("의사명을 입력하세요.");
+      return;
+    }
+    if (!hospitalName.trim()) {
+      message.warning("병원명을 입력하세요.");
+      return;
+    }
+    if (!classification.trim()) {
+      message.warning("상담분류를 입력하세요.");
+      return;
+    }
 
     const dateTime = dayjs(
       `${selectedDate.format("YYYY-MM-DD")} ${selectedTimeSlot}`
@@ -168,12 +183,18 @@ export default function HospitalSchedulesManagement() {
         meetingTime,
         title: meetingTitle.trim(),
         meetingType: "withDoctor",
+        doctorName: doctorName.trim(),
+        hospitalName: hospitalName.trim(),
+        classification: classification.trim(),
       },
       {
         onSuccess: () => {
           message.success("상담이 신청되었습니다.");
           setIsModalOpen(false);
           setMeetingTitle("");
+          setDoctorName("");
+          setHospitalName("");
+          setClassification("");
           setSelectedTimeSlot(null);
         },
         onError: () => {
@@ -444,17 +465,17 @@ export default function HospitalSchedulesManagement() {
                   style={{
                     marginTop: "16px",
                     padding: "12px",
-                    background: "#f6ffed",
+                    background: "#f0f7f7",
                     borderRadius: "6px",
                   }}
                 >
-                  <Text type="success" style={{ fontSize: "13px" }}>
+                  <Text style={{ fontSize: "13px", color: "#92C3BF", fontWeight: 500 }}>
                     선택된 시간: {selectedTimeSlot}
                   </Text>
                 </div>
               )}
 
-              <div style={{ marginTop: "16px", display: "flex", gap: "8px" }}>
+              <div style={{ marginTop: "16px" }}>
                 <AntButton
                   type="primary"
                   size="middle"
@@ -466,6 +487,7 @@ export default function HospitalSchedulesManagement() {
                     !user?.id ||
                     isPastDate(selectedDate)
                   }
+                  style={{ width: "100%", color: "white" }}
                 >
                   상담 신청
                 </AntButton>
@@ -525,12 +547,32 @@ export default function HospitalSchedulesManagement() {
           okText="신청"
           cancelText="취소"
         >
-          <Input
-            placeholder="상담 제목을 입력하세요"
-            value={meetingTitle}
-            onChange={(e) => setMeetingTitle(e.target.value)}
-            maxLength={100}
-          />
+          <Space direction="vertical" size="middle" style={{ width: "100%" }}>
+            <Input
+              placeholder="상담 제목을 입력하세요"
+              value={meetingTitle}
+              onChange={(e) => setMeetingTitle(e.target.value)}
+              maxLength={100}
+            />
+            <Input
+              placeholder="병원명을 입력하세요"
+              value={hospitalName}
+              onChange={(e) => setHospitalName(e.target.value)}
+              maxLength={100}
+            />
+            <Input
+              placeholder="의사명을 입력하세요"
+              value={doctorName}
+              onChange={(e) => setDoctorName(e.target.value)}
+              maxLength={100}
+            />
+            <Input
+              placeholder="상담분류를 입력하세요"
+              value={classification}
+              onChange={(e) => setClassification(e.target.value)}
+              maxLength={100}
+            />
+          </Space>
         </Modal>
 
         {/* 예약 삭제 확인 모달 (실제 삭제 미구현) */}

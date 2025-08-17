@@ -24,8 +24,10 @@ import {
 } from "../../../features/consultation/application/hooks/useConsultations";
 import { AppLayout } from "../../components/templates/AppLayout";
 import { useUserStore } from "~/presentation/stores/userStore";
+import "dayjs/locale/ko";
 
 dayjs.extend(isBetween);
+dayjs.locale("ko");
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -220,6 +222,66 @@ export default function ConsultationSchedules() {
     message.success(`${dateString} 상담 일정이 저장되었습니다.`);
   };
 
+  // 변경사항이 있는지 확인하는 함수
+  const hasChanges = () => {
+    // 1. 저장된 일정이 없으면 변경사항 없음 (아직 아무것도 저장하지 않은 상태)
+    if (Object.keys(allSelectedSchedules).length === 0) {
+      return false;
+    }
+
+    // 2. 저장된 일정과 기존 일정을 비교
+    for (const [dateString, newTimes] of Object.entries(allSelectedSchedules)) {
+      // 기존 데이터에서 해당 날짜의 시간들 추출
+      const existingTimes: string[] = [];
+      if (effectiveEmployeeSchedule?.checkedTime) {
+        effectiveEmployeeSchedule.checkedTime.forEach((time) => {
+          const date = dayjs(time);
+          const timeDate = date.format("YYYY-MM-DD");
+          if (timeDate === dateString) {
+            const timeStr = date.format("HH:mm");
+            existingTimes.push(timeStr);
+          }
+        });
+      }
+
+      // 시간 배열을 정렬해서 비교
+      const sortedNewTimes = [...newTimes].sort();
+      const sortedExistingTimes = [...existingTimes].sort();
+
+      // 배열이 다르면 변경사항 있음 (빈 배열로 변경하는 경우도 포함)
+      if (JSON.stringify(sortedNewTimes) !== JSON.stringify(sortedExistingTimes)) {
+        return true;
+      }
+    }
+
+    return false;
+  };
+
+  // 현재 날짜에 변경사항이 있는지 확인하는 함수
+  const hasCurrentDateChanges = () => {
+    const dateString = selectedDate.format("YYYY-MM-DD");
+    
+    // 기존 데이터에서 해당 날짜의 시간들 추출
+    const existingTimes: string[] = [];
+    if (effectiveEmployeeSchedule?.checkedTime) {
+      effectiveEmployeeSchedule.checkedTime.forEach((time) => {
+        const date = dayjs(time);
+        const timeDate = date.format("YYYY-MM-DD");
+        if (timeDate === dateString) {
+          const timeStr = date.format("HH:mm");
+          existingTimes.push(timeStr);
+        }
+      });
+    }
+
+    // 시간 배열을 정렬해서 비교
+    const sortedSelectedTimes = [...selectedDateSchedules].sort();
+    const sortedExistingTimes = [...existingTimes].sort();
+
+    // 배열이 다르면 변경사항 있음
+    return JSON.stringify(sortedSelectedTimes) !== JSON.stringify(sortedExistingTimes);
+  };
+
   // 모든 선택된 일정을 API로 전송 (기존 데이터 + 새로 추가된 데이터 합쳐서)
   const handleSaveAll = () => {
     const allCheckedTimes: Date[] = [];
@@ -251,16 +313,16 @@ export default function ConsultationSchedules() {
       });
     });
 
-    if (allCheckedTimes.length === 0) {
-      message.warning("저장할 상담 일정이 없습니다.");
-      return;
-    }
-
+    // 빈 배열이어도 API 호출 (모든 일정 삭제 의미)
     registerEmployeeSchedule({
-      checkedTime: allCheckedTimes, // 기존 데이터 + 새로 추가된 데이터 합쳐서 전송
+      checkedTime: allCheckedTimes, // 기존 데이터 + 새로 추가된 데이터 합쳐서 전송 (빈 배열일 수 있음)
     });
     
-    message.success("모든 상담 일정이 저장되었습니다.");
+    if (allCheckedTimes.length === 0) {
+      message.success("모든 상담 일정이 삭제되었습니다.");
+    } else {
+      message.success("모든 상담 일정이 저장되었습니다.");
+    }
     
     // 저장 후 임시 저장 데이터 초기화
     setAllSelectedSchedules({});
@@ -305,10 +367,7 @@ export default function ConsultationSchedules() {
     return info.originNode;
   };
 
-  // 임시저장
-  const handleTempSave = () => {
-    message.info("임시저장되었습니다.");
-  };
+
 
   return (
     <AppLayout>
@@ -457,51 +516,51 @@ export default function ConsultationSchedules() {
                 closable
               />
 
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(6, 1fr)",
-                  gap: "4px",
-                  marginTop: "12px",
-                }}
-              >
-                {timeSlots.map((timeSlot) => {
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(6, 1fr)",
+                        gap: "4px",
+                        marginTop: "12px",
+                      }}
+                    >
+                      {timeSlots.map((timeSlot) => {
                   const isSelected = selectedDateSchedules.includes(timeSlot);
                   const isPast = isPastDate(selectedDate);
                   
-                  return (
-                    <AntButton
-                      key={timeSlot}
-                      size="small"
-                      type={isSelected ? "primary" : "default"}
+                        return (
+                          <AntButton
+                            key={timeSlot}
+                            size="small"
+                            type={isSelected ? "primary" : "default"}
                       onClick={() => toggleTimeSlot(timeSlot)}
                       disabled={isPast}
-                      style={{
-                        fontSize: "12px",
-                        height: "28px",
-                        borderRadius: "4px",
+                            style={{
+                              fontSize: "12px",
+                              height: "28px",
+                              borderRadius: "4px",
                         backgroundColor: isPast ? (isSelected ? "#1677ff" : "#f5f5f5") : undefined,
                         borderColor: isPast ? (isSelected ? "#1677ff" : "#d9d9d9") : undefined,
                         color: isPast ? (isSelected ? "#ffffff" : "#bfbfbf") : undefined,
                         opacity: isPast ? 0.7 : 1,
-                      }}
-                    >
-                      {timeSlot}
-                    </AntButton>
-                  );
-                })}
-              </div>
+                            }}
+                          >
+                            {timeSlot}
+                          </AntButton>
+                        );
+                      })}
+                    </div>
 
               {selectedDateSchedules.length > 0 && (
                 <div
                   style={{
                     marginTop: "16px",
                     padding: "12px",
-                    background: "#f6ffed",
+                    background: "#f0f7f7",
                     borderRadius: "6px",
                   }}
                 >
-                  <Text type="success" style={{ fontSize: "13px" }}>
+                  <Text style={{ fontSize: "13px", color: "#92C3BF", fontWeight: 500 }}>
                     선택된 시간: {selectedDateSchedules.join(", ")}
                   </Text>
                 </div>
@@ -513,72 +572,86 @@ export default function ConsultationSchedules() {
                   type="primary"
                   size="small"
                   onClick={saveCurrentDateSchedule}
-                  disabled={selectedDateSchedules.length === 0 || isPastDate(selectedDate)}
-                  style={{ flex: 1 }}
-                  className="text-white"
+                  disabled={isPastDate(selectedDate) || !hasCurrentDateChanges()}
+                  style={{ flex: 1, color: "white" }}
                 >
                   현재 날짜 저장
                 </AntButton>
-                <AntButton
-                  size="small"
+                    <AntButton
+                      size="small"
                   onClick={() => setSelectedDateSchedules([])}
                   disabled={selectedDateSchedules.length === 0 || isPastDate(selectedDate)}
                 >
                   초기화
-                </AntButton>
+                      </AntButton>
               </div>
 
-              {/* 전체 저장된 일정 표시 */}
+
+                    </Card>
+
+            {/* 저장 버튼 카드 */}
+            <Card
+              style={{
+                marginTop: "16px",
+                borderRadius: "8px",
+                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+              }}
+              bodyStyle={{ padding: "16px" }}
+            >
+              {/* 선택된 날짜별 시간 요약 */}
               {Object.keys(allSelectedSchedules).length > 0 && (
-                <div
-                  style={{
-                    marginTop: "16px",
-                    padding: "12px",
-                    background: "#e6f7ff",
-                    borderRadius: "6px",
-                  }}
-                >
-                  <Text
-                    type="secondary"
-                    style={{ fontSize: "13px", fontWeight: 500 }}
-                  >
-                    저장된 날짜:{" "}
-                    {Object.keys(allSelectedSchedules)
-                      .map((date) => dayjs(date).format("M월 D일"))
-                      .join(", ")}
+                <div style={{ marginBottom: "16px" }}>
+                  <Text strong style={{ fontSize: "14px", color: "#92C3BF" }}>
+                    저장 예정 일정
                   </Text>
+                  <div style={{ marginTop: "8px" }}>
+                    {Object.entries(allSelectedSchedules)
+                      .sort(([a], [b]) => a.localeCompare(b))
+                      .map(([dateString, times]) => (
+                        <div
+                          key={dateString}
+                          style={{
+                            padding: "8px 12px",
+                            margin: "4px 0",
+                            background: "#f0f7f7",
+                            border: "1px solid #92C3BF",
+                            borderRadius: "4px",
+                          }}
+                        >
+                          <Text strong style={{ color: "#92C3BF" }}>
+                            {dayjs(dateString).format("M월 D일 (dddd)")}
+                          </Text>
+                          <div style={{ marginTop: "4px" }}>
+                            {times.length > 0 ? (
+                              <Text style={{ fontSize: "13px", color: "#666" }}>
+                                {times.sort().join(", ")}
+                              </Text>
+                            ) : (
+                              <Text style={{ fontSize: "13px", color: "#ff4d4f" }}>
+                                모든 시간 삭제
+                              </Text>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
                 </div>
               )}
-            </Card>
-          </Col>
-        </Row>
 
-        {/* 하단 버튼 - 전체 저장 기능 */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            marginTop: "24px",
-            padding: "16px",
-            background: "white",
-            borderRadius: "8px",
-            boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-          }}
-        >
-          <AntButton size="large" onClick={handleTempSave}>
-            임시저장
-          </AntButton>
-          <div style={{ display: "flex", gap: "12px" }}>
+                        <div style={{ display: "flex", justifyContent: "center" }}>
             <AntButton
               size="large"
               onClick={handleSaveAll}
               type="primary"
-              disabled={Object.keys(allSelectedSchedules).length === 0}
+              disabled={!hasChanges()}
+              style={{ width: "100%", color: "white" }}
             >
               전체 저장하기
             </AntButton>
           </div>
-        </div>
+            </Card>
+          </Col>
+        </Row>
       </div>
     </AppLayout>
   );
