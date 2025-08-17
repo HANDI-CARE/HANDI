@@ -127,11 +127,11 @@ function AddPrescriptionModalContent({
     setDrugSummaryInfoList((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const { mutate: createPrescription, isPending: isCreatingPrescription } =
+  const { mutateAsync: createPrescription, isPending: isCreatingPrescription } =
     useCreatePrescription(patientId);
 
   const handleSave = async () => {
-    createPrescription({
+    await createPrescription({
       medicationName: prescriptionTitle,
       startDate: formatDate(dateRange![0]!.toDate()),
       endDate: formatDate(dateRange![1]!.toDate()),
