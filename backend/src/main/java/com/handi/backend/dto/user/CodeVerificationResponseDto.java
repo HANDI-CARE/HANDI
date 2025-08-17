@@ -19,4 +19,7 @@ public class CodeVerificationResponseDto {
 
     @Schema(description = "역할", example = "EMPLOYEE")
     private Role role;
+
+    @Schema(description = "기관 이름", example = "한디요양원")
+    private String organizationName;
 }
