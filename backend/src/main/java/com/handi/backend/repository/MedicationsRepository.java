@@ -23,5 +23,7 @@ public interface MedicationsRepository extends JpaRepository<Medications, Intege
     @Query(value = "ALTER SEQUENCE medications_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
 
-    void deleteBySeniorId(Integer id);
+    @Modifying
+    @Query("DELETE FROM Medications m WHERE m.medicationSchedules.senior.id = :seniorId")
+    void deleteBySeniorId(@Param("seniorId") Integer seniorId);
 }
