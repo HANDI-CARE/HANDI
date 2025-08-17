@@ -72,14 +72,14 @@ export default function GuardianDashboard() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "위험":
+      case "HIGH":
         return "red";
-      case "주의":
+      case "MEDIUM":
         return "orange";
-      case "양호":
+      case "LOW":
         return "green";
       default:
-        return "blue";
+        return "green";
     }
   };
 
@@ -111,15 +111,8 @@ export default function GuardianDashboard() {
               title={
                 <div className="flex items-center justify-between">
                   <span>환자 요약 정보</span>
-                  <Link
-                    to={`/nurse/patients/${selectedPatient.id}`}
-                    className="text-blue-600 hover:text-blue-800 hover:underline text-sm"
-                  >
-                    환자 상세 보기 →
-                  </Link>
                 </div>
               }
-              className="shadow-md"
             >
               <Descriptions column={2} bordered>
                 <Descriptions.Item label="이름">
@@ -128,13 +121,17 @@ export default function GuardianDashboard() {
                 <Descriptions.Item label="나이">
                   {selectedPatient.senior.age}세
                 </Descriptions.Item>
-                <Descriptions.Item label="진단">
-                  {selectedPatient.content}
+                <Descriptions.Item label="관찰 내용">
+                  {selectedPatient.content
+                  ? selectedPatient.content
+                  : "관찰 내용 없음"}
                 </Descriptions.Item>
                 <Descriptions.Item label="최근 진료일">
-                  {dayjs(selectedPatient.lastHospitalVisit).format(
-                    "YYYY-MM-DD"
-                  )}
+                  {selectedPatient.lastHospitalVisit
+                    ? dayjs(selectedPatient.lastHospitalVisit).format(
+                        "YYYY-MM-DD"
+                      )
+                    : "진료 내역 없음"}
                 </Descriptions.Item>
                 <Descriptions.Item label="상태">
                   <Tag
@@ -150,7 +147,9 @@ export default function GuardianDashboard() {
                   </Tag>
                 </Descriptions.Item>
                 <Descriptions.Item label="참고사항" span={2}>
-                  {selectedPatient.senior.note}
+                  {selectedPatient.senior.note
+                    ? selectedPatient.senior.note
+                    : "참고사항 없음"}
                 </Descriptions.Item>
               </Descriptions>
             </Card>
@@ -165,9 +164,7 @@ export default function GuardianDashboard() {
                 patients={recentObservationRecord}
                 isLoading={recentObservationRecordLoading}
                 title="등록된 환자"
-                linkTo="/guardian/patients"
-                useGuardianItem={false}
-                showModal={false}
+                showModal={true}
               />
             </Col>
           )}
@@ -178,7 +175,6 @@ export default function GuardianDashboard() {
               schedules={filteredHospitalSchedules}
               isLoading={allDoctorSchedulesLoading}
               linkTo="/guardian/hospital-schedules"
-              useGuardianItem={false}
             />
           </Col>
 
@@ -188,7 +184,6 @@ export default function GuardianDashboard() {
               schedules={filteredConsultationSchedules}
               isLoading={allEmployeeSchedulesLoading}
               linkTo="/guardian/consultation"
-              useGuardianItem={false}
             />
           </Col>
         </Row>

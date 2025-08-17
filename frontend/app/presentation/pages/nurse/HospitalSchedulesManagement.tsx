@@ -19,6 +19,7 @@ import {
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import isBetween from "dayjs/plugin/isBetween";
+import "dayjs/locale/ko";
 import { useMemo, useState } from "react";
 import {
   useAllSchedules,
@@ -28,7 +29,9 @@ import { useAssignedPatientsWithRelations } from "~/features/patient/application
 import { useUserStore } from "~/presentation/stores/userStore";
 import { AppLayout } from "../../components/templates/AppLayout";
 
+
 dayjs.extend(isBetween);
+dayjs.locale("ko");
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -274,16 +277,16 @@ export default function HospitalSchedulesManagement() {
               />
               <div>
                 <Title level={3} style={{ margin: 0, color: "#262626" }}>
-                  김간호사님, 안녕하세요!
+                  {user?.name || '김영규' }님, 안녕하세요!
                 </Title>
                 <Text type="secondary" style={{ fontSize: "14px" }}>
-                  상담 일정과 상담 일지를 확인할 수 있습니다.
+                  병원 일정을 관리할 수 있습니다.
                 </Text>
               </div>
             </div>
             <div style={{ textAlign: "right" }}>
               <Text type="secondary" style={{ fontSize: "14px" }}>
-                오늘 날짜 {dayjs().format("YYYY년 M월 D일 dddd")}
+                오늘 날짜 : {dayjs().format("YYYY년 M월 D일 dddd")}
               </Text>
             </div>
           </div>
