@@ -14,6 +14,15 @@ export const commonRoutes = [
 
   // 화상 통화
   route("video-call/:roomName", "presentation/pages/video-call/VideoCall.tsx"),
+
+  // TODO: 추후 관리자 계정 정상 생성되면 관리자 라우트로 복구시키기
+  route("admin/users", "presentation/pages/admin/users/Users.tsx"),
+  route("admin/users/:id", "presentation/pages/admin/users/UserDetail.tsx"),
+  route("admin/seniors", "presentation/pages/admin/seniors/Seniors.tsx"),
+  route(
+    "admin/organization",
+    "presentation/pages/admin/organizations/Organization.tsx"
+  ),
 ] satisfies RouteConfig;
 
 // 로그인, 온보딩 라우트
@@ -77,13 +86,7 @@ export const guardianRoutes = [
 
 // 관리자 모드 라우트
 export const adminRoutes = [
-  route("admin/users", "presentation/pages/admin/users/Users.tsx"),
-  route("admin/users/:id", "presentation/pages/admin/users/UserDetail.tsx"),
-  route("admin/seniors", "presentation/pages/admin/seniors/Seniors.tsx"),
-  route(
-    "admin/organization",
-    "presentation/pages/admin/organizations/Organization.tsx"
-  ),
+  // TODO: 임시로 common routes로 옮겨 놓은 관리자 라우트 복구시키기
 ] satisfies RouteConfig;
 
 export default [

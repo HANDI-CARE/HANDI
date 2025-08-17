@@ -21,6 +21,9 @@ export default function OrganizationCode() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const setOrganizationId = useUserStore((s) => s.setOnboardingOrganizationId);
+  const setOrganizationName = useUserStore(
+    (s) => s.setOnboardingOrganizationName
+  );
   const setRoleDto = useUserStore((s) => s.setOnboardingRoleDto);
   const setUser = useUserStore((s) => s.setUser);
 
@@ -35,6 +38,7 @@ export default function OrganizationCode() {
       );
       // 2) 온보딩 임시 값 저장(기관/역할)
       setOrganizationId(verify.organizationId);
+      setOrganizationName(verify.organizationName);
       setRoleDto(verify.role);
       // 3) 리다이렉트
       navigate("/onboarding/additional-info");

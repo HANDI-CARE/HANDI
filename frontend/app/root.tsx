@@ -24,12 +24,7 @@ import MiniVideoCall from "./presentation/pages/video-call/MiniVideoCall";
 import { useDevSettingsStore } from "./presentation/stores/devSettingsStore";
 import { useUserStore } from "./presentation/stores/userStore";
 import { useVideoCallStore } from "./presentation/stores/videoCallStore";
-import {
-  adminRoutes,
-  guardianRoutes,
-  nurseRoutes,
-  onboardingRoutes,
-} from "./routes";
+import { guardianRoutes, nurseRoutes, onboardingRoutes } from "./routes";
 import { DEFAULT_LIVEKIT_URL } from "./shared/constants/url";
 
 const LIVEKIT_URL = import.meta.env.VITE_LIVEKIT_URL ?? DEFAULT_LIVEKIT_URL;
@@ -133,9 +128,11 @@ export default function App() {
     const isGuardianRoute = guardianRoutes.some(
       (route) => route.path && matchPath(route.path, currentPath)
     );
-    const isAdminRoute = adminRoutes.some(
-      (route) => route.path && matchPath(route.path, currentPath)
-    );
+    // TODO: 추후 관리자 계정 정상 생성되면 복구시키기
+    const isAdminRoute = false;
+    // const isAdminRoute = adminRoutes.some(
+    //   (route) => route.path && matchPath(route.path, currentPath)
+    // );
 
     // 로그인되어 있고 초기 정보 입력까지 전부 끝나서 사용할 준비가 된 경우
     const isLoggedInAndRegistered =

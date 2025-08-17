@@ -11,9 +11,11 @@ interface UserStore extends UserState {
   loadUser: () => Promise<void>;
   // 온보딩 중 임시로 저장할 값들
   setOnboardingOrganizationId: (organizationId: number) => void;
+  setOnboardingOrganizationName: (organizationName: string) => void;
   setOnboardingRoleDto: (role: "EMPLOYEE" | "GUARDIAN" | "ADMIN") => void;
   onboarding?: {
     organizationId?: number;
+    organizationName?: string;
     role?: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
   };
 }
@@ -77,6 +79,11 @@ export const useUserStore = create<UserStore>()(
       setOnboardingOrganizationId: (organizationId: number) => {
         set((prev) => ({
           onboarding: { ...(prev.onboarding || {}), organizationId },
+        }));
+      },
+      setOnboardingOrganizationName: (organizationName: string) => {
+        set((prev) => ({
+          onboarding: { ...(prev.onboarding || {}), organizationName },
         }));
       },
       setOnboardingRoleDto: (role: "EMPLOYEE" | "GUARDIAN" | "ADMIN") => {

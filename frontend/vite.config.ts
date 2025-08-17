@@ -24,6 +24,12 @@ export default defineConfig(({ mode }) => {
         secure: false,
         ws: true,
       },
+      "/mock-oauth": {
+        target: env.VITE_API_URL,
+        changeOrigin: true,
+        secure: false,
+        ws: true,
+      },
     };
   }
 
