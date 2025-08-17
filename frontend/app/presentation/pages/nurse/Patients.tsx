@@ -240,7 +240,7 @@ export default function Patients() {
                   scroll={{ x: 800 }}
                   onRow={(record) => ({
                     onClick: () => {
-                      navigate(`/nurse/patients/${record.id}`);
+                      navigate(`/nurse/patients/${record.senior.id}`);
                     },
                     style: { cursor: "pointer" },
                   })}
