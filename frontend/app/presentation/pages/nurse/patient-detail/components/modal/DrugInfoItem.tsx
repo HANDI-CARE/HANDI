@@ -17,15 +17,15 @@ export default function DrugInfoItem({
   const [showDetail, setShowDetail] = useState(false);
 
   return (
-    <div className="flex flex-col align lg:flex-row gap-4">
+    <div className="flex flex-col align xl:flex-row gap-4">
       {/* 약물 사진과 이름, 제조사 정보 등 */}
-      <div className="flex flex-row gap-4 items-start">
+      <div className="min-w-0 flex flex-row basis-0 flex-grow-4 gap-4 items-start">
         <img
           src={drugInfo.image}
           alt={drugInfo.productName}
-          className="w-36 md:w-42 lg:w-48 rounded-lg"
+          className="w-30 md:w-36 lg:w-42 rounded-lg"
         />
-        <div className="flex flex-col flex-shrink-0">
+        <div className="flex flex-col">
           <Title level={5}>{drugInfo.productName}</Title>
           {drugInfo.dosage ? (
             <Text>{drugInfo.dosage}</Text>
@@ -41,12 +41,12 @@ export default function DrugInfoItem({
       </div>
       {/* 약품 복용 정보 */}
       {showInfo && (
-        <div className="flex flex-row justify-center flex-1 gap-2">
+        <div className="min-w-0 flex flex-row basis-0 flex-grow-6 justify-center gap-2">
           {drugInfo.description ? (
             <>
               <div className="flex flex-col flex-1 gap-2 items-end">
                 <div
-                  className={`flex flex-1 ${
+                  className={`w-full flex flex-1 ${
                     showDetail ? "flex-col" : "flex-row"
                   } gap-2`}
                 >
