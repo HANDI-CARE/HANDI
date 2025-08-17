@@ -1,8 +1,10 @@
-import { LogoutOutlined, UserOutlined } from "@ant-design/icons";
+import { LogoutOutlined, MenuOutlined, UserOutlined } from "@ant-design/icons";
 import type { MenuProps } from "antd";
 import { Avatar, Dropdown, Layout } from "antd";
 import { useNavigate } from "react-router";
 import type { User } from "~/features/user/domain/User";
+import { useMediaQuery } from "~/features/video-call/application/hooks/useMediaQuery";
+import { useLayoutStore } from "../../../stores/layoutStore";
 import { useUserStore } from "../../../stores/userStore";
 import { Button } from "../../atoms";
 
@@ -11,6 +13,8 @@ const { Header: AntHeader } = Layout;
 export const Header: React.FC = () => {
   const { user, isAuthenticated, logout } = useUserStore();
   const navigate = useNavigate();
+  const toggleMobileSidebar = useLayoutStore((s) => s.toggleMobileSidebar);
+  const isMobile = useMediaQuery("(max-width: 768px)");
 
   const handleLogout = () => {
     logout();
@@ -58,7 +62,16 @@ export const Header: React.FC = () => {
       className="bg-white shadow-sm border-b border-gray-200 px-6 flex items-center justify-between"
       style={{ backgroundColor: "white", color: "black" }}
     >
-      <div className="flex items-center">
+      <div className="flex items-center gap-3">
+        {isMobile && (
+          <button
+            aria-label="사이드바 열기"
+            onClick={toggleMobileSidebar}
+            className="inline-flex items-center justify-center p-2 rounded-md hover:bg-gray-100 active:bg-gray-200"
+          >
+            <MenuOutlined className="text-xl" />
+          </button>
+        )}
         <div
           className="flex items-center cursor-pointer hover:opacity-80 transition-opacity"
           onClick={handleLogoClick}

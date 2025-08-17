@@ -1,6 +1,7 @@
 import {
   AppstoreOutlined,
   ClockCircleOutlined,
+  CloseOutlined,
   DashboardOutlined,
   MenuOutlined,
   TeamOutlined,
@@ -10,7 +11,9 @@ import type { MenuProps } from "antd";
 import { Layout, Menu } from "antd";
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
+import { useMediaQuery } from "~/features/video-call/application/hooks/useMediaQuery";
 import { UserRole } from "../../../../features/user/domain/User";
+import { useLayoutStore } from "../../../stores/layoutStore";
 import { useUserStore } from "../../../stores/userStore";
 
 const { Sider } = Layout;
@@ -21,6 +24,8 @@ export const Sidebar: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
   const { user, isAuthenticated } = useUserStore();
   const location = useLocation();
+  const isMobile = useMediaQuery("(max-width: 768px)");
+  const { isMobileSidebarOpen, closeMobileSidebar } = useLayoutStore();
 
   const nurseMenuItems: MenuItem[] = [
     {
@@ -238,6 +243,53 @@ export const Sidebar: React.FC = () => {
 
     return [];
   };
+
+  if (isMobile) {
+    if (!isMobileSidebarOpen) return null;
+    return (
+      <div className="fixed inset-0 z-[10000]">
+        <div
+          className="absolute inset-0 bg-black/40"
+          onClick={closeMobileSidebar}
+        />
+        <div className="absolute inset-0 flex items-center justify-center p-4">
+          <div className="relative w-full max-w-sm rounded-xl overflow-hidden bg-white shadow-2xl border border-gray-200">
+            <button
+              aria-label="사이드바 닫기"
+              onClick={closeMobileSidebar}
+              className="absolute right-3 top-3 inline-flex items-center justify-center p-2 rounded-md hover:bg-gray-100"
+            >
+              <CloseOutlined />
+            </button>
+            <div className="p-4" />
+            <Menu
+              mode="inline"
+              selectedKeys={getSelectedKeys()}
+              defaultOpenKeys={getOpenKeys()}
+              items={menuItems}
+              onClick={closeMobileSidebar}
+              className="border-r-0 custom-sidebar-menu px-2 pb-4"
+              style={
+                {
+                  "--ant-primary-color": "#08979c",
+                  "--ant-primary-color-hover": "#08979c",
+                  "--ant-primary-color-active": "#08979c",
+                  "--ant-menu-item-selected-bg": "#08979c",
+                  "--ant-menu-item-selected-color": "#ffffff",
+                  "--ant-menu-submenu-title-color": "#000000",
+                  "--ant-menu-submenu-title-hover-color": "#000000",
+                  "--ant-menu-submenu-title-selected-color": "#ffffff",
+                  "--ant-menu-submenu-title-selected-bg": "#08979c",
+                  "--ant-menu-item-active-bg": "#08979c",
+                  "--ant-menu-item-hover-bg": "#e6fffb",
+                } as React.CSSProperties
+              }
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <Sider
