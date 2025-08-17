@@ -382,7 +382,7 @@ export default function PatientDetail() {
         {/* 건강 지표 섹션: 탭에 따라 다르게 렌더 */}
         {activeTab === "recent" ? (
           <Row gutter={[16, 16]}>
-            <Col xs={24} sm={8}>
+            <Col xs={24} lg={8}>
               <Card>
                 <VitalSignCard
                   records={vitalSigns ?? []}
@@ -390,14 +390,16 @@ export default function PatientDetail() {
                   title={
                     <div className="flex flex-row gap-2 items-center">
                       <Title level={4}>혈압</Title>
-                      <Text type="secondary">mmHg</Text>
+                      <Text className="pb-1" type="secondary">
+                        mmHg
+                      </Text>
                     </div>
                   }
                   lineColor="#1890ff"
                 />
               </Card>
             </Col>
-            <Col xs={24} sm={8}>
+            <Col xs={24} lg={8}>
               <Card>
                 <VitalSignCard
                   records={vitalSigns ?? []}
@@ -405,14 +407,16 @@ export default function PatientDetail() {
                   title={
                     <div className="flex flex-row gap-2 items-center">
                       <Title level={4}>혈당</Title>
-                      <Text type="secondary">mg/dL</Text>
+                      <Text className="pb-1" type="secondary">
+                        mg/dL
+                      </Text>
                     </div>
                   }
                   lineColor="#fa8c16"
                 />
               </Card>
             </Col>
-            <Col xs={24} sm={8}>
+            <Col xs={24} lg={8}>
               <Card>
                 <VitalSignCard
                   records={vitalSigns ?? []}
@@ -420,7 +424,9 @@ export default function PatientDetail() {
                   title={
                     <div className="flex flex-row gap-2 items-center">
                       <Title level={4}>체온</Title>
-                      <Text type="secondary">°C</Text>
+                      <Text className="pb-1" type="secondary">
+                        °C
+                      </Text>
                     </div>
                   }
                   lineColor="#f5222d"

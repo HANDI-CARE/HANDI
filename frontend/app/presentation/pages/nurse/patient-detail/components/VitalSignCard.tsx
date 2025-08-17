@@ -45,6 +45,20 @@ const VitalSignCard: React.FC<VitalSignCardProps> = ({
     return { min: min - margin, max: max + margin };
   }, [records, dataKey]);
 
+  const chartData = useMemo(
+    () =>
+      records.map((record) => ({
+        ...record,
+        updatedAtTs: record.measuredDate.getTime(),
+      })),
+    [records]
+  );
+
+  const xTicks = useMemo(
+    () => records.map((record) => record.measuredDate.getTime()),
+    [records]
+  );
+
   return (
     <div className="text-center outline-none">
       {typeof title === "string" ? (
@@ -55,16 +69,23 @@ const VitalSignCard: React.FC<VitalSignCardProps> = ({
         title
       )}
       <ResponsiveContainer width="100%" height={256}>
-        <LineChart data={records} style={{ outline: "none" }}>
+        <LineChart data={chartData} style={{ outline: "none" }}>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis
-            dataKey="updatedAt"
-            tickFormatter={(value: Date) =>
-              value.toLocaleDateString("ko-KR", {
-                month: "short",
-                day: "numeric",
-              })
-            }
+            dataKey="updatedAtTs"
+            type="number"
+            scale="time"
+            domain={["dataMin", "dataMax"]}
+            tickFormatter={(value: number, index: number) => {
+              // 첫 번째만 n월 n일 표시
+              if (index === xTicks.length - 1) {
+                const date = new Date(value);
+                return `${date.getMonth() + 1}월 ${date.getDate()}일`;
+              }
+              return new Date(value).getDate().toString() + "일";
+            }}
+            ticks={xTicks}
+            interval="preserveStartEnd"
             stroke="#8c8c8c"
             strokeWidth={0.5}
           />
@@ -72,6 +93,9 @@ const VitalSignCard: React.FC<VitalSignCardProps> = ({
             domain={[range.min, range.max]}
             stroke="#8c8c8c"
             strokeWidth={0.5}
+            tickFormatter={(value: number) =>
+              typeof value === "number" ? value.toFixed(1) : value
+            }
           />
           <Tooltip />
           {dataKey.map((key) => (
