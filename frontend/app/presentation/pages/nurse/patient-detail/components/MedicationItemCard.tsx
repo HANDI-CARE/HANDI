@@ -111,6 +111,7 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
                         <DrugInfoItem
                           key={`${drugInfo.productName}-${index}`}
                           drugInfo={drugInfo}
+                          showInfo="all"
                         />
                         {index !==
                           schedule.description.drug_candidates.length - 1 && (

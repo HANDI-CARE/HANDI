@@ -733,8 +733,9 @@ export default function PatientDetail() {
         >
           <Space direction="vertical" style={{ width: "100%" }} size="large">
             <Spin spinning={medicationsLoading && !medications}>
-              {!!medications && Object.keys(medications!).length > 0
-                ? Object.entries(medications!).map(([scheduleId, items]) => (
+              {!!medications && Object.keys(medications!).length > 0 ? (
+                <div className="flex flex-col gap-4">
+                  {Object.entries(medications!).map(([scheduleId, items]) => (
                     <MedicationItemCard
                       key={items.medications[0]?.id}
                       scheduleId={Number(scheduleId)}
@@ -742,10 +743,13 @@ export default function PatientDetail() {
                       patientId={patientId}
                       date={selectedMedicationDate}
                     />
-                  ))
-                : !medicationsLoading && (
-                    <Empty description="오늘 복약 내역이 없어요." />
-                  )}
+                  ))}
+                </div>
+              ) : (
+                !medicationsLoading && (
+                  <Empty description="오늘 복약 내역이 없어요." />
+                )
+              )}
             </Spin>
           </Space>
         </Card>
