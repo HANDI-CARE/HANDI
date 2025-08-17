@@ -104,6 +104,7 @@ pipeline {
                     }
                     steps {
                         script {
+                            // 1) 프론트엔드 테스트 및 빌드, Capacitor 동기화까지 수행
                             dir('frontend') {
                                 withCredentials([
                                     string(credentialsId: 'VITE_API_URL', variable: 'VITE_API_URL'),
@@ -171,9 +172,159 @@ pipeline {
                                             echo "❌ CI 빌드 실패"
                                             exit 1
                                         fi
+                                        
+                                        # Capacitor 자산 동기화 (android)
+                                        echo "🔄 Capacitor sync(android) 실행"
+                                        npx cap sync android
+                                        echo "✅ Frontend 웹 자산 및 Capacitor 동기화 완료"
+                                        
                                         echo "✅ Frontend CI 완료"
                                     '''
                                 }
+                            }
+                            
+                            // 2) Android Debug APK 빌드 및 파일명 규칙으로 복사
+                            dir('frontend/android') {
+                                sh '''
+                                    echo "🛠️ Android Gradle 빌드 시작 (Debug APK)"
+
+                                    # gradlew 실행권한 보장
+                                    if [ ! -x "./gradlew" ]; then
+                                      chmod +x ./gradlew
+                                    fi
+
+                                    # JDK 21 확보 및 사용 (Capacitor v7 빌드에 필요)
+                                    if ! java -version 2>&1 | head -n 1 | grep -q 'version "21'; then
+                                      JDK_DIR="$WORKSPACE/.jdk-21"
+                                      if [ ! -x "$JDK_DIR/bin/java" ]; then
+                                        JDK_URL="https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse?project=jdk"
+                                        TMP_DIR=$(mktemp -d)
+                                        echo "⬇️ JDK21 다운로드: $JDK_URL"
+                                        curl -L --retry 3 --fail -o "$TMP_DIR/jdk21.tar.gz" "$JDK_URL"
+                                        mkdir -p "$TMP_DIR/extract"
+                                        tar -xzf "$TMP_DIR/jdk21.tar.gz" -C "$TMP_DIR/extract"
+                                        EXTRACTED=$(find "$TMP_DIR/extract" -maxdepth 1 -type d -name 'jdk-*' -print -quit)
+                                        if [ -z "$EXTRACTED" ]; then echo "❌ JDK 압축 해제 실패"; exit 1; fi
+                                        rm -rf "$JDK_DIR"
+                                        mv "$EXTRACTED" "$JDK_DIR"
+                                        rm -rf "$TMP_DIR"
+                                      fi
+                                      export JAVA_HOME="$JDK_DIR"
+                                      export PATH="$JAVA_HOME/bin:$PATH"
+                                    fi
+
+                                    echo "📋 Java 버전: $(java -version 2>&1 | head -n 1)"
+                                    ./gradlew --version || true
+
+                                    # Android SDK 자동 설치 (미설치 시)
+                                    SDK_DIR="${ANDROID_SDK_ROOT:-$WORKSPACE/.android-sdk}"
+                                    mkdir -p "$SDK_DIR"
+                                    export ANDROID_SDK_ROOT="$SDK_DIR"
+                                    export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
+
+                                    if ! command -v sdkmanager >/dev/null 2>&1; then
+                                      echo "🔽 Android cmdline-tools 설치 (Ubuntu) ..."
+
+                                      CT_URL="https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip"
+
+                                      TMP_DIR=$(mktemp -d)
+                                      echo "➡️ 다운로드: $CT_URL"
+                                      if command -v curl >/dev/null 2>&1; then
+                                        curl -L --retry 3 --fail -o "$TMP_DIR/ct.zip" "$CT_URL"
+                                      elif command -v wget >/dev/null 2>&1; then
+                                        wget -O "$TMP_DIR/ct.zip" "$CT_URL"
+                                      else
+                                        echo "❌ curl 또는 wget 이 필요합니다"
+                                        exit 1
+                                      fi
+                                      busybox unzip -q "$TMP_DIR/ct.zip" -d "$TMP_DIR"
+                                      mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
+                                      rm -rf "$ANDROID_SDK_ROOT/cmdline-tools/latest"
+                                      if [ -d "$TMP_DIR/cmdline-tools" ]; then
+                                        mv "$TMP_DIR/cmdline-tools" "$ANDROID_SDK_ROOT/cmdline-tools/latest"
+                                      else
+                                        mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools/latest"
+                                        mv "$TMP_DIR"/* "$ANDROID_SDK_ROOT/cmdline-tools/latest/" || true
+                                      fi
+                                      rm -rf "$TMP_DIR"
+                                      export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
+                                    fi
+
+                                    # 라이선스 수락 및 필요한 컴포넌트 설치
+                                    yes | sdkmanager --licenses >/dev/null 2>&1 || true
+                                    sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" || {
+                                      echo "⚠️ 일부 구성요소 설치 실패, 재시도";
+                                      yes | sdkmanager --licenses >/dev/null 2>&1 || true
+                                      sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+                                    }
+
+                                    # local.properties 작성
+                                    echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+                                    echo "✅ ANDROID_SDK_ROOT: $ANDROID_SDK_ROOT"
+
+                                    # 디버그 빌드
+                                    if ./gradlew clean assembleDebug --parallel --build-cache --daemon --max-workers=4; then
+                                      echo "✅ Android Debug APK 빌드 완료"
+                                    else
+                                      echo "❌ Android Debug APK 빌드 실패"
+                                      exit 1
+                                    fi
+
+                                    APK_DIR="app/build/outputs/apk/debug"
+                                    # 대표 APK 경로 탐색 (app-debug.apk 또는 유사 파일명)
+                                    SOURCE_APK=$(ls -1 "$APK_DIR"/*.apk 2>/dev/null | head -1 || true)
+                                    if [ -z "$SOURCE_APK" ]; then
+                                      echo "❌ APK 파일을 찾을 수 없습니다: $APK_DIR"
+                                      exit 1
+                                    fi
+
+                                    BUILD_TYPE="debug"
+                                    # Jenkins 멀티브랜치에서 제공되는 BRANCH_NAME/GIT_BRANCH 중 사용
+                                    BRANCH_RAW="${GIT_BRANCH:-$BRANCH_NAME}"
+                                    # origin/ 또는 refs/heads/ 접두사 제거 후, 안전한 문자열로 변환
+                                    BRANCH_SAFE=$(echo "$BRANCH_RAW" | sed -E 's#^origin/##; s#^refs/heads/##' | tr '[:upper:]' '[:lower:]' | sed -E 's#[^a-z0-9._-]+#-#g')
+                                    TS=$(date +%Y%m%d-%H%M%S)
+                                    TARGET_APK="$APK_DIR/handi-${BUILD_TYPE}-${TS}-${BRANCH_SAFE}.apk"
+
+                                    echo "📦 APK 리네이밍: $(basename "$SOURCE_APK") -> $(basename "$TARGET_APK")"
+                                    cp "$SOURCE_APK" "$TARGET_APK"
+
+                                    echo "📁 APK 산출물 목록"
+                                    ls -la "$APK_DIR" || true
+                                '''
+                            }
+
+                            // 3) Jenkins 아티팩트 업로드 (규칙 파일만)
+                            archiveArtifacts artifacts: 'frontend/android/app/build/outputs/apk/debug/handi-*.apk', fingerprint: true, allowEmptyArchive: false
+
+                            // 4) Mattermost 알림 전송
+                            def apkPath = sh(script: 'ls -1 frontend/android/app/build/outputs/apk/debug/handi-*.apk | head -1', returnStdout: true).trim()
+                            if (apkPath) {
+                                def apkName = sh(script: "basename \"${apkPath}\"", returnStdout: true).trim()
+                                def branchRaw = env.GIT_BRANCH ?: env.BRANCH_NAME
+                                def branch = branchRaw?.replaceFirst(/^origin\//, '')?.replaceFirst(/^refs\/heads\//, '')
+                                def artifactUrl = "${env.BUILD_URL}artifact/${apkPath}"
+                                def buildType = 'debug'
+
+                                // 커밋 URL/해시 계산 (Jenkins env → git 명령 순으로 보완)
+                                def repoUrl = env.GIT_URL
+                                if (!repoUrl) {
+                                    repoUrl = sh(script: 'git config --get remote.origin.url || true', returnStdout: true).trim()
+                                }
+                                if (repoUrl) {
+                                    repoUrl = repoUrl.replaceFirst(/\\.git$/, '')
+                                }
+                                def gitCommit = env.GIT_COMMIT
+                                if (!gitCommit) {
+                                    gitCommit = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+                                }
+                                def shortCommit = gitCommit ? gitCommit.take(7) : 'unknown'
+                                def commitUrl = (repoUrl && gitCommit) ? "${repoUrl}/commit/${gitCommit}" : ''
+
+                                def mmMessage = """📦 Android ${buildType} APK 빌드 완료\n- 브랜치: ${branch}\n- 커밋: [${shortCommit}](${commitUrl})\n- APK: [${apkName}](${artifactUrl})"""
+                                mattermostSend message: mmMessage, color: '#2EB886'
+                            } else {
+                                echo '⚠️ Mattermost 알림 건너뜀: APK 경로를 찾을 수 없습니다.'
                             }
                         }
                     }
