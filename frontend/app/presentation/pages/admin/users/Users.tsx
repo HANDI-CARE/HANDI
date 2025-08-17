@@ -1,7 +1,7 @@
 import { PlusOutlined, ReloadOutlined, SendOutlined } from "@ant-design/icons";
 import {
-  Card as AntCard,
   Button,
+  Card,
   Checkbox,
   Form,
   Input,
@@ -25,7 +25,6 @@ import {
   useUpdateAdminUser,
 } from "../../../../features/admin/application/hooks/useAdmin";
 import type { AdminUser } from "../../../../features/admin/domain/Admin";
-import { Card } from "../../../components/atoms";
 import { AppLayout } from "../../../components/templates/AppLayout";
 
 type SortDirection = "ASC" | "DESC";
@@ -86,6 +85,7 @@ export default function AdminUsersPage() {
   const [form] = Form.useForm();
   const [createForm] = Form.useForm();
   const [inviteForm] = Form.useForm();
+  const [isSendModalOpen, setIsSendModalOpen] = useState(false);
 
   useEffect(() => {
     if (editingUser && isEditOpen) {
@@ -197,7 +197,7 @@ export default function AdminUsersPage() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">사용자 관리</h1>
@@ -206,6 +206,12 @@ export default function AdminUsersPage() {
             </p>
           </div>
           <Space>
+            <Button
+              icon={<SendOutlined />}
+              onClick={() => setIsSendModalOpen(true)}
+            >
+              기관 코드 전송
+            </Button>
             <Button icon={<ReloadOutlined />} onClick={() => refetch()}>
               새로고침
             </Button>
@@ -303,44 +309,50 @@ export default function AdminUsersPage() {
           />
         </Card>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <AntCard title="기관 코드 전송" extra={<SendOutlined />}>
-            <Form
-              form={inviteForm}
-              layout="inline"
-              onFinish={async (values) => {
-                await sendOrgCode.mutateAsync(values);
-                message.success("초대 링크 전송 요청 완료");
-                inviteForm.resetFields();
-              }}
+        <Modal
+          open={isSendModalOpen}
+          title="기관 코드 전송"
+          footer={null}
+          // maskClosable={true}
+          onCancel={() => setIsSendModalOpen(false)}
+        >
+          <Form
+            form={inviteForm}
+            layout="inline"
+            onFinish={async (values) => {
+              await sendOrgCode.mutateAsync(values);
+              message.success("초대 링크 전송 요청 완료");
+              inviteForm.resetFields();
+            }}
+            style={{
+              padding: "16px",
+            }}
+          >
+            {/* 기관 ID는 서버가 토큰 기반으로 판별하므로 입력 제거 */}
+            <Form.Item name="phoneNumber" rules={[{ required: true }]}>
+              <Input placeholder="전화번호" className="w-44" />
+            </Form.Item>
+            <Form.Item
+              className="w-28"
+              name="role"
+              rules={[{ required: true }]}
             >
-              {/* 기관 ID는 서버가 토큰 기반으로 판별하므로 입력 제거 */}
-              <Form.Item name="phoneNumber" rules={[{ required: true }]}>
-                <Input placeholder="전화번호" className="w-40" />
-              </Form.Item>
-              <Form.Item name="role" rules={[{ required: true }]}>
-                <Select
-                  placeholder="역할"
-                  className="w-36"
-                  options={[
-                    { value: "EMPLOYEE", label: "EMPLOYEE" },
-                    { value: "ADMIN", label: "ADMIN" },
-                    { value: "GUARDIAN", label: "GUARDIAN" },
-                  ]}
-                />
-              </Form.Item>
-              <Form.Item>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  icon={<SendOutlined />}
-                >
-                  전송
-                </Button>
-              </Form.Item>
-            </Form>
-          </AntCard>
-        </div>
+              <Select
+                placeholder="역할"
+                options={[
+                  { value: "EMPLOYEE", label: "EMPLOYEE" },
+                  { value: "ADMIN", label: "ADMIN" },
+                  { value: "GUARDIAN", label: "GUARDIAN" },
+                ]}
+              />
+            </Form.Item>
+            <Form.Item>
+              <Button type="primary" htmlType="submit" icon={<SendOutlined />}>
+                전송
+              </Button>
+            </Form.Item>
+          </Form>
+        </Modal>
 
         {/* Create Modal */}
         <Modal
