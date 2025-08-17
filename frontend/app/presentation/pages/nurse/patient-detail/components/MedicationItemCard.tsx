@@ -3,7 +3,10 @@ import { Card, Divider, Tooltip, Typography } from "antd";
 import dayjs from "dayjs";
 import { useMemo, useState } from "react";
 import { useMedicationSchedule } from "~/features/patient/application/hooks/usePatients";
-import type { MedicationMinimal } from "~/features/patient/domain/Patient";
+import {
+  timeOrder,
+  type MedicationMinimal,
+} from "~/features/patient/domain/Patient";
 import MedicationCheckTag from "./MedicationCheckTag";
 import AddMedicationPhotoModal from "./modal/AddMedicationPhotoModal";
 import DrugInfoItem from "./modal/DrugInfoItem";
@@ -71,9 +74,9 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
 
   // items에서 medicationDate이 주어진 `date` props와 일치하는 것만 필터링
   const filteredItems = useMemo(() => {
-    return items.filter((item) =>
-      dayjs(item.medicationDate).isSame(date, "day")
-    );
+    return items
+      .sort((a, b) => timeOrder[a.medicationTime] - timeOrder[b.medicationTime])
+      .filter((item) => dayjs(item.medicationDate).isSame(date, "day"));
   }, [items, date]);
 
   return (
