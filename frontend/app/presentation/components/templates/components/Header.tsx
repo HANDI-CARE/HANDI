@@ -59,7 +59,7 @@ export const Header: React.FC = () => {
 
   return (
     <AntHeader
-      className="bg-white shadow-sm border-b border-gray-200 px-6 flex items-center justify-between"
+      className="bg-white shadow-sm border-b border-gray-200 !px-4 md:!px-8 flex items-center justify-between"
       style={{ backgroundColor: "white", color: "black" }}
     >
       <div className="flex items-center gap-3">
