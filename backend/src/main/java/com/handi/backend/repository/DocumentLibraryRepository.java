@@ -19,4 +19,6 @@ public interface DocumentLibraryRepository extends JpaRepository<DocumentLibrary
     @Modifying
     @Query(value = "ALTER SEQUENCE document_library_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
+
+    void deleteBySeniorId(Integer id);
 }

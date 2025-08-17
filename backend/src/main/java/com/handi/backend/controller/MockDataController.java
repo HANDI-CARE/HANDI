@@ -14,10 +14,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -194,6 +192,7 @@ public class MockDataController {
 
     @GetMapping("delete/senior")
     @Tag(name = "나랑 연관된 환자 관계 끊기")
+    @Transactional
     public ResponseEntity<CommonResponseDto<?>> deleteSenior(
             HttpServletRequest request
     ){
@@ -203,9 +202,28 @@ public class MockDataController {
 
         List<Seniors> seniors = seniorsRepository.findByRelatedUserId(user.getId());
         for(Seniors senior : seniors){
+            // 1. 해당 시니어와 관련된 미팅 삭제
+            meetingMatchesRepository.deleteBySeniorId(senior.getId());
+            
+            // 2. 해당 시니어의 활력징후 삭제
+            vitalSignsRepository.deleteBySeniorId(senior.getId());
+            
+            // 3. 해당 시니어의 관찰일지 삭제
+            observationRecordsRepository.deleteBySeniorId(senior.getId());
+            
+            // 4. 해당 시니어의 투약 기록 삭제
+            medicationsRepository.deleteBySeniorId(senior.getId());
+            
+            // 5. 해당 시니어의 투약 스케줄 삭제
+            medicationSchedulesRepository.deleteBySeniorId(senior.getId());
+            
+            // 6. 해당 시니어의 문서 삭제
+            documentLibraryRepository.deleteBySeniorId(senior.getId());
+            
+            // 7. 시니어-사용자 관계 삭제
             seniorService.deleteSeniorUserRelation(senior.getId(), user.getId());
         }
-        return ResponseEntity.ok(CommonResponseDto.success("담당 환자 연관관계 끊기 완료"));
+        return ResponseEntity.ok(CommonResponseDto.success("담당 환자 및 관련 데이터 삭제 완료"));
     }
 
     @PostMapping("/create/data")
