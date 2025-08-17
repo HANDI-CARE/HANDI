@@ -788,7 +788,11 @@ export default function PatientDetail() {
                       <DocumentItemCard document={item} />
                     </Col>
                   ))
-                : !documentsLoading && <Empty description="문서가 없어요." />}
+                : !documentsLoading && (
+                    <div className="flex justify-center items-center w-full">
+                      <Empty description="문서가 없어요." />
+                    </div>
+                  )}
             </Row>
           </Spin>
         </Card>
