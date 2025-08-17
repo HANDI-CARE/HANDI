@@ -41,7 +41,13 @@ export default function AddDocumentModal({
         destroyOnHidden
         footer={null}
         width={800}
-        className="max-h-[90vh] overflow-auto"
+        className="overflow-auto"
+        styles={{
+          body: {
+            maxHeight: "70vh",
+            overflowY: "auto",
+          },
+        }}
       >
         <AddDocumentContent seniorId={seniorId} onClose={onClose} />
       </Modal>
