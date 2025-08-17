@@ -23,4 +23,6 @@ public interface ObservationRecordsRepository extends JpaRepository<ObservationR
     @Modifying
     @Query(value = "ALTER SEQUENCE observation_records_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
+
+    void deleteBySeniorId(Integer id);
 }
