@@ -136,7 +136,8 @@ function SelectDocumentContent({
         "/api/v1/ai/document/detectEntitiesFromImage",
         {
           file: file,
-        }
+        },
+        { timeout: 30000 }
       );
 
       setUploading(false);

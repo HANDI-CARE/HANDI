@@ -78,7 +78,7 @@ const VitalSignCard: React.FC<VitalSignCardProps> = ({
             domain={["dataMin", "dataMax"]}
             tickFormatter={(value: number, index: number) => {
               // 첫 번째만 n월 n일 표시
-              if (index === xTicks.length - 1) {
+              if (index === 0) {
                 const date = new Date(value);
                 return `${date.getMonth() + 1}월 ${date.getDate()}일`;
               }
