@@ -217,18 +217,25 @@ public class MockDataController {
         candidate.put("extraInfo", "시메티딘");
         candidate.put("appearance", "이약은연녹색의원형정제이다.");
         candidate.put("dosageForm", "원형");
-        candidate.put("productName", "타가틴정");
-        candidate.put("thicknessMm", "4.7");
-        candidate.put("formCodeName", "나정");
-        candidate.put("manufacturer", "위더스제약(주)");
-        candidate.put("similarity_score", 1);
 
         Map<String, Object> detailDescription = new HashMap<>();
         Map<String, Object> detail = new HashMap<>();
         detail.put("용법 및 용량", "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용량인 1회 400mg을 하루 2회 투여하거나, 취침 시 800mg을 투여할 수 있습니다. 그러나 신장 기능이 저하된 경우에는 용량을 조절해야 하며, 1일 최대 2.4g을 초과하지 않도록 주의해야 합니다.");
         detail.put("효능 및 효과", "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 치료에 효과적입니다. 특히 노인 환자에게는 위 점막의 염증이나 궤양을 개선하는 데 도움이 됩니다.");
+        detail.put("복약 시 주의 사항", "타가틴정을 복용할 때는 졸음이나 어지러움이 올 수 있으므로 주의가 필요합니다. 또한, 신장 기능이 저하된 환자는 용량을 줄이거나 투여 간격을 늘려야 하며, 유당을 함유하고 있어 유당불내증이 있는 환자는 복용을 피해야 합니다. 알코올과 흡연은 피하는 것이 좋으며, 다른 약물과의 상호작용에 주의해야 합니다.");
         detailDescription.put("상세", detail);
+
+        Map<String, Object> keyword = new HashMap<>();
+        keyword.put("용법 및 용량", "1회 400mg, 하루 2회, 취침 시 800mg 가능");
+        keyword.put("효능 및 효과",  "위염 개선, 궤양 치료, 역류성식도염 완화");
+        keyword.put("복약 시 주의 사항", "졸음 주의, 신장 기능 저하 시 감량, 유당불내증 주의");
+        detailDescription.put("키워드", keyword);
         candidate.put("description", detailDescription);
+
+        candidate.put("productName", "타가틴정");
+        candidate.put("thicknessMm", "4.7");
+        candidate.put("formCodeName", "나정");
+        candidate.put("manufacturer", "위더스제약(주)");
 
         candidates.add(candidate);
         description.put("drug_candidates", candidates);
