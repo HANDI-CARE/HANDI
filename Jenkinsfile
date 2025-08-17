@@ -40,7 +40,6 @@ pipeline {
                     changeRequest(target: 'fe-dev')
                     changeRequest(target: 'be-prod')
                     changeRequest(target: 'fe-prod')
-                    changeRequest(target: 'S13P11A306-282-android-cicd')
                 }
             }
             parallel {
@@ -101,7 +100,6 @@ pipeline {
                         anyOf {
                             changeRequest(target: 'fe-dev')
                             changeRequest(target: 'fe-prod')
-                            changeRequest(target: 'S13P11A306-282-android-cicd')
                         }
                     }
                     steps {
