@@ -14,7 +14,8 @@ import BackToDashboardButton from "./components/BackToDashboardButton";
 
 export default function Patients() {
   const [searchText, setSearchText] = useState("");
-  const [viewMode, setViewMode] = useState<"card" | "table">("card");
+  // 무조건 테이블 뷰로 보여야 함. 안 씀!!!!
+  const [viewMode, setViewMode] = useState<"card" | "table">("table");
   const [currentPage, setCurrentPage] = useState(1);
   const { user } = useUserStore();
 
@@ -32,6 +33,7 @@ export default function Patients() {
   };
 
   // 뷰 모드가 변경되면 페이지를 1로 리셋
+  // 안 씀!!!!
   const handleViewModeChange = (mode: "card" | "table") => {
     setViewMode(mode);
     setCurrentPage(1);
@@ -78,7 +80,7 @@ export default function Patients() {
     return (
       <Card
         hoverable
-        onClick={() => navigate(`/nurse/patients/${patient.id}`)}
+        onClick={() => navigate(`/nurse/patients/${patient.senior.id}`)}
         className="cursor-pointer"
         title={
           <div className="flex items-center gap-2">
@@ -168,7 +170,7 @@ export default function Patients() {
                 총 {filteredPatients.length}명
               </div>
             </div>
-            <div className="flex gap-2">
+            {/* <div className="flex gap-2">
               <button
                 onClick={() => handleViewModeChange("card")}
                 className={`px-3 py-1 rounded ${
@@ -189,7 +191,7 @@ export default function Patients() {
               >
                 테이블뷰
               </button>
-            </div>
+            </div> */}
           </div>
         </Card>
         {/* 로딩 상태 */}
@@ -217,6 +219,7 @@ export default function Patients() {
         {!isLoading && !error && (
           <div className="mt-8">
             {viewMode === "card" ? (
+              // 카드뷰 (안 씀!!!!!)
               <Card className="shadow-lg">
                 <Row gutter={[24, 24]}>
                   {filteredPatients.map((patient: ObservationRecords) => (
@@ -227,6 +230,7 @@ export default function Patients() {
                 </Row>
               </Card>
             ) : (
+              // 테이블뷰
               <Card className="shadow-lg">
                 <Table
                   columns={tableColumns as ColumnsType<ObservationRecords>}
@@ -234,6 +238,12 @@ export default function Patients() {
                   rowKey="id"
                   pagination={{ pageSize: 10 }}
                   scroll={{ x: 800 }}
+                  onRow={(record) => ({
+                    onClick: () => {
+                      navigate(`/nurse/patients/${record.id}`);
+                    },
+                    style: { cursor: "pointer" },
+                  })}
                 />
               </Card>
             )}
