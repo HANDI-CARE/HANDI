@@ -45,8 +45,8 @@ public class MeetingMatchingService {
     @Scheduled(cron = "0 0 0 * * *")
     public List<MatchedMeeting> autoPerformMatching() {
 
-        //  매일 3일 전 날짜로 최적 매핑 수행
-        String targetDate = dateTimeConverter.localDateToString(LocalDate.now().minusDays(3));
+        //  매일 3일 후 날짜로 최적 매핑 수행
+        String targetDate = dateTimeConverter.localDateToString(LocalDate.now().plusDays(3));
         try {
             List<MatchedMeeting> matchedMeetings = new ArrayList<>();
 
@@ -319,6 +319,8 @@ public class MeetingMatchingService {
                 meetingMatch.setCreatedAt(dateTimeConverter.stringToLocalDateTime(match.getMatchedAt()));
                 meetingMatch.setStatus(ConsultationStatus.CONDUCTED);
                 meetingMatch.setAlgorithmInfo("백트래킹 알고리즘을 통한 최적 매칭");
+                String title = senior.getName() + " 님의 상담입니다.";
+                meetingMatch.setTitle(title);
 
                 // 시작 + 끝 시간 추가
                 meetingMatch.setStartedAt(meetingMatch.getMeetingTime().minusMinutes(20));

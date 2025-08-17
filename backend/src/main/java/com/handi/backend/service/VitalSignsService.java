@@ -102,7 +102,7 @@ public class VitalSignsService {
                 .orElseThrow(() -> new NotFoundException("환자를 찾을 수 없습니다"));
 
         // 2. startDate-endDate 의 활력징후 데이터 조회
-        List<VitalSigns> list = vitalSignsRepository.findBySeniorAndMeasuredDateBetweenOrderByMeasuredDateDesc(senior, startDate, endDate);
+        List<VitalSigns> list = vitalSignsRepository.findBySeniorAndMeasuredDateBetweenOrderByMeasuredDateAsc(senior, startDate, endDate);
         if (list.isEmpty()) {
             throw new NotFoundException("해당 날짜 데이터가 없습니다.");
         }
