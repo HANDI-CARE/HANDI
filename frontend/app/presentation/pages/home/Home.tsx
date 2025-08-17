@@ -55,8 +55,11 @@ export default function Home() {
                 style={{ color: "#006D75", fontSize: "var(--heroSize)" }}
               >
                 <span
-                  className="font-noto-sans font-semibold"
-                  style={{ fontSize: "inherit" }}
+                  className="font-nanum-yethangul font-semibold"
+                  style={{
+                    fontSize: "inherit",
+                    fontFamily: "NanumBarunGothicYetHangul, serif",
+                  }}
                 >
                   ᄒᆞᆫ디
                 </span>
@@ -134,7 +137,13 @@ export default function Home() {
                   "clamp(16pt, calc(var(--responsiveBase) * 0.8), 40px)",
               }}
             >
-              ᄒᆞᆫ디만의 특별한 기능
+              <span
+                className="font-nanum-yethangul"
+                style={{ fontFamily: "NanumBarunGothicYetHangul, serif" }}
+              >
+                ᄒᆞᆫ디
+              </span>
+              만의 특별한 기능
             </Title>
             <Paragraph
               className="text-base md:text-lg text-gray-600 max-w-3xl mx-auto"
@@ -202,7 +211,7 @@ export default function Home() {
                   fontSize: "clamp(14px, 4vw, 22px)",
                 }}
               >
-                복약 알리미
+                약품 정보 조회
               </h3>
               <p
                 className="text-sm md:text-base text-gray-600 leading-5 md:leading-6"
@@ -212,10 +221,10 @@ export default function Home() {
                   paddingRight: 30,
                 }}
               >
-                <strong>처방전으로 약품 자동 등록</strong>
+                <strong>처방전 촬영만 하면 끝</strong>
                 <span className="feature-desc-plain">
                   <br />
-                  환자별 일일 복약 일정을 체크하고, 알림을 받을 수 있습니다.
+                  환자별 복용 약품을 사진으로 등록하면 약품 정보를 안내드립니다.
                 </span>
               </p>
             </div>
@@ -257,10 +266,11 @@ export default function Home() {
                   paddingRight: 30,
                 }}
               >
-                <strong>원하는 부분 선택해 마스킹</strong>
+                <strong>개인정보도 안심</strong>
                 <span className="feature-desc-plain">
                   <br />
-                  의료 문서에서 개인정보를 마스킹 처리해 보관할 수 있습니다.
+                  서류의 원하는 영역을 선택해 마스킹 처리한 후 보관할 수
+                  있습니다.
                 </span>
               </p>
             </div>
@@ -348,7 +358,7 @@ export default function Home() {
                   paddingRight: 30,
                 }}
               >
-                <strong>떨어져 사는 보호자분들에게</strong>
+                <strong>멀리 사는 보호자분이라면</strong>
                 <span className="feature-desc-plain">
                   <br />
                   멀리 사는 보호자도 원격으로 병원 상담에 참가할 수 있습니다.
@@ -383,7 +393,7 @@ export default function Home() {
                   fontSize: "clamp(14px, 4vw, 22px)",
                 }}
               >
-                스마트 일정 매칭
+                스마트 상담 매칭
               </h3>
               <p
                 className="text-sm md:text-base text-gray-600 leading-5 md:leading-6"
@@ -439,7 +449,7 @@ export default function Home() {
                   paddingRight: 30,
                 }}
               >
-                <strong>문서 보관함에서 확인 가능</strong>
+                <strong>문서 보관함에 자동 생성</strong>
                 <span className="feature-desc-plain">
                   <br />
                   화상 상담으로 생성된 상담일지와 마스킹한 의료 문서들을
@@ -475,15 +485,15 @@ export default function Home() {
                   marginBottom: 0,
                 }}
               >
-                주간 활력징후를 확인 가능합니다. <br />
+                주간 활력징후가 그래프로 표시됩니다. <br />
                 <span className="feature-desc-plain">
-                  매일 측정하는 혈압과 혈당, 체온을 그래프로 확인할 수 있습니다.
+                  매일 측정하는 혈압과 혈당, 체온을 환자별로 확인하세요.
                 </span>
               </Paragraph>
             </div>
             <div className="order-1 md:order-2 w-full md:w-5/12">
               <img
-                src="/images/mockup01.png"
+                src="/images/mockup01.png?v=2"
                 alt="Dashboard Mockup"
                 className="section-illustration w-full h-auto rounded-xl shadow-md md:rounded-2xl md:shadow-lg"
               />
@@ -498,12 +508,12 @@ export default function Home() {
           <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-4 md:gap-12 mb-6 md:mb-16">
             <div className="order-1 md:order-1 w-full md:w-5/12">
               <img
-                src="/images/mockup02.png"
+                src="/images/mockup02.png?v=2"
                 alt="Health Monitoring Mockup"
                 className="section-illustration w-full h-auto rounded-xl shadow-md md:rounded-2xl md:shadow-lg"
               />
             </div>
-            <div className="order-2 md:order-2 w-full md:w-7/12 md:pl-12 text-center md:text-left">
+            <div className="order-2 md:order-2 w-full md:w-7/12 md:pl-12 text-center md:text-right">
               <Title
                 level={2}
                 className="text-4xl md:text-6xl font-pretendard-black mb-2 md:mb-6"
@@ -518,9 +528,9 @@ export default function Home() {
                   marginBottom: 0,
                 }}
               >
-                일일 복약 내역, 약품 정보가 표시됩니다. <br />
+                일일 복약 내역, 약품 정보를 안내합니다. <br />
                 <span className="feature-desc-plain">
-                  약품을 등록하면 자동으로 약품 정보를 찾아드립니다.
+                  사진을 업로드하면 자동으로 약품 정보를 찾아드립니다.
                 </span>
               </Paragraph>
             </div>
@@ -538,7 +548,7 @@ export default function Home() {
                 className="text-4xl md:text-6xl font-pretendard-black mb-2 md:mb-6"
                 style={{ color: "#006D75", fontSize: "clamp(16pt, 7vw, 48px)" }}
               >
-                스마트 일정 매칭
+                대시보드 요약
               </Title>
               <Paragraph
                 className="text-base md:text-lg text-gray-600 max-w-xs md:max-w-none mx-auto md:mx-0"
@@ -547,16 +557,15 @@ export default function Home() {
                   marginBottom: 0,
                 }}
               >
-                온라인으로 상담을 매칭해드립니다. <br />
+                대시보드에서 오늘 일정을 확인하세요. <br />
                 <span className="feature-desc-plain">
-                  근로자와 보호자간의 전화 및 문자 조율이 이제 온라인으로
-                  가능합니다.
+                  오늘의 상담 일정과 복약 스케줄, 환자 리스트 등이 표시됩니다.
                 </span>
               </Paragraph>
             </div>
             <div className="order-1 md:order-2 w-full md:w-5/12">
               <img
-                src="/images/mockup03.png"
+                src="/images/mockup03.png?v=2"
                 alt="Schedule Matching Mockup"
                 className="section-illustration w-full h-auto rounded-xl shadow-md md:rounded-2xl md:shadow-lg"
               />
