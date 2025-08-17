@@ -57,7 +57,13 @@ export default function AddMedicationPhotoModal({
         destroyOnHidden
         footer={null}
         width={1200}
-        className="max-h-[90vh] overflow-auto"
+        className="overflow-auto"
+        styles={{
+          body: {
+            maxHeight: "70vh",
+            overflowY: "auto",
+          },
+        }}
       >
         <AddMedicationPhotoModalContent
           onClose={onClose}
