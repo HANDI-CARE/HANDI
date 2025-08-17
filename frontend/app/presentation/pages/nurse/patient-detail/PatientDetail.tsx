@@ -553,7 +553,7 @@ export default function PatientDetail() {
                 className="h-full"
                 styles={{
                   body: {
-                    maxHeight: "min(25vh, 24rem)",
+                    height: "21rem",
                     overflowY: "scroll",
                   },
                 }}
@@ -588,14 +588,9 @@ export default function PatientDetail() {
             {/* 메모 섹션 */}
             <Card
               title="메모"
-              className="h-full"
               styles={{
                 body: {
-                  display: "flex",
-                  flexDirection: "column",
-                  height: "100%",
-                  flex: 1,
-                  minHeight: 0,
+                  height: "21rem",
                 },
               }}
               extra={
@@ -627,31 +622,22 @@ export default function PatientDetail() {
             >
               <Spin
                 spinning={memoLoading || isSavingMemo}
-                className={`spin-fill`}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                }}
-                wrapperClassName="h-full flex flex-col flex-1 contents"
+                wrapperClassName="h-full flex flex-col flex-1"
               >
-                <div className="flex flex-1 min-h-0">
-                  <TextArea
-                    ref={memoTextAreaRef}
-                    value={localMemoText}
-                    onChange={handleMemoChange}
-                    readOnly={!isEditingMemo}
-                    disabled={memoLoading}
-                    placeholder="메모를 입력하세요..."
-                    maxLength={255}
-                    style={{
-                      flex: 1,
-                      height: "100%",
-                      display: "flex",
-                    }}
-                  />
-                </div>
+                <TextArea
+                  ref={memoTextAreaRef}
+                  value={localMemoText}
+                  onChange={handleMemoChange}
+                  readOnly={!isEditingMemo}
+                  disabled={memoLoading}
+                  placeholder="메모를 입력하세요..."
+                  maxLength={1000}
+                  style={{
+                    height: "calc(21rem - 3rem)",
+                  }}
+                />
                 <div className="absolute bottom-2 right-2 text-sm text-gray-400">
-                  {localMemoText.length}/255
+                  {localMemoText.length}/1000
                 </div>
               </Spin>
             </Card>
@@ -671,7 +657,7 @@ export default function PatientDetail() {
                 }
                 styles={{
                   body: {
-                    maxHeight: "min(25vh, 24rem)",
+                    height: "21rem",
                     overflowY: "scroll",
                   },
                 }}
@@ -709,7 +695,7 @@ export default function PatientDetail() {
                 }
                 styles={{
                   body: {
-                    maxHeight: "min(25vh, 24rem)",
+                    height: "21rem",
                     overflowY: "scroll",
                   },
                 }}
