@@ -18,7 +18,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
       <Layout>
         <Sidebar />
         <Layout className="!min-h-screen bg-gray-50">
-          <Content className={`${isAuthenticated ? "p-6" : "p-0"}`}>
+          <Content
+            className={`max-w-7xl mx-auto w-full
+            ${isAuthenticated ? "p-0 lg:p-6" : "p-0"}`}
+          >
             {children}
           </Content>
         </Layout>
