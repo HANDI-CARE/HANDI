@@ -32,9 +32,36 @@ export const hospitalApi = {
   createNewMeeting: async (
     requestDto: CreateMeetingRequestDto
   ): Promise<ResponseDto<CreateMeetingResponseDto>> => {
-    const response = await httpClient.post<
-      ResponseDto<CreateMeetingResponseDto>
-    >("/api/v1/meetings", requestDto);
-    return response.data;
+    try {
+      // 1단계: 기본 미팅 생성
+      const basicMeetingData = {
+        employeeId: requestDto.employeeId,
+        guardianId: requestDto.guardianId,
+        seniorId: requestDto.seniorId,
+        meetingTime: requestDto.meetingTime,
+        title: requestDto.title,
+        meetingType: requestDto.meetingType, 
+      };
+
+      const createResponse = await httpClient.post<
+        ResponseDto<CreateMeetingResponseDto>
+      >("/api/v1/meetings", basicMeetingData);
+
+      // 2단계: 의사 정보 업데이트 (meetingType을 withDoctor로 변경)
+      if (requestDto.meetingType === "withDoctor" && createResponse.data.result) {
+        const meetingId = createResponse.data.result.id;
+        const doctorData = {
+          classification: requestDto.classification,
+          hospitalName: requestDto.hospitalName,
+          doctorName: requestDto.doctorName
+        };
+
+        await httpClient.put(`/api/v1/meetings/${meetingId}/doctor`, doctorData);
+      }
+
+      return createResponse.data;
+    } catch (error: any) {
+      throw error;
+    }
   },
 };

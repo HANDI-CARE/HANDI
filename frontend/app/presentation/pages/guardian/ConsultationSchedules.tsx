@@ -25,8 +25,10 @@ import {
 } from "../../../features/consultation/application/hooks/useConsultations";
 import { useGuardianSeniors } from "../../../features/guardian/application/hooks/useGuardianSeniors";
 import { AppLayout } from "../../components/templates/AppLayout";
+import "dayjs/locale/ko";
 
 dayjs.extend(isBetween);
+dayjs.locale("ko");
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -222,20 +224,12 @@ export default function ConsultationSchedules() {
 
   // 변경사항이 있는지 확인하는 함수
   const hasChanges = () => {
-    // 기존 데이터가 있는지 확인
-    const hasExistingData = effectiveGuardianSchedule?.checkedTime && effectiveGuardianSchedule.checkedTime.length > 0;
-    
-    // 저장된 일정이 없는데 기존 데이터도 없으면 변경사항 없음
-    if (Object.keys(allSelectedSchedules).length === 0 && !hasExistingData) {
+    // 1. 저장된 일정이 없으면 변경사항 없음 (아직 아무것도 저장하지 않은 상태)
+    if (Object.keys(allSelectedSchedules).length === 0) {
       return false;
     }
 
-    // 저장된 일정이 없는데 기존 데이터가 있으면 모든 일정 삭제로 간주 (변경사항 있음)
-    if (Object.keys(allSelectedSchedules).length === 0 && hasExistingData) {
-      return true;
-    }
-
-    // 저장된 일정과 기존 일정을 비교
+    // 2. 저장된 일정과 기존 일정을 비교
     for (const [dateString, newTimes] of Object.entries(allSelectedSchedules)) {
       // 기존 데이터에서 해당 날짜의 시간들 추출
       const existingTimes: string[] = [];
@@ -261,6 +255,31 @@ export default function ConsultationSchedules() {
     }
 
     return false;
+  };
+
+  // 현재 날짜에 변경사항이 있는지 확인하는 함수
+  const hasCurrentDateChanges = () => {
+    const dateString = selectedDate.format("YYYY-MM-DD");
+    
+    // 기존 데이터에서 해당 날짜의 시간들 추출
+    const existingTimes: string[] = [];
+    if (effectiveGuardianSchedule?.checkedTime) {
+      effectiveGuardianSchedule.checkedTime.forEach((time) => {
+        const date = dayjs(time);
+        const timeDate = date.format("YYYY-MM-DD");
+        if (timeDate === dateString) {
+          const timeStr = date.format("HH:mm");
+          existingTimes.push(timeStr);
+        }
+      });
+    }
+
+    // 시간 배열을 정렬해서 비교
+    const sortedSelectedTimes = [...selectedDateSchedules].sort();
+    const sortedExistingTimes = [...existingTimes].sort();
+
+    // 배열이 다르면 변경사항 있음
+    return JSON.stringify(sortedSelectedTimes) !== JSON.stringify(sortedExistingTimes);
   };
 
   // 모든 선택된 일정을 API로 전송 (기존 데이터 + 새로 추가된 데이터 합쳐서)
@@ -555,11 +574,11 @@ export default function ConsultationSchedules() {
                     style={{
                       marginTop: "16px",
                       padding: "12px",
-                      background: "#f6ffed",
+                      background: "#f0f7f7",
                       borderRadius: "6px",
                     }}
                   >
-                    <Text type="success" style={{ fontSize: "13px" }}>
+                    <Text style={{ fontSize: "13px", color: "#92C3BF", fontWeight: 500 }}>
                       선택된 시간: {selectedDateSchedules.join(", ")}
                     </Text>
                   </div>
@@ -571,7 +590,7 @@ export default function ConsultationSchedules() {
                     type="primary"
                     size="small"
                     onClick={saveCurrentDateSchedule}
-                    disabled={isPastDate(selectedDate)}
+                    disabled={isPastDate(selectedDate) || !hasCurrentDateChanges()}
                     style={{ flex: 1, color: "white" }}
                   >
                     현재 날짜 저장
@@ -585,27 +604,7 @@ export default function ConsultationSchedules() {
                   </AntButton>
                 </div>
 
-                {/* 전체 저장된 일정 표시 */}
-                {Object.keys(allSelectedSchedules).length > 0 && (
-                  <div
-                    style={{
-                      marginTop: "16px",
-                      padding: "12px",
-                      background: "#e6f7ff",
-                      borderRadius: "6px",
-                    }}
-                  >
-                    <Text
-                      type="secondary"
-                      style={{ fontSize: "13px", fontWeight: 500 }}
-                    >
-                      저장된 날짜:{" "}
-                      {Object.keys(allSelectedSchedules)
-                        .map((date) => dayjs(date).format("M월 D일"))
-                        .join(", ")}
-                    </Text>
-                  </div>
-                )}
+
 
               </Card>
             )}
@@ -619,17 +618,57 @@ export default function ConsultationSchedules() {
                   boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
                 }}
               >
-                <div style={{ display: "flex", justifyContent: "center" }}>
-                  <AntButton
-                    size="large"
-                    onClick={handleSaveAll}
-                    type="primary"
-                    disabled={!hasChanges()}
-                    style={{ width: "100%" }}
-                  >
-                    전체 저장하기
-                  </AntButton>
-                </div>
+                {/* 선택된 날짜별 시간 요약 */}
+                {Object.keys(allSelectedSchedules).length > 0 && (
+                  <div style={{ marginBottom: "16px" }}>
+                    <Text strong style={{ fontSize: "14px", color: "#92C3BF" }}>
+                      저장 예정 일정
+                    </Text>
+                    <div style={{ marginTop: "8px" }}>
+                      {Object.entries(allSelectedSchedules)
+                        .sort(([a], [b]) => a.localeCompare(b))
+                        .map(([dateString, times]) => (
+                          <div
+                            key={dateString}
+                            style={{
+                              padding: "8px 12px",
+                              margin: "4px 0",
+                              background: "#f0f7f7",
+                              border: "1px solid #92C3BF",
+                              borderRadius: "4px",
+                            }}
+                          >
+                            <Text strong style={{ color: "#92C3BF" }}>
+                              {dayjs(dateString).format("M월 D일 (dddd)")}
+                            </Text>
+                            <div style={{ marginTop: "4px" }}>
+                              {times.length > 0 ? (
+                                <Text style={{ fontSize: "13px", color: "#666" }}>
+                                  {times.sort().join(", ")}
+                                </Text>
+                              ) : (
+                                <Text style={{ fontSize: "13px", color: "#ff4d4f" }}>
+                                  모든 시간 삭제
+                                </Text>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
+
+                              <div style={{ display: "flex", justifyContent: "center" }}>
+                <AntButton
+                  size="large"
+                  onClick={handleSaveAll}
+                  type="primary"
+                  disabled={!hasChanges()}
+                  style={{ width: "100%", color: "white" }}
+                >
+                  전체 저장하기
+                </AntButton>
+              </div>
               </Card>
             )}
           </Col>

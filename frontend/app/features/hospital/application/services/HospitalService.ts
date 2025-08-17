@@ -55,6 +55,9 @@ export class HospitalService {
     meetingTime: string;
     title: string;
     meetingType: "withEmployee" | "withDoctor";
+    doctorName: string;
+    hospitalName: string;
+    classification: string;
   }): Promise<AllSchedules> {
     const response = await hospitalApi.createNewMeeting(meeting);
     try {

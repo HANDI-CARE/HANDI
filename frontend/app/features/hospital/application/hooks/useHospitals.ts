@@ -42,6 +42,9 @@ export const useCreateNewMeeting = () => {
       meetingTime: string;
       title: string;
       meetingType: "withEmployee" | "withDoctor";
+      doctorName: string;
+      hospitalName: string;
+      classification: string;
     }) => hospitalService.createNewMeeting(meeting),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["allSchedules"], exact: false });
