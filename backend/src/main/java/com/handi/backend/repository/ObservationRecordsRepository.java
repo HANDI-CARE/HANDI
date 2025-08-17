@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,5 +25,7 @@ public interface ObservationRecordsRepository extends JpaRepository<ObservationR
     @Query(value = "ALTER SEQUENCE observation_records_id_seq RESTART WITH 1", nativeQuery = true)
     void resetAutoIncrement();
 
-    void deleteBySeniorId(Integer id);
+    @Modifying
+    @Query("DELETE FROM ObservationRecords o WHERE o.senior.id = :seniorId")
+    void deleteBySeniorId(@Param("seniorId") Integer seniorId);
 }
