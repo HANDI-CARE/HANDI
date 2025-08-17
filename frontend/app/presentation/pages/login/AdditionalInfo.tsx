@@ -1,7 +1,6 @@
 import { CheckCircleOutlined } from "@ant-design/icons";
 import {
   Button,
-  Card,
   Descriptions,
   Form,
   Input,
@@ -11,7 +10,6 @@ import {
 } from "antd";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { useOrganization } from "~/features/organization/application/hooks/useOrganization";
 import { UserService } from "~/features/user/application/services/UserService";
 import type { User } from "~/features/user/domain/User";
 import { useUserStore } from "~/presentation/stores/userStore";
@@ -36,9 +34,8 @@ export default function AdditionalInfo() {
   const setUser = useUserStore((s) => s.setUser);
 
   const organizationId = onboarding?.organizationId;
+  const organizationName = onboarding?.organizationName;
   const roleDto = onboarding?.role; // EMPLOYEE | GUARDIAN | ADMIN
-
-  const { data: organization } = useOrganization(organizationId);
 
   const savedUserRef = useRef<User>(null);
 
@@ -105,16 +102,21 @@ export default function AdditionalInfo() {
             <p className="text-gray-600 text-sm">필수 정보를 입력해주세요.</p>
           </div>
 
-          <Card className="mb-6">
-            <Descriptions title="가입 정보" column={1} size="small" bordered>
-              <Descriptions.Item label="기관명">
-                {organization?.name || "로딩중"}
-              </Descriptions.Item>
-              <Descriptions.Item label="가입 역할">
-                {roleLabel}
-              </Descriptions.Item>
-            </Descriptions>
-          </Card>
+          <Descriptions
+            className="!mb-4"
+            title="가입 정보"
+            column={1}
+            size="small"
+            bordered
+            styles={{
+              label: { width: 128 },
+            }}
+          >
+            <Descriptions.Item label="기관명">
+              {organizationName || "로딩중"}
+            </Descriptions.Item>
+            <Descriptions.Item label="가입 역할">{roleLabel}</Descriptions.Item>
+          </Descriptions>
 
           <Form
             form={form}

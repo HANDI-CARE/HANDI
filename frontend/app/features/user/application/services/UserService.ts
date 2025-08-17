@@ -95,6 +95,7 @@ export class UserService {
   async verifyOrganizationCode(userInputCode: string): Promise<{
     phoneNumber: string;
     organizationId: number;
+    organizationName: string;
     role: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
   }> {
     try {
