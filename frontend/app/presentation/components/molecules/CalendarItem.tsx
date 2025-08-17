@@ -1,4 +1,3 @@
-import { Badge as AntBadge } from "antd";
 import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
 
 interface CalendarItemProps {
@@ -11,9 +10,9 @@ export default function CalendarItem({
   isSelected
 }: CalendarItemProps) {
   return (
-    <AntBadge
-      status="processing"
-      text={<span className="text-xs">{item.senior.name}</span>}
-    />
+    <div className="flex items-center gap-1">
+      <div className="w-1.5 h-1.5 bg-blue-500 rounded-full flex-shrink-0" />
+      <span className="text-xs text-gray-700 truncate">{item.senior.name}</span>
+    </div>
   );
 }

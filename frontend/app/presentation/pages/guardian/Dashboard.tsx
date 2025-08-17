@@ -23,9 +23,8 @@ export default function GuardianDashboard() {
     { meetingType: "withEmployee" },
     {
       page: 1,
-      size: 10,
-      startDate: dayjs().add(1, "day").format("YYYYMMDD"),
-      endDate: dayjs().add(10000, "day").format("YYYYMMDD"),
+      size: 5,
+      startDate: dayjs().format("YYYYMMDD")
     }
   );
   const { data: allDoctorSchedulesData, isLoading: allDoctorSchedulesLoading } =
