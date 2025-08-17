@@ -227,7 +227,7 @@ services:
       - LIVEKIT_URL=ws://openvidu:8010/
       - LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
       - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-}
-      - REDIS_ADDRESS=localhost:6379
+      - REDIS_ADDRESS=openvidu-redis-prod:6379
       - REDIS_PASSWORD=${REDIS_PASSWORD}
     depends_on:
       setup:
