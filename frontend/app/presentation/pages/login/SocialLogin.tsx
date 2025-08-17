@@ -1,5 +1,9 @@
+import type { URLOpenListenerEvent } from "@capacitor/app";
+import { App } from "@capacitor/app";
+import { Browser } from "@capacitor/browser";
+import { Capacitor, CapacitorCookies } from "@capacitor/core";
 import { Button, message, Typography } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { UserService } from "~/features/user/application/services/UserService";
 import { useUserStore } from "~/presentation/stores/userStore";
@@ -14,6 +18,54 @@ export default function SocialLogin() {
   const [isLoading, setIsLoading] = useState<string | null>(null);
 
   const userStore = useUserStore();
+  const isCapacitorEnv = Capacitor.isNativePlatform();
+
+  // Capacitor 환경에서 딥링크 리스너 설정
+  useEffect(() => {
+    if (!isCapacitorEnv) return;
+
+    const handleDeepLink = async (event: URLOpenListenerEvent) => {
+      console.log("handleDeepLink");
+      if (event.url.includes("oauth-callback")) {
+        const url = new URL(event.url);
+        const state = url.searchParams.get("state");
+        const accessToken = url.searchParams.get("accessToken");
+        const refreshToken = url.searchParams.get("refreshToken");
+        const error = url.searchParams.get("error");
+
+        if (state === "success" && accessToken) {
+          // 토큰을 쿠키에 저장
+          await CapacitorCookies.setCookie({
+            url: window.location.origin,
+            key: "accessToken",
+            value: accessToken,
+          });
+
+          if (refreshToken) {
+            await CapacitorCookies.setCookie({
+              url: window.location.origin,
+              key: "refreshToken",
+              value: refreshToken,
+            });
+          }
+
+          // 인증 상태 확인
+          await checkAuthStatus();
+        } else {
+          message.error("로그인에 실패했습니다.");
+          setIsLoading(null);
+        }
+      }
+    };
+
+    // 딥링크 리스너 등록
+    App.addListener("appUrlOpen", handleDeepLink);
+
+    // 컴포넌트 언마운트 시 리스너 제거
+    return () => {
+      App.removeAllListeners();
+    };
+  }, [isCapacitorEnv]);
 
   const handleSocialLogin = async (
     provider: "google" | "naver" | "kakao" | "test"
@@ -21,7 +73,6 @@ export default function SocialLogin() {
     setIsLoading(provider);
 
     try {
-      let popupCheckIntervalId: number | null = null;
       // OAuth 인증 URL로 리다이렉트
       const oauthUrls = {
         google: BASE_URL + "/oauth2/authorization/google",
@@ -30,44 +81,55 @@ export default function SocialLogin() {
         test: BASE_URL + "/mock-oauth-test?email=kykint@naver.com",
       };
 
-      // 새 창에서 OAuth 인증 페이지 열기
-      const authWindow = window.open(
-        oauthUrls[provider],
-        "oauth",
-        "width=500,height=600,scrollbars=yes,resizable=yes"
-      );
+      if (isCapacitorEnv) {
+        // Capacitor 환경: Browser 플러그인 사용
+        await Browser.open({
+          url: oauthUrls[provider],
+          windowName: "_self",
+        });
+      } else {
+        // 웹 환경: 기존 팝업 방식
+        let popupCheckIntervalId: number | null = null;
 
-      // 팝업이 차단되었거나 생성에 실패한 경우 처리
-      if (!authWindow) {
-        message.warning(
-          "팝업이 차단되었어요. 팝업을 허용한 뒤 다시 시도해주세요."
+        // 새 창에서 OAuth 인증 페이지 열기
+        const authWindow = window.open(
+          oauthUrls[provider],
+          "oauth",
+          "width=500,height=600,scrollbars=yes,resizable=yes"
         );
-        setIsLoading(null);
-        return;
-      }
 
-      // OAuth 창에서 `/oauth-callback.html` 페이지로 이동하면 인증 결과를 확인
-      const onMessage = (event: MessageEvent) => {
-        if (event.data.type === "oauth-callback") {
-          window.removeEventListener("message", onMessage);
-          // 콜백을 받았으므로 팝업 닫힘 감시 종료
-          if (popupCheckIntervalId !== null)
-            window.clearInterval(popupCheckIntervalId);
-          checkAuthStatus();
-        }
-      };
-
-      window.addEventListener("message", onMessage);
-
-      // 팝업이 콜백 없이 닫혔는지 주기적으로 확인
-      popupCheckIntervalId = window.setInterval(() => {
-        if (authWindow.closed) {
-          if (popupCheckIntervalId !== null)
-            window.clearInterval(popupCheckIntervalId);
-          window.removeEventListener("message", onMessage);
+        // 팝업이 차단되었거나 생성에 실패한 경우 처리
+        if (!authWindow) {
+          message.warning(
+            "팝업이 차단되었어요. 팝업을 허용한 뒤 다시 시도해주세요."
+          );
           setIsLoading(null);
+          return;
         }
-      }, 500);
+
+        // OAuth 창에서 `/oauth-callback.html` 페이지로 이동하면 인증 결과를 확인
+        const onMessage = (event: MessageEvent) => {
+          if (event.data.type === "oauth-callback") {
+            window.removeEventListener("message", onMessage);
+            // 콜백을 받았으므로 팝업 닫힘 감시 종료
+            if (popupCheckIntervalId !== null)
+              window.clearInterval(popupCheckIntervalId);
+            checkAuthStatus();
+          }
+        };
+
+        window.addEventListener("message", onMessage);
+
+        // 팝업이 콜백 없이 닫혔는지 주기적으로 확인
+        popupCheckIntervalId = window.setInterval(() => {
+          if (authWindow.closed) {
+            if (popupCheckIntervalId !== null)
+              window.clearInterval(popupCheckIntervalId);
+            window.removeEventListener("message", onMessage);
+            setIsLoading(null);
+          }
+        }, 500);
+      }
     } catch (error) {
       message.error(`${provider} 로그인 중 오류가 발생했습니다.`);
       setIsLoading(null);
