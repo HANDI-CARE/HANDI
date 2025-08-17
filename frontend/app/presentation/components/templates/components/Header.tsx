@@ -1,10 +1,6 @@
-import {
-  LogoutOutlined,
-  SettingOutlined,
-  UserOutlined,
-} from "@ant-design/icons";
+import { LogoutOutlined, UserOutlined } from "@ant-design/icons";
 import type { MenuProps } from "antd";
-import { Avatar, Dropdown, Layout, Segmented } from "antd";
+import { Avatar, Dropdown, Layout } from "antd";
 import { useNavigate } from "react-router";
 import type { User } from "~/features/user/domain/User";
 import { useUserStore } from "../../../stores/userStore";
@@ -30,36 +26,6 @@ export const Header: React.FC = () => {
   };
 
   const userMenuItems: MenuProps["items"] = [
-    {
-      key: "fontSize",
-      label: (
-        <div className="px-2 py-1">
-          <div className="text-xs text-gray-500 mb-2">글씨 크기 조정</div>
-          <Segmented
-            options={[
-              { label: "작게", value: "small" },
-              { label: "보통", value: "medium" },
-              { label: "크게", value: "large" },
-            ]}
-            defaultValue="medium"
-            size="small"
-            style={{ fontSize: "12px" }}
-          />
-        </div>
-      ),
-    },
-    {
-      type: "divider",
-    },
-    {
-      key: "settings",
-      icon: <SettingOutlined />,
-      label: "설정",
-      onClick: handleSettings,
-    },
-    {
-      type: "divider",
-    },
     {
       key: "logout",
       icon: <LogoutOutlined />,
