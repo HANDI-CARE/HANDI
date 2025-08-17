@@ -6,6 +6,7 @@ import com.handi.backend.entity.*;
 import com.handi.backend.enums.*;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.*;
+import com.handi.backend.service.RedisService;
 import com.handi.backend.service.SeniorService;
 import com.handi.backend.util.CookieUtil;
 import com.handi.backend.util.JwtTokenProvider;
@@ -13,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -40,10 +42,128 @@ public class MockDataController {
     private final SeniorsRepository seniorsRepository;
     private final OrganizationsRepository organizationsRepository;
     private final OauthUsersRepository oauthUsersRepository;
+    private final RedisService redisService;
 
     private final SeniorService seniorService;
     private final CookieUtil cookieUtil;
     private final JwtTokenProvider jwtTokenProvider;
+
+    @GetMapping("/drop/data")
+    @Tag(name = "모든 데이터 삭제 (누르지마세요!!!!!!!)", description = "발표용 데이터 삭제")
+    @Transactional
+    public ResponseEntity<CommonResponseDto<?>> dropData() {
+        try {
+            log.warn("=== 전체 데이터 삭제 시작 ===");
+
+            // 1. Redis 데이터 삭제 (Refresh Token들)
+            log.info("1. Redis 데이터 삭제 중...");
+            redisService.deleteAll(); // 이 메서드는 RedisService에 추가 필요
+
+            // 2. 자식 테이블들 삭제 (FK 참조하는 테이블들)
+            log.info("2. 자식 테이블들 삭제 중...");
+
+            // 2-1. VitalSigns 삭제 (senior_id 참조)
+            vitalSignsRepository.deleteAll();
+            log.info("2-1. VitalSigns 삭제 완료");
+
+            // 2-2. ObservationRecords 삭제 (senior_id 참조)
+            observationRecordsRepository.deleteAll();
+            log.info("2-2. ObservationRecords 삭제 완료");
+
+            // 2-3. DocumentLibrary 삭제 (senior_id 참조)
+            documentLibraryRepository.deleteAll();
+            log.info("2-3. DocumentLibrary 삭제 완료");
+
+            // 2-4. Medications 삭제 (medication_schedules_id 참조)
+            medicationsRepository.deleteAll();
+            log.info("2-4. Medications 삭제 완료");
+
+            // 2-5. MedicationSchedules 삭제 (senior_id 참조)
+            medicationSchedulesRepository.deleteAll();
+            log.info("2-5. MedicationSchedules 삭제 완료");
+
+            // 2-6. MeetingMatches 삭제 (employee_id, guardian_id, senior_id 참조)
+            meetingMatchesRepository.deleteAll();
+            log.info("2-6. MeetingMatches 삭제 완료");
+
+            // 2-7. SeniorUserRelations 삭제 (user_id, senior_id 참조)
+            seniorUserRelationsRepository.deleteAll();
+            log.info("2-7. SeniorUserRelations 삭제 완료");
+
+            // 3. 부모 테이블들 삭제
+            log.info("3. 부모 테이블들 삭제 중...");
+
+            // 3-1. Users 삭제 (oauth_user_id, organization_id 참조)
+            usersRepository.deleteAll();
+            log.info("3-1. Users 삭제 완료");
+
+            // 3-2. Seniors 삭제 (독립적)
+            seniorsRepository.deleteAll();
+            log.info("3-2. Seniors 삭제 완료");
+
+            // 3-3. Organizations 삭제 (독립적)
+            organizationsRepository.deleteAll();
+            log.info("3-3. Organizations 삭제 완료");
+
+            // 3-4. OauthUsers 삭제 (최상위 독립적)
+            oauthUsersRepository.deleteAll();
+            log.info("3-4. OauthUsers 삭제 완료");
+
+            log.warn("=== 전체 데이터 삭제 완료 ===");
+
+            // 4. AUTO_INCREMENT 값 리셋 (PK를 1부터 다시 시작)
+            resetAutoIncrementValues();
+
+            return ResponseEntity.ok(CommonResponseDto.success("모든 데이터가 성공적으로 삭제되었습니다."));
+
+        } catch (Exception e) {
+            log.error("데이터 삭제 중 오류 발생: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(CommonResponseDto.error("데이터 삭제 중 오류가 발생했습니다: " + e.getMessage()));
+        }
+    }
+
+    private void resetAutoIncrementValues() {
+        try {
+            // 자식 테이블들부터 리셋
+            vitalSignsRepository.resetAutoIncrement();
+            log.info("VitalSigns AUTO_INCREMENT 리셋 완료");
+
+            observationRecordsRepository.resetAutoIncrement();
+            log.info("ObservationRecords AUTO_INCREMENT 리셋 완료");
+
+            documentLibraryRepository.resetAutoIncrement();
+            log.info("DocumentLibrary AUTO_INCREMENT 리셋 완료");
+
+            medicationsRepository.resetAutoIncrement();
+            log.info("Medications AUTO_INCREMENT 리셋 완료");
+
+            medicationSchedulesRepository.resetAutoIncrement();
+            log.info("MedicationSchedules AUTO_INCREMENT 리셋 완료");
+
+            meetingMatchesRepository.resetAutoIncrement();
+            log.info("MeetingMatches AUTO_INCREMENT 리셋 완료");
+
+            // SeniorUserRelations는 복합키라서 AUTO_INCREMENT 없음
+
+            // 부모 테이블들 리셋
+            usersRepository.resetAutoIncrement();
+            log.info("Users AUTO_INCREMENT 리셋 완료");
+
+            seniorsRepository.resetAutoIncrement();
+            log.info("Seniors AUTO_INCREMENT 리셋 완료");
+
+            organizationsRepository.resetAutoIncrement();
+            log.info("Organizations AUTO_INCREMENT 리셋 완료");
+
+            oauthUsersRepository.resetAutoIncrement();
+            log.info("OauthUsers AUTO_INCREMENT 리셋 완료");
+
+        } catch (Exception e) {
+            log.error("AUTO_INCREMENT 리셋 중 오류 발생: {}", e.getMessage());
+            throw new RuntimeException("AUTO_INCREMENT 리셋 실패: " + e.getMessage());
+        }
+    }
 
 
     @GetMapping("/create/admin")
