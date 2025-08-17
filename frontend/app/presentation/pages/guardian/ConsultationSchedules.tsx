@@ -16,6 +16,7 @@ import {
 } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
+import "dayjs/locale/ko";
 import isBetween from "dayjs/plugin/isBetween";
 import { useEffect, useMemo, useState } from "react";
 import { useUserStore } from "~/presentation/stores/userStore";
@@ -25,7 +26,6 @@ import {
 } from "../../../features/consultation/application/hooks/useConsultations";
 import { useGuardianSeniors } from "../../../features/guardian/application/hooks/useGuardianSeniors";
 import { AppLayout } from "../../components/templates/AppLayout";
-import "dayjs/locale/ko";
 
 dayjs.extend(isBetween);
 dayjs.locale("ko");
@@ -115,20 +115,21 @@ export default function ConsultationSchedules() {
   // 오늘 날짜 기준 +3일 전인지 확인하는 함수
   const isPastDate = (date: Dayjs) => {
     const today = dayjs();
-    const threeDaysAgo = today.add(3, 'day');
-    return date.isBefore(threeDaysAgo, 'day');
+    const threeDaysAgo = today.add(3, "day");
+    return date.isBefore(threeDaysAgo, "day");
   };
 
   // 해당 날짜에 상담 일정이 있는지 확인하는 함수
   const hasScheduleOnDate = (date: Dayjs) => {
     const dateString = date.format("YYYY-MM-DD");
-    
+
     // effectiveGuardianSchedule에서 해당 날짜에 시간이 있는지 확인 (전체 저장된 데이터만)
-    const hasFromEffective = effectiveGuardianSchedule?.checkedTime?.some((time) => {
-      const timeDate = dayjs(time).format("YYYY-MM-DD");
-      return timeDate === dateString;
-    }) || false;
-    
+    const hasFromEffective =
+      effectiveGuardianSchedule?.checkedTime?.some((time) => {
+        const timeDate = dayjs(time).format("YYYY-MM-DD");
+        return timeDate === dateString;
+      }) || false;
+
     return hasFromEffective;
   };
 
@@ -165,7 +166,7 @@ export default function ConsultationSchedules() {
     // 단, allSelectedSchedules에 해당 날짜가 저장되어 있으면 effectiveGuardianSchedule은 무시
     const guardianSelectedTimes: string[] = [];
     const hasDateInSaved = allSelectedSchedules.hasOwnProperty(dateString);
-    
+
     if (!hasDateInSaved && effectiveGuardianSchedule?.checkedTime) {
       effectiveGuardianSchedule.checkedTime.forEach((time) => {
         // ISO 문자열 형식 파싱
@@ -246,7 +247,9 @@ export default function ConsultationSchedules() {
       const sortedExistingTimes = [...existingTimes].sort();
 
       // 배열이 다르면 변경사항 있음 (빈 배열로 변경하는 경우도 포함)
-      if (JSON.stringify(sortedNewTimes) !== JSON.stringify(sortedExistingTimes)) {
+      if (
+        JSON.stringify(sortedNewTimes) !== JSON.stringify(sortedExistingTimes)
+      ) {
         return true;
       }
     }
@@ -257,10 +260,10 @@ export default function ConsultationSchedules() {
   // 현재 날짜에 변경사항이 있는지 확인하는 함수
   const hasCurrentDateChanges = () => {
     const dateString = selectedDate.format("YYYY-MM-DD");
-    
+
     // 비교 기준 결정: allSelectedSchedules에 저장된 데이터가 있으면 그것을, 없으면 원본 데이터 사용
     let referenceTimes: string[] = [];
-    
+
     if (allSelectedSchedules.hasOwnProperty(dateString)) {
       // 이미 "현재 날짜 저장"을 한 적이 있는 날짜라면, 저장된 데이터와 비교
       referenceTimes = allSelectedSchedules[dateString];
@@ -283,7 +286,10 @@ export default function ConsultationSchedules() {
     const sortedReferenceTimes = [...referenceTimes].sort();
 
     // 배열이 다르면 변경사항 있음
-    return JSON.stringify(sortedSelectedTimes) !== JSON.stringify(sortedReferenceTimes);
+    return (
+      JSON.stringify(sortedSelectedTimes) !==
+      JSON.stringify(sortedReferenceTimes)
+    );
   };
 
   // 모든 선택된 일정을 API로 전송 (기존 데이터 + 새로 추가된 데이터 합쳐서)
@@ -353,10 +359,12 @@ export default function ConsultationSchedules() {
       // 과거 날짜이면 회색, 아니면 파란색
       const isPast = isPastDate(value);
       const bgColor = isPast ? "bg-gray-400" : "bg-blue-500";
-      
+
       return (
         <div className="events">
-          <div className={`w-6 h-6 ${bgColor} rounded-full flex items-center justify-center text-white text-xs font-bold`}>
+          <div
+            className={`w-6 h-6 ${bgColor} rounded-full flex items-center justify-center text-white text-xs font-bold`}
+          >
             {value.date()}
           </div>
         </div>
@@ -369,8 +377,6 @@ export default function ConsultationSchedules() {
     if (info.type === "date") return dateCellRender(current);
     return info.originNode;
   };
-
-
 
   return (
     <AppLayout>
@@ -432,20 +438,6 @@ export default function ConsultationSchedules() {
                   <span style={{ fontSize: "16px", fontWeight: 600 }}>
                     상담 달력
                   </span>
-                  <Space>
-                    <Select
-                      value={viewType}
-                      onChange={setViewType}
-                      style={{ width: 100 }}
-                      size="small"
-                    >
-                      <Option value="Month">Month</Option>
-                      <Option value="Year">Year</Option>
-                    </Select>
-                    <AntButton size="small" type="default">
-                      일정 관리
-                    </AntButton>
-                  </Space>
                 </div>
               }
               style={{
@@ -576,7 +568,13 @@ export default function ConsultationSchedules() {
                       borderRadius: "6px",
                     }}
                   >
-                    <Text style={{ fontSize: "13px", color: "#92C3BF", fontWeight: 500 }}>
+                    <Text
+                      style={{
+                        fontSize: "13px",
+                        color: "#92C3BF",
+                        fontWeight: 500,
+                      }}
+                    >
                       선택된 시간: {selectedDateSchedules.join(", ")}
                     </Text>
                   </div>
@@ -588,7 +586,9 @@ export default function ConsultationSchedules() {
                     type="primary"
                     size="small"
                     onClick={saveCurrentDateSchedule}
-                    disabled={isPastDate(selectedDate) || !hasCurrentDateChanges()}
+                    disabled={
+                      isPastDate(selectedDate) || !hasCurrentDateChanges()
+                    }
                     style={{ flex: 1, color: "white" }}
                   >
                     현재 날짜 추가
@@ -596,14 +596,14 @@ export default function ConsultationSchedules() {
                   <AntButton
                     size="small"
                     onClick={() => setSelectedDateSchedules([])}
-                    disabled={selectedDateSchedules.length === 0 || isPastDate(selectedDate)}
+                    disabled={
+                      selectedDateSchedules.length === 0 ||
+                      isPastDate(selectedDate)
+                    }
                   >
                     초기화
                   </AntButton>
                 </div>
-
-
-
               </Card>
             )}
 
@@ -641,11 +641,15 @@ export default function ConsultationSchedules() {
                             </Text>
                             <div style={{ marginTop: "4px" }}>
                               {times.length > 0 ? (
-                                <Text style={{ fontSize: "13px", color: "#666" }}>
+                                <Text
+                                  style={{ fontSize: "13px", color: "#666" }}
+                                >
                                   {times.sort().join(", ")}
                                 </Text>
                               ) : (
-                                <Text style={{ fontSize: "13px", color: "#ff4d4f" }}>
+                                <Text
+                                  style={{ fontSize: "13px", color: "#ff4d4f" }}
+                                >
                                   모든 시간 삭제
                                 </Text>
                               )}
@@ -656,23 +660,21 @@ export default function ConsultationSchedules() {
                   </div>
                 )}
 
-                              <div style={{ display: "flex", justifyContent: "center" }}>
-                <AntButton
-                  size="large"
-                  onClick={handleSaveAll}
-                  type="primary"
-                  disabled={!hasChanges()}
-                  style={{ width: "100%", color: "white" }}
-                >
-                  전체 저장하기
-                </AntButton>
-              </div>
+                <div style={{ display: "flex", justifyContent: "center" }}>
+                  <AntButton
+                    size="large"
+                    onClick={handleSaveAll}
+                    type="primary"
+                    disabled={!hasChanges()}
+                    style={{ width: "100%", color: "white" }}
+                  >
+                    전체 저장하기
+                  </AntButton>
+                </div>
               </Card>
             )}
           </Col>
         </Row>
-
-
       </div>
     </AppLayout>
   );
