@@ -6,7 +6,6 @@ import com.handi.backend.entity.*;
 import com.handi.backend.enums.*;
 import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.*;
-import com.handi.backend.service.RedisService;
 import com.handi.backend.service.SeniorService;
 import com.handi.backend.util.CookieUtil;
 import com.handi.backend.util.JwtTokenProvider;
@@ -14,7 +13,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -45,128 +43,11 @@ public class MockDataController {
     private final SeniorsRepository seniorsRepository;
     private final OrganizationsRepository organizationsRepository;
     private final OauthUsersRepository oauthUsersRepository;
-    private final RedisService redisService;
 
     private final SeniorService seniorService;
     private final CookieUtil cookieUtil;
     private final JwtTokenProvider jwtTokenProvider;
 
-    @GetMapping("/drop/data")
-    @Tag(name = "모든 데이터 삭제 (누르지마세요!!!!!!!)", description = "발표용 데이터 삭제")
-    @Transactional
-    public ResponseEntity<CommonResponseDto<?>> dropData() {
-        try {
-            log.warn("=== 전체 데이터 삭제 시작 ===");
-
-            // 1. Redis 데이터 삭제 (Refresh Token들)
-            log.info("1. Redis 데이터 삭제 중...");
-            redisService.deleteAll(); // 이 메서드는 RedisService에 추가 필요
-
-            // 2. 자식 테이블들 삭제 (FK 참조하는 테이블들)
-            log.info("2. 자식 테이블들 삭제 중...");
-
-            // 2-1. VitalSigns 삭제 (senior_id 참조)
-            vitalSignsRepository.deleteAll();
-            log.info("2-1. VitalSigns 삭제 완료");
-
-            // 2-2. ObservationRecords 삭제 (senior_id 참조)
-            observationRecordsRepository.deleteAll();
-            log.info("2-2. ObservationRecords 삭제 완료");
-
-            // 2-3. DocumentLibrary 삭제 (senior_id 참조)
-            documentLibraryRepository.deleteAll();
-            log.info("2-3. DocumentLibrary 삭제 완료");
-
-            // 2-4. Medications 삭제 (medication_schedules_id 참조)
-            medicationsRepository.deleteAll();
-            log.info("2-4. Medications 삭제 완료");
-
-            // 2-5. MedicationSchedules 삭제 (senior_id 참조)
-            medicationSchedulesRepository.deleteAll();
-            log.info("2-5. MedicationSchedules 삭제 완료");
-
-            // 2-6. MeetingMatches 삭제 (employee_id, guardian_id, senior_id 참조)
-            meetingMatchesRepository.deleteAll();
-            log.info("2-6. MeetingMatches 삭제 완료");
-
-            // 2-7. SeniorUserRelations 삭제 (user_id, senior_id 참조)
-            seniorUserRelationsRepository.deleteAll();
-            log.info("2-7. SeniorUserRelations 삭제 완료");
-
-            // 3. 부모 테이블들 삭제
-            log.info("3. 부모 테이블들 삭제 중...");
-
-            // 3-1. Users 삭제 (oauth_user_id, organization_id 참조)
-            usersRepository.deleteAll();
-            log.info("3-1. Users 삭제 완료");
-
-            // 3-2. Seniors 삭제 (독립적)
-            seniorsRepository.deleteAll();
-            log.info("3-2. Seniors 삭제 완료");
-
-            // 3-3. Organizations 삭제 (독립적)
-            organizationsRepository.deleteAll();
-            log.info("3-3. Organizations 삭제 완료");
-
-            // 3-4. OauthUsers 삭제 (최상위 독립적)
-            oauthUsersRepository.deleteAll();
-            log.info("3-4. OauthUsers 삭제 완료");
-
-            log.warn("=== 전체 데이터 삭제 완료 ===");
-
-            // 4. AUTO_INCREMENT 값 리셋 (PK를 1부터 다시 시작)
-            resetAutoIncrementValues();
-
-            return ResponseEntity.ok(CommonResponseDto.success("모든 데이터가 성공적으로 삭제되었습니다."));
-
-        } catch (Exception e) {
-            log.error("데이터 삭제 중 오류 발생: {}", e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(CommonResponseDto.error("데이터 삭제 중 오류가 발생했습니다: " + e.getMessage()));
-        }
-    }
-
-    private void resetAutoIncrementValues() {
-        try {
-            // 자식 테이블들부터 리셋
-            vitalSignsRepository.resetAutoIncrement();
-            log.info("VitalSigns AUTO_INCREMENT 리셋 완료");
-
-            observationRecordsRepository.resetAutoIncrement();
-            log.info("ObservationRecords AUTO_INCREMENT 리셋 완료");
-
-            documentLibraryRepository.resetAutoIncrement();
-            log.info("DocumentLibrary AUTO_INCREMENT 리셋 완료");
-
-            medicationsRepository.resetAutoIncrement();
-            log.info("Medications AUTO_INCREMENT 리셋 완료");
-
-            medicationSchedulesRepository.resetAutoIncrement();
-            log.info("MedicationSchedules AUTO_INCREMENT 리셋 완료");
-
-            meetingMatchesRepository.resetAutoIncrement();
-            log.info("MeetingMatches AUTO_INCREMENT 리셋 완료");
-
-            // SeniorUserRelations는 복합키라서 AUTO_INCREMENT 없음
-
-            // 부모 테이블들 리셋
-            usersRepository.resetAutoIncrement();
-            log.info("Users AUTO_INCREMENT 리셋 완료");
-
-            seniorsRepository.resetAutoIncrement();
-            log.info("Seniors AUTO_INCREMENT 리셋 완료");
-
-            organizationsRepository.resetAutoIncrement();
-            log.info("Organizations AUTO_INCREMENT 리셋 완료");
-
-            oauthUsersRepository.resetAutoIncrement();
-            log.info("OauthUsers AUTO_INCREMENT 리셋 완료");
-
-        } catch (Exception e) {
-            log.error("AUTO_INCREMENT 리셋 중 오류 발생: {}", e.getMessage());
-            throw new RuntimeException("AUTO_INCREMENT 리셋 실패: " + e.getMessage());
-        }
-    }
 
     @GetMapping("/create/admin")
     @Tag(name = "현재 로그인한 계정 ADMIN 으로 만들기", description = "기관코드 입력 전에 실행하기")
@@ -341,6 +222,14 @@ public class MockDataController {
         candidate.put("formCodeName", "나정");
         candidate.put("manufacturer", "위더스제약(주)");
         candidate.put("similarity_score", 1);
+
+        Map<String, Object> detailDescription = new HashMap<>();
+        Map<String, Object> detail = new HashMap<>();
+        detail.put("용법 및 용량", "노인 환자는 신장 기능이 저하될 수 있으므로, 일반 성인 용량인 1회 400mg을 하루 2회 투여하거나, 취침 시 800mg을 투여할 수 있습니다. 그러나 신장 기능이 저하된 경우에는 용량을 조절해야 하며, 1일 최대 2.4g을 초과하지 않도록 주의해야 합니다.");
+        detail.put("효능 및 효과", "타가틴정은 위염, 위 및 십이지장 궤양, 역류성 식도염 등의 치료에 효과적입니다. 특히 노인 환자에게는 위 점막의 염증이나 궤양을 개선하는 데 도움이 됩니다.");
+        detailDescription.put("상세", detail);
+        candidate.put("description", detailDescription);
+
         candidates.add(candidate);
         description.put("drug_candidates", candidates);
         medicationSchedule.setDescription(description);
@@ -390,7 +279,7 @@ public class MockDataController {
             meeting.setEmployee(employee);
             meeting.setGuardian(guardian);
             meeting.setSenior(seniors[i]);
-            meeting.setMeetingTime(nextHour.plusHours(i+1));
+            meeting.setMeetingTime(nextHour.plusHours(i));
             meeting.setMatchedAt(LocalDateTime.now());
             meeting.setCreatedAt(LocalDateTime.now());
             meeting.setStatus(ConsultationStatus.CONDUCTED);
@@ -500,7 +389,7 @@ public class MockDataController {
         }
 
         // 이전날 Meeting 5개
-        String[] titleBefore = {"퇴소 상담", "긴급 상담", "치료 현황 상담", "건강 검진 결과 상담", "피부 염증 치료"};
+        String[] titleBefore = {"장기 요양 등급 상담", "요양 프로그램 안내 상담", "치료 현황 상담", "건강 검진 결과 상담", "피부 염증 치료"};
         String[] classificationBefore = {null, null, null, "종합병원", "피부과"};
         String[] hospitalBefore = {null, null, null, "역삼종합병원", "강남피부전문의원"};
         String[] doctorBefore = {null, null, null, "이태호", "박병찬"};
