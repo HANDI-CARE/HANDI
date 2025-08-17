@@ -174,8 +174,6 @@ export default function GuardianHospitalSchedules() {
               emptyIcon="🏥"
               isLoading={isLoading}
               renderAdditionalInfo={renderHospitalInfo}
-              primaryButtonText="환자 상세페이지"
-              secondaryButtonText="상담 관리페이지"
             />
           </Col>
         </Row>
