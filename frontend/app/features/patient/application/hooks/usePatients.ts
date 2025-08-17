@@ -657,7 +657,11 @@ export const useCreatePrescription = (patientId: number) => {
         exact: false,
       });
       queryClient.invalidateQueries({
-        queryKey: ["patient", String(patientId)],
+        queryKey: ["patient", patientId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["medications"],
+        exact: false,
       });
     },
   });

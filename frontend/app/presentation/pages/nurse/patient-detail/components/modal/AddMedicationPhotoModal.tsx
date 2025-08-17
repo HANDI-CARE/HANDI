@@ -205,7 +205,7 @@ function AddMedicationPhotoModalContent({
                           <DrugInfoItem
                             key={`${drugInfo.productName}-${index}`}
                             drugInfo={drugInfo}
-                            showImportantInfoOnly
+                            showInfo="important"
                           />
                           {index !==
                             medicationSchedule.description.drug_candidates

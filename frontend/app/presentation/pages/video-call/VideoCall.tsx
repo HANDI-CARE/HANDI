@@ -4,23 +4,34 @@
  */
 
 import {
-  GridLayout,
   ParticipantTile,
   RoomAudioRenderer,
-  RoomName,
+  TrackLoop,
   TrackRefContext,
   useRoomContext,
   useTracks,
 } from "@livekit/components-react";
 import "@livekit/components-styles";
-import { Button, Card, ConfigProvider, Form, Typography } from "antd";
+import {
+  Alert,
+  Button,
+  Card,
+  ConfigProvider,
+  Descriptions,
+  Form,
+  Space,
+  Spin,
+  Typography,
+} from "antd";
+import dayjs from "dayjs";
 import {
   ConnectionState as LiveKitConnectionState,
   RoomEvent,
   Track,
 } from "livekit-client";
-import { useCallback } from "react";
-import { useParams } from "react-router";
+import { useCallback, useState } from "react";
+import { useNavigate, useParams } from "react-router";
+import { useGetMeeting } from "~/features/hospital/application/hooks/useHospitals";
 import { AppLayout } from "~/presentation/components/templates/AppLayout";
 import { useUserStore } from "~/presentation/stores/userStore";
 import { useVideoCallStore } from "~/presentation/stores/videoCallStore";
@@ -37,12 +48,19 @@ export default function VideoCall() {
 
   const { user } = useUserStore();
   const { roomName } = useParams<{ roomName?: string }>();
+  const navigate = useNavigate();
 
   if (roomName === undefined) {
     throw new Error("Room name is required");
   }
 
   const videoCallState = useVideoCallStore();
+
+  const [isRoomEnded, setIsRoomEnded] = useState(false);
+
+  const { data: meetingData, isLoading: isMeetingLoading } = useGetMeeting(
+    Number(roomName)
+  );
 
   const joinRoom = useCallback(async () => {
     try {
@@ -55,10 +73,15 @@ export default function VideoCall() {
       videoCallState.setConnectionState(LiveKitConnectionState.Connecting);
       room.on(RoomEvent.Disconnected, () => {
         videoCallState.setConnectionState(LiveKitConnectionState.Disconnected);
+        setIsRoomEnded(true);
       });
       await room.connect(LIVEKIT_URL, token);
       videoCallState.setConnectionState(LiveKitConnectionState.Connected);
-      await startRecording(roomName);
+      try {
+        await startRecording(roomName);
+      } catch (error) {
+        // 에러 아님!! 이미 들어가 있으면 에러가 날 수 있음
+      }
     } catch (error) {
       console.log(
         "There was an error connecting to the room:",
@@ -92,37 +115,122 @@ export default function VideoCall() {
     <AppLayout>
       <ConfigProvider>
         {videoCallState.connectionState === LiveKitConnectionState.Connected ? (
-          <div data-lk-theme="default">
-            <Title level={3}>
-              <RoomName />
-            </Title>
+          <div
+            className="flex flex-col justify-center"
+            data-lk-theme="default"
+            style={{
+              height: "80vh",
+            }}
+          >
+            <Title level={3}>{meetingData?.title}</Title>
             <RoomAudioRenderer />
             <Stage />
             <CustomControlBar variation="minimal" />
           </div>
         ) : (
-          <Card title="비디오 룸 참가" className="w-full">
-            <Form
-              layout="vertical"
-              onFinish={joinRoom}
-              initialValues={{
-                participantName: user?.name,
-                roomName: roomName,
-              }}
+          // 통화 시작 전 or 종료 후
+          <div className="h-full flex flex-col justify-center pb-24">
+            <Card
+              title={isRoomEnded ? "통화 종료" : undefined}
+              className="w-full"
             >
-              <Form.Item>
-                <Button
-                  type="primary"
-                  htmlType="submit"
+              {isRoomEnded ? (
+                <Space
+                  direction="vertical"
                   size="large"
-                  block
-                  disabled={!roomName}
+                  style={{ width: "100%" }}
                 >
-                  참가하기
-                </Button>
-              </Form.Item>
-            </Form>
-          </Card>
+                  <Alert
+                    message="통화가 종료되었습니다."
+                    type="info"
+                    showIcon
+                  />
+                  <Button onClick={() => navigate(-1)} size="large" block>
+                    뒤로가기
+                  </Button>
+                </Space>
+              ) : (
+                <Space
+                  direction="vertical"
+                  size="large"
+                  style={{ width: "100%" }}
+                >
+                  {isMeetingLoading ? (
+                    <div className="w-full flex flex-row justify-center">
+                      <Spin size="large" tip="상담 정보를 불러오는 중..." />
+                    </div>
+                  ) : (
+                    meetingData && (
+                      <Descriptions
+                        bordered
+                        column={{
+                          xs: 1,
+                          sm: 1,
+                          lg: 3,
+                        }}
+                        size="small"
+                        title="통화 정보"
+                      >
+                        <Descriptions.Item label="제목">
+                          {meetingData.title}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="상담 시간">
+                          {dayjs(meetingData.meetingTime)
+                            .locale("ko")
+                            .format("YYYY-MM-DD")}
+                          <br />
+                          {meetingData.meetingTime.toLocaleString("ko-KR", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            hour12: true,
+                          })}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="유형">
+                          {meetingData.meetingType === "withDoctor"
+                            ? "병원 상담"
+                            : "일반 상담"}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="간호사">
+                          {meetingData.nurse?.name}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="보호자">
+                          {meetingData.guardian?.name}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="환자">
+                          {meetingData.senior?.name}
+                        </Descriptions.Item>
+                      </Descriptions>
+                    )
+                  )}
+                  <Alert
+                    message="참여 시 바로 통화가 시작됩니다. 마이크/카메라 설정을 확인해주세요."
+                    type="warning"
+                    showIcon
+                  />
+                  <Form
+                    layout="vertical"
+                    onFinish={joinRoom}
+                    initialValues={{
+                      participantName: user?.name,
+                      roomName: roomName,
+                    }}
+                  >
+                    <Form.Item>
+                      <Button
+                        type="primary"
+                        htmlType="submit"
+                        size="large"
+                        block
+                        disabled={!roomName}
+                      >
+                        참가하기
+                      </Button>
+                    </Form.Item>
+                  </Form>
+                </Space>
+              )}
+            </Card>
+          </div>
         )}
       </ConfigProvider>
     </AppLayout>
@@ -134,15 +242,32 @@ function Stage() {
   const screenShareTrackRef = useTracks([Track.Source.ScreenShare])[0];
 
   return (
-    <>
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       {screenShareTrackRef && (
-        <ParticipantTile trackRef={screenShareTrackRef} />
+        <ParticipantTile
+          className=""
+          style={{
+            width: "100%",
+            aspectRatio: "16/9",
+            minWidth: "320px",
+          }}
+          trackRef={screenShareTrackRef}
+        />
       )}
-      <GridLayout tracks={cameraTracks}>
+      <TrackLoop tracks={cameraTracks}>
         <TrackRefContext.Consumer>
-          {(trackRef) => <ParticipantTile trackRef={trackRef} />}
+          {(trackRef) => (
+            <ParticipantTile
+              style={{
+                width: "100%",
+                aspectRatio: "16/9",
+                minWidth: "320px",
+              }}
+              trackRef={trackRef}
+            />
+          )}
         </TrackRefContext.Consumer>
-      </GridLayout>
-    </>
+      </TrackLoop>
+    </div>
   );
 }

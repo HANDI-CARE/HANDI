@@ -98,7 +98,12 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
           {schedule?.description?.drug_candidates &&
             schedule.description.drug_candidates.length > 0 && (
               <div className="flex flex-col gap-2">
-                <Text strong>약물 정보</Text>
+                <div className="flex flex-row gap-2">
+                  <Text strong>약물 정보</Text>
+                  <Tooltip title="AI를 이용해 생성된 정보예요. 주요 약물의 주의 사항이나 복용 방법 등은 중요한 정보는 반드시 의사나 약사를 통해 확인하세요.">
+                    <InfoCircleOutlined />
+                  </Tooltip>
+                </div>
                 <div className="bg-gray-50 p-6 rounded-lg space-y-3">
                   {schedule.description.drug_candidates.map(
                     (drugInfo, index) => (
@@ -106,6 +111,7 @@ const MedicationItemCard: React.FC<MedicationItemCardProps> = ({
                         <DrugInfoItem
                           key={`${drugInfo.productName}-${index}`}
                           drugInfo={drugInfo}
+                          showInfo="all"
                         />
                         {index !==
                           schedule.description.drug_candidates.length - 1 && (

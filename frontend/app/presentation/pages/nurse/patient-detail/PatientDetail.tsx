@@ -553,7 +553,7 @@ export default function PatientDetail() {
                 className="h-full"
                 styles={{
                   body: {
-                    maxHeight: "min(25vh, 24rem)",
+                    height: "21rem",
                     overflowY: "scroll",
                   },
                 }}
@@ -588,14 +588,9 @@ export default function PatientDetail() {
             {/* 메모 섹션 */}
             <Card
               title="메모"
-              className="h-full"
               styles={{
                 body: {
-                  display: "flex",
-                  flexDirection: "column",
-                  height: "100%",
-                  flex: 1,
-                  minHeight: 0,
+                  height: "21rem",
                 },
               }}
               extra={
@@ -627,31 +622,22 @@ export default function PatientDetail() {
             >
               <Spin
                 spinning={memoLoading || isSavingMemo}
-                className={`spin-fill`}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                }}
-                wrapperClassName="h-full flex flex-col flex-1 contents"
+                wrapperClassName="h-full flex flex-col flex-1"
               >
-                <div className="flex flex-1 min-h-0">
-                  <TextArea
-                    ref={memoTextAreaRef}
-                    value={localMemoText}
-                    onChange={handleMemoChange}
-                    readOnly={!isEditingMemo}
-                    disabled={memoLoading}
-                    placeholder="메모를 입력하세요..."
-                    maxLength={255}
-                    style={{
-                      flex: 1,
-                      height: "100%",
-                      display: "flex",
-                    }}
-                  />
-                </div>
+                <TextArea
+                  ref={memoTextAreaRef}
+                  value={localMemoText}
+                  onChange={handleMemoChange}
+                  readOnly={!isEditingMemo}
+                  disabled={memoLoading}
+                  placeholder="메모를 입력하세요..."
+                  maxLength={1000}
+                  style={{
+                    height: "calc(21rem - 3rem)",
+                  }}
+                />
                 <div className="absolute bottom-2 right-2 text-sm text-gray-400">
-                  {localMemoText.length}/255
+                  {localMemoText.length}/1000
                 </div>
               </Spin>
             </Card>
@@ -671,7 +657,7 @@ export default function PatientDetail() {
                 }
                 styles={{
                   body: {
-                    maxHeight: "min(25vh, 24rem)",
+                    height: "21rem",
                     overflowY: "scroll",
                   },
                 }}
@@ -709,7 +695,7 @@ export default function PatientDetail() {
                 }
                 styles={{
                   body: {
-                    maxHeight: "min(25vh, 24rem)",
+                    height: "21rem",
                     overflowY: "scroll",
                   },
                 }}
@@ -747,8 +733,9 @@ export default function PatientDetail() {
         >
           <Space direction="vertical" style={{ width: "100%" }} size="large">
             <Spin spinning={medicationsLoading && !medications}>
-              {!!medications && Object.keys(medications!).length > 0
-                ? Object.entries(medications!).map(([scheduleId, items]) => (
+              {!!medications && Object.keys(medications!).length > 0 ? (
+                <div className="flex flex-col gap-4">
+                  {Object.entries(medications!).map(([scheduleId, items]) => (
                     <MedicationItemCard
                       key={items.medications[0]?.id}
                       scheduleId={Number(scheduleId)}
@@ -756,10 +743,13 @@ export default function PatientDetail() {
                       patientId={patientId}
                       date={selectedMedicationDate}
                     />
-                  ))
-                : !medicationsLoading && (
-                    <Empty description="오늘 복약 내역이 없어요." />
-                  )}
+                  ))}
+                </div>
+              ) : (
+                !medicationsLoading && (
+                  <Empty description="오늘 복약 내역이 없어요." />
+                )
+              )}
             </Spin>
           </Space>
         </Card>
@@ -788,7 +778,11 @@ export default function PatientDetail() {
                       <DocumentItemCard document={item} />
                     </Col>
                   ))
-                : !documentsLoading && <Empty description="문서가 없어요." />}
+                : !documentsLoading && (
+                    <div className="flex justify-center items-center w-full">
+                      <Empty description="문서가 없어요." />
+                    </div>
+                  )}
             </Row>
           </Spin>
         </Card>

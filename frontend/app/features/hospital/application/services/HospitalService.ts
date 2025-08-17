@@ -24,6 +24,14 @@ export class HospitalService {
   private constructor() {}
 
   /**
+   * 상담 상세정보 조회
+   */
+  async getMeeting(meetingId: number): Promise<AllSchedules> {
+    const response = await hospitalApi.getMeeting(meetingId);
+    return HospitalMapper.toEntity(response.result!);
+  }
+
+  /**
    * 모든 스케줄 조회
    */
   async getAllSchedules(
