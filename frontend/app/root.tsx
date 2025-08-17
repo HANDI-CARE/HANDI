@@ -112,7 +112,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <QueryClientProvider client={queryClient}>
-          <ConfigProvider locale={koKR}>
+          <ConfigProvider
+            locale={koKR}
+            theme={{
+              token: {
+                colorPrimary: "#006d75", // cyan 색상을 primary로 설정
+              },
+            }}
+          >
             <RoomContext.Provider value={room}>
               <LiveKitRoom
                 token={token ?? undefined}
