@@ -123,16 +123,13 @@ export default function ConsultationSchedules() {
   const hasScheduleOnDate = (date: Dayjs) => {
     const dateString = date.format("YYYY-MM-DD");
     
-    // effectiveGuardianSchedule에서 해당 날짜에 시간이 있는지 확인
+    // effectiveGuardianSchedule에서 해당 날짜에 시간이 있는지 확인 (전체 저장된 데이터만)
     const hasFromEffective = effectiveGuardianSchedule?.checkedTime?.some((time) => {
       const timeDate = dayjs(time).format("YYYY-MM-DD");
       return timeDate === dateString;
     }) || false;
     
-    // allSelectedSchedules에서 해당 날짜에 시간이 있는지 확인
-    const hasFromSelected = allSelectedSchedules[dateString]?.length > 0 || false;
-    
-    return hasFromEffective || hasFromSelected;
+    return hasFromEffective;
   };
 
   // selectedDate가 변경될 때마다 해당 날짜의 시간 설정
@@ -261,25 +258,32 @@ export default function ConsultationSchedules() {
   const hasCurrentDateChanges = () => {
     const dateString = selectedDate.format("YYYY-MM-DD");
     
-    // 기존 데이터에서 해당 날짜의 시간들 추출
-    const existingTimes: string[] = [];
-    if (effectiveGuardianSchedule?.checkedTime) {
-      effectiveGuardianSchedule.checkedTime.forEach((time) => {
-        const date = dayjs(time);
-        const timeDate = date.format("YYYY-MM-DD");
-        if (timeDate === dateString) {
-          const timeStr = date.format("HH:mm");
-          existingTimes.push(timeStr);
-        }
-      });
+    // 비교 기준 결정: allSelectedSchedules에 저장된 데이터가 있으면 그것을, 없으면 원본 데이터 사용
+    let referenceTimes: string[] = [];
+    
+    if (allSelectedSchedules.hasOwnProperty(dateString)) {
+      // 이미 "현재 날짜 저장"을 한 적이 있는 날짜라면, 저장된 데이터와 비교
+      referenceTimes = allSelectedSchedules[dateString];
+    } else {
+      // 아직 저장한 적이 없는 날짜라면, 원본 데이터와 비교
+      if (effectiveGuardianSchedule?.checkedTime) {
+        effectiveGuardianSchedule.checkedTime.forEach((time) => {
+          const date = dayjs(time);
+          const timeDate = date.format("YYYY-MM-DD");
+          if (timeDate === dateString) {
+            const timeStr = date.format("HH:mm");
+            referenceTimes.push(timeStr);
+          }
+        });
+      }
     }
 
     // 시간 배열을 정렬해서 비교
     const sortedSelectedTimes = [...selectedDateSchedules].sort();
-    const sortedExistingTimes = [...existingTimes].sort();
+    const sortedReferenceTimes = [...referenceTimes].sort();
 
     // 배열이 다르면 변경사항 있음
-    return JSON.stringify(sortedSelectedTimes) !== JSON.stringify(sortedExistingTimes);
+    return JSON.stringify(sortedSelectedTimes) !== JSON.stringify(sortedReferenceTimes);
   };
 
   // 모든 선택된 일정을 API로 전송 (기존 데이터 + 새로 추가된 데이터 합쳐서)
@@ -337,7 +341,7 @@ export default function ConsultationSchedules() {
   const dateCellRender = (value: Dayjs) => {
     const dateString = value.format("YYYY-MM-DD");
 
-    // effectiveGuardianSchedule에서 해당 날짜에 시간이 있는지 확인
+    // effectiveGuardianSchedule에서 해당 날짜에 시간이 있는지 확인 (전체 저장된 데이터만)
     const hasConsultations =
       effectiveGuardianSchedule?.checkedTime?.some((time) => {
         const date = dayjs(time);
@@ -345,13 +349,7 @@ export default function ConsultationSchedules() {
         return timeDate === dateString;
       }) || false;
 
-    // allSelectedSchedules에서 해당 날짜에 시간이 있는지 확인
-    const hasSelectedSchedules = allSelectedSchedules[dateString]?.length > 0 || false;
-
-    // 상담 일정이 있는 날짜인지 확인
-    const hasSchedule = hasConsultations || hasSelectedSchedules;
-
-    if (hasSchedule) {
+    if (hasConsultations) {
       // 과거 날짜이면 회색, 아니면 파란색
       const isPast = isPastDate(value);
       const bgColor = isPast ? "bg-gray-400" : "bg-blue-500";
