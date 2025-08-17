@@ -11,7 +11,10 @@ export const drugApi = {
   ): Promise<DrugSearchResponseDto> {
     const response = await httpClient.post<DrugSearchResponseDto>(
       "/api/v1/ai/drug/searchByName",
-      params
+      params,
+      {
+        timeout: 30000,
+      }
     );
     return response.data;
   },
@@ -24,6 +27,7 @@ export const drugApi = {
       formData,
       {
         headers: { "Content-Type": "multipart/form-data" },
+        timeout: 30000,
       }
     );
     return response.data;
