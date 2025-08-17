@@ -40,7 +40,7 @@ export default function MiniVideoCall() {
         algorithm: theme.darkAlgorithm,
       }}
     >
-      <div className="relative">
+      <div className="relative shadow-md">
         <Link
           to={`/video-call/${room.name}`}
           className="absolute left-[0.25rem] top-[0.25rem] z-10 select-none"
