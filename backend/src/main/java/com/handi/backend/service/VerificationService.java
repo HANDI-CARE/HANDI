@@ -93,6 +93,7 @@ public class VerificationService {
             CodeVerificationResponseDto dto = new CodeVerificationResponseDto();
             dto.setPhoneNumber(phoneNumberUtil.normalizeCleanPhoneNumber(phoneNumber));
             dto.setOrganizationId(organizationId);
+            organizationsRepository.findById(organizationId).ifPresent(org -> dto.setOrganizationName(org.getName()));
             dto.setRole(role);
 
             log.info("기관 발행 코드 인증 성공: code={}, organizationId={}, role={}", userInputCode, organizationId, role);
