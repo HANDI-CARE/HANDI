@@ -58,7 +58,11 @@ export default function VideoCall() {
       });
       await room.connect(LIVEKIT_URL, token);
       videoCallState.setConnectionState(LiveKitConnectionState.Connected);
-      await startRecording(roomName);
+      try {
+        await startRecording(roomName);
+      } catch (error) {
+        // 에러 아님!! 이미 들어가 있으면 에러가 날 수 있음
+      }
     } catch (error) {
       console.log(
         "There was an error connecting to the room:",
