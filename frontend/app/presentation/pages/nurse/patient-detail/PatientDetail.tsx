@@ -1,3 +1,4 @@
+import { EditOutlined } from "@ant-design/icons";
 import {
   Card,
   Col,
@@ -51,7 +52,6 @@ import ObservationRecordDetail from "./components/modal/ObservationRecordDetail"
 import ObservationRecordHistory from "./components/modal/ObservationRecordHistory";
 import ObservationRecordCard from "./components/ObservationRecordCard";
 import VitalSignCard from "./components/VitalSignCard";
-import { EditOutlined } from "@ant-design/icons";
 
 const { Title, Text, Link: TypographyLink } = Typography;
 const { TextArea } = Input;
@@ -339,46 +339,50 @@ export default function PatientDetail() {
   return (
     <AppLayout>
       <div className="flex flex-col p-6 gap-4">
-        {patient ? (
-          <Title level={3}>{patient.name} 어르신</Title>
-        ) : (
-          <ConfigProvider
-            theme={{
-              components: {
-                Skeleton: {
-                  titleHeight: 24,
+        <div className="flex flex-col">
+          {patient ? (
+            <Title level={3}>{patient.name} 어르신</Title>
+          ) : (
+            <ConfigProvider
+              theme={{
+                components: {
+                  Skeleton: {
+                    titleHeight: 24,
+                  },
                 },
-              },
-            }}
-          >
-            <Skeleton active paragraph={false} title={{ width: "192px" }} />
-          </ConfigProvider>
-        )}
-        <Tabs
-          activeKey={activeTab}
-          onChange={handleTabChange}
-          items={[
-            { key: "recent", label: "최근 내역" },
-            {
-              key: "byDate",
-              label: (
-                <div className="flex items-center gap-2">
-                  <span>날짜별 보기</span>
-                  {activeTab === "byDate" && (
-                    <DatePicker
-                      allowClear={false}
-                      value={dayjs(selectedDate)}
-                      onChange={(v) => {
-                        if (v) setSelectedDate(v.toDate());
-                      }}
-                      size="small"
-                    />
-                  )}
-                </div>
-              ),
-            },
-          ]}
-        />
+              }}
+            >
+              <Skeleton active paragraph={false} title={{ width: "192px" }} />
+            </ConfigProvider>
+          )}
+          <div className="flex flex-row gap-4 items-baseline">
+            <Tabs
+              activeKey={activeTab}
+              onChange={handleTabChange}
+              items={[
+                { key: "recent", label: "최근 내역" },
+                {
+                  key: "byDate",
+                  label: (
+                    <div className="flex items-center gap-2">
+                      <span>날짜별 보기</span>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+            {activeTab === "byDate" && (
+              <DatePicker
+                allowClear={false}
+                value={dayjs(selectedDate)}
+                onChange={(v) => {
+                  if (v) setSelectedDate(v.toDate());
+                }}
+                size="small"
+              />
+            )}
+          </div>
+        </div>
 
         {/* 건강 지표 섹션: 탭에 따라 다르게 렌더 */}
         {activeTab === "recent" ? (
@@ -440,130 +444,134 @@ export default function PatientDetail() {
             <Spin spinning={vitalByDateLoading || updatingVital}>
               <Form form={vitalForm}>
                 <Row align="middle" justify="space-between" gutter={[24, 16]}>
-                <Col xs={24} sm={4}>
-                  <div className="text-lg font-semibold mb-1">등록일자</div>
-                  <div className="text-sm">{lastUpdatedText}</div>
-                </Col>
-                <Col xs={12} sm={4} className="text-center">
-                  <div className="text-lg font-semibold mb-1">수축기</div>
-                  {isEditingVital ? (
-                    <div className="flex items-center justify-center gap-1">
-                      <Form.Item name="systolic" className="mb-0">
-                        <InputNumber
-                          size="large"
-                          style={{ textAlign: "center" }}
-                          placeholder="120"
-                          controls={true}
-                        />
-                      </Form.Item>
-                      <span className="text-xs text-gray-400">mmHg</span>
-                    </div>
-                  ) : (
-                    <div className="text-lg font-semibold">
-                      {vitalByDate?.systolic || '-'}<span className="text-xs font-normal">mmHg</span>
-                    </div>
-                  )}
-                </Col>
-                <Col xs={12} sm={4} className="text-center">
-                  <div className="text-lg font-semibold mb-1">이완기</div>
-                  {isEditingVital ? (
-                    <div className="flex items-center justify-center gap-1">
-                      <Form.Item name="diastolic" className="mb-0">
-                        <InputNumber
-                          size="large"
-                          style={{ textAlign: "center" }}
-                          placeholder="80"
-                          controls={true}
-                        />
-                      </Form.Item>
-                      <span className="text-xs text-gray-400">mmHg</span>
-                    </div>
-                  ) : (
-                    <div className="text-lg font-semibold">
-                      {vitalByDate?.diastolic || '-'}<span className="text-xs font-normal">mmHg</span>
-                    </div>
-                  )}
-                </Col>
-                <Col xs={12} sm={4} className="text-center">
-                  <div className="text-lg font-semibold mb-1">혈당</div>
-                  {isEditingVital ? (
-                    <div className="flex items-center justify-center gap-1">
-                      <Form.Item name="bloodGlucose" className="mb-0">
-                        <InputNumber
-                          size="large"
-                          style={{ textAlign: "center" }}
-                          placeholder="100"
-                          controls={true}
-                        />
-                      </Form.Item>
-                      <span className="text-xs text-gray-400">mg/dL</span>
-                    </div>
-                  ) : (
-                    <div className="text-lg font-semibold">
-                      {vitalByDate?.bloodGlucose || '-'}<span className="text-xs font-normal">mg/dL</span>
-                    </div>
-                  )}
-                </Col>
-                <Col xs={12} sm={4} className="text-center">
-                  <div className="text-lg font-semibold mb-1">체온</div>
-                  {isEditingVital ? (
-                    <div className="flex items-center justify-center gap-1">
-                      <Form.Item name="temperature" className="mb-0">
-                        <InputNumber
-                          size="large"
-                          style={{ textAlign: "center" }}
-                          placeholder="36.5"
-                          step={0.1}
-                          controls={true}
-                        />
-                      </Form.Item>
-                      <span className="text-xs text-gray-400">°C</span>
-                    </div>
-                  ) : (
-                    <div className="text-lg font-semibold">
-                      {vitalByDate?.temperature || '-'}<span className="text-xs font-normal">°C</span>
-                    </div>
-                  )}
-                </Col>
-                <Col xs={24} sm={4} className="text-right">
-                  {!isEditingVital ? (
-                    <TypographyLink
-                      onClick={() => setIsEditingVital(true)}
-                      disabled={vitalByDateLoading || updatingVital}
-                      className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100 ml-auto"
-                    >
-                      <EditOutlined />
-                    </TypographyLink>
-                  ) : (
-                    <div className="flex gap-2 justify-end">
+                  <Col xs={24} lg={4}>
+                    <div className="text-lg font-semibold mb-1">등록일자</div>
+                    <div className="text-sm">{lastUpdatedText}</div>
+                  </Col>
+                  <Col xs={24} sm={12} lg={4} className="text-center">
+                    <div className="text-lg font-semibold mb-1">수축기</div>
+                    {isEditingVital ? (
+                      <div className="flex items-center justify-center gap-1">
+                        <Form.Item name="systolic" className="mb-0">
+                          <InputNumber
+                            size="large"
+                            style={{ textAlign: "center" }}
+                            placeholder="120"
+                            controls={true}
+                          />
+                        </Form.Item>
+                        <span className="text-xs text-gray-400">mmHg</span>
+                      </div>
+                    ) : (
+                      <div className="text-lg font-semibold">
+                        {vitalByDate?.systolic || " - "}
+                        <span className="text-xs font-normal">mmHg</span>
+                      </div>
+                    )}
+                  </Col>
+                  <Col xs={24} sm={12} lg={4} className="text-center">
+                    <div className="text-lg font-semibold mb-1">이완기</div>
+                    {isEditingVital ? (
+                      <div className="flex items-center justify-center gap-1">
+                        <Form.Item name="diastolic" className="mb-0">
+                          <InputNumber
+                            size="large"
+                            style={{ textAlign: "center" }}
+                            placeholder="80"
+                            controls={true}
+                          />
+                        </Form.Item>
+                        <span className="text-xs text-gray-400">mmHg</span>
+                      </div>
+                    ) : (
+                      <div className="text-lg font-semibold">
+                        {vitalByDate?.diastolic || " - "}
+                        <span className="text-xs font-normal">mmHg</span>
+                      </div>
+                    )}
+                  </Col>
+                  <Col xs={24} sm={12} lg={4} className="text-center">
+                    <div className="text-lg font-semibold mb-1">혈당</div>
+                    {isEditingVital ? (
+                      <div className="flex items-center justify-center gap-1">
+                        <Form.Item name="bloodGlucose" className="mb-0">
+                          <InputNumber
+                            size="large"
+                            style={{ textAlign: "center" }}
+                            placeholder="100"
+                            controls={true}
+                          />
+                        </Form.Item>
+                        <span className="text-xs text-gray-400">mg/dL</span>
+                      </div>
+                    ) : (
+                      <div className="text-lg font-semibold">
+                        {vitalByDate?.bloodGlucose || " - "}
+                        <span className="text-xs font-normal">mg/dL</span>
+                      </div>
+                    )}
+                  </Col>
+                  <Col xs={24} sm={12} lg={4} className="text-center">
+                    <div className="text-lg font-semibold mb-1">체온</div>
+                    {isEditingVital ? (
+                      <div className="flex items-center justify-center gap-1">
+                        <Form.Item name="temperature" className="mb-0">
+                          <InputNumber
+                            size="large"
+                            style={{ textAlign: "center" }}
+                            placeholder="36.5"
+                            step={0.1}
+                            controls={true}
+                          />
+                        </Form.Item>
+                        <span className="text-xs text-gray-400">°C</span>
+                      </div>
+                    ) : (
+                      <div className="text-lg font-semibold">
+                        {vitalByDate?.temperature || " - "}
+                        <span className="text-xs font-normal">°C</span>
+                      </div>
+                    )}
+                  </Col>
+                  <Col xs={24} sm={24} lg={4} className="text-right">
+                    {!isEditingVital ? (
                       <TypographyLink
-                        onClick={() => {
-                          setIsEditingVital(false);
-                          vitalForm.resetFields();
-                        }}
-                        disabled={updatingVital}
-                        className="text-gray-500"
+                        onClick={() => setIsEditingVital(true)}
+                        disabled={vitalByDateLoading || updatingVital}
+                        className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-gray-100 ml-auto"
                       >
-                        취소
+                        <EditOutlined />
                       </TypographyLink>
-                      <TypographyLink
-                        onClick={async () => {
-                          const values = await vitalForm.validateFields();
-                          await updateVital({
-                            patientId,
-                            date: selectedDate,
-                            data: values,
-                          });
-                          setIsEditingVital(false);
-                        }}
-                        strong
-                        disabled={updatingVital}
-                      >
-                        저장
-                      </TypographyLink>
-                    </div>
-                  )}
-                </Col>
+                    ) : (
+                      <div className="flex gap-2 justify-end">
+                        <TypographyLink
+                          onClick={() => {
+                            setIsEditingVital(false);
+                            vitalForm.resetFields();
+                          }}
+                          disabled={updatingVital}
+                          className="text-gray-500"
+                        >
+                          취소
+                        </TypographyLink>
+                        <TypographyLink
+                          onClick={async () => {
+                            const values = await vitalForm.validateFields();
+                            await updateVital({
+                              patientId,
+                              date: selectedDate,
+                              data: values,
+                            });
+                            setIsEditingVital(false);
+                          }}
+                          strong
+                          disabled={updatingVital}
+                        >
+                          저장
+                        </TypographyLink>
+                      </div>
+                    )}
+                  </Col>
                 </Row>
               </Form>
             </Spin>
