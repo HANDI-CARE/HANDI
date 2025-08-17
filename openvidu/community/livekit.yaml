@@ -16,7 +16,7 @@ rtc:
     port_range_end: 8119
 
 redis:
-    address: redis-a:6379
+    address: openvidu-redis-prod:6379
     password: ${REDIS_PASSWORD}
     db: 0
     use_tls: false
