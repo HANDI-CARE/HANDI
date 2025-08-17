@@ -182,7 +182,12 @@ public class MockDataController {
         newUser.setOauthUser(oauth);
         newUser.setEmail(oauth.getEmail());
         newUser.setRole(Role.ADMIN);
+        newUser.setPhoneNumber("01012341234");
         newUser.setOrganizationId(1);
+        newUser.setAddress("서울시");
+        newUser.setFcmToken(null);
+        newUser.setIsDeleted(false);
+        newUser.setProfileImageUrl(null);
         usersRepository.save(newUser);
         return ResponseEntity.ok(CommonResponseDto.success("해당 사용자는 ADMIN 입니다."));
     }
@@ -190,8 +195,12 @@ public class MockDataController {
     @GetMapping("delete/senior")
     @Tag(name = "나랑 연관된 환자 관계 끊기")
     public ResponseEntity<CommonResponseDto<?>> deleteSenior(
-            @AuthenticationPrincipal Users user
+            HttpServletRequest request
     ){
+        String accessToken = cookieUtil.getCookieValue(request, "accessToken").orElse(null);
+        Integer oauthUserId = jwtTokenProvider.getOauthUserIdFromToken(accessToken);
+        Users user = usersRepository.findByOauthUserId(oauthUserId).orElse(null);
+
         List<Seniors> seniors = seniorsRepository.findByRelatedUserId(user.getId());
         for(Seniors senior : seniors){
             seniorService.deleteSeniorUserRelation(senior.getId(), user.getId());
@@ -276,7 +285,7 @@ public class MockDataController {
             Level[] levels = {Level.LOW, Level.MEDIUM, Level.HIGH};
             String[] contents = {"걸으실 때 구부정하게 걸으십니다.",
                     "수면장애가 심하셔서 쉽게 잠들지 못하십니다.",
-                    "치매가 있으셔 보호자 및 간호사를 기억하지 못하십니다."};
+                    "딱딱한 음식을 잘 드시지 못합니다."};
 
             for (int i = 0; i < 3; i++) {
                 ObservationRecords observation = new ObservationRecords();
