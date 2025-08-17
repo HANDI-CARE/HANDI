@@ -358,7 +358,7 @@ public class MockDataController {
             meeting.setMeetingTime(nextHour.plusHours(i+1));
             meeting.setMatchedAt(LocalDateTime.now());
             meeting.setCreatedAt(LocalDateTime.now());
-            meeting.setStatus(ConsultationStatus.PENDING);
+            meeting.setStatus(ConsultationStatus.CONDUCTED);
             meeting.setAlgorithmInfo("BackTracking Algorithm");
             meeting.setTitle(title[i]);
             if(i==0) meeting.setStartedAt(meeting.getMeetingTime().minusHours(3));  // 시연용으로 일단 열어두기
@@ -400,7 +400,7 @@ public class MockDataController {
             meeting.setMeetingTime(now.plusDays(i*2 + 5).withHour(i + 12).withMinute(0).withSecond(0).withNano(0));
             meeting.setMatchedAt(LocalDateTime.now());
             meeting.setCreatedAt(LocalDateTime.now());
-            meeting.setStatus(ConsultationStatus.PENDING);
+            meeting.setStatus(ConsultationStatus.CONDUCTED);
             meeting.setAlgorithmInfo("BackTracking Algorithm");
             meeting.setTitle(titleNext[i]);
             meeting.setStartedAt(meeting.getMeetingTime().minusMinutes(20));
@@ -474,11 +474,11 @@ public class MockDataController {
             MeetingMatches meeting = new MeetingMatches();
             meeting.setEmployee(employee);
             meeting.setGuardian(guardian);
-            meeting.setSenior(seniors[i]);
+            meeting.setSenior(seniorsBefore[i]);
             meeting.setMeetingTime(now.minusDays(i*2 + 5).withHour(i + 12).withMinute(0).withSecond(0).withNano(0));
             meeting.setMatchedAt(LocalDateTime.now());
             meeting.setCreatedAt(LocalDateTime.now());
-            meeting.setStatus(ConsultationStatus.PENDING);
+            meeting.setStatus(ConsultationStatus.CONDUCTED);
             meeting.setAlgorithmInfo("BackTracking Algorithm");
             meeting.setTitle(titleBefore[i]);
             meeting.setStartedAt(meeting.getMeetingTime().minusMinutes(20));
