@@ -10,6 +10,19 @@ import { HospitalService } from "../services/HospitalService";
 const hospitalService = HospitalService.getInstance();
 
 /**
+ * 상담 상세정보 조회
+ */
+export const useGetMeeting = (meetingId: number) => {
+  return useQuery({
+    queryKey: ["meeting", meetingId],
+    queryFn: () => hospitalService.getMeeting(meetingId),
+    enabled: !!meetingId,
+    staleTime: 5 * 60 * 1000, // 5분
+    gcTime: 10 * 60 * 1000, // 10분
+  });
+};
+
+/**
  * 병원 및 상담 일정 조회
  */
 export const useAllSchedules = (

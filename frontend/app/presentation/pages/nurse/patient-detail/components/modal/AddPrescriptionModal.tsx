@@ -1,4 +1,4 @@
-import { SearchOutlined } from "@ant-design/icons";
+import { CloseOutlined, SearchOutlined } from "@ant-design/icons";
 import {
   Button,
   Card,
@@ -127,11 +127,11 @@ function AddPrescriptionModalContent({
     setDrugSummaryInfoList((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const { mutate: createPrescription, isPending: isCreatingPrescription } =
+  const { mutateAsync: createPrescription, isPending: isCreatingPrescription } =
     useCreatePrescription(patientId);
 
   const handleSave = async () => {
-    createPrescription({
+    await createPrescription({
       medicationName: prescriptionTitle,
       startDate: formatDate(dateRange![0]!.toDate()),
       endDate: formatDate(dateRange![1]!.toDate()),
@@ -284,10 +284,14 @@ function AddPrescriptionModalContent({
               <div className="bg-gray-50 p-6 rounded-lg space-y-3">
                 {drugInfoList.map((drugInfo, index) => (
                   <>
-                    <DrugInfoItem
-                      drugInfo={drugInfo}
-                      onRemove={() => removeDrugFromList(index)}
-                    />
+                    <div className="flex flex-row gap-2 items-start">
+                      <div className="flex-1">
+                        <DrugInfoItem drugInfo={drugInfo} />
+                      </div>
+                      <CloseOutlined
+                        onClick={() => removeDrugFromList(index)}
+                      />
+                    </div>
                     {index !== drugInfoList.length - 1 && <Divider />}
                   </>
                 ))}
