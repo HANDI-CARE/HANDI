@@ -21,25 +21,30 @@ const ConsultationRecordCard: React.FC<ConsultationRecordCardProps> = ({
 }) => {
   const navigate = useNavigate();
 
-  // PENDING 상태일 때 현재 시간이 진료 시간대 내에 있는지 확인
+  // 예약 확정 상태일 때 현재 시간이 진료 시간대 내에 있는지 확인
   const isWithinConsultationTime =
-    record.status === "PENDING" &&
+    record.status === "CONDUCTED" &&
     record.startedAt <= new Date() &&
     record.endedAt >= new Date();
 
   const getCardStyles = () => {
-    switch (record.status) {
-      case "CONDUCTED":
-        return {
-          backgroundColor: "white",
-          border: `1px solid #f0f0f0`, // gray-4
-        };
-      default:
-        return {
-          backgroundColor: green[0],
-          border: `1px solid ${green[3]}`,
-        };
+    if (record.content !== null) {
+      // 완료. 요약 내용이 있으면 완료된 것으로 간주
+      return {
+        backgroundColor: "white",
+        border: `1px solid #f0f0f0`, // gray-4
+      };
+    } else if (record.status === "CONDUCTED") {
+      // 확정, 아직 시간 안 됨
+      return {
+        backgroundColor: green[0],
+        border: `1px solid ${green[3]}`,
+      };
     }
+    return {
+      backgroundColor: "white",
+      border: `1px solid #f0f0f0`, // gray-4
+    };
   };
 
   const getIconClasses = () => {
@@ -48,12 +53,14 @@ const ConsultationRecordCard: React.FC<ConsultationRecordCardProps> = ({
   };
 
   const getIconStyles = () => {
-    switch (record.status) {
-      case "CONDUCTED":
-        return { color: gray[4] };
-      default:
-        return { color: green[4] };
+    if (record.content !== null) {
+      // 완료. 요약 내용이 있으면 완료된 것으로 간주
+      return { color: gray[4] };
+    } else if (record.status === "CONDUCTED") {
+      // 확정, 아직 시간 안 됨
+      return { color: green[4] };
     }
+    return { color: gray[4] };
   };
 
   const getIcon = () => {
@@ -92,14 +99,24 @@ const ConsultationRecordCard: React.FC<ConsultationRecordCardProps> = ({
       <div className="flex items-center w-full">
         {getIcon()}
         <div className="flex flex-1 flex-col min-w-0 items-start">
-          {record.status === "CONDUCTED" ? (
-            <>
-              <Text strong>{record.classification || "기타"}</Text>
-              <Text>{record.title}</Text>
-              <Text ellipsis={ellipsis}>{record.content}</Text>
-            </>
+          {record.content ? (
+            <Text strong>
+              {record.title ||
+                `${
+                  record.meetingType === "withEmployee"
+                    ? "진료가 완료되었습니다."
+                    : "상담이 완료되었습니다."
+                } `}
+            </Text>
           ) : (
-            <Text strong>진료가 예정되어 있습니다.</Text>
+            <Text strong>
+              {record.title ||
+                `${
+                  record.meetingType === "withEmployee"
+                    ? "진료가 예정되어 있습니다."
+                    : "상담이 예정되어 있습니다."
+                } `}
+            </Text>
           )}
           <Text type="secondary">
             {record.meetingTime.toLocaleDateString()}{" "}

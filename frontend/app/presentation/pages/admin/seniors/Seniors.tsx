@@ -1,5 +1,6 @@
 import {
   Button,
+  Card,
   DatePicker,
   Form,
   Input,
@@ -26,7 +27,6 @@ import {
   useUpdateSenior,
 } from "../../../../features/admin/application/hooks/useAdmin";
 import type { Senior } from "../../../../features/admin/domain/Senior";
-import { Card } from "../../../components/atoms";
 import { AppLayout } from "../../../components/templates/AppLayout";
 
 export default function AdminSeniorsPage() {
@@ -178,7 +178,7 @@ export default function AdminSeniorsPage() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">시니어 관리</h1>

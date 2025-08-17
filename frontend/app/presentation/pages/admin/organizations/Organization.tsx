@@ -1,10 +1,9 @@
-import { Button, Form, Input, message } from "antd";
+import { Button, Card, Form, Input, message } from "antd";
 import { useEffect } from "react";
 import {
   useOrganization,
   useUpdateOrganization,
 } from "../../../../features/admin/application/hooks/useAdmin";
-import { Card } from "../../../components/atoms";
 import { AppLayout } from "../../../components/templates/AppLayout";
 
 export default function AdminOrganizationPage() {
@@ -26,7 +25,7 @@ export default function AdminOrganizationPage() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 flex flex-col gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">기관 설정</h1>
           <p className="text-gray-600 mt-1">기관 기본 정보를 수정합니다.</p>

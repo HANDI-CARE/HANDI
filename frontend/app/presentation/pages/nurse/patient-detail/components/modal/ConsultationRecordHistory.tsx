@@ -55,7 +55,7 @@ export default function ConsultationRecordHistory({
   };
 
   const handleConsultationClick = (consultation: AllSchedules) => {
-    if (consultation.status === "CONDUCTED") {
+    if (consultation.content !== null) {
       setSelectedConsultation(consultation);
       setIsDetailModalOpen(true);
     }
