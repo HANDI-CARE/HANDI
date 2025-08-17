@@ -100,7 +100,11 @@ export default function Patients() {
           <div className="flex items-center gap-2 text-sm">
             {/* 입원일 수정필요 */}
             <span className="font-medium">최근 진료일:</span>
-            <span>{dayjs(patient.lastHospitalVisit).format("YYYY-MM-DD")}</span>
+            <span>
+              {patient.lastHospitalVisit
+                ? dayjs(patient.lastHospitalVisit).format("YYYY-MM-DD")
+                : "최근 방문 없음"}
+            </span>
           </div>
           <div className="flex items-center gap-2 text-sm">
             <span className="font-medium">상태:</span>
