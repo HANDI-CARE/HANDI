@@ -8,9 +8,13 @@ import com.handi.backend.exception.NotFoundException;
 import com.handi.backend.repository.*;
 import com.handi.backend.service.RedisService;
 import com.handi.backend.service.SeniorService;
+import com.handi.backend.util.CookieUtil;
+import com.handi.backend.util.JwtTokenProvider;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -46,6 +50,8 @@ public class MockDataController {
     private final RedisService redisService;
 
     private final SeniorService seniorService;
+    private final CookieUtil cookieUtil;
+    private final JwtTokenProvider jwtTokenProvider;
 
     @GetMapping("/drop/data")
     @Tag(name = "모든 데이터 삭제 (누르지마세요!!!!!!!)", description = "발표용 데이터 삭제")
@@ -167,12 +173,14 @@ public class MockDataController {
     @GetMapping("/create/admin")
     @Tag(name = "현재 로그인한 계정 ADMIN 으로 만들기", description = "기관코드 입력 전에 실행하기")
     @Transactional
-    public ResponseEntity<CommonResponseDto<?>> createAdmin(
-            @AuthenticationPrincipal OauthUsers user) {
+    public ResponseEntity<CommonResponseDto<?>> createAdmin(HttpServletRequest request) {
+        String accessToken = cookieUtil.getCookieValue(request, "accessToken").orElse(null);
+        Integer oauthUserId = jwtTokenProvider.getOauthUserIdFromToken(accessToken);
+        OauthUsers oauth = oauthUsersRepository.findById(oauthUserId).orElse(null);
         Users newUser = new Users();
         newUser.setName("관리자");
-        newUser.setOauthUser(user);
-        newUser.setEmail(user.getEmail());
+        newUser.setOauthUser(oauth);
+        newUser.setEmail(oauth.getEmail());
         newUser.setRole(Role.ADMIN);
         newUser.setOrganizationId(1);
         usersRepository.save(newUser);
