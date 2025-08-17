@@ -368,18 +368,18 @@ pipeline {
 									                docker network create handi-network || true
 
 										            # 실행 중일 수 있는 컨테이너 강제 종료/삭제 (충돌 방지)
-                                                    for c in openvidu-caddy-proxy-prod openvidu-redis-prod openvidu-minio-prod openvidu-server-prod openvidu-ingress-prod openvidu-egress-prod openvidu-operator-prod openvidu-ready-check-prod openvidu-setup-prod; do
-                                                    docker rm -f "$c" 2>/dev/null || true
-                                                    done
+#                                                    for c in openvidu-caddy-proxy-prod openvidu-redis-prod openvidu-minio-prod openvidu-server-prod openvidu-ingress-prod openvidu-egress-prod openvidu-operator-prod openvidu-ready-check-prod openvidu-setup-prod; do
+#                                                    docker rm -f "$c" 2>/dev/null || true
+#                                                    done
                                                     # 혹시 남은 orphans까지 정리 (데이터 볼륨은 보존)
-                                                    docker-compose -f docker-compose-prod.yaml down --remove-orphans || true
+#                                                    docker-compose -f docker-compose-prod.yaml down --remove-orphans || true
 
                                                     # 신규 서비스 시작 (충돌 시 한 번 더 정리 후 재시도)
-                                                    if ! docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d; then
-                                                    echo "⚠️ up 실패: 잠재적 네임 충돌 정리 후 재시도..."
-                                                    docker ps -a --format '{{.ID}} {{.Names}}' | awk '/openvidu-.*-prod/{print $1}' | xargs -r docker rm -f || true
-                                                    docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d
-                                                    fi
+#                                                    if ! docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d; then
+#                                                    echo "⚠️ up 실패: 잠재적 네임 충돌 정리 후 재시도..."
+#                                                    docker ps -a --format '{{.ID}} {{.Names}}' | awk '/openvidu-.*-prod/{print $1}' | xargs -r docker rm -f || true
+#                                                    docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d
+#                                                    fi
 
                                                     echo "🔍 OpenVidu 헬스체크 진행 중..."
                                                     for i in {1..18}; do
@@ -590,8 +590,8 @@ pipeline {
                                                         echo "🚀 새 버전 배포: ${BUILD_TAG}"
                                                         
                                                         # Stop existing services
-                                                        docker-compose -f docker-compose-prod.yml stop backend redis handi-minio || true
-                                                        docker-compose -f docker-compose-prod.yml rm -f backend redis handi-minio || true
+                                                        docker-compose -f docker-compose-prod.yml stop backend || true
+                                                        docker-compose -f docker-compose-prod.yml rm -f backend || true
                                                         
                                                         
                                                         # Start new services
