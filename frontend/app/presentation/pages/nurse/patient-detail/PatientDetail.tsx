@@ -543,7 +543,7 @@ export default function PatientDetail() {
                     <TypographyLink
                       onClick={() => setIsAddObservationRecordModalOpen(true)}
                     >
-                      작성
+                      추가하기
                     </TypographyLink>
                     <TypographyLink onClick={showObservationRecordModal}>
                       더보기

@@ -199,7 +199,6 @@ function SelectDocumentContent({
             type="primary"
             disabled={fileList.length === 0}
             onClick={() => {
-              // TODO: 문서 추가 완료 로직 구현
               message.success("문서가 성공적으로 추가되었습니다.");
               onClose();
             }}

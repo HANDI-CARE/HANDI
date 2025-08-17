@@ -11,6 +11,16 @@ export type MedicationTimeCategory =
   | "AFTER_DINNER"
   | "BEDTIME";
 
+export const timeOrder: Record<MedicationTimeCategory, number> = {
+  BEFORE_BREAKFAST: 1,
+  AFTER_BREAKFAST: 2,
+  BEFORE_LUNCH: 3,
+  AFTER_LUNCH: 4,
+  BEFORE_DINNER: 5,
+  AFTER_DINNER: 6,
+  BEDTIME: 7,
+};
+
 // 복약 스케줄 데이터 타입
 export interface MedicationSchedule {
   id: number;

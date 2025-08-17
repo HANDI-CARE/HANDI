@@ -72,8 +72,6 @@ const MedicationCheckTag: React.FC<MedicationCheckTagProps> = ({
   isCompleted = false,
   className,
 }) => {
-  const [isPhotoTaken, setIsPhotoTaken] = useState(isCompleted);
-
   // 타이밍에 따른 아이콘과 색상 설정
   const getTimingConfig = useCallback((timing: MedicationScheduleTime) => {
     return timingConfigs[timing];
@@ -141,6 +139,7 @@ const MedicationCheckTag: React.FC<MedicationCheckTagProps> = ({
       onClickPictureTaken(timing);
     }
   }, [onClickPictureTaken, timing]);
+  console.log("hey");
 
   // 촬영 완료된 사진 띄울 이미지 모달
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
@@ -170,17 +169,14 @@ const MedicationCheckTag: React.FC<MedicationCheckTagProps> = ({
         </Space>
 
         <Button
-          type={isPhotoTaken ? "primary" : "default"}
-          icon={isPhotoTaken ? <CheckOutlined /> : <CameraOutlined />}
-          onClick={isPhotoTaken ? handlePhotoComplete : handlePhotoCapture}
-          style={{
-            backgroundColor: isPhotoTaken ? "#52c41a" : undefined,
-            borderColor: isPhotoTaken ? "#52c41a" : undefined,
-            color: isPhotoTaken ? "white" : undefined,
-          }}
+          type={isCompleted ? "primary" : undefined}
+          icon={isCompleted ? <CheckOutlined /> : <CameraOutlined />}
+          onClick={isCompleted ? handlePhotoComplete : handlePhotoCapture}
+          variant={isCompleted ? undefined : "outlined"}
+          color={isCompleted ? undefined : "volcano"}
           size="small"
         >
-          {isPhotoTaken ? "사진 촬영 완료" : "복용 사진 촬영"}
+          {isCompleted ? "사진 촬영 완료" : "복용 사진 촬영"}
         </Button>
       </Space>
       {photoPath && (
