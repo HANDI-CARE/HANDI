@@ -515,10 +515,11 @@ export default function TodayWorkListCard({
                                       body: {
                                         background:
                                           "linear-gradient(to right, rgba(249, 250, 251, 0.8), rgba(243, 244, 246, 0.5))",
+                                        padding: "16px",
                                       },
                                     }}
                                   >
-                                    <div className="flex items-start justify-between">
+                                    <div className="flex justify-between items-end-safe">
                                       <div className="flex-1">
                                         {/* 상단: 환자명만 */}
                                         <div className="mb-3">
