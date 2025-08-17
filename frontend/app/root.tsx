@@ -117,6 +117,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
             theme={{
               token: {
                 colorPrimary: "#006d75", // cyan 색상을 primary로 설정
+                colorLink: "#006d75", // Typography.Link 색상
+                colorLinkHover: "#08979c", // Link 호버 색상 (조금 더 진한 cyan)
+                colorLinkActive: "#045759", // Link 활성 색상 (더 진한 cyan)
+              },
+              components: {
+                Calendar: {
+                  itemActiveBg: "#e6fffb", // 선택된 날짜 배경을 매우 밝은 cyan으로
+                  colorPrimary: "#36cfc9", // Calendar 내부 요소들에 더 밝은 cyan 적용
+                },
               },
             }}
           >
