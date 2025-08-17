@@ -591,7 +591,7 @@ export default function ConsultationSchedules() {
                     disabled={isPastDate(selectedDate) || !hasCurrentDateChanges()}
                     style={{ flex: 1, color: "white" }}
                   >
-                    현재 날짜 저장
+                    현재 날짜 추가
                   </AntButton>
                   <AntButton
                     size="small"

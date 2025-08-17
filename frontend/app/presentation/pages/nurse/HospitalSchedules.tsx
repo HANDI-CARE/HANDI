@@ -11,8 +11,10 @@ import { AppLayout } from "../../components/templates/AppLayout";
 import { useUserStore } from "../../stores/userStore";
 import BackToDashboardButton from "./components/BackToDashboardButton";
 import { UserOutlined } from "@ant-design/icons";
+import "dayjs/locale/ko";
 
 const { Title, Text } = Typography;
+dayjs.locale("ko");
 
 export default function HospitalSchedules() {
   const { user } = useUserStore();

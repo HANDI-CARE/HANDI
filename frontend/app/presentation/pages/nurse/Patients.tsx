@@ -100,7 +100,7 @@ export default function Patients() {
           <div className="flex items-center gap-2 text-sm">
             {/* 입원일 수정필요 */}
             <span className="font-medium">최근 진료일:</span>
-            <span>{dayjs(patient.lastHospitalVisit).format("YYYY-MM-DD")}</span>
+            <span>{patient.lastHospitalVisit ? dayjs(patient.lastHospitalVisit).format("YYYY-MM-DD") : "최근 방문 없음"}</span>
           </div>
           <div className="flex items-center gap-2 text-sm">
             <span className="font-medium">상태:</span>
@@ -236,7 +236,14 @@ export default function Patients() {
                   columns={tableColumns as ColumnsType<ObservationRecords>}
                   dataSource={filteredPatients}
                   rowKey="id"
-                  pagination={{ pageSize: 10 }}
+                  pagination={{ 
+                    pageSize: 10,
+                    style: { 
+                      display: 'flex', 
+                      justifyContent: 'center',
+                      width: '100%'
+                    }
+                  }}
                   scroll={{ x: 800 }}
                   onRow={(record) => ({
                     onClick: () => {
@@ -248,18 +255,6 @@ export default function Patients() {
               </Card>
             )}
           </div>
-        )}
-
-        {filteredPatients.length === 0 && searchText && (
-          <Card className="shadow-lg">
-            <div className="text-center py-8">
-              <UserOutlined className="text-4xl text-gray-300 mb-4" />
-              <h3 className="text-lg font-medium text-gray-500 mb-2">
-                검색 결과가 없습니다
-              </h3>
-              <p className="text-gray-400">다른 검색어로 다시 시도해보세요</p>
-            </div>
-          </Card>
         )}
       </div>
     </AppLayout>

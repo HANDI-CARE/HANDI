@@ -140,7 +140,7 @@ export default function GenericCalendar({
 
           if (dayItems.length > 0) {
             return (
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 {dayItems.map((item, index) => (
                   <CalendarItem
                     key={index}

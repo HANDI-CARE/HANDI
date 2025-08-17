@@ -34,7 +34,7 @@ export const getSeniorEmployeeTableColumns = (): ColumnsType<ObservationRecords>
       dataIndex: "lastHospitalVisit",
       key: "lastHospitalVisit",
       width: 120,
-      render: (date: Date) => dayjs(date).format("YYYY-MM-DD"),
+      render: (date: Date) => date && dayjs(date).isValid() ? dayjs(date).format("YYYY-MM-DD") : "최근 방문 없음",
     },
     {
       title: "상태",

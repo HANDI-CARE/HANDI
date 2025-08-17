@@ -1,8 +1,15 @@
-import { ClockCircleOutlined, MedicineBoxOutlined } from "@ant-design/icons";
+import { ClockCircleOutlined, MedicineBoxOutlined, UserOutlined } from "@ant-design/icons";
 import { Button, Card, Divider, Spin, Timeline } from "antd";
 import dayjs from "dayjs";
 import { Link, useNavigate } from "react-router";
 import { useEffect, useRef, useState } from "react";
+import BedtimeIcon from "@mui/icons-material/Bedtime";
+import HotelIcon from "@mui/icons-material/Hotel";
+import SunnyIcon from "@mui/icons-material/Sunny";
+import WbTwilightIcon from "@mui/icons-material/WbTwilight";
+import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
+import EventNoteIcon from "@mui/icons-material/EventNote";
+import { geekblue } from "@ant-design/colors";
 import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
 import type { TodayMedicationSchedule } from "../../../features/task/domain/Task";
 import ConsultationDetailModal from "../../pages/nurse/patient-detail/components/modal/ConsultationDetailModal";
@@ -27,43 +34,43 @@ const generateTimeSlots = () => {
 const medicationTimeCategories = [
   {
     category: "BEFORE_BREAKFAST",
-    icon: "🌅",
+    icon: <WbTwilightIcon style={{ color: "yellow", fontSize: '16px' }} />,
     color: "orange",
     label: "아침 전",
   },
   {
     category: "AFTER_BREAKFAST",
-    icon: "☀️",
+    icon: <WbTwilightIcon style={{ color: "#fa8c16", fontSize: '16px' }} />,
     color: "yellow",
     label: "아침 후",
   },
   {
     category: "BEFORE_LUNCH",
-    icon: "🌤️",
+    icon: <SunnyIcon style={{ color: "yellow", fontSize: '16px' }} />,
     color: "blue",
     label: "점심 전",
   },
   {
     category: "AFTER_LUNCH",
-    icon: "🌞",
+    icon: <SunnyIcon style={{ color: "#fa8c16", fontSize: '16px' }} />,
     color: "green",
     label: "점심 후",
   },
   {
     category: "BEFORE_DINNER",
-    icon: "🌇",
+    icon: <BedtimeIcon style={{ color: "yellow", fontSize: '16px' }} />,
     color: "purple",
     label: "저녁 전",
   },
   {
     category: "AFTER_DINNER",
-    icon: "🌙",
+    icon: <BedtimeIcon style={{ color: "#fa8c16", fontSize: '16px' }} />,
     color: "cyan",
     label: "저녁 후",
   },
   {
     category: "BEDTIME",
-    icon: "🌃",
+    icon: <HotelIcon style={{ color: geekblue[4], fontSize: '16px' }} />,
     color: "magenta",
     label: "취침 전",
   },
@@ -282,38 +289,22 @@ export default function TodayWorkListCard({
                                 {schedules.map((schedule, index: number) => (
                                   <div
                                     key={index}
-                                    className={`relative overflow-hidden rounded-xl border border-gray-100 shadow-sm transition-all duration-200 ${
-                                      schedule.type === "hospital"
-                                        ? "hover:border-blue-200"
-                                        : "hover:border-green-200"
-                                    }`}
+                                    className="relative overflow-hidden rounded-xl border border-gray-100 shadow-sm transition-all duration-200 hover:border-gray-300"
                                   >
-                                    {/* 그라데이션 배경 */}
-                                    <div
-                                      className={`absolute inset-0 bg-gradient-to-r ${
-                                        schedule.type === "hospital"
-                                          ? "from-blue-50 to-blue-100/30"
-                                          : "from-green-50 to-green-100/30"
-                                      } opacity-50`}
-                                    />
+                                    {/* 회색 배경 */}
+                                    <div className="absolute inset-0 bg-gray-50 opacity-80" />
 
                                     <div className="relative p-4">
                                       <div className="flex items-start justify-between">
                                         <div className="flex-1">
                                           {/* 상단: 아이콘, 제목, 시간 */}
                                           <div className="flex items-center gap-3 mb-3">
-                                            <div
-                                              className={`flex items-center justify-center w-8 h-8 rounded-full ${
-                                                schedule.type === "hospital"
-                                                  ? "bg-blue-100 text-blue-600"
-                                                  : "bg-green-100 text-green-600"
-                                              }`}
-                                            >
-                                              <span className="text-sm">
-                                                {schedule.type === "hospital"
-                                                  ? "🏥"
-                                                  : "📅"}
-                                              </span>
+                                            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 text-gray-600">
+                                                {schedule.type === "hospital" ? (
+                                                <LocalHospitalIcon style={{ fontSize: '16px' }} />
+                                              ) : (
+                                                <EventNoteIcon style={{ fontSize: '16px' }} />
+                                              )}
                                             </div>
                                             <div className="flex-1">
                                               <div className="flex items-center gap-2">
@@ -328,7 +319,7 @@ export default function TodayWorkListCard({
                                                     <Button
                                                       size="small"
                                                       type="primary"
-                                                      className="bg-blue-600 hover:bg-blue-700 border-0"
+                                                      className="bg-gray-600 hover:bg-gray-700 border-0"
                                                       onClick={() => {
                                                         // 원본 schedule에서 AllSchedules 타입 찾기
                                                         const originalSchedule = [...todayHospitalSchedules, ...todayConsultationSchedules]
@@ -339,7 +330,7 @@ export default function TodayWorkListCard({
                                                         }
                                                       }}
                                                     >
-                                                      요약 내용 확인하기
+                                                      요약 확인
                                                     </Button>
                                                   ) : isWithinVideoCallTime(
                                                     schedule.startedAt,
@@ -348,7 +339,7 @@ export default function TodayWorkListCard({
                                                     <Button
                                                       size="small"
                                                       type="primary"
-                                                      className="bg-blue-600 hover:bg-blue-700 border-0"
+                                                      className="bg-gray-600 hover:bg-gray-700 border-0"
                                                     >
                                                       <Link
                                                         to={`/video-call/${schedule.id}`}
@@ -398,11 +389,7 @@ export default function TodayWorkListCard({
                                           <Button
                                             size="small"
                                             type="primary"
-                                            className={`${
-                                              schedule.type === "hospital"
-                                                ? "bg-blue-600 hover:bg-blue-700"
-                                                : "bg-green-600 hover:bg-green-700"
-                                            } border-0`}
+                                            className="bg-gray-600 hover:bg-gray-700 border-0"
                                           >
                                             <Link
                                               to={
@@ -436,7 +423,7 @@ export default function TodayWorkListCard({
             {/* 복약 관리 섹션 */}
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <MedicineBoxOutlined className="text-green-600" />
+                <MedicineBoxOutlined className="text-gray-600" />
                 <h3 className="text-lg font-semibold text-gray-800">
                   복약 관리
                 </h3>
@@ -455,8 +442,8 @@ export default function TodayWorkListCard({
                       return {
                         color:
                           schedulesForCategory.length > 0
-                            ? (category.color as any)
-                            : "gray",
+                            ? "green"
+                            : "green",
                         children: (
                           <div
                             className="mb-4"
@@ -490,11 +477,11 @@ export default function TodayWorkListCard({
                                 {schedulesForCategory.map((schedule) => (
                                   <Card
                                     key={`${schedule.id}-${schedule.schedulesId}`}
-                                    className="relative overflow-hidden border border-gray-100 bg-white shadow-sm transition-all duration-200 hover:border-green-200"
+                                    className="relative overflow-hidden border border-gray-100 bg-white shadow-sm transition-all duration-200 hover:border-gray-300"
                                     styles={{
                                       body: {
                                         background:
-                                          "linear-gradient(to right, rgba(240, 253, 244, 0.5), rgba(220, 252, 231, 0.3))",
+                                          "linear-gradient(to right, rgba(249, 250, 251, 0.8), rgba(243, 244, 246, 0.5))",
                                       },
                                     }}
                                   >
@@ -543,7 +530,7 @@ export default function TodayWorkListCard({
                                             }}
                                             size="small"
                                             type="primary"
-                                            className="bg-green-600 hover:bg-green-700 border-0 shadow-sm"
+                                            className="bg-gray-600 hover:bg-gray-700 border-0 shadow-sm"
                                           >
                                             복용등록
                                           </Button>
