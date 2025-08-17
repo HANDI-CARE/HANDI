@@ -37,16 +37,20 @@ export default function ConsultationDetailModal({
   if (!consultation) return null;
 
   const statusText =
-    consultation.status === "CONDUCTED"
+    consultation.content && consultation.content !== ""
       ? "완료"
+      : consultation.status === "CONDUCTED"
+      ? "예약 확정"
       : consultation.status === "PENDING"
-      ? "예정"
+      ? "대기 중"
       : "취소";
   const statusColor =
-    consultation.status === "CONDUCTED"
+    consultation.content && consultation.content !== ""
       ? "green"
-      : consultation.status === "PENDING"
+      : consultation.status === "CONDUCTED"
       ? "blue"
+      : consultation.status === "PENDING"
+      ? "orange"
       : "red";
 
   const detailRows: DetailRow[] = [

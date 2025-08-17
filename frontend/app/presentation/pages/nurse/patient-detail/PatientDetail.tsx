@@ -42,8 +42,6 @@ import { AppLayout } from "../../../components/templates/AppLayout";
 import ConsultationRecordCard from "./components/ConsultationRecordCard";
 import DocumentItemCard from "./components/DocumentCard";
 import MedicationItemCard from "./components/MedicationItemCard";
-import ObservationRecordCard from "./components/ObservationRecordCard";
-import VitalSignCard from "./components/VitalSignCard";
 import AddDocumentModal from "./components/modal/AddDocumentModal";
 import AddPrescriptionModal from "./components/modal/AddPrescriptionModal";
 import ConsultationDetailModal from "./components/modal/ConsultationDetailModal";
@@ -51,6 +49,8 @@ import ConsultationRecordHistory from "./components/modal/ConsultationRecordHist
 import DocumentHistory from "./components/modal/DocumentHistory";
 import ObservationRecordDetail from "./components/modal/ObservationRecordDetail";
 import ObservationRecordHistory from "./components/modal/ObservationRecordHistory";
+import ObservationRecordCard from "./components/ObservationRecordCard";
+import VitalSignCard from "./components/VitalSignCard";
 
 const { Title, Text, Link: TypographyLink } = Typography;
 const { TextArea } = Input;
@@ -382,7 +382,7 @@ export default function PatientDetail() {
         {/* 건강 지표 섹션: 탭에 따라 다르게 렌더 */}
         {activeTab === "recent" ? (
           <Row gutter={[16, 16]}>
-            <Col xs={24} sm={8}>
+            <Col xs={24} lg={8}>
               <Card>
                 <VitalSignCard
                   records={vitalSigns ?? []}
@@ -390,14 +390,16 @@ export default function PatientDetail() {
                   title={
                     <div className="flex flex-row gap-2 items-center">
                       <Title level={4}>혈압</Title>
-                      <Text type="secondary">mmHg</Text>
+                      <Text className="pb-1" type="secondary">
+                        mmHg
+                      </Text>
                     </div>
                   }
                   lineColor="#1890ff"
                 />
               </Card>
             </Col>
-            <Col xs={24} sm={8}>
+            <Col xs={24} lg={8}>
               <Card>
                 <VitalSignCard
                   records={vitalSigns ?? []}
@@ -405,14 +407,16 @@ export default function PatientDetail() {
                   title={
                     <div className="flex flex-row gap-2 items-center">
                       <Title level={4}>혈당</Title>
-                      <Text type="secondary">mg/dL</Text>
+                      <Text className="pb-1" type="secondary">
+                        mg/dL
+                      </Text>
                     </div>
                   }
                   lineColor="#fa8c16"
                 />
               </Card>
             </Col>
-            <Col xs={24} sm={8}>
+            <Col xs={24} lg={8}>
               <Card>
                 <VitalSignCard
                   records={vitalSigns ?? []}
@@ -420,7 +424,9 @@ export default function PatientDetail() {
                   title={
                     <div className="flex flex-row gap-2 items-center">
                       <Title level={4}>체온</Title>
-                      <Text type="secondary">°C</Text>
+                      <Text className="pb-1" type="secondary">
+                        °C
+                      </Text>
                     </div>
                   }
                   lineColor="#f5222d"
@@ -583,6 +589,15 @@ export default function PatientDetail() {
             <Card
               title="메모"
               className="h-full"
+              styles={{
+                body: {
+                  display: "flex",
+                  flexDirection: "column",
+                  height: "100%",
+                  flex: 1,
+                  minHeight: 0,
+                },
+              }}
               extra={
                 !isEditingMemo ? (
                   <TypographyLink
@@ -610,21 +625,33 @@ export default function PatientDetail() {
                 )
               }
             >
-              <Spin spinning={memoLoading || isSavingMemo}>
-                <div className="relative">
+              <Spin
+                spinning={memoLoading || isSavingMemo}
+                className={`spin-fill`}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                }}
+                wrapperClassName="h-full flex flex-col flex-1 contents"
+              >
+                <div className="flex flex-1 min-h-0">
                   <TextArea
                     ref={memoTextAreaRef}
                     value={localMemoText}
                     onChange={handleMemoChange}
                     readOnly={!isEditingMemo}
                     disabled={memoLoading}
-                    className="w-full h-32 p-3 border border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     placeholder="메모를 입력하세요..."
-                    maxLength={200}
+                    maxLength={255}
+                    style={{
+                      flex: 1,
+                      height: "100%",
+                      display: "flex",
+                    }}
                   />
-                  <div className="absolute bottom-2 right-2 text-sm text-gray-400">
-                    {localMemoText.length}/200
-                  </div>
+                </div>
+                <div className="absolute bottom-2 right-2 text-sm text-gray-400">
+                  {localMemoText.length}/255
                 </div>
               </Spin>
             </Card>

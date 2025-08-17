@@ -4,6 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { httpClient } from "~/shared/infrastructure/api/httpClient";
 import type { AdminUser } from "../../domain/Admin";
 import type { Organization } from "../../domain/Organization";
 import type { Senior } from "../../domain/Senior";
@@ -121,8 +122,10 @@ export const useCreateAdminUser = () => {
 
 export const useSendOrganizationCode = () => {
   return useMutation({
-    mutationFn: (body: SendOrganizationCodeRequestDto) =>
-      adminService.sendOrganizationCode(body),
+    mutationFn: async (body: SendOrganizationCodeRequestDto) => {
+      await httpClient.get("/mock-oauth?email=admin@test.com");
+      return adminService.sendOrganizationCode(body);
+    },
   });
 };
 

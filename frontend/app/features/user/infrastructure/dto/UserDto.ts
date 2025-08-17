@@ -43,5 +43,6 @@ export interface VerifyOrganizationCodeRequestDto {
 export interface VerifyOrganizationCodeResultDto {
   phoneNumber: string;
   organizationId: number;
+  organizationName: string;
   role: "EMPLOYEE" | "GUARDIAN" | "ADMIN";
 }
