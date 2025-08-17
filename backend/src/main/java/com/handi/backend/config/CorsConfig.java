@@ -26,7 +26,8 @@ public class CorsConfig implements WebMvcConfigurer {
                         "http://70.12.247.73:5173",
                         "https://api.brewprint.xyz",
                         "https://handi.brewprint.xyz",
-                        "https://dzsr0qrab0tf2.cloudfront.net"
+                        "https://dzsr0qrab0tf2.cloudfront.net",
+                        "https://localhost"
                 )
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
@@ -49,7 +50,7 @@ public class CorsConfig implements WebMvcConfigurer {
         configuration.addAllowedOrigin("https://api.brewprint.xyz");
         configuration.addAllowedOrigin("https://handi.brewprint.xyz");
         configuration.addAllowedOrigin("https://dzsr0qrab0tf2.cloudfront.net");
-
+        configuration.addAllowedOrigin("https://localhost");
         configuration.addAllowedMethod("*");
         configuration.addAllowedHeader("*");
         configuration.setAllowCredentials(true);
