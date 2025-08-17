@@ -76,7 +76,7 @@ services:
       FASTAPI_HTTP_URL: ${FASTAPI_HTTP_URL}
 
       # LIVEKIT_URL: ws://caddy-proxy:7880
-      LIVEKIT_HTTP_URL: http://caddy-proxy:8010
+      LIVEKIT_HTTP_URL: http://openvidu-caddy-proxy-prod:8880
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
 
