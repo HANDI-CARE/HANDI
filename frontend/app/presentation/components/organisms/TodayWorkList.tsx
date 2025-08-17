@@ -1,15 +1,16 @@
-import { ClockCircleOutlined, MedicineBoxOutlined, UserOutlined } from "@ant-design/icons";
-import { Button, Card, Divider, Spin, Timeline } from "antd";
-import dayjs from "dayjs";
-import { Link, useNavigate } from "react-router";
-import { useEffect, useRef, useState } from "react";
+import { geekblue } from "@ant-design/colors";
+import { ClockCircleOutlined, MedicineBoxOutlined } from "@ant-design/icons";
 import BedtimeIcon from "@mui/icons-material/Bedtime";
+import EventNoteIcon from "@mui/icons-material/EventNote";
 import HotelIcon from "@mui/icons-material/Hotel";
+import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 import SunnyIcon from "@mui/icons-material/Sunny";
 import WbTwilightIcon from "@mui/icons-material/WbTwilight";
-import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
-import EventNoteIcon from "@mui/icons-material/EventNote";
-import { geekblue } from "@ant-design/colors";
+import { Button, Card, Divider, Image, Spin, Timeline } from "antd";
+import dayjs from "dayjs";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import AddMedicationPhotoModal from "~/presentation/pages/nurse/patient-detail/components/modal/AddMedicationPhotoModal";
 import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
 import type { TodayMedicationSchedule } from "../../../features/task/domain/Task";
 import ConsultationDetailModal from "../../pages/nurse/patient-detail/components/modal/ConsultationDetailModal";
@@ -34,43 +35,43 @@ const generateTimeSlots = () => {
 const medicationTimeCategories = [
   {
     category: "BEFORE_BREAKFAST",
-    icon: <WbTwilightIcon style={{ color: "yellow", fontSize: '16px' }} />,
+    icon: <WbTwilightIcon style={{ color: "yellow", fontSize: "16px" }} />,
     color: "orange",
     label: "아침 전",
   },
   {
     category: "AFTER_BREAKFAST",
-    icon: <WbTwilightIcon style={{ color: "#fa8c16", fontSize: '16px' }} />,
+    icon: <WbTwilightIcon style={{ color: "#fa8c16", fontSize: "16px" }} />,
     color: "yellow",
     label: "아침 후",
   },
   {
     category: "BEFORE_LUNCH",
-    icon: <SunnyIcon style={{ color: "yellow", fontSize: '16px' }} />,
+    icon: <SunnyIcon style={{ color: "yellow", fontSize: "16px" }} />,
     color: "blue",
     label: "점심 전",
   },
   {
     category: "AFTER_LUNCH",
-    icon: <SunnyIcon style={{ color: "#fa8c16", fontSize: '16px' }} />,
+    icon: <SunnyIcon style={{ color: "#fa8c16", fontSize: "16px" }} />,
     color: "green",
     label: "점심 후",
   },
   {
     category: "BEFORE_DINNER",
-    icon: <BedtimeIcon style={{ color: "yellow", fontSize: '16px' }} />,
+    icon: <BedtimeIcon style={{ color: "yellow", fontSize: "16px" }} />,
     color: "purple",
     label: "저녁 전",
   },
   {
     category: "AFTER_DINNER",
-    icon: <BedtimeIcon style={{ color: "#fa8c16", fontSize: '16px' }} />,
+    icon: <BedtimeIcon style={{ color: "#fa8c16", fontSize: "16px" }} />,
     color: "cyan",
     label: "저녁 후",
   },
   {
     category: "BEDTIME",
-    icon: <HotelIcon style={{ color: geekblue[4], fontSize: '16px' }} />,
+    icon: <HotelIcon style={{ color: geekblue[4], fontSize: "16px" }} />,
     color: "magenta",
     label: "취침 전",
   },
@@ -100,7 +101,9 @@ export default function TodayWorkListCard({
   const navigate = useNavigate();
   const medicationScrollRef = useRef<HTMLDivElement>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedSchedule, setSelectedSchedule] = useState<AllSchedules | null>(null);
+  const [selectedSchedule, setSelectedSchedule] = useState<AllSchedules | null>(
+    null
+  );
 
   const handleCancel = () => {
     setIsModalOpen(false);
@@ -215,10 +218,11 @@ export default function TodayWorkListCard({
           const scrollContainer = medicationScrollRef.current;
           const containerRect = scrollContainer.getBoundingClientRect();
           const elementRect = categoryElement.getBoundingClientRect();
-          
+
           // 컨테이너 내에서의 상대적 위치 계산
-          const scrollTop = elementRect.top - containerRect.top + scrollContainer.scrollTop;
-          
+          const scrollTop =
+            elementRect.top - containerRect.top + scrollContainer.scrollTop;
+
           // 복약관리 섹션 내에서만 스크롤
           scrollContainer.scrollTo({
             top: scrollTop,
@@ -228,6 +232,19 @@ export default function TodayWorkListCard({
       }
     }
   }, [isLoading, medicationSchedules]);
+
+  // 복용 등록 관련
+  const [isAddMedicationPhotoModalOpen, setIsAddMedicationPhotoModalOpen] =
+    useState(false);
+  const [selectedMedicationScheduleInfo, setSelectedMedicationScheduleInfo] =
+    useState<{
+      patientId: number;
+      medicationId: number;
+      scheduleId: number;
+    } | null>(null);
+  const [selectedMedicationPhotoPath, setSelectedMedicationPhotoPath] =
+    useState<string>();
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
 
   return (
     <Card
@@ -259,7 +276,8 @@ export default function TodayWorkListCard({
                     const schedules = getSchedulesForTime(timeSlot);
                     return { timeSlot, schedules };
                   })
-                  .filter(({ schedules }) => schedules.length > 0).length > 0 ? (
+                  .filter(({ schedules }) => schedules.length > 0).length >
+                0 ? (
                   <Timeline
                     mode="left"
                     items={timeSlots
@@ -300,10 +318,14 @@ export default function TodayWorkListCard({
                                           {/* 상단: 아이콘, 제목, 시간 */}
                                           <div className="flex items-center gap-3 mb-3">
                                             <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 text-gray-600">
-                                                {schedule.type === "hospital" ? (
-                                                <LocalHospitalIcon style={{ fontSize: '16px' }} />
+                                              {schedule.type === "hospital" ? (
+                                                <LocalHospitalIcon
+                                                  style={{ fontSize: "16px" }}
+                                                />
                                               ) : (
-                                                <EventNoteIcon style={{ fontSize: '16px' }} />
+                                                <EventNoteIcon
+                                                  style={{ fontSize: "16px" }}
+                                                />
                                               )}
                                             </div>
                                             <div className="flex-1">
@@ -314,25 +336,69 @@ export default function TodayWorkListCard({
                                                 <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
                                                   {schedule.time}
                                                 </span>
-                                                <span>
-                                                  {schedule.content && schedule.content !== "" ? (
-                                                    <Button
-                                                      size="small"
-                                                      type="primary"
-                                                      className="bg-gray-600 hover:bg-gray-700 border-0"
-                                                      onClick={() => {
-                                                        // 원본 schedule에서 AllSchedules 타입 찾기
-                                                        const originalSchedule = [...todayHospitalSchedules, ...todayConsultationSchedules]
-                                                          .find(s => s.id === schedule.id);
-                                                        if (originalSchedule) {
-                                                          setSelectedSchedule(originalSchedule);
-                                                          setIsModalOpen(true);
-                                                        }
-                                                      }}
-                                                    >
-                                                      요약 확인
-                                                    </Button>
-                                                  ) : isWithinVideoCallTime(
+                                              </div>
+                                            </div>
+                                          </div>
+
+                                          {/* 하단: 환자 정보 */}
+                                          <div className="flex items-center gap-3">
+                                            <div className="flex flex-1 items-center gap-3">
+                                              <div className="flex items-center gap-2">
+                                                <div className="w-2 h-2 bg-gray-400 rounded-full" />
+                                                <span className="font-semibold text-gray-900">
+                                                  {schedule.patient}
+                                                </span>
+                                              </div>
+                                              {schedule.doctor && (
+                                                <div className="flex items-center gap-1">
+                                                  <span className="text-xs text-gray-500">
+                                                    담당의
+                                                  </span>
+                                                  <span className="text-xs font-medium text-gray-700">
+                                                    {schedule.doctor}
+                                                  </span>
+                                                </div>
+                                              )}
+                                              {schedule.guardian && (
+                                                <div className="flex items-center gap-1">
+                                                  <span className="text-xs text-gray-500">
+                                                    보호자
+                                                  </span>
+                                                  <span className="text-xs font-medium text-gray-700">
+                                                    {schedule.guardian}
+                                                  </span>
+                                                </div>
+                                              )}
+                                            </div>
+                                            <span>
+                                              <div className="flex items-center gap-2">
+                                                {schedule.content &&
+                                                schedule.content !== "" ? (
+                                                  <Button
+                                                    size="small"
+                                                    type="primary"
+                                                    className="bg-gray-600 hover:bg-gray-700 border-0"
+                                                    onClick={() => {
+                                                      // 원본 schedule에서 AllSchedules 타입 찾기
+                                                      const originalSchedule = [
+                                                        ...todayHospitalSchedules,
+                                                        ...todayConsultationSchedules,
+                                                      ].find(
+                                                        (s) =>
+                                                          s.id === schedule.id
+                                                      );
+                                                      if (originalSchedule) {
+                                                        setSelectedSchedule(
+                                                          originalSchedule
+                                                        );
+                                                        setIsModalOpen(true);
+                                                      }
+                                                    }}
+                                                  >
+                                                    요약 확인
+                                                  </Button>
+                                                ) : (
+                                                  isWithinVideoCallTime(
                                                     schedule.startedAt,
                                                     schedule.endedAt
                                                   ) && (
@@ -347,60 +413,29 @@ export default function TodayWorkListCard({
                                                         화상채팅 바로가기
                                                       </Link>
                                                     </Button>
-                                                  )}
-                                                </span>
-                                              </div>
-                                            </div>
-                                          </div>
+                                                  )
+                                                )}
 
-                                          {/* 하단: 환자 정보 */}
-                                          <div className="flex items-center gap-3">
-                                            <div className="flex items-center gap-2">
-                                              <div className="w-2 h-2 bg-gray-400 rounded-full" />
-                                              <span className="font-semibold text-gray-900">
-                                                {schedule.patient}
-                                              </span>
-                                            </div>
-                                            {schedule.doctor && (
-                                              <div className="flex items-center gap-1">
-                                                <span className="text-xs text-gray-500">
-                                                  담당의
-                                                </span>
-                                                <span className="text-xs font-medium text-gray-700">
-                                                  {schedule.doctor}
-                                                </span>
+                                                {/* 일정보기 버튼 */}
+                                                <Button
+                                                  size="small"
+                                                  type="primary"
+                                                  className="bg-gray-600 hover:bg-gray-700 border-0"
+                                                >
+                                                  <Link
+                                                    to={
+                                                      schedule.type ===
+                                                      "hospital"
+                                                        ? `/nurse/hospital-schedules`
+                                                        : `/nurse/consultation-schedules`
+                                                    }
+                                                  >
+                                                    일정보기
+                                                  </Link>
+                                                </Button>
                                               </div>
-                                            )}
-                                            {schedule.guardian && (
-                                              <div className="flex items-center gap-1">
-                                                <span className="text-xs text-gray-500">
-                                                  보호자
-                                                </span>
-                                                <span className="text-xs font-medium text-gray-700">
-                                                  {schedule.guardian}
-                                                </span>
-                                              </div>
-                                            )}
+                                            </span>
                                           </div>
-                                        </div>
-
-                                        {/* 버튼 */}
-                                        <div className="ml-4">
-                                          <Button
-                                            size="small"
-                                            type="primary"
-                                            className="bg-gray-600 hover:bg-gray-700 border-0"
-                                          >
-                                            <Link
-                                              to={
-                                                schedule.type === "hospital"
-                                                  ? `/nurse/hospital-schedules`
-                                                  : `/nurse/consultation-schedules`
-                                              }
-                                            >
-                                              일정보기
-                                            </Link>
-                                          </Button>
                                         </div>
                                       </div>
                                     </div>
@@ -441,9 +476,7 @@ export default function TodayWorkListCard({
                         getSchedulesForMedicationCategory(category.category);
                       return {
                         color:
-                          schedulesForCategory.length > 0
-                            ? "green"
-                            : "green",
+                          schedulesForCategory.length > 0 ? "green" : "green",
                         children: (
                           <div
                             className="mb-4"
@@ -482,10 +515,11 @@ export default function TodayWorkListCard({
                                       body: {
                                         background:
                                           "linear-gradient(to right, rgba(249, 250, 251, 0.8), rgba(243, 244, 246, 0.5))",
+                                        padding: "16px",
                                       },
                                     }}
                                   >
-                                    <div className="flex items-start justify-between">
+                                    <div className="flex justify-between items-end-safe">
                                       <div className="flex-1">
                                         {/* 상단: 환자명만 */}
                                         <div className="mb-3">
@@ -519,23 +553,43 @@ export default function TodayWorkListCard({
                                         </div>
                                       </div>
 
-                                      {/* 버튼 */}
-                                      {!schedule.medicatedAt && (
-                                        <div className="ml-4">
-                                          <Button
-                                            onClick={() => {
-                                              navigate(
-                                                `/nurse/patients/${schedule.seniorId}`
+                                      {/* 복용 등록 버튼 */}
+                                      <div className="ml-4">
+                                        <Button
+                                          onClick={() => {
+                                            if (schedule.medicationPhotoPath) {
+                                              setSelectedMedicationPhotoPath(
+                                                schedule.medicationPhotoPath
                                               );
-                                            }}
-                                            size="small"
-                                            type="primary"
-                                            className="bg-gray-600 hover:bg-gray-700 border-0 shadow-sm"
-                                          >
-                                            복용등록
-                                          </Button>
-                                        </div>
-                                      )}
+                                              setIsImageModalOpen(true);
+                                            } else {
+                                              setSelectedMedicationScheduleInfo(
+                                                {
+                                                  patientId: schedule.seniorId,
+                                                  medicationId: schedule.id,
+                                                  scheduleId:
+                                                    schedule.schedulesId,
+                                                }
+                                              );
+                                              setIsAddMedicationPhotoModalOpen(
+                                                true
+                                              );
+                                            }
+                                          }}
+                                          size="small"
+                                          type={
+                                            schedule.medicationPhotoPath !==
+                                            null
+                                              ? "default"
+                                              : "primary"
+                                          }
+                                          className="bg-gray-600 hover:bg-gray-700 border-0 shadow-sm"
+                                        >
+                                          {schedule.medicationPhotoPath !== null
+                                            ? "복용완료"
+                                            : "복용등록"}
+                                        </Button>
+                                      </div>
                                     </div>
                                   </Card>
                                 ))}
@@ -561,13 +615,37 @@ export default function TodayWorkListCard({
           </div>
         </div>
       )}
-      
+
       {/* 상담 상세 모달 */}
       <ConsultationDetailModal
         consultation={selectedSchedule}
         open={isModalOpen}
         onCancel={handleCancel}
         title="상담 내용 요약"
+      />
+
+      {/* 복용 등록 모달 */}
+      {selectedMedicationScheduleInfo && (
+        <AddMedicationPhotoModal
+          open={isAddMedicationPhotoModalOpen}
+          onClose={() => {
+            setIsAddMedicationPhotoModalOpen(false);
+            setSelectedMedicationScheduleInfo(null);
+          }}
+          onSaved={() => {}}
+          patientId={selectedMedicationScheduleInfo?.patientId}
+          medicationId={selectedMedicationScheduleInfo?.medicationId}
+          scheduleId={selectedMedicationScheduleInfo?.scheduleId}
+        />
+      )}
+      {/* 복용 완료 사진 모달 */}
+      <Image
+        src={selectedMedicationPhotoPath}
+        className="hidden"
+        preview={{
+          visible: isImageModalOpen,
+          onVisibleChange: setIsImageModalOpen,
+        }}
       />
     </Card>
   );

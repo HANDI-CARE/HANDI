@@ -8,88 +8,12 @@
 </head>
 
 <body>
-  <div id="status">로그인 처리 중...</div>
-  
   <script>
-    // Capacitor 환경인지 확인
-    const isCapacitorEnv = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
-    
-    if (isCapacitorEnv) {
-      // Capacitor 환경: 쿠키에서 토큰을 읽어서 딥링크로 전송
-      handleCapacitorCallback();
-    } else {
-      // 웹 환경: 기존 방식
-      handleWebCallback();
-    }
-
-    function handleWebCallback() {
-      try {
-        if (window.opener) {
-          window.opener.postMessage({
-            type: "oauth-callback",
-            state: "success",
-          });
-          window.close();
-        } else {
-          document.getElementById('status').textContent = '로그인 완료. 이 창을 닫으세요.';
-        }
-      } catch (error) {
-        console.error('Web callback error:', error);
-        document.getElementById('status').textContent = '로그인 처리 중 오류가 발생했습니다.';
-      }
-    }
-
-    function handleCapacitorCallback() {
-      try {
-        // 쿠키에서 토큰 읽기
-        const cookies = document.cookie.split(';').reduce((acc, cookie) => {
-          const [key, value] = cookie.trim().split('=');
-          if (key && value) {
-            acc[key] = decodeURIComponent(value);
-          }
-          return acc;
-        }, {});
-
-        // 액세스 토큰과 리프레시 토큰 추출
-        const accessToken = cookies['accessToken'] || cookies['access_token'];
-        const refreshToken = cookies['refreshToken'] || cookies['refresh_token'];
-
-        if (accessToken) {
-          // 딥링크 URL 생성 (com.kykint.handi://oauth-callback)
-          const deepLinkUrl = new URL('com.kykint.handi://oauth-callback');
-          deepLinkUrl.searchParams.set('accessToken', accessToken);
-          
-          if (refreshToken) {
-            deepLinkUrl.searchParams.set('refreshToken', refreshToken);
-          }
-
-          // 성공 상태도 추가
-          deepLinkUrl.searchParams.set('state', 'success');
-
-          // 딥링크로 리다이렉트
-          document.getElementById('status').textContent = '로그인 완료. 앱으로 돌아갑니다...';
-          window.location.href = deepLinkUrl.toString();
-        } else {
-          // 토큰이 없는 경우
-          const deepLinkUrl = new URL('com.kykint.handi://oauth-callback');
-          deepLinkUrl.searchParams.set('state', 'error');
-          deepLinkUrl.searchParams.set('error', 'no_token');
-          
-          document.getElementById('status').textContent = '로그인 실패. 앱으로 돌아갑니다...';
-          window.location.href = deepLinkUrl.toString();
-        }
-      } catch (error) {
-        console.error('Capacitor callback error:', error);
-        
-        // 오류 발생 시에도 딥링크로 오류 상태 전송
-        const deepLinkUrl = new URL('com.kykint.handi://oauth-callback');
-        deepLinkUrl.searchParams.set('state', 'error');
-        deepLinkUrl.searchParams.set('error', 'callback_error');
-        
-        document.getElementById('status').textContent = '오류가 발생했습니다. 앱으로 돌아갑니다...';
-        window.location.href = deepLinkUrl.toString();
-      }
-    }
+    window.opener.postMessage({
+      type: "oauth-callback",
+      state: "success",
+    });
+    window.close();
   </script>
 </body>
 

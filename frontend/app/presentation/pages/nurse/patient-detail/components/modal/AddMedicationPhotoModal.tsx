@@ -112,6 +112,10 @@ function AddMedicationPhotoModalContent({
         seniorId: patientId,
       });
       qc.invalidateQueries({
+        queryKey: ["todayMedicationSchedules"],
+        exact: false,
+      });
+      qc.invalidateQueries({
         queryKey: ["todayMedicationSchedulesNew"],
         exact: false,
       });

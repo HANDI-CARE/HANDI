@@ -17,7 +17,6 @@
     "@ant-design/icons": "^5.6.1",
     "@capacitor/android": "^7.4.2",
     "@capacitor/app": "^7.0.2",
-    "@capacitor/browser": "^7.0.2",
     "@capacitor/core": "^7.4.2",
     "@capacitor/push-notifications": "^7.0.2",
     "@capacitor/status-bar": "^7.0.2",
