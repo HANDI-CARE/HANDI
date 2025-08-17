@@ -336,105 +336,106 @@ export default function TodayWorkListCard({
                                                 <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
                                                   {schedule.time}
                                                 </span>
-                                                <span>
-                                                  {schedule.content &&
-                                                  schedule.content !== "" ? (
-                                                    <Button
-                                                      size="small"
-                                                      type="primary"
-                                                      className="bg-gray-600 hover:bg-gray-700 border-0"
-                                                      onClick={() => {
-                                                        // 원본 schedule에서 AllSchedules 타입 찾기
-                                                        const originalSchedule =
-                                                          [
-                                                            ...todayHospitalSchedules,
-                                                            ...todayConsultationSchedules,
-                                                          ].find(
-                                                            (s) =>
-                                                              s.id ===
-                                                              schedule.id
-                                                          );
-                                                        if (originalSchedule) {
-                                                          setSelectedSchedule(
-                                                            originalSchedule
-                                                          );
-                                                          setIsModalOpen(true);
-                                                        }
-                                                      }}
-                                                    >
-                                                      요약 확인
-                                                    </Button>
-                                                  ) : (
-                                                    isWithinVideoCallTime(
-                                                      schedule.startedAt,
-                                                      schedule.endedAt
-                                                    ) && (
-                                                      <Button
-                                                        size="small"
-                                                        type="primary"
-                                                        className="bg-gray-600 hover:bg-gray-700 border-0"
-                                                      >
-                                                        <Link
-                                                          to={`/video-call/${schedule.id}`}
-                                                        >
-                                                          화상채팅 바로가기
-                                                        </Link>
-                                                      </Button>
-                                                    )
-                                                  )}
-                                                </span>
                                               </div>
                                             </div>
                                           </div>
 
                                           {/* 하단: 환자 정보 */}
                                           <div className="flex items-center gap-3">
-                                            <div className="flex items-center gap-2">
-                                              <div className="w-2 h-2 bg-gray-400 rounded-full" />
-                                              <span className="font-semibold text-gray-900">
-                                                {schedule.patient}
-                                              </span>
+                                            <div className="flex flex-1 items-center gap-3">
+                                              <div className="flex items-center gap-2">
+                                                <div className="w-2 h-2 bg-gray-400 rounded-full" />
+                                                <span className="font-semibold text-gray-900">
+                                                  {schedule.patient}
+                                                </span>
+                                              </div>
+                                              {schedule.doctor && (
+                                                <div className="flex items-center gap-1">
+                                                  <span className="text-xs text-gray-500">
+                                                    담당의
+                                                  </span>
+                                                  <span className="text-xs font-medium text-gray-700">
+                                                    {schedule.doctor}
+                                                  </span>
+                                                </div>
+                                              )}
+                                              {schedule.guardian && (
+                                                <div className="flex items-center gap-1">
+                                                  <span className="text-xs text-gray-500">
+                                                    보호자
+                                                  </span>
+                                                  <span className="text-xs font-medium text-gray-700">
+                                                    {schedule.guardian}
+                                                  </span>
+                                                </div>
+                                              )}
                                             </div>
-                                            {schedule.doctor && (
-                                              <div className="flex items-center gap-1">
-                                                <span className="text-xs text-gray-500">
-                                                  담당의
-                                                </span>
-                                                <span className="text-xs font-medium text-gray-700">
-                                                  {schedule.doctor}
-                                                </span>
-                                              </div>
-                                            )}
-                                            {schedule.guardian && (
-                                              <div className="flex items-center gap-1">
-                                                <span className="text-xs text-gray-500">
-                                                  보호자
-                                                </span>
-                                                <span className="text-xs font-medium text-gray-700">
-                                                  {schedule.guardian}
-                                                </span>
-                                              </div>
-                                            )}
-                                          </div>
-                                        </div>
+                                            <span>
+                                              <div className="flex items-center gap-2">
+                                                {schedule.content &&
+                                                schedule.content !== "" ? (
+                                                  <Button
+                                                    size="small"
+                                                    type="primary"
+                                                    className="bg-gray-600 hover:bg-gray-700 border-0"
+                                                    onClick={() => {
+                                                      // 원본 schedule에서 AllSchedules 타입 찾기
+                                                      const originalSchedule = [
+                                                        ...todayHospitalSchedules,
+                                                        ...todayConsultationSchedules,
+                                                      ].find(
+                                                        (s) =>
+                                                          s.id === schedule.id
+                                                      );
+                                                      if (originalSchedule) {
+                                                        setSelectedSchedule(
+                                                          originalSchedule
+                                                        );
+                                                        setIsModalOpen(true);
+                                                      }
+                                                    }}
+                                                  >
+                                                    요약 확인
+                                                  </Button>
+                                                ) : (
+                                                  isWithinVideoCallTime(
+                                                    schedule.startedAt,
+                                                    schedule.endedAt
+                                                  ) && (
+                                                    <Button
+                                                      size="small"
+                                                      type="primary"
+                                                      className="bg-gray-600 hover:bg-gray-700 border-0"
+                                                    >
+                                                      <Link
+                                                        to={`/video-call/${schedule.id}`}
+                                                      >
+                                                        화상채팅 바로가기
+                                                      </Link>
+                                                    </Button>
+                                                  )
+                                                )}
 
-                                        {/* 버튼 */}
-                                        <div className="ml-4">
-                                          <Button
-                                            size="small"
-                                            type="primary"
-                                            className="bg-gray-600 hover:bg-gray-700 border-0"
-                                          >
-                                            <Link
-                                              to={
-                                                schedule.type === "hospital"
-                                                  ? `/nurse/hospital-schedules`
-                                                  : `/nurse/consultation-schedules`
-                                              }
-                                            >
-                                              일정보기
-                                            </Link>
-                                          </Button>
+                                                {/* 일정보기 버튼 */}
+                                                <Button
+                                                  size="small"
+                                                  type="primary"
+                                                  className="bg-gray-600 hover:bg-gray-700 border-0"
+                                                >
+                                                  <Link
+                                                    to={
+                                                      schedule.type ===
+                                                      "hospital"
+                                                        ? `/nurse/hospital-schedules`
+                                                        : `/nurse/consultation-schedules`
+                                                    }
+                                                  >
+                                                    일정보기
+                                                  </Link>
+                                                </Button>
+                                              </div>
+                                            </span>
+                                          </div>
                                         </div>
                                       </div>
                                     </div>
