@@ -65,7 +65,13 @@ export default function AddPrescriptionModal({
         destroyOnHidden
         footer={null}
         width={600}
-        className="max-h-[90vh] overflow-auto"
+        className="overflow-auto"
+        styles={{
+          body: {
+            maxHeight: "70vh",
+            overflowY: "auto",
+          },
+        }}
       >
         <AddPrescriptionModalContent onClose={onClose} patientId={patientId} />
       </Modal>
