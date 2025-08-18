@@ -13,8 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-// Redis 코드 중앙화
-// JWT, 사용자 관련 코드만 우선 이관함
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -41,10 +40,8 @@ public class RedisService {
      * Refresh Token을 Redis에 저장
      */
     public void storeRefreshToken(String refreshToken, Integer oauthUserId) {
-        String refreshId = jwtTokenProvider.getRefreshIdFromToken(refreshToken);
-        String tokenKey = buildRefreshTokenKey(oauthUserId, refreshId);
-
-        redisTemplate.opsForValue().set(tokenKey, "valid", REFRESH_TOKEN_EXPIRE_TIME, TimeUnit.DAYS);
+        String tokenKey = REFRESH_TOKEN_PREFIX + oauthUserId;
+        redisTemplate.opsForValue().set(tokenKey, refreshToken, REFRESH_TOKEN_EXPIRE_TIME, TimeUnit.DAYS);
         log.debug("Redis에 Refresh Token 저장: oauthUserId={}, key={}", oauthUserId, tokenKey);
     }
 
@@ -52,22 +49,17 @@ public class RedisService {
      * Redis에서 Refresh Token 유효성 확인
      */
     public boolean validateRefreshTokenInRedis(String refreshToken, Integer oauthUserId) {
-        String refreshId = jwtTokenProvider.getRefreshIdFromToken(refreshToken);
-        String tokenKey = buildRefreshTokenKey(oauthUserId, refreshId);
-
-        Boolean tokenExists = redisTemplate.hasKey(tokenKey);
-        log.debug("Redis Refresh Token 검증: oauthUserId={}, exists={}", oauthUserId, tokenExists);
-
-        return Boolean.TRUE.equals(tokenExists);
+        String tokenKey = REFRESH_TOKEN_PREFIX + oauthUserId;
+        String storedToken = (String) redisTemplate.opsForValue().get(tokenKey);
+        log.debug("Redis Refresh Token 검증: oauthUserId={}", oauthUserId);
+        return refreshToken.equals(storedToken);
     }
 
     /**
      * Redis에서 Refresh Token 삭제 (oauthUserId + refreshToken으로)
      */
     public void deleteRefreshTokenFromRedis(Integer oauthUserId, String refreshToken) {
-        String refreshId = jwtTokenProvider.getRefreshIdFromToken(refreshToken);
-        String tokenKey = buildRefreshTokenKey(oauthUserId, refreshId);
-
+        String tokenKey = REFRESH_TOKEN_PREFIX + oauthUserId;
         redisTemplate.delete(tokenKey);
         log.debug("Redis에서 Refresh Token 삭제: oauthUserId={}, key={}", oauthUserId, tokenKey);
     }
@@ -210,12 +202,18 @@ public class RedisService {
 
     // ==================== 키 생성 헬퍼 메서드 ====================
 
-    private String buildRefreshTokenKey(Integer oauthUserId, String refreshId) {
-        return REFRESH_TOKEN_PREFIX + oauthUserId + ":" + refreshId;
-    }
-
     private String buildOrgCodeKey(String code) {
         return ORG_CODE_PREFIX + code;
+    }
+
+    public void deleteAll() {
+        try {
+            redisTemplate.getConnectionFactory().getConnection().flushAll();
+            log.info("Redis 모든 데이터 삭제 완료");
+        } catch (Exception e) {
+            log.error("Redis 데이터 삭제 실패: {}", e.getMessage());
+            throw new RuntimeException("Redis 데이터 삭제 실패");
+        }
     }
 
 }

@@ -1,5 +1,6 @@
 package com.handi.backend.controller;
 
+import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.meeting.MatchedMeeting;
 import com.handi.backend.service.MeetingMatchingService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,49 +36,18 @@ public class MeetingMatchingController {
         @ApiResponse(responseCode = "400", description = "잘못된 날짜 형식"),
         @ApiResponse(responseCode = "500", description = "서버 오류")
     })
-    public ResponseEntity<Map<String, Object>> executeMatching(
-            @Parameter(
-                description = "매칭할 날짜 (YYYY-MM-DD 형식)", 
-                example = "2025-06-05",
-                required = true
-            )
+    public ResponseEntity<CommonResponseDto<?>> executeMatching(
+            @Parameter(description = "매칭할 날짜 ( YYYYMMDD 형식 )", example = "20250605", required = true)
             @RequestParam String targetDate) {
-        
-        Map<String, Object> response = new HashMap<>();
-        
-        try {
-            log.info("미팅 매칭 실행 시작: 날짜={}", targetDate);
-            
-            // 날짜 형식 검증
-            if (!isValidDateFormat(targetDate)) {
-                response.put("status", "error");
-                response.put("message", "날짜 형식이 올바르지 않습니다. YYYY-MM-DD 형식을 사용해주세요.");
-                response.put("targetDate", targetDate);
-                return ResponseEntity.badRequest().body(response);
-            }
-            
-            // 매칭 실행
-            List<MatchedMeeting> matchedMeetings = meetingMatchingService.performMatching(targetDate);
-            
-            response.put("status", "success");
-            response.put("targetDate", targetDate);
-            response.put("totalMatches", matchedMeetings.size());
-            response.put("matchedMeetings", matchedMeetings);
-            response.put("message", matchedMeetings.isEmpty() ? 
-                "해당 날짜에 매칭 가능한 일정이 없습니다." : 
-                "매칭이 성공적으로 완료되었습니다.");
-            
-            log.info("미팅 매칭 실행 완료: 날짜={}, 매칭 수={}", targetDate, matchedMeetings.size());
-            
-            return ResponseEntity.ok(response);
-            
-        } catch (Exception e) {
-            log.error("미팅 매칭 실행 중 오류 발생: 날짜={}", targetDate, e);
-            response.put("status", "error");
-            response.put("message", "매칭 실행 중 오류가 발생했습니다: " + e.getMessage());
-            response.put("targetDate", targetDate);
-            return ResponseEntity.internalServerError().body(response);
-        }
+
+        log.info("미팅 매칭 실행 시작: 날짜={}", targetDate);
+
+        // 매칭 실행
+        List<MatchedMeeting> matchedMeetings = meetingMatchingService.performMatching(targetDate);
+
+        log.info("미팅 매칭 실행 완료: 날짜={}, 매칭 수={}", targetDate, matchedMeetings.size());
+
+        return ResponseEntity.ok(CommonResponseDto.success("미팅 매칭 실행 완료"));
     }
 
     @GetMapping("/status")
@@ -108,29 +78,5 @@ public class MeetingMatchingController {
         }
     }
 
-    /**
-     * 날짜 형식 검증 (YYYY-MM-DD)
-     */
-    private boolean isValidDateFormat(String date) {
-        if (date == null || date.length() != 10) {
-            return false;
-        }
-        
-        try {
-            String[] parts = date.split("-");
-            if (parts.length != 3) {
-                return false;
-            }
-            
-            int year = Integer.parseInt(parts[0]);
-            int month = Integer.parseInt(parts[1]);
-            int day = Integer.parseInt(parts[2]);
-            
-            return year >= 2020 && year <= 2030 && 
-                   month >= 1 && month <= 12 && 
-                   day >= 1 && day <= 31;
-        } catch (NumberFormatException e) {
-            return false;
-        }
-    }
+
 }

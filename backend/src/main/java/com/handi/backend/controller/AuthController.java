@@ -16,9 +16,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.HashMap;
-import java.util.Map;
-
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
@@ -38,9 +35,9 @@ public class AuthController {
         Map<String, Object> result = new HashMap<>();
 
         try {
-            boolean success = authService.refreshAccessToken(request, response);
+            String newAccessToken = authService.refreshAccessToken(request, response);
 
-            if (success) {
+            if (newAccessToken != null) {
                 result.put("success", true);
                 result.put("message", "Access Token이 성공적으로 갱신되었습니다.");
                 return ResponseEntity.ok(result);
@@ -68,7 +65,7 @@ public class AuthController {
             HttpServletRequest request,
             HttpServletResponse response,
             @AuthenticationPrincipal Users user) {
-        
+
         Map<String, Object> result = new HashMap<>();
 
         try {

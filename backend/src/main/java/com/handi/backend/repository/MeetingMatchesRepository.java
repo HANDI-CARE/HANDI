@@ -7,6 +7,7 @@ import com.handi.backend.enums.ConsultationStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -96,5 +97,15 @@ public interface MeetingMatchesRepository extends JpaRepository<MeetingMatches, 
 
     List<MeetingMatches> findByGuardianAndStartedAtLessThanEqualAndEndedAtGreaterThanEqual(Users guardian, LocalDateTime now, LocalDateTime end);
 
-    Page<MeetingMatches> findByGuardianAndMeetingTypeAndMeetingTimeAfter(Users user, String meetingType, LocalDateTime now, Pageable pageable);
+    Page<MeetingMatches> findByEmployeeAndMeetingTypeAndMeetingTimeBetweenOrderByMeetingTimeAsc(Users user, String meetingType, LocalDateTime start, LocalDateTime end, Pageable pageable);
+
+    Page<MeetingMatches> findByGuardianAndMeetingTypeAndMeetingTimeBetweenOrderByMeetingTimeAsc(Users user, String meetingType, LocalDateTime start, LocalDateTime end, Pageable pageable);
+
+    @Modifying
+    @Query(value = "ALTER SEQUENCE meeting_matches_id_seq RESTART WITH 1", nativeQuery = true)
+    void resetAutoIncrement();
+
+    @Modifying
+    @Query("DELETE FROM MeetingMatches m WHERE m.senior.id = :seniorId")
+    void deleteBySeniorId(@Param("seniorId") Integer seniorId);
 }

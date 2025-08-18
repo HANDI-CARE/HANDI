@@ -1,5 +1,6 @@
 package com.handi.backend.service;
 
+import com.handi.backend.converter.DateTimeConverter;
 import com.handi.backend.dto.admin.AdminUserCreateRequestDto;
 import com.handi.backend.dto.admin.AdminUserResponseDto;
 import com.handi.backend.dto.admin.AdminUserUpdateRequestDto;
@@ -29,6 +30,7 @@ public class AdminService {
     private final UsersRepository usersRepository;
     private final UserMapper userMapper;
     private final OrganizationsRepository organizationsRepository;
+    private final DateTimeConverter dateTimeConverter;
 
     /**
      * 관리자가 사용자를 생성
@@ -208,7 +210,8 @@ public class AdminService {
     public AdminOrganizationResponseDto getOrganizations() {
         List<Organizations> organizations = organizationsRepository.findAll();
         List<OrganizationResponseSimpleDto> simpleOrgs = organizations.stream()
-                .map(org -> new OrganizationResponseSimpleDto(org.getId(), org.getName(), org.getCreatedAt(), org.getUpdatedAt()))
+                .map(org -> new OrganizationResponseSimpleDto(org.getId(), org.getName(), dateTimeConverter.localDateTimeToString(org.getCreatedAt()),
+                        dateTimeConverter.localDateTimeToString(org.getUpdatedAt())))
                 .toList();
         AdminOrganizationResponseDto dto = new AdminOrganizationResponseDto();
         dto.setOrganizations(simpleOrgs);

@@ -3,7 +3,6 @@ package com.handi.backend.controller;
 import com.handi.backend.dto.observation.record.*;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
-import com.handi.backend.entity.ObservationRecords;
 import com.handi.backend.entity.Users;
 import com.handi.backend.enums.SortDirection;
 import com.handi.backend.service.ObservationRecordService;
@@ -13,7 +12,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
@@ -60,11 +59,12 @@ public class ObservationRecordController {
             @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
             @Parameter(description = "요청 데이터")
-            @RequestBody ObservationRecordRequestDto createSeniorObservationRecordRequest) {
+            @RequestBody ObservationRecordRequestDto createSeniorObservationRecordRequest,
+            @AuthenticationPrincipal Users user) {
 
         log.info("관찰일지 생성 요청 {}", createSeniorObservationRecordRequest);
 
-        ObservationRecordResponseFullDto savedSeniorObservationRecord = observationRecordService.createOne(seniorId, createSeniorObservationRecordRequest);
+        ObservationRecordResponseFullDto savedSeniorObservationRecord = observationRecordService.createOne(seniorId, createSeniorObservationRecordRequest, user);
 
         return ResponseEntity.ok().body(CommonResponseDto.success("관찰일지가 생성되었습니다.", savedSeniorObservationRecord));
     }
@@ -81,7 +81,7 @@ public class ObservationRecordController {
 
         ObservationRecordResponseFullDto result = observationRecordService.getOne(id);
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("관찰일지가 수정되었습니다.", result));
+        return ResponseEntity.ok().body(CommonResponseDto.success("관찰일지가 조회되었습니다.", result));
     }
 
 
@@ -140,9 +140,9 @@ public class ObservationRecordController {
             @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
             @Parameter(description = "시작 날짜 (yyyyMMdd)", example = "20250805")
-            @RequestParam String startDate,
+            @RequestParam(defaultValue = "") String startDate,
             @Parameter(description = "종료 날짜 (yyyyMMdd)", example = "20250807")
-            @RequestParam String endDate,
+            @RequestParam(defaultValue = "") String endDate,
             @PageableDefault(size = 10, page = 1) Pageable pageable,
             @Parameter(description = "정렬 기준 필드 (createdAt: 생성일시)", example = "createdAt") @RequestParam(defaultValue = "createdAt") String sortBy,
             @Parameter(description = "정렬 방향", example = "asc") @RequestParam(defaultValue = "asc") SortDirection sortDirection) {

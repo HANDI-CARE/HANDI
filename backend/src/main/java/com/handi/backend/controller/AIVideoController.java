@@ -1,6 +1,6 @@
 package com.handi.backend.controller;
 
-import com.handi.backend.dto.ai.video.request.VideoSummaryRequest;
+import com.handi.backend.dto.ai.video.VideoSummaryRequest;
 import com.handi.backend.service.RabbitMQService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

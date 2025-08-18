@@ -19,9 +19,9 @@ public class MatchedMeeting {
     @Schema(description = "시니어 ID")
     private Integer seniorId;
     
-    @Schema(description = "매칭된 미팅 시간", example = "2025-06-05T10:00:00")
+    @Schema(description = "매칭된 미팅 시간", example = "20250605100000")
     private String meetingTime;
     
-    @Schema(description = "매칭된 시각", example = "2025-06-05T09:12:34")
+    @Schema(description = "매칭된 시각", example = "20250605090000")
     private String matchedAt;
 }

@@ -1,11 +1,9 @@
 package com.handi.backend.repository;
 
-import com.handi.backend.entity.OauthUsers;
 import com.handi.backend.entity.Users;
-import com.handi.backend.enums.Role;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 import java.util.Optional;
@@ -66,6 +64,8 @@ public interface UsersRepository extends JpaRepository<Users, Integer> {
      */
     List<Users> findByOrganizationIdAndRole(Integer organizationId, Role role);
 
+    Page<Users> findByOrganizationIdAndRole(Integer organizationId, Role role, Pageable pageable);
+
     /**
      * 전체 사용자 이름 또는 이메일 검색 (삭제된 사용자 포함)
      */
@@ -90,4 +90,10 @@ public interface UsersRepository extends JpaRepository<Users, Integer> {
      * 특정 기관의 특정 역할 사용자 이름 검색 (삭제되지 않고 승인된)
      */
     Page<Users> findByOrganizationIdAndRoleAndNameContainingAndIsDeletedFalse(Integer organizationId, Role role, String keyword, Pageable pageable);
+
+    Page<Users> findByOrganizationIdAndRoleAndNameContaining(Integer id, Role role, String keyword, Pageable pageable);
+
+    @Modifying
+    @Query(value = "ALTER SEQUENCE users_id_seq RESTART WITH 1", nativeQuery = true)
+    void resetAutoIncrement();
 }

@@ -27,13 +27,13 @@ wait_for_service() {
   fi;
 }
 
-wait_for_service 'OpenVidu' 'http://openvidu:7880'
+wait_for_service 'OpenVidu' 'http://openvidu:8010'
 wait_for_service 'Ingress' 'http://ingress:9091'
 wait_for_service 'Egress' 'http://egress:9091'
-wait_for_service 'Dashboard' 'http://dashboard:5000'
 wait_for_service 'Minio' 'http://minio:9000/minio/health/live'
 wait_for_service 'Minio Console' 'http://minio:9001/minio-console'
-wait_for_service 'Mongo' 'http://mongo:27017' --connect-timeout 10 --silent
+# wait_for_service 'Dashboard' 'http://dashboard:5000'
+# wait_for_service 'Mongo' 'http://mongo:27017' --connect-timeout 10 --silent
 
 LAN_HTTP_URL=$(getDeploymentUrl http)
 LAN_WS_URL=$(getDeploymentUrl ws)
@@ -52,8 +52,8 @@ echo 'OpenVidu Server & LiveKit Server URLs:'
 echo ''
 echo '    - From this machine:'
 echo ''
-echo '        - http://localhost:7880'
-echo '        - ws://localhost:7880'
+echo '        - http://localhost:8010'
+echo '        - ws://localhost:8010'
 echo ''
 echo '    - From other devices in your LAN:'
 echo ''
@@ -64,7 +64,7 @@ echo '========================================='
 echo ''
 echo 'OpenVidu Developer UI (services and passwords):'
 echo ''
-echo '    - http://localhost:7880'
+echo '    - http://localhost:8010'
 echo "    - $LAN_HTTP_URL"
 echo ''
 echo '========================================='

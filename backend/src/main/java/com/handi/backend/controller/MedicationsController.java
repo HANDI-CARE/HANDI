@@ -3,6 +3,7 @@ package com.handi.backend.controller;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.common.PageResponseDto;
 import com.handi.backend.dto.medication.MedicationOneResponseDto;
+import com.handi.backend.dto.medication.MedicationTodayResponseDto;
 import com.handi.backend.dto.medication.MedicationUploadRequestDto;
 import com.handi.backend.dto.medication.MedicationsResponseDto;
 import com.handi.backend.entity.Users;
@@ -90,13 +91,13 @@ public class MedicationsController {
 
     @GetMapping("/today")
     @Operation(summary = "✅ 담당 환자의 당일 모든 복약 내역 조회", description = "로그인한 사용자 담당의 환자들의 모든 복약 내역을 조회한다.")
-    public ResponseEntity<PageResponseDto<MedicationOneResponseDto>> getTodayMedications(
+    public ResponseEntity<PageResponseDto<MedicationTodayResponseDto>> getTodayMedications(
             @PageableDefault(size = 10, page = 1) Pageable pageable,
             @Parameter(description = "정렬 기준 필드 (createdAt: 생성일시)", example = "createdAt") @RequestParam(defaultValue = "createdAt") String sortBy,
             @Parameter(description = "정렬 방향", example = "asc") @RequestParam(defaultValue = "asc") SortDirection sortDirection,
             @AuthenticationPrincipal Users user
     ){
-        PageResponseDto<MedicationOneResponseDto> response = medicationsService.getTodayMedications(user, pageable);
+        PageResponseDto<MedicationTodayResponseDto> response = medicationsService.getTodayMedications(user, pageable);
 
         return ResponseEntity.ok(response);
     }

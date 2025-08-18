@@ -1,9 +1,9 @@
 package com.handi.backend.controller;
 
-import com.handi.backend.dto.ai.drug.request.DrugSearchRequest;
-import com.handi.backend.dto.ai.drug.request.DrugSummaryRequest;
-import com.handi.backend.dto.ai.drug.response.DrugDetectByImageResponse;
-import com.handi.backend.dto.ai.drug.response.DrugSearchByNameResponse;
+import com.handi.backend.dto.ai.drug.DrugSearchRequest;
+import com.handi.backend.dto.ai.drug.DrugSummaryRequest;
+import com.handi.backend.dto.ai.drug.DrugDetectByImageResponse;
+import com.handi.backend.dto.ai.drug.DrugSearchByNameResponse;
 import com.handi.backend.service.FastApiService;
 import com.handi.backend.service.RabbitMQService;
 import io.swagger.v3.oas.annotations.Operation;

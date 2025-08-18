@@ -30,13 +30,75 @@ pipeline {
         GRADLE_OPTS = '-Dorg.gradle.daemon=true -Dorg.gradle.parallel=true -Dorg.gradle.caching=true -Xmx2g'
         NODE_OPTIONS = '--max_old_space_size=4096'
 
+        // OpenVidu 환경변수
         LAN_DOMAIN = 'rtc.brewprint.xyz'
+
+        // 백엔드 배포 환경변수
+        PASS               = credentials('PASS')
+        FASTAPI_HTTP_URL = 'http://handi-pharmguard:5500/api/v1'
+
         // AI image push success flags (gate for compose deploy)
         AI_LLM_PUSHED = 'false'
         AI_PHARM_PUSHED = 'false'
     }
 
     stages {
+        // 전역 환경 변수 설정
+        stage('[SETUP] Setup Credentials') {
+            steps {
+                withCredentials([
+                    file(credentialsId: 'OPENVIDU_PROD_ENV', variable: 'OPENVIDU_ENV_FILE')
+                ]) {
+                    script {
+                        def configContent = readFile(env.OPENVIDU_ENV_FILE)
+                        echo "🔍 환경변수 파일 내용 확인 중..."
+                        
+                        // 안전한 정규식으로 특정 변수 추출
+                        def apiKeyMatcher = configContent =~ /LIVEKIT_API_KEY=([^\s\n\r]+)/
+                        def apiSecretMatcher = configContent =~ /LIVEKIT_API_SECRET=([^\s\n\r]+)/
+                        
+                        if (apiKeyMatcher.find()) {
+                            env.LIVEKIT_API_KEY = apiKeyMatcher.group(1).trim()
+                            echo "✅ LIVEKIT_API_KEY 설정 완료"
+                        } else {
+                            error("❌ OPENVIDU_PROD_ENV 파일에서 LIVEKIT_API_KEY를 찾을 수 없습니다")
+                        }
+                        
+                        if (apiSecretMatcher.find()) {
+                            env.LIVEKIT_API_SECRET = apiSecretMatcher.group(1).trim()
+                            echo "✅ LIVEKIT_API_SECRET 설정 완료"
+                        } else {
+                            error("❌ OPENVIDU_PROD_ENV 파일에서 LIVEKIT_API_SECRET을 찾을 수 없습니다")
+                        }
+                        
+                        // 키 길이 검증
+                        if (env.LIVEKIT_API_KEY.length() < 16) {
+                            error("❌ LIVEKIT_API_KEY가 너무 짧습니다 (최소 16자 필요)")
+                        }
+                        if (env.LIVEKIT_API_SECRET.length() < 32) {
+                            error("❌ LIVEKIT_API_SECRET이 너무 짧습니다 (최소 32자 필요)")
+                        }
+                    }
+                }
+            }
+        }
+
+        // 전역 환경변수 예시 / 테스트
+        stage('[SETUP] Test') {
+            steps {
+                script {
+                    // 환경변수 설정 확인 (보안상 키 값은 마스킹)
+                    if (env.LIVEKIT_API_KEY && env.LIVEKIT_API_SECRET) {
+                        echo "✅ LiveKit API Key 길이: ${env.LIVEKIT_API_KEY.length()}자"
+                        echo "✅ LiveKit API Secret 길이: ${env.LIVEKIT_API_SECRET.length()}자"
+                        echo "✅ LiveKit 환경변수 설정 검증 완료"
+                    } else {
+                        error("❌ LiveKit 환경변수가 제대로 설정되지 않았습니다")
+                    }
+                }
+            }
+        }
+        
         // CI 단계 - MR target 브랜치 기준 테스트
         stage('[CI] Build & Test') {
             when {
@@ -110,71 +172,227 @@ pipeline {
                     }
                     steps {
                         script {
+                            // 1) 프론트엔드 테스트 및 빌드, Capacitor 동기화까지 수행
                             dir('frontend') {
-                                sh '''
-                                    echo "⚙️ Frontend 빌드 및 테스트 시작..."
-                                    
-                                    # 환경 설정
-                                    export NODE_OPTIONS="--max_old_space_size=4096"
-                                    export NPM_CONFIG_REGISTRY="https://registry.npmjs.org/"
-                                    
-                                    # npm 버전 확인
-                                    echo "📋 npm 버전: $(npm --version)"
-                                    echo "📋 node 버전: $(node --version)"
-                                    
-                                    # package-lock.json 확인
-                                    if [ ! -f "package-lock.json" ]; then
-                                        echo "⚠️ package-lock.json 없음, npm install로 생성"
-                                        npm install --package-lock-only
-                                    fi
-                                    
-                                    # npm 캐시 정리 및 재구성
-                                    npm cache clean --force
-                                    npm cache verify
-                                    
-                                    # node_modules 완전 제거
-                                    rm -rf node_modules
-                                    
-                                    # 재시도 로직 (더 짧은 타임아웃)
-                                    for i in {1..3}; do
-                                        echo "🔄 의존성 설치 시도 $i/3..."
-                                        # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
-                                        if timeout 180 npm ci --no-optional --no-audit --progress=false &&
-                                            timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
-                                            echo "✅ 의존성 설치 완료"
-                                            break
-                                        else
-                                            echo "⚠️ 시도 $i 실패"
-                                            if [ $i -lt 3 ]; then
-                                                echo "🧹 정리 후 재시도..."
-                                                rm -rf node_modules package-lock.json
-                                                npm cache clean --force
-                                                npm install --package-lock-only
-                                                # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
-                                                npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
-                                                sleep 10
-                                            else
-                                                echo "❌ 의존성 설치 최종 실패"
-                                                exit 1
-                                            fi
+                                withCredentials([
+                                    string(credentialsId: 'VITE_API_URL', variable: 'VITE_API_URL'),
+                                    string(credentialsId: 'VITE_USE_PROXY', variable: 'VITE_USE_PROXY'),
+                                ]) {
+                                    sh '''
+                                        echo "⚙️ Frontend 빌드 및 테스트 시작..."
+                                        
+                                        # 환경 설정
+                                        export NODE_OPTIONS="--max_old_space_size=4096"
+                                        export NPM_CONFIG_REGISTRY="https://registry.npmjs.org/"
+                                        
+                                        # npm 버전 확인
+                                        echo "📋 npm 버전: $(npm --version)"
+                                        echo "📋 node 버전: $(node --version)"
+                                        
+                                        # package-lock.json 확인
+                                        if [ ! -f "package-lock.json" ]; then
+                                            echo "⚠️ package-lock.json 없음, npm install로 생성"
+                                            npm install --package-lock-only
                                         fi
-                                    done
-                                    
-                                    if npm run test:ci; then
-                                        echo "✅ CI 테스트 통과"
-                                    else
-                                        echo "❌ CI 테스트 실패"
-                                        exit 1
+                                        
+                                        # npm 캐시 정리 및 재구성
+                                        npm cache clean --force
+                                        npm cache verify
+                                        
+                                        # node_modules 완전 제거
+                                        rm -rf node_modules
+                                        
+                                        # 재시도 로직 (더 짧은 타임아웃)
+                                        for i in {1..3}; do
+                                            echo "🔄 의존성 설치 시도 $i/3..."
+                                            # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                            if timeout 180 npm ci --no-optional --no-audit --progress=false &&
+                                                timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
+                                                echo "✅ 의존성 설치 완료"
+                                                break
+                                            else
+                                                echo "⚠️ 시도 $i 실패"
+                                                if [ $i -lt 3 ]; then
+                                                    echo "🧹 정리 후 재시도..."
+                                                    rm -rf node_modules package-lock.json
+                                                    npm cache clean --force
+                                                    npm install --package-lock-only
+                                                    # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                    npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
+                                                    sleep 10
+                                                else
+                                                    echo "❌ 의존성 설치 최종 실패"
+                                                    exit 1
+                                                fi
+                                            fi
+                                        done
+                                        
+                                        if npm run test:ci; then
+                                            echo "✅ CI 테스트 통과"
+                                        else
+                                            echo "❌ CI 테스트 실패"
+                                            exit 1
+                                        fi
+                                        
+                                        if npm run build; then
+                                            echo "✅ CI 빌드 완료"
+                                        else
+                                            echo "❌ CI 빌드 실패"
+                                            exit 1
+                                        fi
+                                        
+                                        # Capacitor 자산 동기화 (android)
+                                        echo "🔄 Capacitor sync(android) 실행"
+                                        npx cap sync android
+                                        echo "✅ Frontend 웹 자산 및 Capacitor 동기화 완료"
+                                        
+                                        echo "✅ Frontend CI 완료"
+                                    '''
+                                }
+                            }
+                            
+                            // 2) Android Debug APK 빌드 및 파일명 규칙으로 복사
+                            dir('frontend/android') {
+                                sh '''
+                                    echo "🛠️ Android Gradle 빌드 시작 (Debug APK)"
+
+                                    # gradlew 실행권한 보장
+                                    if [ ! -x "./gradlew" ]; then
+                                      chmod +x ./gradlew
                                     fi
-                                    
-                                    if npm run build; then
-                                        echo "✅ CI 빌드 완료"
-                                    else
-                                        echo "❌ CI 빌드 실패"
-                                        exit 1
+
+                                    # JDK 21 확보 및 사용 (Capacitor v7 빌드에 필요)
+                                    if ! java -version 2>&1 | head -n 1 | grep -q 'version "21'; then
+                                      JDK_DIR="$WORKSPACE/.jdk-21"
+                                      if [ ! -x "$JDK_DIR/bin/java" ]; then
+                                        JDK_URL="https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse?project=jdk"
+                                        TMP_DIR=$(mktemp -d)
+                                        echo "⬇️ JDK21 다운로드: $JDK_URL"
+                                        curl -L --retry 3 --fail -o "$TMP_DIR/jdk21.tar.gz" "$JDK_URL"
+                                        mkdir -p "$TMP_DIR/extract"
+                                        tar -xzf "$TMP_DIR/jdk21.tar.gz" -C "$TMP_DIR/extract"
+                                        EXTRACTED=$(find "$TMP_DIR/extract" -maxdepth 1 -type d -name 'jdk-*' -print -quit)
+                                        if [ -z "$EXTRACTED" ]; then echo "❌ JDK 압축 해제 실패"; exit 1; fi
+                                        rm -rf "$JDK_DIR"
+                                        mv "$EXTRACTED" "$JDK_DIR"
+                                        rm -rf "$TMP_DIR"
+                                      fi
+                                      export JAVA_HOME="$JDK_DIR"
+                                      export PATH="$JAVA_HOME/bin:$PATH"
                                     fi
-                                    echo "✅ Frontend CI 완료"
+
+                                    echo "📋 Java 버전: $(java -version 2>&1 | head -n 1)"
+                                    ./gradlew --version || true
+
+                                    # Android SDK 자동 설치 (미설치 시)
+                                    SDK_DIR="${ANDROID_SDK_ROOT:-$WORKSPACE/.android-sdk}"
+                                    mkdir -p "$SDK_DIR"
+                                    export ANDROID_SDK_ROOT="$SDK_DIR"
+                                    export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
+
+                                    if ! command -v sdkmanager >/dev/null 2>&1; then
+                                      echo "🔽 Android cmdline-tools 설치 (Ubuntu) ..."
+
+                                      CT_URL="https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip"
+
+                                      TMP_DIR=$(mktemp -d)
+                                      echo "➡️ 다운로드: $CT_URL"
+                                      if command -v curl >/dev/null 2>&1; then
+                                        curl -L --retry 3 --fail -o "$TMP_DIR/ct.zip" "$CT_URL"
+                                      elif command -v wget >/dev/null 2>&1; then
+                                        wget -O "$TMP_DIR/ct.zip" "$CT_URL"
+                                      else
+                                        echo "❌ curl 또는 wget 이 필요합니다"
+                                        exit 1
+                                      fi
+                                      busybox unzip -q "$TMP_DIR/ct.zip" -d "$TMP_DIR"
+                                      mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
+                                      rm -rf "$ANDROID_SDK_ROOT/cmdline-tools/latest"
+                                      if [ -d "$TMP_DIR/cmdline-tools" ]; then
+                                        mv "$TMP_DIR/cmdline-tools" "$ANDROID_SDK_ROOT/cmdline-tools/latest"
+                                      else
+                                        mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools/latest"
+                                        mv "$TMP_DIR"/* "$ANDROID_SDK_ROOT/cmdline-tools/latest/" || true
+                                      fi
+                                      rm -rf "$TMP_DIR"
+                                      export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
+                                    fi
+
+                                    # 라이선스 수락 및 필요한 컴포넌트 설치
+                                    yes | sdkmanager --licenses >/dev/null 2>&1 || true
+                                    sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" || {
+                                      echo "⚠️ 일부 구성요소 설치 실패, 재시도";
+                                      yes | sdkmanager --licenses >/dev/null 2>&1 || true
+                                      sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+                                    }
+
+                                    # local.properties 작성
+                                    echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+                                    echo "✅ ANDROID_SDK_ROOT: $ANDROID_SDK_ROOT"
+
+                                    # 디버그 빌드
+                                    if ./gradlew clean assembleDebug --parallel --build-cache --daemon --max-workers=4; then
+                                      echo "✅ Android Debug APK 빌드 완료"
+                                    else
+                                      echo "❌ Android Debug APK 빌드 실패"
+                                      exit 1
+                                    fi
+
+                                    APK_DIR="app/build/outputs/apk/debug"
+                                    # 대표 APK 경로 탐색 (app-debug.apk 또는 유사 파일명)
+                                    SOURCE_APK=$(ls -1 "$APK_DIR"/*.apk 2>/dev/null | head -1 || true)
+                                    if [ -z "$SOURCE_APK" ]; then
+                                      echo "❌ APK 파일을 찾을 수 없습니다: $APK_DIR"
+                                      exit 1
+                                    fi
+
+                                    BUILD_TYPE="debug"
+                                    # Jenkins 멀티브랜치에서 제공되는 BRANCH_NAME/GIT_BRANCH 중 사용
+                                    BRANCH_RAW="${GIT_BRANCH:-$BRANCH_NAME}"
+                                    # origin/ 또는 refs/heads/ 접두사 제거 후, 안전한 문자열로 변환
+                                    BRANCH_SAFE=$(echo "$BRANCH_RAW" | sed -E 's#^origin/##; s#^refs/heads/##' | tr '[:upper:]' '[:lower:]' | sed -E 's#[^a-z0-9._-]+#-#g')
+                                    TS=$(date +%Y%m%d-%H%M%S)
+                                    TARGET_APK="$APK_DIR/handi-${BUILD_TYPE}-${TS}-${BRANCH_SAFE}.apk"
+
+                                    echo "📦 APK 리네이밍: $(basename "$SOURCE_APK") -> $(basename "$TARGET_APK")"
+                                    cp "$SOURCE_APK" "$TARGET_APK"
+
+                                    echo "📁 APK 산출물 목록"
+                                    ls -la "$APK_DIR" || true
                                 '''
+                            }
+
+                            // 3) Jenkins 아티팩트 업로드 (규칙 파일만)
+                            archiveArtifacts artifacts: 'frontend/android/app/build/outputs/apk/debug/handi-*.apk', fingerprint: true, allowEmptyArchive: false
+
+                            // 4) Mattermost 알림 전송
+                            def apkPath = sh(script: 'ls -1 frontend/android/app/build/outputs/apk/debug/handi-*.apk | head -1', returnStdout: true).trim()
+                            if (apkPath) {
+                                def apkName = sh(script: "basename \"${apkPath}\"", returnStdout: true).trim()
+                                def branchRaw = env.GIT_BRANCH ?: env.BRANCH_NAME
+                                def branch = branchRaw?.replaceFirst(/^origin\//, '')?.replaceFirst(/^refs\/heads\//, '')
+                                def artifactUrl = "${env.BUILD_URL}artifact/${apkPath}"
+                                def buildType = 'debug'
+
+                                // 커밋 URL/해시 계산 (Jenkins env → git 명령 순으로 보완)
+                                def repoUrl = env.GIT_URL
+                                if (!repoUrl) {
+                                    repoUrl = sh(script: 'git config --get remote.origin.url || true', returnStdout: true).trim()
+                                }
+                                if (repoUrl) {
+                                    repoUrl = repoUrl.replaceFirst(/\\.git$/, '')
+                                }
+                                def gitCommit = env.GIT_COMMIT
+                                if (!gitCommit) {
+                                    gitCommit = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+                                }
+                                def shortCommit = gitCommit ? gitCommit.take(7) : 'unknown'
+                                def commitUrl = (repoUrl && gitCommit) ? "${repoUrl}/commit/${gitCommit}" : ''
+
+                                def mmMessage = """📦 Android ${buildType} APK 빌드 완료\n- 브랜치: ${branch}\n- 커밋: [${shortCommit}](${commitUrl})\n- APK: [${apkName}](${artifactUrl})"""
+                                mattermostSend message: mmMessage, color: '#2EB886'
+                            } else {
+                                echo '⚠️ Mattermost 알림 건너뜀: APK 경로를 찾을 수 없습니다.'
                             }
                         }
                     }
@@ -378,8 +596,8 @@ pipeline {
                 }
                 stage('Deploy') {
                     parallel {
-                        // OpenVidu 배포 (be-prod 브랜치에서만) - docker-compose 기반
-                        stage('OpenVidu Deploy') {
+                        // be-prod: OpenVidu -> Backend 직렬 실행 묶음
+                        stage('BE Prod Deploy') {
                             when {
                                 anyOf {
                                     branch 'be-prod'
@@ -388,44 +606,36 @@ pipeline {
                             }
                             steps {
                                 script {
+                                    // 1) OpenVidu Deploy
                                     dir('openvidu/community') {
-                                        withCredentials([
-                                            string(credentialsId: 'LIVEKIT_API_KEY', variable: 'LIVEKIT_API_KEY'),
-                                            string(credentialsId: 'LIVEKIT_API_SECRET', variable: 'LIVEKIT_API_SECRET'),
-                                            string(credentialsId: 'DASHBOARD_ADMIN_USERNAME', variable: 'DASHBOARD_ADMIN_USERNAME'),
-                                            string(credentialsId: 'DASHBOARD_ADMIN_PASSWORD', variable: 'DASHBOARD_ADMIN_PASSWORD'),
-                                            string(credentialsId: 'MINIO_ACCESS_KEY', variable: 'MINIO_ACCESS_KEY'),
-                                            string(credentialsId: 'MINIO_SECRET_KEY', variable: 'MINIO_SECRET_KEY'),
-                                            string(credentialsId: 'REDIS_PASSWORD', variable: 'REDIS_PASSWORD'),
-                                            string(credentialsId: 'MONGO_ADMIN_USERNAME', variable: 'MONGO_ADMIN_USERNAME'),
-                                            string(credentialsId: 'MONGO_ADMIN_PASSWORD', variable: 'MONGO_ADMIN_PASSWORD')
-                                        ]) {
+                                        withCredentials([file(credentialsId: 'OPENVIDU_PROD_ENV', variable: 'ENV_FILE')]) {
                                             try {
                                                 sh '''
                                                     echo "🚀 OpenVidu 서비스 배포 시작..."
-
-                                                    # 필수 환경변수 준비
-                                                    export USE_HTTPS=true
-                                                    export LAN_MODE=false
-                                                    export LAN_DOMAIN=''' + "${LAN_DOMAIN}" + '''
-                                                    export LIVEKIT_API_KEY="$LIVEKIT_API_KEY"
-                                                    export LIVEKIT_API_SECRET="$LIVEKIT_API_SECRET"
-                                                    export DASHBOARD_ADMIN_USERNAME="$DASHBOARD_ADMIN_USERNAME"
-                                                    export DASHBOARD_ADMIN_PASSWORD="$DASHBOARD_ADMIN_PASSWORD"
-                                                    export MINIO_ACCESS_KEY="$MINIO_ACCESS_KEY"
-                                                    export MINIO_SECRET_KEY="$MINIO_SECRET_KEY"
-                                                    export REDIS_PASSWORD="$REDIS_PASSWORD"
-                                                    export MONGO_ADMIN_USERNAME="$MONGO_ADMIN_USERNAME"
-                                                    export MONGO_ADMIN_PASSWORD="$MONGO_ADMIN_PASSWORD"
+                                                    
+                                                    # 환경변수 검증
+                                                    if [ -z "$LIVEKIT_API_KEY" ] || [ -z "$LIVEKIT_API_SECRET" ]; then
+                                                        echo "❌ LIVEKIT_API_KEY 또는 LIVEKIT_API_SECRET이 설정되지 않았습니다"
+                                                        exit 1
+                                                    fi
+                                                    echo "✅ LiveKit 환경변수 검증 완료"
 
                                                     # 네트워크 존재 보장
-                                                    docker network create handi-network || true
+									                docker network create handi-network || true
 
-                                                    # 기존 서비스 중지
-                                                    docker-compose -f docker-compose-prod.yaml down || true
+										            # 실행 중일 수 있는 컨테이너 강제 종료/삭제 (충돌 방지)
+#                                                    for c in openvidu-caddy-proxy-prod openvidu-redis-prod openvidu-minio-prod openvidu-server-prod openvidu-ingress-prod openvidu-egress-prod openvidu-operator-prod openvidu-ready-check-prod openvidu-setup-prod; do
+#                                                    docker rm -f "$c" 2>/dev/null || true
+#                                                    done
+                                                    # 혹시 남은 orphans까지 정리 (데이터 볼륨은 보존)
+#                                                    docker-compose -f docker-compose-prod.yaml down --remove-orphans || true
 
-                                                    # 신규 서비스 시작
-                                                    docker-compose -f docker-compose-prod.yaml up -d
+                                                    # 신규 서비스 시작 (충돌 시 한 번 더 정리 후 재시도)
+#                                                    if ! docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d; then
+#                                                    echo "⚠️ up 실패: 잠재적 네임 충돌 정리 후 재시도..."
+#                                                    docker ps -a --format '{{.ID}} {{.Names}}' | awk '/openvidu-.*-prod/{print $1}' | xargs -r docker rm -f || true
+#                                                    docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d
+#                                                    fi
 
                                                     echo "🔍 OpenVidu 헬스체크 진행 중..."
                                                     for i in {1..18}; do
@@ -452,7 +662,7 @@ pipeline {
                                                     docker-compose -f docker-compose-prod.yaml down || true
 
                                                     echo "🔄 재기동 시도"
-                                                    docker-compose -f docker-compose-prod.yaml up -d
+                                                    docker-compose -f docker-compose-prod.yaml --env-file "$ENV_FILE" up -d
                                                     sleep 10
                                                     docker-compose -f docker-compose-prod.yaml ps
                                                 '''
@@ -460,19 +670,8 @@ pipeline {
                                             }
                                         }
                                     }
-                                }
-                            }
-                        }
-                        // Backend 배포 (be-prod 브랜치에서만)
-                        stage('Backend Deploy') {
-                            when {
-                                anyOf {
-                                    branch 'be-prod'
-                                    expression { return env.GIT_BRANCH?.endsWith('be-prod') }
-                                }
-                            }
-                            steps {
-                                script {
+
+                                    // 2) Backend Deploy (Build -> Docker Build/Push -> Compose Deploy)
                                     // Backend Build & Test (빠른 실행)
                                     dir('backend') {
                                         sh '''
@@ -516,7 +715,7 @@ pipeline {
                                             fi
                                         '''
                                     }
-                                    
+
                                     // Backend Docker Build & Push
                                     dir('backend') {
                                         sh '''
@@ -612,7 +811,7 @@ pipeline {
                                             '''
                                         }
                                     }
-                                    
+
                                     // Deploy with Docker Compose (롤백 지원)
                                     dir('backend') {
                                         withCredentials([
@@ -632,8 +831,8 @@ pipeline {
                                             string(credentialsId: 'twilio_account_sid', variable: 'TWILIO_ACCOUNT_SID'),
                                             string(credentialsId: 'twilio_auth_token', variable: 'TWILIO_AUTH_TOKEN'),
                                             string(credentialsId: 'twilio_from_number', variable: 'TWILIO_FROM_NUMBER'),
-                                            // 
-                                            string(credentialsId: 'PASS', variable: 'PASS'),
+                                            // OpenVidu 환경파일
+                                            file(credentialsId: 'OPENVIDU_PROD_ENV', variable: 'OPENVIDU_ENV_FILE')
                                         ]) {
                                             script {
                                                 try {
@@ -647,10 +846,12 @@ pipeline {
                                                         echo "🚀 새 버전 배포: ${BUILD_TAG}"
                                                         
                                                         # Stop existing services
-                                                        docker-compose -f docker-compose-prod.yml down || true
+                                                        docker-compose -f docker-compose-prod.yml stop backend || true
+                                                        docker-compose -f docker-compose-prod.yml rm -f backend || true
+                                                        
                                                         
                                                         # Start new services
-                                                        docker-compose -f docker-compose-prod.yml up -d
+                                                        docker-compose -f docker-compose-prod.yml --env-file "$OPENVIDU_ENV_FILE" up -d
                                                         
                                                         # Health check (60초 대기 - 더 안정적)
                                                         echo "🔍 헬스체크 진행 중..."
@@ -670,7 +871,8 @@ pipeline {
                                                     echo "💥 배포 실패! 롤백 시작..."
                                                     sh '''
                                                         echo "🧹 실패한 서비스 정리 중..."
-                                                        docker-compose -f docker-compose-prod.yml down || true
+                                                        docker-compose -f docker-compose-prod.yml stop backend redis handi-minio || true
+                                                        docker-compose -f docker-compose-prod.yml rm -f backend redis handi-minio || true
                                                         
                                                         echo "🔄 롤백 실행: latest 버전으로 복구"
                                                         export BUILD_TAG=latest
@@ -690,8 +892,7 @@ pipeline {
                                 }
                             }
                         }
-                        
-                
+
                         // Frontend 배포 (fe-prod 브랜치에서만) - Direct S3+CloudFront 배포
                         stage('Frontend Deploy') {
                             when {
@@ -704,146 +905,151 @@ pipeline {
                                 script {
                                     // Frontend Build & Test & Deploy
                                     dir('frontend') {
-                                        // 의존성 설치 및 테스트 실행
-                                        sh '''
-                                            echo "📦 Frontend 의존성 설치 시작..."
-                                            
-                                            # 환경 설정
-                                            export NODE_OPTIONS="--max_old_space_size=4096"
-                                            export NPM_CONFIG_REGISTRY="https://registry.npmjs.org/"
-                                            
-                                            # npm 버전 확인
-                                            echo "📋 npm 버전: $(npm --version)"
-                                            echo "📋 node 버전: $(node --version)"
-                                            
-                                            # package-lock.json 확인
-                                            if [ ! -f "package-lock.json" ]; then
-                                                echo "⚠️ package-lock.json 없음, npm install로 생성"
-                                                npm install --package-lock-only
-                                            fi
-                                            
-                                            # npm 캐시 정리 및 재구성
-                                            npm cache clean --force
-                                            npm cache verify
-                                            
-                                            # node_modules 완전 제거
-                                            rm -rf node_modules
-                                            
-                                            # 재시도 로직 (더 짧은 타임아웃)
-                                            for i in {1..3}; do
-                                                echo "🔄 의존성 설치 시도 $i/3..."
-                                                # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
-                                                if timeout 180 npm ci --no-optional --no-audit --progress=false &&
-                                                    timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
-                                                    echo "✅ 의존성 설치 완료"
-                                                    break
-                                                else
-                                                    echo "⚠️ 시도 $i 실패"
-                                                    if [ $i -lt 3 ]; then
-                                                        echo "🧹 정리 후 재시도..."
-                                                        rm -rf node_modules package-lock.json
-                                                        npm cache clean --force
-                                                        npm install --package-lock-only
-                                                        # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
-                                                        npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
-                                                        sleep 10
-                                                    else
-                                                        echo "❌ 의존성 설치 최종 실패"
-                                                        exit 1
-                                                    fi
-                                                fi
-                                            done
-                                            
-                                            echo "🧪 Frontend 테스트 실행 중..."
-                                            if npm run test:ci; then
-                                                echo "✅ 테스트 통과"
-                                            else
-                                                echo "❌ 테스트 실패"
-                                                exit 1
-                                            fi
-                                            
-                                            echo "⚙️ Frontend 빌드 시작..."
-                                            if NODE_OPTIONS="--max_old_space_size=4096" npm run build; then
-                                                echo "✅ Frontend 빌드 완료"
-                                            else
-                                                echo "❌ Frontend 빌드 실패"
-                                                exit 1
-                                            fi
-                                        '''
-                                        
-                                        // S3 배포 및 CloudFront 캐시 무효화
-                                        withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'aws_credentials']]) {
+                                        withCredentials([
+                                            string(credentialsId: 'VITE_API_URL', variable: 'VITE_API_URL'),
+                                            string(credentialsId: 'VITE_USE_PROXY', variable: 'VITE_USE_PROXY'),
+                                        ]) {
+                                            // 의존성 설치 및 테스트 실행
                                             sh '''
-                                                echo "🚀 프론트엔드 배포 시작..."
+                                                echo "📦 Frontend 의존성 설치 시작..."
                                                 
-                                                # 환경변수 확인
-                                                if [ -z "$S3_BUCKET" ] || [ -z "$CLOUDFRONT_DISTRIBUTION_ID" ]; then
-                                                    echo "❗ 필요한 환경변수가 설정되지 않았습니다."
-                                                    exit 1
+                                                # 환경 설정
+                                                export NODE_OPTIONS="--max_old_space_size=4096"
+                                                export NPM_CONFIG_REGISTRY="https://registry.npmjs.org/"
+                                                
+                                                # npm 버전 확인
+                                                echo "📋 npm 버전: $(npm --version)"
+                                                echo "📋 node 버전: $(node --version)"
+                                                
+                                                # package-lock.json 확인
+                                                if [ ! -f "package-lock.json" ]; then
+                                                    echo "⚠️ package-lock.json 없음, npm install로 생성"
+                                                    npm install --package-lock-only
                                                 fi
                                                 
-                                                echo "S3 버킷: $S3_BUCKET"
-                                                echo "CloudFront 배포 ID: $CLOUDFRONT_DISTRIBUTION_ID"
+                                                # npm 캐시 정리 및 재구성
+                                                npm cache clean --force
+                                                npm cache verify
                                                 
-                                                # build 디렉토리 존재 확인
-                                                if [ ! -d "build" ]; then
-                                                    echo "❌ build 디렉토리가 존재하지 않습니다"
-                                                    exit 1
-                                                fi
+                                                # node_modules 완전 제거
+                                                rm -rf node_modules
                                                 
-                                                echo "📁 S3에 정적 파일 업로드 중..."
-                                                if ! aws s3 sync build/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60; then
-                                                    echo "⚠️ S3 업로드 재시도 중..."
-                                                    sleep 5
-                                                    if ! aws s3 sync build/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60; then
-                                                        echo "❌ S3 업로드 최종 실패"
-                                                        exit 1
+                                                # 재시도 로직 (더 짧은 타임아웃)
+                                                for i in {1..3}; do
+                                                    echo "🔄 의존성 설치 시도 $i/3..."
+                                                    # `npm ci` 후에 한번 더 필요한 패키지를 설치하여 npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                    if timeout 180 npm ci --no-optional --no-audit --progress=false &&
+                                                        timeout 180 npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs; then
+                                                        echo "✅ 의존성 설치 완료"
+                                                        break
+                                                    else
+                                                        echo "⚠️ 시도 $i 실패"
+                                                        if [ $i -lt 3 ]; then
+                                                            echo "🧹 정리 후 재시도..."
+                                                            rm -rf node_modules package-lock.json
+                                                            npm cache clean --force
+                                                            npm install --package-lock-only
+                                                            # npm 버그로 인해 필수 패키지가 설치되지 않는 현상 방지
+                                                            npm install rollup @rollup/plugin-node-resolve @rollup/plugin-commonjs
+                                                            sleep 10
+                                                        else
+                                                            echo "❌ 의존성 설치 최종 실패"
+                                                            exit 1
+                                                        fi
                                                     fi
-                                                fi
-                                                echo "✅ S3 업로드 완료"
+                                                done
                                                 
-                                                echo "🔄 index.html 캐시 설정 재지정..."
-                                                if ! aws s3 cp build/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60; then
-                                                    echo "⚠️ index.html 업로드 재시도 중..."
-                                                    sleep 5
-                                                    if ! aws s3 cp build/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60; then
-                                                        echo "❌ index.html 업로드 최종 실패"
-                                                        exit 1
-                                                    fi
-                                                fi
-                                                echo "✅ index.html 캐시 설정 완료"
-                                                
-                                                echo "♻️ CloudFront 캐시 무효화 요청 중..."
-                                                INVALIDATION_ID=$(aws cloudfront create-invalidation \
-                                                --distribution-id $CLOUDFRONT_DISTRIBUTION_ID \
-                                                --paths "/*" \
-                                                --query "Invalidation.Id" \
-                                                --output text 2>/dev/null)
-                                                
-                                                if [ -z "$INVALIDATION_ID" ] || [ "$INVALIDATION_ID" = "None" ]; then
-                                                    echo "❌ CloudFront 무효화 요청 실패"
+                                                echo "🧪 Frontend 테스트 실행 중..."
+                                                if npm run test:ci; then
+                                                    echo "✅ 테스트 통과"
+                                                else
+                                                    echo "❌ 테스트 실패"
                                                     exit 1
                                                 fi
-                                                echo "📋 무효화 ID: $INVALIDATION_ID"
                                                 
-                                                echo "⏳ 무효화 완료 대기 중..."
-                                                if ! aws cloudfront wait invalidation-completed \
-                                                --distribution-id $CLOUDFRONT_DISTRIBUTION_ID \
-                                                --id $INVALIDATION_ID; then
-                                                    echo "❌ CloudFront 무효화 대기 실패"
+                                                echo "⚙️ Frontend 빌드 시작..."
+                                                if NODE_OPTIONS="--max_old_space_size=4096" npm run build; then
+                                                    echo "✅ Frontend 빌드 완료"
+                                                else
+                                                    echo "❌ Frontend 빌드 실패"
                                                     exit 1
                                                 fi
-                                                echo "✅ CloudFront 무효화 완료"
-                                                
-                                                echo "🔍 배포 상태 확인..."
-                                                if ! aws s3 ls s3://$S3_BUCKET/dist/index.html > /dev/null 2>&1; then
-                                                    echo "❌ 배포 상태 확인 실패"
-                                                    exit 1
-                                                fi
-                                                echo "✅ 배포 상태 확인 완료"
-                                                
-                                                echo "🎉 프론트엔드 배포 완료!"
                                             '''
+                                            
+                                            // S3 배포 및 CloudFront 캐시 무효화
+                                            withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'aws_credentials']]) {
+                                                sh '''
+                                                    echo "🚀 프론트엔드 배포 시작..."
+                                                    
+                                                    # 환경변수 확인
+                                                    if [ -z "$S3_BUCKET" ] || [ -z "$CLOUDFRONT_DISTRIBUTION_ID" ]; then
+                                                        echo "❗ 필요한 환경변수가 설정되지 않았습니다."
+                                                        exit 1
+                                                    fi
+                                                    
+                                                    echo "S3 버킷: $S3_BUCKET"
+                                                    echo "CloudFront 배포 ID: $CLOUDFRONT_DISTRIBUTION_ID"
+                                                    
+                                                    # build 디렉토리 존재 확인
+                                                    if [ ! -d "build" ]; then
+                                                        echo "❌ build 디렉토리가 존재하지 않습니다"
+                                                        exit 1
+                                                    fi
+                                                    
+                                                    echo "📁 S3에 정적 파일 업로드 중..."
+                                                    if ! aws s3 sync build/client/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                        echo "⚠️ S3 업로드 재시도 중..."
+                                                        sleep 5
+                                                        if ! aws s3 sync build/client/ s3://$S3_BUCKET/dist/ --delete --cache-control "public, max-age=31536000, immutable" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                            echo "❌ S3 업로드 최종 실패"
+                                                            exit 1
+                                                        fi
+                                                    fi
+                                                    echo "✅ S3 업로드 완료"
+                                                    
+                                                    echo "🔄 index.html 캐시 설정 재지정..."
+                                                    if ! aws s3 cp build/client/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                        echo "⚠️ index.html 업로드 재시도 중..."
+                                                        sleep 5
+                                                        if ! aws s3 cp build/client/index.html s3://$S3_BUCKET/dist/index.html --cache-control "public, max-age=0, must-revalidate" --cli-read-timeout 300 --cli-connect-timeout 60; then
+                                                            echo "❌ index.html 업로드 최종 실패"
+                                                            exit 1
+                                                        fi
+                                                    fi
+                                                    echo "✅ index.html 캐시 설정 완료"
+                                                    
+                                                    echo "♻️ CloudFront 캐시 무효화 요청 중..."
+                                                    INVALIDATION_ID=$(aws cloudfront create-invalidation \
+                                                    --distribution-id $CLOUDFRONT_DISTRIBUTION_ID \
+                                                    --paths "/*" \
+                                                    --query "Invalidation.Id" \
+                                                    --output text 2>/dev/null)
+                                                    
+                                                    if [ -z "$INVALIDATION_ID" ] || [ "$INVALIDATION_ID" = "None" ]; then
+                                                        echo "❌ CloudFront 무효화 요청 실패"
+                                                        exit 1
+                                                    fi
+                                                    echo "📋 무효화 ID: $INVALIDATION_ID"
+                                                    
+                                                    echo "⏳ 무효화 완료 대기 중..."
+                                                    if ! aws cloudfront wait invalidation-completed \
+                                                    --distribution-id $CLOUDFRONT_DISTRIBUTION_ID \
+                                                    --id $INVALIDATION_ID; then
+                                                        echo "❌ CloudFront 무효화 대기 실패"
+                                                        exit 1
+                                                    fi
+                                                    echo "✅ CloudFront 무효화 완료"
+                                                    
+                                                    echo "🔍 배포 상태 확인..."
+                                                    if ! aws s3 ls s3://$S3_BUCKET/dist/index.html > /dev/null 2>&1; then
+                                                        echo "❌ 배포 상태 확인 실패"
+                                                        exit 1
+                                                    fi
+                                                    echo "✅ 배포 상태 확인 완료"
+                                                    
+                                                    echo "🎉 프론트엔드 배포 완료!"
+                                                '''
+                                            }
                                         }
                                     }
                                 }

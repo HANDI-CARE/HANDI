@@ -5,7 +5,7 @@ services:
     image: redis:7-alpine
     container_name: redis-matcher
     ports:
-      - "6380:6379"
+      - "6379:6379"
     command: redis-server --appendonly yes
     volumes:
       - redis_data:/data
@@ -48,7 +48,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-  minio:
+  handi-minio:
     image: minio/minio:latest
     container_name: minio-db
     restart: unless-stopped
@@ -83,6 +83,3 @@ services:
 volumes:
   redis_data:
   postgres_data:
-  minio_data:
-  rabbitmq_data:
-

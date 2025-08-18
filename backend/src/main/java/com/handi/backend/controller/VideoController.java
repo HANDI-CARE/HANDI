@@ -1,6 +1,6 @@
 package com.handi.backend.controller;
 
-import com.handi.backend.dto.ai.video.request.VideoSummaryRequest;
+import com.handi.backend.dto.ai.video.VideoSummaryRequest;
 import com.handi.backend.dto.common.CommonResponseDto;
 import com.handi.backend.dto.meeting.*;
 import com.handi.backend.entity.MeetingMatches;
@@ -27,12 +27,10 @@ import retrofit2.Response;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/video")
@@ -47,7 +45,7 @@ public class VideoController {
     @Value("${livekit.api.secret}")
     private String LIVEKIT_API_SECRET;
 
-    @Value("${livekit.http-url}")
+    @Value("${livekit.api.http-url}")
     private String LIVEKIT_HTTP_URL;
 
     private EgressServiceClient egressClient; // final 제거, 초기화 제거
@@ -66,26 +64,26 @@ public class VideoController {
     @PostMapping("/token")
     @Operation(summary = "✅ 화상채팅을 위한 Token 발급 API", description = "roomName을 기반으로 토큰 발급")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "토큰 발급 성공"),
-        @ApiResponse(responseCode = "400", description = "잘못된 요청"),
-        @ApiResponse(responseCode = "404", description = "미팅을 찾을 수 없음")
+            @ApiResponse(responseCode = "200", description = "토큰 발급 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청"),
+            @ApiResponse(responseCode = "404", description = "미팅을 찾을 수 없음")
     })
     public ResponseEntity<CommonResponseDto<TokenResponseDto>> getToken(
             @Parameter(description = "토큰 발급 요청 데이터", required = true)
             @RequestBody TokenRequestDto tokenRequestDto) {
 
-        MeetingMatches meetingMatches = meetingMatchesRepository.findById(Integer.parseInt(tokenRequestDto.getRoomName()))
-                .orElseThrow(() -> new NotFoundException("해당 미팅이 없습니다."));
-
-        if(tokenRequestDto.getRoomName() == null || tokenRequestDto.getParticipantName() == null){
-            throw new RuntimeException("해당 정보가 없습니다.");
-        }
-
-        LocalDateTime now = LocalDateTime.now();
-
-        if (now.isBefore(meetingMatches.getMeetingTime().minusMinutes(20))) {
-            throw new RuntimeException("아직 토큰을 발급할 수 없습니다. 미팅 20분 전부터 가능합니다.");
-        }
+//        MeetingMatches meetingMatches = meetingMatchesRepository.findById(Integer.parseInt(tokenRequestDto.getRoomName()))
+//                .orElseThrow(() -> new NotFoundException("해당 미팅이 없습니다."));
+//
+//        if(tokenRequestDto.getRoomName() == null || tokenRequestDto.getParticipantName() == null){
+//            throw new RuntimeException("해당 정보가 없습니다.");
+//        }
+//
+//        LocalDateTime now = LocalDateTime.now();
+//
+//        if (now.isBefore(meetingMatches.getMeetingTime().minusMinutes(20))) {
+//            throw new RuntimeException("아직 토큰을 발급할 수 없습니다. 미팅 20분 전부터 가능합니다.");
+//        }
 
         log.info("토큰 발급 요청 : RoomName={}, ParticipantName={}", tokenRequestDto.getRoomName(), tokenRequestDto.getParticipantName());
 
@@ -97,7 +95,7 @@ public class VideoController {
         TokenResponseDto tokenResponseDto = new TokenResponseDto();
         tokenResponseDto.setToken(token.toJwt());
 
-        return ResponseEntity.ok().body(CommonResponseDto.success("토큰이 발급되었습니다.",  tokenResponseDto));
+        return ResponseEntity.ok().body(CommonResponseDto.success("토큰이 발급되었습니다.", tokenResponseDto));
     }
 
     @Operation(summary = "✅ livekit webhook receiver", description = "WebhookReceiver의 livekit event 응답 확인, ")
@@ -117,7 +115,12 @@ public class VideoController {
             log.info("==========================================================================================");
             String status = event.getEvent();
             String roomName = event.getEgressInfo().getRoomComposite().getRoomName();
-            String filepath = event.getEgressInfo().getFileResults(0).getFilename();
+            String filepath = null;
+            if (event.getEgressInfo().getFileResultsCount() > 0) {
+                filepath = event.getEgressInfo().getFileResults(0).getFilename();
+            } else {
+                // 파일 없음 로직
+            }
 
             log.info("status : {}", status);
             log.info("roomName : {}", roomName);
@@ -126,7 +129,7 @@ public class VideoController {
             log.info("==========================================================================================");
 
             // 녹음이 끝났어
-            if(status.equals("egress_ended")){
+            if (status.equals("egress_ended")) {
                 String responseFilePath = "openvidu-appdata/" + filepath;
                 VideoSummaryRequest result = new VideoSummaryRequest();
                 result.setId(Integer.parseInt(roomName));
@@ -150,10 +153,10 @@ public class VideoController {
     @Operation(summary = "✅ 녹음 시작", description = "녹음 시작")
     @PostMapping("/start")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "녹화 시작 성공"),
-        @ApiResponse(responseCode = "400", description = "잘못된 요청 - roomName 누락"),
-        @ApiResponse(responseCode = "409", description = "이미 녹화가 진행 중"),
-        @ApiResponse(responseCode = "500", description = "서버 오류")
+            @ApiResponse(responseCode = "200", description = "녹화 시작 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청 - roomName 누락"),
+            @ApiResponse(responseCode = "409", description = "이미 녹화가 진행 중"),
+            @ApiResponse(responseCode = "500", description = "서버 오류")
     })
     public ResponseEntity<?> startRecording(
             @Parameter(description = "녹화 시작 요청 데이터", required = true)
@@ -185,7 +188,6 @@ public class VideoController {
         );
 
         Path filepath = Paths.get(filepathStr);
-
 
 
         LivekitEgress.EncodedFileOutput fileOutput =
@@ -227,10 +229,10 @@ public class VideoController {
     @Operation(summary = "✅ 녹음 종료", description = "녹음 종료")
     @PostMapping("/stop")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "녹화 중지 성공"),
-        @ApiResponse(responseCode = "400", description = "잘못된 요청 - roomName 누락"),
-        @ApiResponse(responseCode = "409", description = "녹화가 시작되지 않음"),
-        @ApiResponse(responseCode = "500", description = "서버 오류")
+            @ApiResponse(responseCode = "200", description = "녹화 중지 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청 - roomName 누락"),
+            @ApiResponse(responseCode = "409", description = "녹화가 시작되지 않음"),
+            @ApiResponse(responseCode = "500", description = "서버 오류")
     })
     public ResponseEntity<?> stopRecording(
             @Parameter(description = "녹화 중지 요청 데이터", required = true)

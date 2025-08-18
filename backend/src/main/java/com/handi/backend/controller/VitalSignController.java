@@ -1,7 +1,6 @@
 package com.handi.backend.controller;
 
 import com.handi.backend.dto.common.CommonResponseDto;
-import com.handi.backend.dto.vital.signs.VitalSignsRangeResponseDto;
 import com.handi.backend.dto.vital.signs.VitalSignsResponseDto;
 import com.handi.backend.dto.vital.signs.VitalSignsUpdateRequest;
 import com.handi.backend.service.VitalSignsService;
@@ -10,6 +9,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -60,13 +60,19 @@ public class VitalSignController {
 
     @PutMapping("/seniors/{seniorId}")
     @Operation(summary = "✅ 활력징후 수정", description = "오늘 활력징후 수정")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "수정 성공"), @ApiResponse(responseCode = "400", description = "잘못된 요청"), @ApiResponse(responseCode = "401", description = "인증 실패"), @ApiResponse(responseCode = "403", description = "권한 없음"), @ApiResponse(responseCode = "404", description = "환자를 찾을 수 없음")})
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "수정 성공"),
+            @ApiResponse(responseCode = "400", description = "잘못된 요청"),
+            @ApiResponse(responseCode = "401", description = "인증 실패"),
+            @ApiResponse(responseCode = "403", description = "권한 없음"),
+            @ApiResponse(responseCode = "404", description = "환자를 찾을 수 없음")})
     public ResponseEntity<CommonResponseDto<VitalSignsResponseDto>> updateVitalInfo(
             @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
             @Parameter(description = "요청 데이터")
             @RequestBody VitalSignsUpdateRequest vitalSignsUpdateRequest,
-            @Parameter(description = "날짜 (yyyyMMdd)", example = "20250801") @RequestParam String date) {
+            @Parameter(description = "날짜 (yyyyMMdd)", example = "20250801")
+            @RequestParam @Pattern(regexp = "^\\d{8}$", message = "날짜는 yyyyMMdd 형식이어야 합니다") String date) {
 
         log.info("활력징후 수정 요청 : seniorId={}, date={}", seniorId, date);
 
@@ -85,9 +91,9 @@ public class VitalSignController {
             @Parameter(description = "시니어 ID", example = "1")
             @PathVariable Integer seniorId,
             @Parameter(description = "시작 날짜 (yyyyMMdd)", example = "20250801")
-            @RequestParam String startDate,
+            @RequestParam(defaultValue = "") String startDate,
             @Parameter(description = "종료 날짜 (yyyyMMdd)", example = "20250807")
-            @RequestParam String endDate) {
+            @RequestParam(defaultValue = "") String endDate) {
 
         List<VitalSignsResponseDto> response = vitalSignsService.getVitalSignsByDate(seniorId, startDate, endDate);
 

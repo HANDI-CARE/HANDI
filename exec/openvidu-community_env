@@ -1,0 +1,47 @@
+# Configure here the private IP of your machine.
+# It is used by the Media Server to announce itself
+# and to configure the LAN_MODE IP address.
+# LAN_PRIVATE_IP=70.12.247.69
+LAN_PRIVATE_IP=none
+
+# Expose OpenVidu with HTTPS.
+USE_HTTPS=true
+
+# If true, you can access OpenVidu through your LAN.
+# If true, USE_HTTPS must also be true.
+LAN_MODE=false
+
+# LiveKit API Key and Secret.
+LIVEKIT_WEBHOOK_API_KEY=APIabcdefgAPIabcdefgAPIabcdefgAPIabcdefgAPIabcdefg
+LIVEKIT_API_KEY=APIabcdefgAPIabcdefgAPIabcdefgAPIabcdefgAPIabcdefg
+LIVEKIT_API_SECRET=lkbase64style_AbCdEfGhIjKlMnOpQrStUvWxYz1234567890AbCdEfGhIjKlMnOpQrStUvWxYz1234567890AbCdEfGhIjKlMnOpQrStUvWxYz1234567890
+
+# Redis password.
+REDIS_PASSWORD=StrongRedisPass!234
+
+# Minio configuration.
+# MINIO_ACCESS_KEY, MINIO_SECRET_KEY
+MINIO_ACCESS_KEY=openvidu_minio_admin
+MINIO_SECRET_KEY=OVminioSecret!234
+
+
+# Dashboard admin user and password.
+DASHBOARD_ADMIN_USERNAME=admin
+DASHBOARD_ADMIN_PASSWORD=S3cureAdmin!234
+
+# Mongo configuration.
+# secondary 노드에서 primary로 처음 연결할 때 사용할 root 비밀번호
+MONGODB_INITIAL_PRIMARY_ROOT_PASSWORD=StrongMongoPass!234
+# 모든 노드가 공유하는 replica set 인증 키
+MONGODB_REPLICA_SET_KEY=devreplicasetkey
+# primary 노드의 root 계정 비밀번호
+MONGO_ADMIN_USERNAME=root
+MONGO_ADMIN_PASSWORD=StrongMongoPass!234
+
+# Default App (OpenVidu Call)
+CALL_PRIVATE_ACCESS=false
+CALL_USER=
+CALL_SECRET=
+CALL_ADMIN_USER=admin
+CALL_ADMIN_SECRET=admin
+

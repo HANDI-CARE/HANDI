@@ -21,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -33,9 +34,16 @@ public class MeetingMatchesService {
     private final UsersRepository usersRepository;
     private final SeniorsRepository seniorsRepository;
 
-    public MeetingMatchesResponseDto findById(Integer id) {
+    public MeetingMatchesResponseDto findById(Integer id, Users user) {
         MeetingMatches meetingMatches = meetingMatchesRepository.findById(id).orElseThrow(
                 () -> new NotFoundException("해당 상담 정보가 없습니다."));
+
+        boolean hasPermission = meetingMatches.getEmployee().getId().equals(user.getId()) ||
+                meetingMatches.getGuardian().getId().equals(user.getId());
+
+        if (!hasPermission) {
+            throw new NotFoundException("해당 상담에 대한 접근 권한이 없습니다.");
+        }
 
         Seniors nowSeniors = seniorsRepository.findById(meetingMatches.getSenior().getId()).orElseThrow(
                 () -> new NotFoundException("해당 환자가 없습니다."));
@@ -232,17 +240,25 @@ public class MeetingMatchesService {
         MeetingMatches meetingMatches = meetingMatchesRepository.findById(id).orElseThrow(
                 ()->new NotFoundException("해당 상담이 존재하지 않습니다."));
         meetingMatches.setClassification(requestDto.getClassification());
-        meetingMatches.setHospitalName(requestDto.getHosipitalName());
+        meetingMatches.setHospitalName(requestDto.getHospitalName());
         meetingMatches.setDoctorName(requestDto.getDoctorName());
         meetingMatchesRepository.save(meetingMatches);
     }
 
-    public PageResponseDto<MeetingMatchesResponseDto> findByMeetingType(Users user, String meetingType, Pageable pageable) {
-        LocalDateTime now = LocalDateTime.now();
+    public PageResponseDto<MeetingMatchesResponseDto> findByMeetingType(Users user, String meetingType, Pageable pageable, String startDate, String endDate) {
+        LocalDateTime start;
+        LocalDate startLocalDate = dateTimeConverter.stringToLocalDate(startDate);
+        if(startLocalDate != null) start = startLocalDate.atStartOfDay();
+        else start = LocalDateTime.now().minusYears(100);
+
+        LocalDateTime end;
+        LocalDate endLocalDate = dateTimeConverter.stringToLocalDate(endDate);
+        if(endLocalDate != null) end = endLocalDate.atTime(23,59,59);
+        else end = LocalDateTime.now().plusYears(100);
 
         Page<MeetingMatches> page;
-        if(user.getRole().equals(Role.EMPLOYEE)) page = meetingMatchesRepository.findByEmployeeAndMeetingTypeAndMeetingTimeAfter(user, meetingType, now, pageable);
-        else if(user.getRole().equals(Role.GUARDIAN)) page = meetingMatchesRepository.findByGuardianAndMeetingTypeAndMeetingTimeAfter(user,meetingType, now, pageable);
+        if(user.getRole().equals(Role.EMPLOYEE)) page = meetingMatchesRepository.findByEmployeeAndMeetingTypeAndMeetingTimeBetweenOrderByMeetingTimeAsc(user, meetingType, start, end, pageable);
+        else if(user.getRole().equals(Role.GUARDIAN)) page = meetingMatchesRepository.findByGuardianAndMeetingTypeAndMeetingTimeBetweenOrderByMeetingTimeAsc(user,meetingType, start, end, pageable);
         else throw new IllegalArgumentException("지원되지 않는 역할입니다.");
 
         List<MeetingMatchesResponseDto> dtoList = page.getContent().stream().map(meetingMatches -> {

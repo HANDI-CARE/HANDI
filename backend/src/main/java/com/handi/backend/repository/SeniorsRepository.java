@@ -1,9 +1,8 @@
 package com.handi.backend.repository;
 
 import com.handi.backend.entity.Seniors;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -27,6 +26,15 @@ public interface SeniorsRepository extends JpaRepository<Seniors, Integer> {
     java.util.Optional<Seniors> findByIdAndIsDeletedFalse(@Param("id") Integer id);
 
     /**
+     * 특정 기관의 활성/비활성 환자 목록 조회
+     *
+     * @param organizationId 소속 기관 ID
+     * @param pageable       page 정보
+     * @return 활성/비활성 환자 목록
+     */
+    Page<Seniors> findByOrganizationIdAndIsActiveTrue(Integer organizationId, Pageable pageable);
+
+    /**
      * 특정 기관의 활성 환자 목록 조회
      *
      * @param organizationId 소속 기관 ID
@@ -36,14 +44,14 @@ public interface SeniorsRepository extends JpaRepository<Seniors, Integer> {
     Page<Seniors> findByOrganizationIdAndIsActiveTrueAndIsDeletedFalse(Integer organizationId, Pageable pageable);
 
     /**
-     * 특정 기관의 키워드를 포함하는 환자 목록 조회
+     * 특정 기관의 키워드를 포함하는 활성/비활성 환자 목록 조회
      *
      * @param organizationId 소속 기관 ID
      * @param keyword        키워드 문자열
      * @param pageable       page 정보
-     * @return 환자 목록
+     * @return 활성/비활성 환자 목록
      */
-    Page<Seniors> findByOrganizationIdAndNameContainingAndIsDeletedFalse(Integer organizationId, String keyword, Pageable pageable);
+    Page<Seniors> findByOrganizationIdAndNameContainingAndIsActiveTrue(Integer organizationId, String keyword, Pageable pageable);
 
     /**
      * 특정 기관의 키워드를 포함하는 활성 환자 목록 조회
@@ -65,9 +73,9 @@ public interface SeniorsRepository extends JpaRepository<Seniors, Integer> {
      * @return 환자 목록
      */
     @Query("SELECT s FROM Seniors s WHERE s.organization.id = :organizationId " +
-           "AND s.isDeleted = false " +
-           "AND (:name IS NULL OR s.name LIKE %:name%) " +
-           "AND (:isActive IS NULL OR s.isActive = :isActive)")
+            "AND s.isDeleted = false " +
+            "AND (:name IS NULL OR s.name LIKE %:name%) " +
+            "AND (:isActive IS NULL OR s.isActive = :isActive)")
     Page<Seniors> findBySearchCriteria(@Param("organizationId") Integer organizationId,
                                        @Param("name") String name,
                                        @Param("isActive") Boolean isActive,
@@ -95,4 +103,8 @@ public interface SeniorsRepository extends JpaRepository<Seniors, Integer> {
      */
     @Query("SELECT s FROM Seniors s JOIN s.seniorUserRelations sur WHERE s.isDeleted = false AND sur.isDeleted = false AND sur.user.id = :userId AND s.isActive = true")
     Page<Seniors> findByRelatedUserIdAndIsActiveTrue(@Param("userId") Integer userId, Pageable pageable);
+
+    @Modifying
+    @Query(value = "ALTER SEQUENCE seniors_id_seq RESTART WITH 1", nativeQuery = true)
+    void resetAutoIncrement();
 }

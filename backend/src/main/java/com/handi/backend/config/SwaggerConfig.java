@@ -3,9 +3,6 @@ package com.handi.backend.config;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.servers.Server;
-import io.swagger.v3.oas.models.security.SecurityScheme;
-import io.swagger.v3.oas.models.security.SecurityRequirement;
-import io.swagger.v3.oas.models.Components;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,7 +23,7 @@ public class SwaggerConfig {
     public OpenAPI openAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("2025 A306 Handi API Doc")
+                        .title("Backend API Documentation")
                         .description("""
                                 ## 서울 3반 A306 Backend API
                                 
@@ -38,18 +35,6 @@ public class SwaggerConfig {
                                 - ✅ WebRTC 및 음성 파일 업로드
                                 - ✅ 사용자 스케줄 알림
 
-
-                                ### Social Login
-                                - ✅ 다른 탭에서 로그인이 되어있는 경우 로그인 페이지로 이동하지 않고 바로 로그인 되므로 시크릿 모드로 접속시 확인 가능
-                                - ✅ 쿠키에 Access Token, Refresh Token 생성시 성공
-                                - ✅ https://www.jwt.io 에서 토큰값 확인 가능
-                                
-                                http://localhost:8080/oauth2/authorization/google
-                                
-                                http://localhost:8080/oauth2/authorization/naver
-                                
-                                http://localhost:8080/oauth2/authorization/kakao
-                                
                                 ---
                                 **참고 페이지**
                                 
@@ -64,12 +49,12 @@ public class SwaggerConfig {
                 // 서버 정보 설정
                 .servers(List.of(
                         new Server()
-                                .url("http://localhost:" + serverPort)
-                                .description("Local Server"),
+                                .url("https://api.brewprint.xyz")
+                                .description("Remote server"),
 
                         new Server()
-                                .url("https://hound-natural-whale.ngrok-free.app")
-                                .description("ngrok Server")
+                                .url("http://localhost:" + serverPort)
+                                .description("Local Server")
                 ));
     }
 

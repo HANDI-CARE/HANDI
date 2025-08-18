@@ -1,6 +1,5 @@
 package com.handi.backend.util;
 
-
 import com.handi.backend.entity.Users;
 import com.handi.backend.service.AuthService;
 import com.handi.backend.service.RedisService;
@@ -43,7 +42,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/oauth2",
             "/auth/refresh",
             "/error",
-            "/mock-oauth"
+            "/mock-oauth",
+            "/api/v1/video",
+            "/api/v1/mock"
     );
 
     private boolean isExcludedPath(String requestURI) {
@@ -87,27 +88,27 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (accessToken != null && jwtTokenProvider.validateToken(accessToken)) {
                 if (setAuthenticationContext(request, response, accessToken, refreshToken)) {
                     filterChain.doFilter(request, response);
+                    return;
                 }
-                return;
+
             }
 
             // 2. Access Token이 없거나 만료된 경우 - Refresh Token 확인
             if (refreshToken != null && jwtTokenProvider.validateRefreshToken(refreshToken)) {
-                if (authService.refreshAccessToken(request, response)) {
-                    String newAccessToken = cookieUtil.getCookieValue(request, "accessToken").orElse(null);
-                    if (newAccessToken != null && setAuthenticationContext(request, response, newAccessToken, refreshToken)) {
-                        if (!response.isCommitted()) {
-                            filterChain.doFilter(request, response);
-                        }
+                // 새로운 Access Token 발급
+                String newAccessToken = authService.refreshAccessToken(request, response);
+                if (newAccessToken != null && setAuthenticationContext(request, response, newAccessToken, refreshToken)) {
+                    if (!response.isCommitted()) {
+                        filterChain.doFilter(request, response);
                     }
                 }
+
                 return;
             }
 
             // 3. 모든 토큰이 유효하지 않은 경우 - 인증 실패
             log.debug("인증 실패 - 로그인 필요");
             handleAuthenticationFailure(response);
-
         } catch (Exception e) {
             log.error("JWT 필터 처리 중 오류 발생: {}", e.getMessage());
             handleAuthenticationFailure(response);
@@ -135,7 +136,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         } else {
             user = userService.getByOauthUserId(oauthUserId);
         }
-
 
         if (user == null) {
             cookieUtil.deleteAllAuthCookies(response);

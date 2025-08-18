@@ -1,0 +1,5 @@
+1. ai-prod branch로 이동
+2. ai/vectordb에 들어가면 setup 자동화 쉘파일 존재
+	- setup_chromadb.bat
+	- setup_chromadb.sh
+	- 해당 파일 실행시 자동으로 약품 데이터 등록 가능

@@ -3,18 +3,16 @@ package com.handi.backend.util;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.Getter;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
 @Component
-@Getter
 public class CookieUtil {
 
     private String cookieDomain;
 
-    private final Integer accessTokenExpiration = 60 * 30;  // 30분
+    private final Integer accessTokenExpiration = 60 * 60 * 24;  // 30분
     private final Integer refreshTokenExpiration = 60 * 60 * 24 * 7; // 7일
 
     // Access Token Cookie 생성
@@ -49,7 +47,6 @@ public class CookieUtil {
 
         return Optional.empty();
     }
-
 
     // Access Token Cookie 삭제
     public void deleteAccessTokenCookie(HttpServletResponse response) {

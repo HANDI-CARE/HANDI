@@ -1,6 +1,6 @@
 package com.handi.backend.util;
 
-import com.handi.backend.dto.ai.document.response.DocumentMaskResponse;
+import com.handi.backend.dto.ai.document.DocumentMaskResponse;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 

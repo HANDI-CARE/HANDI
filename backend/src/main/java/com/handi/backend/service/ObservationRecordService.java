@@ -6,10 +6,7 @@ import com.handi.backend.dto.observation.record.*;
 import com.handi.backend.entity.*;
 import com.handi.backend.enums.Role;
 import com.handi.backend.exception.NotFoundException;
-import com.handi.backend.repository.MeetingMatchesRepository;
-import com.handi.backend.repository.ObservationRecordsRepository;
-import com.handi.backend.repository.SeniorUserRelationsRepository;
-import com.handi.backend.repository.SeniorsRepository;
+import com.handi.backend.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -18,7 +15,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,11 +27,16 @@ public class ObservationRecordService {
     private final SeniorsRepository seniorsRepository;
     private final SeniorUserRelationsRepository seniorUserRelationsRepository;
     private final MeetingMatchesRepository meetingMatchesRepository;
+    private final UsersRepository usersRepository;
 
-    public ObservationRecordResponseFullDto createOne(Integer seniorId, ObservationRecordRequestDto requestDto) {
+    public ObservationRecordResponseFullDto createOne(Integer seniorId, ObservationRecordRequestDto requestDto, Users user) {
         // 환자 정보를 찾을 수 없는 경우
         Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElseThrow(() ->
                 new NotFoundException("환자를 찾을 수 없습니다."));
+
+        // 해당 사용자가 담당하는 환자가 맞는지 확인
+        boolean hasPermission = seniorUserRelationsRepository.existsByUserIdAndSeniorIdAndIsDeletedFalse(user.getId(), seniorId);
+        if(!hasPermission) throw new NotFoundException("해당 간호사는 해당 환자에 연관되어 있지 않습니다.");
 
         //환자 정보가 있는 경우 추가
         ObservationRecords observationRecords = new ObservationRecords();
@@ -43,6 +44,8 @@ public class ObservationRecordService {
         observationRecords.setContent(requestDto.getContent());
         observationRecords.setLevel(requestDto.getLevel());
         observationRecords.setIsDeleted(false);
+        observationRecords.setCreatedAt(LocalDateTime.now());
+        observationRecords.setUpdatedAt(LocalDateTime.now());
 
         ObservationRecords observationLog = observationRecordsRepository.save(observationRecords);
 
@@ -61,6 +64,8 @@ public class ObservationRecordService {
         dto.setContent(observationLog.getContent());
         dto.setLevel(observationLog.getLevel());
         dto.setCreatedAt(dateTimeConverter.localDateTimeToString(observationLog.getCreatedAt()));
+        dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(observationLog.getUpdatedAt()));
+        dto.setIsDeleted(observationLog.getIsDeleted());
 
 
         Users nurse = findRelatedUser(observationLog.getSenior(), Role.EMPLOYEE);
@@ -138,6 +143,8 @@ public class ObservationRecordService {
         dto.setContent(observation.getContent());
         dto.setLevel(observation.getLevel());
         dto.setCreatedAt(dateTimeConverter.localDateTimeToString(observation.getCreatedAt()));
+        dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(observation.getUpdatedAt()));
+        dto.setIsDeleted(observation.getIsDeleted());
 
 
         Users nurse = findRelatedUser(observation.getSenior(), Role.EMPLOYEE);
@@ -181,6 +188,8 @@ public class ObservationRecordService {
             dto.setContent(observationLog.getContent());
             dto.setLevel(observationLog.getLevel());
             dto.setCreatedAt(dateTimeConverter.localDateTimeToString(observationLog.getCreatedAt()));
+            dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(observationLog.getUpdatedAt()));
+            dto.setIsDeleted(observationLog.getIsDeleted());
 
 
             Users nurse = findRelatedUser(observationLog.getSenior(), Role.EMPLOYEE);
@@ -208,10 +217,12 @@ public class ObservationRecordService {
 
     private Users findRelatedUser(Seniors senior, Role role) {
         return senior.getSeniorUserRelations().stream()
-                .filter(rel -> rel.getRole() == role)
+                .filter(rel -> rel.getRole() == role && !rel.getIsDeleted())
                 .map(SeniorUserRelations::getUser)
                 .findFirst()
-                .orElse(null);
+                .orElseThrow(() -> new NotFoundException(
+                        role == Role.EMPLOYEE ? "담당 간호사를 찾을 수 없습니다."
+                                : "담당 보호자를 찾을 수 없습니다."));
     }
 
 
@@ -232,53 +243,57 @@ public class ObservationRecordService {
 
         log.info("조회 기간 : {} ~ {}", startDate, endDate);
 
-        List<ObservationRecords> observationRecords = observationRecordsRepository.findBySeniorIdInAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(seniorIds, startDate, endDate);
-
-        log.info("조회된 관찰일지 수 : {}", observationRecords.size());
-
         List<RecentObservationRecordResponseDto> result = new ArrayList<>();
+        for(Integer seniorId : seniorIds) {
+            Seniors senior = seniorsRepository.findByIdAndIsDeletedFalse(seniorId).orElse(null);
+            if(senior == null) {
+                log.info("해당 시니어 ID에 해당하는 환자가 존재하지 않습니다.");
+            }
 
-        for (ObservationRecords ol : observationRecords) {
-            Seniors senior = ol.getSenior();
+            // 조건에 맞는 일지 조회
+            ObservationRecords observationRecords = observationRecordsRepository.findFirstBySeniorAndCreatedAtBetweenAndIsDeletedFalseOrderByLevelAscCreatedAtDesc(senior, startDate, endDate);
 
+            // 환자 dto 넣기
             Senior nowSenior = new Senior();
-            nowSenior.setId(ol.getId());
+            nowSenior.setId(senior.getId());
             nowSenior.setName(senior.getName());
             nowSenior.setGender(senior.getGender());
             nowSenior.setNote(senior.getNote());
-            nowSenior.setNote(senior.getNote());
             nowSenior.setAge(LocalDate.now().getYear() - senior.getBirthDate().getYear() + 1);
 
-            MeetingMatches recentMatch = meetingMatchesRepository.findTopBySeniorAndMeetingTypeOrderByMeetingTimeDesc(senior, "withDoctor");
-
-            RecentObservationRecordResponseDto dto = new RecentObservationRecordResponseDto();
-            dto.setId(ol.getId());
-            dto.setSenior(nowSenior);
-            dto.setContent(ol.getContent());
-            dto.setLevel(ol.getLevel());
-            dto.setCreatedAt(dateTimeConverter.localDateTimeToString(ol.getCreatedAt()));
-
-            // 최근 의사 진료 시간
-            if (recentMatch != null) dto.setLastHospitalVisit(dateTimeConverter.localDateTimeToString(recentMatch.getMeetingTime()));
-            else dto.setLastHospitalVisit(null);
-
-            Users nurse = findRelatedUser(ol.getSenior(), Role.EMPLOYEE);
+            // 간호사 조회
+            Users nurse =  findRelatedUser(senior, Role.EMPLOYEE);
             Nurse nowNurse = new Nurse();
             nowNurse.setId(nurse.getId());
             nowNurse.setName(nurse.getName());
             nowNurse.setEmail(nurse.getEmail());
             nowNurse.setPhoneNumber(nurse.getPhoneNumber());
-            dto.setNurse(nowNurse);
 
-            Users guardian = findRelatedUser(ol.getSenior(), Role.GUARDIAN);
+            // 보호자 조회
+            Users guardian = findRelatedUser(senior, Role.GUARDIAN);
             Guardian nowGuardian = new Guardian();
             nowGuardian.setId(guardian.getId());
             nowGuardian.setName(guardian.getName());
             nowGuardian.setEmail(guardian.getEmail());
             nowGuardian.setPhoneNumber(guardian.getPhoneNumber());
+
+            // dto 만들기
+            RecentObservationRecordResponseDto dto = new  RecentObservationRecordResponseDto();
+            dto.setNurse(nowNurse);
             dto.setGuardian(nowGuardian);
-
-
+            dto.setSenior(nowSenior);
+            if(observationRecords != null){
+                dto.setId(observationRecords.getId());
+                dto.setContent(observationRecords.getContent());
+                dto.setLevel(observationRecords.getLevel());
+                dto.setCreatedAt(dateTimeConverter.localDateTimeToString(observationRecords.getCreatedAt()));
+                dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(observationRecords.getUpdatedAt()));
+                dto.setIsDeleted(observationRecords.getIsDeleted());
+            }
+            // 최근 의사 진료 시간
+            MeetingMatches recentMatch = meetingMatchesRepository.findTopBySeniorAndMeetingTypeOrderByMeetingTimeDesc(senior, "withDoctor");
+            if (recentMatch != null) dto.setLastHospitalVisit(dateTimeConverter.localDateTimeToString(recentMatch.getMeetingTime()));
+            else dto.setLastHospitalVisit(null);
             result.add(dto);
         }
 
@@ -287,9 +302,13 @@ public class ObservationRecordService {
 
     // startDate - endDate 조회
     public PageResponseDto<ObservationRecordResponseFullDto> getListByDate(Integer seniorId, String startDate, String endDate, Pageable pageable) {
+        LocalDate start;
+        if(startDate != null) start = dateTimeConverter.stringToLocalDate(startDate);
+        else start = LocalDate.now().minusYears(100);
 
-        LocalDate start = dateTimeConverter.stringToLocalDate(startDate);
-        LocalDate end = dateTimeConverter.stringToLocalDate(endDate);
+        LocalDate end;
+        if(endDate != null) end = dateTimeConverter.stringToLocalDate(endDate);
+        else end = LocalDate.now().plusYears(100);
 
         LocalDateTime startDateTime = start.atStartOfDay();
         LocalDateTime endDateTime = end.atTime(23, 59, 59);
@@ -313,6 +332,8 @@ public class ObservationRecordService {
             dto.setContent(observation.getContent());
             dto.setLevel(observation.getLevel());
             dto.setCreatedAt(dateTimeConverter.localDateTimeToString(observation.getCreatedAt()));
+            dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(observation.getUpdatedAt()));
+            dto.setIsDeleted(observation.getIsDeleted());
 
             Users nurse = findRelatedUser(observation.getSenior(), Role.EMPLOYEE);
             Nurse nowNurse = new Nurse();

@@ -1,7 +1,7 @@
 package com.handi.backend.service;
 
 import com.handi.backend.converter.DateTimeConverter;
-import com.handi.backend.dto.ai.document.response.DocumentMaskResponse;
+import com.handi.backend.dto.ai.document.DocumentMaskResponse;
 import com.handi.backend.dto.document.library.DocumentResponseDto;
 import com.handi.backend.dto.document.library.DocumentUploadRequestDto;
 import com.handi.backend.dto.observation.record.Senior;
@@ -14,7 +14,6 @@ import com.handi.backend.util.MinioUtil;
 import com.handi.backend.util.FastAPIUtil;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
-// import io.minio.errors.*; // removed unused wildcard import
 import io.minio.http.Method;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +23,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-// remove unused imports
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.concurrent.TimeUnit;
@@ -184,7 +182,7 @@ public class DocumentLibraryService {
         dto.setDocumentName(documentLibrary.getDocumentName());
         dto.setSenior(seniorDto);
         dto.setUploadedAt(dateTimeConverter.localDateTimeToString(LocalDateTime.now()));
-        dto.setOriginalPhotoPaths(documentLibrary.getOriginalPhotoPaths());
+        dto.setOriginalPhotoPaths(presignedUrl);
         dto.setCreatedAt(dateTimeConverter.localDateTimeToString(documentLibrary.getCreatedAt()));
         dto.setUpdatedAt(dateTimeConverter.localDateTimeToString(documentLibrary.getUpdatedAt()));
 

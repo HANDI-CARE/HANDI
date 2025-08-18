@@ -1,5 +1,6 @@
 package com.handi.backend.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
@@ -22,7 +23,11 @@ public class CorsConfig implements WebMvcConfigurer {
                         "http://70.12.247.69:8080",
                         "http://localhost:5173",
                         "http://70.12.247.69:5173",
-                        "http://70.12.247.73:5173/"
+                        "http://70.12.247.73:5173",
+                        "https://api.brewprint.xyz",
+                        "https://handi.brewprint.xyz",
+                        "https://dzsr0qrab0tf2.cloudfront.net",
+                        "https://localhost"
                 )
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
@@ -41,9 +46,11 @@ public class CorsConfig implements WebMvcConfigurer {
         configuration.addAllowedOrigin("http://localhost:5173");
         configuration.addAllowedOrigin("http://70.12.247.69:8080");
         configuration.addAllowedOrigin("http://70.12.247.69:5173");
-        configuration.addAllowedOrigin("http://70.12.247.73:5173/");
-
-
+        configuration.addAllowedOrigin("http://70.12.247.73:5173");
+        configuration.addAllowedOrigin("https://api.brewprint.xyz");
+        configuration.addAllowedOrigin("https://handi.brewprint.xyz");
+        configuration.addAllowedOrigin("https://dzsr0qrab0tf2.cloudfront.net");
+        configuration.addAllowedOrigin("https://localhost");
         configuration.addAllowedMethod("*");
         configuration.addAllowedHeader("*");
         configuration.setAllowCredentials(true);
