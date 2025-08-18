@@ -464,7 +464,7 @@ export default function DocumentArchive() {
           <Row gutter={[16, 16]}>
             <Col xs={24} md={12}>
               <Input.Search
-                placeholder="환자명, 문서 제목으로 검색하세요"
+                placeholder="시니어명, 문서 제목으로 검색하세요"
                 value={searchText}
                 onChange={handleSearchChange}
                 style={{ width: "100%" }}
@@ -679,7 +679,7 @@ export default function DocumentArchive() {
                       style={{ width: "100%" }}
                     >
                       <div>
-                        <Text strong>환자명:</Text>{" "}
+                        <Text strong>시니어명:</Text>{" "}
                         {selectedDocument.patientName} (
                         {selectedDocument.patientId})
                       </div>

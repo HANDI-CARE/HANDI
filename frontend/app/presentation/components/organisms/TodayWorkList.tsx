@@ -596,7 +596,7 @@ export default function TodayWorkListCard({
                               </div>
                             ) : (
                               <div className="text-gray-400 text-sm italic text-center py-4 bg-gray-50 rounded-lg">
-                                복약이 필요한 환자가 없습니다
+                                복약이 필요한 시니어가 없습니다
                               </div>
                             )}
 

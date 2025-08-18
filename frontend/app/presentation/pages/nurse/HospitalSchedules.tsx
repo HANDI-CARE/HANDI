@@ -1,6 +1,8 @@
+import { UserOutlined } from "@ant-design/icons";
 import { Avatar, Card, Col, Row, Typography } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
+import "dayjs/locale/ko";
 import { useState } from "react";
 import { useAllSchedules } from "../../../features/hospital/application/hooks/useHospitals";
 import type { AllSchedules } from "../../../features/hospital/domain/Hospital";
@@ -9,9 +11,6 @@ import GenericDetailList from "../../components/organisms/GenericDetailList";
 import GenericStatistics from "../../components/organisms/GenericStatistics";
 import { AppLayout } from "../../components/templates/AppLayout";
 import { useUserStore } from "../../stores/userStore";
-import BackToDashboardButton from "./components/BackToDashboardButton";
-import { UserOutlined } from "@ant-design/icons";
-import "dayjs/locale/ko";
 
 const { Title, Text } = Typography;
 dayjs.locale("ko");
@@ -105,7 +104,7 @@ export default function HospitalSchedules() {
 
   return (
     <AppLayout>
-       <div
+      <div
         style={{ padding: "24px", background: "#f5f5f5", minHeight: "100vh" }}
       >
         {/* 헤더 섹션 */}
@@ -133,7 +132,7 @@ export default function HospitalSchedules() {
               />
               <div>
                 <Title level={3} style={{ margin: 0, color: "#262626" }}>
-                  {user?.name || '김영규' }님, 안녕하세요!
+                  {user?.name || "김영규"}님, 안녕하세요!
                 </Title>
                 <Text type="secondary" style={{ fontSize: "14px" }}>
                   전체 병원 일정을 확인할 수 있습니다.
@@ -148,14 +147,10 @@ export default function HospitalSchedules() {
           </div>
         </div>
 
-
         <Row gutter={[24, 24]} className="items-stretch">
           {/* Calendar Section */}
           <Col xs={24} lg={16}>
-            <Card
-              className="h-full"
-              styles={{ body: { padding: "16px" } }}
-            >
+            <Card className="h-full" styles={{ body: { padding: "16px" } }}>
               <GenericCalendar
                 items={hospitalschedules?.result || []}
                 selectedDate={selectedDate}
@@ -175,7 +170,7 @@ export default function HospitalSchedules() {
               emptyIcon="🏥"
               isLoading={isLoading}
               renderAdditionalInfo={renderHospitalInfo}
-              primaryButtonText="환자 상세보기"
+              primaryButtonText="시니어 상세보기"
             />
           </Col>
         </Row>
