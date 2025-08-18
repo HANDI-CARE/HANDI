@@ -117,8 +117,11 @@
 - **Redis** - 세션 관리, 캐싱, 실시간 알림
 
 ### 🤖 AI & ML
-- **AI Vision API** - 복약 모니터링, 문서 마스킹
-- **Machine Learning** - 건강 데이터 분석 및 예측
+- **ChromaDB + Sentence-Transformers** - 한국어 임베딩 기반 벡터 검색(RAG)
+- **LangChain + GMS(OpenAI 호환)** - LLM 요약/생성 파이프라인
+- **Whisper(faster-whisper)** - STT(음성→텍스트)
+- **Google Vision API** - 이미지 OCR 추출
+- **GLiNER-ko** - 문서 엔티티 인식(NER)
 
 ### ☁️ Infrastructure
 - **Docker** - 컨테이너 기반 배포
@@ -149,24 +152,67 @@ S13P11A306/
 │   │       └── 📁 util/        # 공통 서비스
 │   ├── 📄 build.gradle         # 의존성 관리
 │   └── 📄 README.md           # 백엔드 문서
-📁 frontend/
-├── 📁 android/                       # Capacitor Android 프로젝트
-├── 📁 app/                           # 웹 앱 소스 (UI, 도메인, 서비스)
-│   ├── 📁 presentation/              # UI 레이어
-│   │   ├── 📁 components/            # 디자인 시스템(Atoms/Molecules/Organisms/Templates)
-│   │   ├── 📁 pages/                 # 라우트 페이지(역할별/기능별 화면)
-│   │   └── 📁 stores/                # 전역 상태 저장소
-│   ├── 📁 features/                  # 도메인 모듈(기능 단위)
-│   │   └── 📁 auth/                  # 예: 인증 기능
-│   │       ├── 📁 application/       # 기능 단위의 서비스, 훅 등
-│   │       ├── 📁 domain/            # 엔티티
-│   │       └── 📁 infrastructure/    # API, DTO
-│   └── 📁 shared/                    # 공용 모듈(상수/유틸/HTTP)
-├── 📁 public/                        # 정적 파일
-├── 📄 package.json
-├── 📄 docker-compose.yml      # Docker 설정
-└── 📄 README.md              # 프로젝트 전체 문서
+├── 📁 frontend/
+│   ├── 📁 android/                     # Capacitor Android 프로젝트
+│   ├── 📁 app/                         # 웹 앱 소스 (UI, 도메인, 서비스)
+│   ├── 📁 public/                      # 정적 파일
+│   └── 📄 README.md                    # 프론트엔드 문서
+├── 📁 ai/
+│   ├── 📁 llm/                         # STT + 회의요약 + RAG+LLM API
+│   ├── 📁 pharmguard/                  # OCR + 약품탐지 + RAG 검색 + 문서처리 API
+│   ├── 📁 vectordb/                    # CSV → 벡터 인제스터 스크립트/데이터
+│   └── 📄 README.md                    # AI 문서
+└── 📄 README.md                        # 프로젝트 전체 문서
 ```
+
+## 📚 서브시스템 문서
+
+- Frontend
+  - React 19 + TypeScript + TailwindCSS 4 + Ant Design 5. 라우팅 구조, 인증 플로우, 모바일(Android, Capacitor) 빌드 가이드 포함
+  - 실행/환경 변수/프록시/LiveKit 설정 등 상세는 `frontend/README.md` 참고
+  - 링크: [frontend/README.md](frontend/README.md)
+
+- Backend
+  - Spring Boot 3.4, PostgreSQL/Redis/MinIO/RabbitMQ 연동, OAuth2/JWT/FCM/LiveKit/OpenVidu 등 핵심 서버 기능 문서화
+  - 실행 방법(Docker Compose), 주요 환경 변수, 빌드 명령 등은 `backend/README.md` 참고
+  - 링크: [backend/README.md](backend/README.md)
+
+- AI
+  - 이미지 약품 탐지(OCR)·노인 위험 약/성분·의약품 상세 검색(RAG), 문서 NER/마스킹, STT+회의 요약, 다약제 RAG+LLM 요약 제공
+  - 벡터DB(ChromaDB) 인제스트 스크립트, 주요 API 엔드포인트, 실행/환경 설정은 `ai/README.md` 참고
+  - 링크: [ai/README.md](ai/README.md)
+
+---
+
+## 🧭 서브시스템 요약
+
+### Frontend 요약
+- React Router v7 기반 라우팅 그룹(간호사/보호자/관리자/공용)과 상태 관리(Zustand, TanStack Query)
+- LiveKit 화상 상담, Capacitor(Android) 연동(푸시/딥링크)
+- 실행: `npm ci && npm run dev` (기본 http://localhost:3000)
+- 환경: `.env.local` → `VITE_API_URL`, `VITE_USE_PROXY`, `VITE_LIVEKIT_URL`
+
+### Backend 요약
+- Spring Boot 3.4, PostgreSQL/Redis/MinIO/RabbitMQ, OAuth2/JWT/FCM/LiveKit
+- 실행: `docker-compose -f docker-compose-prod.yml up -d` 또는 `./gradlew clean build && java -jar ...`
+- 환경: `OPENVIDU_PROD_ENV`(.env) 및 OAuth/Twilio/JWT 등 필수 시크릿
+
+### AI 요약
+- Pharmguard: Google Vision OCR → 의미검색 → 후보/상세/노인 위험 조회, 문서 NER/마스킹
+- LLM: faster-whisper STT, LangChain+GMS 요약(Stuff/Map-Reduce/Chaining), 단일/다약제 분석
+- VectorDB: CSV → ChromaDB 인제스트(`medicine_total_info`, `medicine_detail_info`, `senior_danger_*`)
+- 실행(로컬):
+  - ChromaDB: `docker compose up -d` (ai 디렉토리)
+  - 인제스트: `python vectordb/script/*_ingestor.py`
+  - API: `uvicorn app.main:app --reload --port 5500(Pharm) / 5600(LLM)`
+
+---
+
+## 🚀 배포 개요(Jenkins)
+- 브랜치 트리거: `fe-prod`(Frontend), `be-prod`(Backend), `ai-prod`(AI)
+- Frontend: CI 빌드 → S3 업로드 → CloudFront 무효화, Android Debug APK 아티팩트 생성
+- Backend: Gradle 빌드/테스트 → Docker Build/Push → docker-compose 배포(헬스체크/롤백)
+- AI: ChromaDB 보장(+인제스트) → RabbitMQ 보장 → LLM/Pharmguard Docker Build/Push → 서비스 무중단 교체
 
 ---
 
