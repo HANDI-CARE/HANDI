@@ -1,272 +1,126 @@
-# Handi - 환자 관리 서비스
+# Handi - 환자 관리 서비스 (Frontend)
 
-Handi는 간호사와 관리자를 위한 현대적인 환자 관리 서비스입니다. React 19, TypeScript, 그리고 최신 웹 기술을 활용하여 구축되었습니다.
+간호사/보호자/관리자를 위한 환자 관리 서비스 프론트엔드입니다. React Router v7 앱 구조, TypeScript, TailwindCSS 4, Ant Design 5, TanStack Query 5, Zustand, LiveKit, Capacitor(Android) 등을 사용합니다.
 
-## 🚀 주요 기능
+## 🚀 핵심 기능
 
-### 간호사 모드
-- **대시보드**: 관리 중인 환자 목록과 개인 일정 확인
-- **상담 관리**: 30분 단위 타임슬롯으로 상담 일정 설정
-- **환자 관리**: 환자 목록 조회 및 상세 정보 확인
-- **환자 상세**: 혈압, 혈당, 체온 등 건강 데이터 그래프 표시
-- **화상 상담**: 실시간 화상 상담 기능
-
-### 관리자 모드
-- **병원 관리**: 등록된 간호사 및 환자 목록 관리
-- **설정**: 시스템 설정 및 관리
+- **간호사 모드**: 대시보드, 환자 목록/상세, 상담 일정, 병원 일정 관리, 투약 확인, 화상 상담
+- **보호자 모드**: 대시보드, 병원 일정, 상담 예약/확인
+- **관리자 모드(초기)**: 사용자/시니어/기관 관리(일부 라우트만 노출)
+- **화상 상담**: LiveKit 기반 실시간 화상 통화(미니 플로팅 뷰 포함)
+- **모바일 연동**: Capacitor로 Android 푸시/딥링크 처리
 
 ## 🛠 기술 스택
 
-### Frontend
-- **React 19** - 최신 React 버전
-- **TypeScript** - 타입 안전성
-- **Vite** - 빠른 개발 환경
-- **React Router v7** - 클라이언트 사이드 라우팅
-- **TailwindCSS** - 유틸리티 우선 CSS 프레임워크
-- **Ant Design** - 엔터프라이즈급 UI 컴포넌트
+- **런타임/도구**: Node 20, Vite 6, React 19, TypeScript 5, React Router v7(framework)
+- **UI/스타일**: TailwindCSS 4(@tailwindcss/vite), Ant Design 5, Recharts
+- **상태/데이터**: Zustand 5, TanStack Query 5, Axios
+- **RTC/모바일**: LiveKit, Capacitor(Android)
 
-### 상태 관리 & 데이터 페칭
-- **Zustand** - 경량 상태 관리
-- **TanStack Query (React Query)** - 서버 상태 관리
-- **Axios** - HTTP 클라이언트
-
-### 차트 & 날짜
-- **Recharts** - 데이터 시각화
-- **Day.js** - 경량 날짜 라이브러리
-
-## 📁 프로젝트 구조
+## 📁 디렉터리 구조
 
 ```
-handi-frontend/
-├── 📂 app/
-│   ├── 📂 domain/                    # 도메인 계층
-│   │   └── 📂 entities/              # 도메인 엔티티
-│   │       ├── 📄 User.ts            # 사용자 관련 인터페이스
-│   │       └── 📄 Patient.ts         # 환자 관련 인터페이스
-│   │
-│   ├── 📂 infrastructure/            # 인프라 계층
-│   │   ├── 📂 api/                   # API 통신
-│   │   │   ├── 📄 httpClient.ts      # Axios 설정
-│   │   │   ├── 📄 userApi.ts         # 사용자 API
-│   │   │   └── 📄 patientApi.ts      # 환자 API
-│   │   └── 📂 dto/                   # 데이터 전송 객체
-│   │       ├── 📄 UserDto.ts         # 사용자 DTO
-│   │       └── 📄 PatientDto.ts      # 환자 DTO
-│   │
-│   ├── 📂 application/               # 애플리케이션 계층
-│   │   ├── 📂 services/              # 비즈니스 서비스
-│   │   │   ├── 📄 UserService.ts     # 사용자 서비스
-│   │   │   └── 📄 PatientService.ts  # 환자 서비스
-│   │   ├── 📂 hooks/                 # 커스텀 훅
-│   │   │   ├── 📄 useUsers.ts        # 사용자 관련 훅
-│   │   │   └── 📄 usePatients.ts     # 환자 관련 훅
-│   │   └── 📂 mappers/               # DTO-Entity 변환
-│   │       ├── 📄 UserMapper.ts      # 사용자 매퍼
-│   │       └── 📄 PatientMapper.ts   # 환자 매퍼
-│   │
-│   ├── 📂 presentation/              # 프레젠테이션 계층
-│   │   ├── 📂 components/            # 공통 컴포넌트
-│   │   │   ├── 📂 atoms/             # Atomic Design - Atoms
-│   │   │   │   ├── 📄 Button.tsx     # 버튼 컴포넌트
-│   │   │   │   ├── 📄 Input.tsx      # 입력 컴포넌트
-│   │   │   │   ├── 📄 Card.tsx       # 카드 컴포넌트
-│   │   │   │   └── 📄 index.ts       # 내보내기
-│   │   │   └── 📂 templates/         # Atomic Design - Templates
-│   │   │       ├── 📄 AppLayout.tsx  # 메인 레이아웃
-│   │   │       └── 📂 components/    # 레이아웃 전용 컴포넌트
-│   │   │           ├── 📄 Header.tsx # 헤더 컴포넌트
-│   │   │           └── 📄 Sidebar.tsx # 사이드바 컴포넌트
-│   │   │
-│   │   ├── 📂 pages/                 # 페이지 컴포넌트
-│   │   │   ├── 📂 home/              # 홈 페이지
-│   │   │   │   └── 📄 Home.tsx       # 메인 페이지
-│   │   │   ├── 📂 login/             # 로그인 페이지
-│   │   │   │   ├── 📄 Login.tsx      # 로그인 페이지
-│   │   │   │   └── 📄 LoginForm.tsx  # 로그인 폼 (페이지 전용)
-│   │   │   ├── 📂 nurse/             # 간호사 모드 페이지
-│   │   │   │   ├── 📄 Dashboard.tsx  # 간호사 대시보드
-│   │   │   │   ├── 📄 Patients.tsx   # 환자 목록
-│   │   │   │   ├── 📄 PatientDetail.tsx # 환자 상세
-│   │   │   │   ├── 📄 Consultation.tsx # 상담 관리
-│   │   │   │   ├── 📄 VideoCall.tsx  # 화상 상담
-│   │   │   │   └── 📂 components/    # 간호사 페이지 전용 컴포넌트
-│   │   │   │       └── 📄 PatientCard.tsx # 환자 카드
-│   │   │   └── 📂 admin/             # 관리자 모드 페이지
-│   │   │       ├── 📄 Hospital.tsx   # 병원 관리
-│   │   │       └── 📄 Settings.tsx   # 설정
-│   │   │
-│   │   └── 📂 stores/                # 상태 관리
-│   │       └── 📄 authStore.ts       # 인증 상태 관리
-│   │
-│   ├── 📄 root.tsx                   # 애플리케이션 루트
-│   ├── 📄 routes.ts                  # 라우팅 설정
-│   └── 📄 app.css                    # 전역 스타일
-│
-├── 📂 docs/                          # 문서
-│   └── 📄 API_ENDPOINTS.md           # API 엔드포인트 문서
-│
-├── 📄 package.json                   # 프로젝트 설정
-├── 📄 tsconfig.json                  # TypeScript 설정
-├── 📄 vite.config.ts                 # Vite 설정
-└── 📄 README.md                      # 프로젝트 문서
+app/
+├─ entry.client.tsx                 # 클라이언트 엔트리(푸시 초기화, HydratedRouter)
+├─ root.tsx                         # 전역 레이아웃/프로바이더/에러바운더리
+├─ routes.ts                        # React Router v7 라우트 설정(역할별 그룹)
+├─ app.css                          # Tailwind v4 테마/글로벌 스타일
+├─ features/                        # 기능(도메인) 단위 폴더
+│  ├─ user/                         # user 도메인
+│  │  ├─ application/ services, mappers, hooks
+│  │  ├─ domain/ User.ts, enums
+│  │  └─ infrastructure/ api, dto
+│  ├─ patient/ ...                  # patient, task, consultation, hospital, ...
+│  └─ mobile-push/                  # 푸시/딥링크 stores, service
+├─ presentation/                    # UI 레이어(Atomic + Pages)
+│  ├─ components/ atoms, molecules, organisms, templates
+│  ├─ pages/ role별 페이지 집합(nurse/guardian/admin/login/home/video-call)
+│  └─ stores/                       # 전역 UI/사용자/화상통화 상태(Zustand)
+├─ shared/                          # 공통 상수/유틸/HTTP 클라이언트
+│  ├─ constants/url.ts              # 기본 API/LK URL 상수
+│  └─ infrastructure/api/httpClient.ts # Axios 인스턴스/토큰 갱신/라우트 보호
+└─ welcome/                         # 웰컴 리소스
 ```
 
-## 🏗 아키텍처 패턴
+추가 문서: `docs/ARCHITECTURE.md`, `docs/STATE_MANAGEMENT.md`, `docs/COMPONENTS.md`, `docs/API_ENDPOINTS.md`
 
-### 1. Layered Architecture (계층형 아키텍처)
-```
-┌─────────────────────────────────────┐
-│        Presentation Layer           │ ← UI, 컴포넌트, 상태 관리
-├─────────────────────────────────────┤
-│       Application Layer             │ ← 비즈니스 로직, 서비스, 훅
-├─────────────────────────────────────┤
-│        Domain Layer                 │ ← 엔티티, 도메인 로직
-├─────────────────────────────────────┤
-│     Infrastructure Layer            │ ← API, 외부 서비스
-└─────────────────────────────────────┘
-```
+## 🧭 라우팅
 
-### 2. Atomic Design Pattern
-```
-Atoms (원자) → Molecules (분자) → Organisms (유기체) → Templates (템플릿) → Pages (페이지)
-```
-
-- **Atoms**: Button, Input, Card 등 기본 UI 컴포넌트
-- **Molecules**: LoginForm, PatientCard 등 복합 컴포넌트
-- **Organisms**: Header, Sidebar 등 큰 단위 컴포넌트
-- **Templates**: AppLayout 등 페이지 레이아웃
-- **Pages**: 실제 페이지 컴포넌트
-
-### 3. DTO-Entity Pattern
-- **DTO (Data Transfer Object)**: API 통신용 데이터 구조
-- **Entity**: 도메인 로직용 데이터 구조
-- **Mapper**: DTO와 Entity 간 변환 로직
-
-## 🚀 시작하기
-
-### 설치
-```bash
-npm install
-```
-
-### 개발 서버 실행
-```bash
-npm run dev
-```
-
-애플리케이션이 `http://localhost:5173`에서 실행됩니다.
-
-### 빌드
-```bash
-npm run build
-```
-
-### TypeScript 검사
-```bash
-npx tsc
-```
+- 구성 파일: `app/routes.ts`, `react-router.config.ts`
+- SPA 모드: `ssr: false`
+- 그룹
+  - 공용: `/`, `/video-call/:roomName`, 임시 관리자 경로(`/admin/users`, `/admin/seniors`, `/admin/organization`)
+  - 온보딩/로그인: `/login`, `/onboarding/organization-code`, `/onboarding/additional-info`
+  - 간호사: `/nurse/...`(대시보드/상담/병원일정/환자/투약)
+  - 보호자: `/guardian/...`(대시보드/병원일정/상담)
+- 라우트 가드: `app/root.tsx`에서 사용자/역할 기반 이동 제어, `httpClient` 응답 인터셉터에서 401 처리 시 보호 라우트 접근 차단 및 로그인 리다이렉트
 
 ## 🔐 인증
 
-현재 데모 모드로 구현되어 있어 임의의 이메일과 비밀번호로 로그인할 수 있습니다.
+- 소셜 로그인(네이버/카카오/구글)
+- 로그인 플로우: `presentation/pages/login/SocialLogin.tsx`
+  - `VITE_API_URL` 기반 OAuth 엔드포인트로 새 창 이동 → `public/oauth-callback.html`에서 postMessage → `UserService.getCurrentUser()`로 사용자 정보 로드
+- 토큰 갱신/만료 처리: `shared/infrastructure/api/httpClient.ts` 응답 인터셉터
+  - 401 시 `/auth/refresh` 시도 → 실패 시 사용자 상태 초기화 및 로그인 리다이렉트(비보호 경로 제외)
 
-### 사용자 역할
-- **간호사 (NURSE)**: 환자 관리, 상담 일정 관리
-- **관리자 (ADMIN)**: 병원 전체 관리
+## ⚙️ 환경 변수(.env.local)
 
-## 📊 상태 관리
+필수/선택 항목과 동작은 다음과 같습니다.
 
-### Zustand Store
-- `authStore`: 사용자 인증 상태 관리
-- 로그인/로그아웃 기능
-- 사용자 정보 저장
+```
+# 백엔드 베이스 URL (OAuth 및 프록시 타겟에 사용, 필수)
+VITE_API_URL=https://api.example.com
 
-### React Query
-- 서버 상태 관리
-- 캐싱 및 동기화
-- 에러 처리
+# 개발 프록시 사용 여부(1: 사용). 사용 시 Vite dev 프록시가 /api, /mock-oauth를 VITE_API_URL로 전달
+VITE_USE_PROXY=1
 
-## 🎨 스타일링
-
-### TailwindCSS
-- 유틸리티 우선 CSS 프레임워크
-- 반응형 디자인
-- 커스터마이징 가능
-
-### Ant Design
-- 엔터프라이즈급 UI 컴포넌트
-- 일관된 디자인 시스템
-- 접근성 고려
-
-## 📝 코드 컨벤션
-
-### 파일 명명
-- 컴포넌트: PascalCase (예: `PatientCard.tsx`)
-- 유틸리티: camelCase (예: `userApi.ts`)
-- 상수: UPPER_SNAKE_CASE (예: `API_ENDPOINTS.md`)
-
-### Import 순서
-1. React 관련
-2. 외부 라이브러리
-3. 내부 컴포넌트
-4. 타입 정의
-
-### 컴포넌트 구조
-```typescript
-// 1. Import
-import React from 'react'
-
-// 2. Types
-interface ComponentProps {
-  // ...
-}
-
-// 3. Component
-export const Component: React.FC<ComponentProps> = ({ ... }) => {
-  // ...
-}
-
-// 4. Export
-export default Component
+# LiveKit 서버 URL(미설정 시 기본값 사용)
+VITE_LIVEKIT_URL=wss://rtc.example.com
 ```
 
-## 🔧 개발 가이드
+- 기본값: `app/shared/constants/url.ts`
+  - `DEFAULT_API_URL = https://api.brewprint.xyz`
+  - `DEFAULT_LIVEKIT_URL = wss://rtc.brewprint.xyz`
+- `httpClient` 동작
+  - `VITE_USE_PROXY === "1"` → Axios `baseURL` 없음(프록시 사용), Vite가 `/api`, `/mock-oauth`를 `VITE_API_URL`로 프록시
+  - 그 외 → Axios `baseURL = DEFAULT_API_URL`
+- 주의: 로그인 화면은 `VITE_API_URL`을 직접 사용합니다(OAuth 팝업 URL 생성). 반드시 설정하세요.
 
-### 새 페이지 추가
-1. `app/presentation/pages/` 하위에 디렉토리 생성
-2. 페이지 컴포넌트 생성
-3. `app/routes.ts`에 라우트 추가
+## ▶️ 실행 방법
 
-### 새 컴포넌트 추가
-1. Atomic Design 패턴에 따라 적절한 계층 선택
-2. `app/presentation/components/` 하위에 생성
-3. 타입 정의 및 스타일링
+사전 요구: Node.js 22, npm 10
 
-### API 연동
-1. `app/infrastructure/dto/`에 DTO 정의
-2. `app/infrastructure/api/`에 API 함수 구현
-3. `app/application/mappers/`에 변환 로직 구현
-4. `app/application/services/`에 비즈니스 로직 구현
-5. `app/application/hooks/`에 React Query 훅 구현
+```
+npm ci        # 또는 npm install
+npm run dev   # 개발 서버(기본 http://localhost:3000)
+```
 
-## 📚 추가 문서
+참고: 개발 서버 포트는 `vite.config.ts`에서 3000으로 설정되어 있습니다.
 
-- [API 엔드포인트 문서](./docs/API_ENDPOINTS.md)
-- [컴포넌트 가이드](./docs/COMPONENTS.md) (추후 작성 예정)
-- [상태 관리 가이드](./docs/STATE_MANAGEMENT.md) (추후 작성 예정)
+## 📱 모바일(Android) 빌드(옵션)
 
-## 🤝 기여하기
+- Capacitor 설정: `capacitor.config.ts`(`webDir: build/client`)
+- 절차
+  1) `npm run build`
+  2) `npx cap sync android`
+  3) Android Studio에서 `android/` 열기 및 빌드/실행
+- 푸시/딥링크: `features/mobile-push`와 `presentation/stores` 참조
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+## 🎨 스타일/테마
 
-## 📄 라이선스
+- Tailwind v4: `app/app.css` 내 `@theme`로 폰트와 주요 색상(시안 계열) 정의
+- Ant Design: `ConfigProvider`로 프라이머리 컬러/Calendar 등 토큰 커스터마이징(`app/root.tsx`)
 
-이 프로젝트는 MIT 라이선스 하에 배포됩니다.
+## 📚 문서
 
----
+- `docs/ARCHITECTURE.md` - 아키텍처 개요/원칙
+- `docs/STATE_MANAGEMENT.md` - Zustand/React Query 전략
+- `docs/COMPONENTS.md` - 컴포넌트 계층/작성 가이드
+- `docs/API_ENDPOINTS.md` - API 엔드포인트 예시
 
-Built with ❤️ using React, TypeScript, and modern web technologies.
+## 🤝 기여
+
+1. 브랜치 생성: `git checkout -b feat/JIRA-ISSUE-your-feature`
+2. 커밋: `git commit -m "feat: add your feature"`
+   - 내용에 JIRA ISSUE 번호 추가
+3. 푸시 및 PR 오픈
