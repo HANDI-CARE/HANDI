@@ -157,9 +157,9 @@ export default function Patients() {
         <div className="mb-8">
           <div className="flex items-center justify-between">
             <div>
-              <Typography.Title level={3}>환자 관리</Typography.Title>
+              <Typography.Title level={3}>시니어 관리</Typography.Title>
               <p className="text-gray-600 mt-1">
-                담당 환자들의 정보를 관리하고 건강 상태를 확인하세요
+                담당 시니어들의 정보를 관리하고 건강 상태를 확인하세요
               </p>
             </div>
             <BackToDashboardButton />
@@ -171,7 +171,7 @@ export default function Patients() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <AntInput
-                placeholder="환자 이름, 진단명으로 검색"
+                placeholder="시니어 이름, 진단명으로 검색"
                 prefix={<SearchOutlined />}
                 value={searchText}
                 onChange={handleSearchChange}
@@ -211,7 +211,7 @@ export default function Patients() {
           <Card className="mb-8">
             <div className="text-center py-8">
               <Spin size="large" />
-              <p className="mt-4 text-gray-500">환자 정보를 불러오는 중...</p>
+              <p className="mt-4 text-gray-500">시니어 정보를 불러오는 중...</p>
             </div>
           </Card>
         )}
@@ -220,7 +220,7 @@ export default function Patients() {
         {error && (
           <Alert
             message="데이터 로딩 실패"
-            description="환자 정보를 불러오는 중 오류가 발생했습니다. 다시 시도해주세요."
+            description="시니어 정보를 불러오는 중 오류가 발생했습니다. 다시 시도해주세요."
             type="error"
             showIcon
             className="mb-8"

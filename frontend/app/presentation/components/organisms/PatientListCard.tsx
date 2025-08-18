@@ -1,12 +1,12 @@
-import { Descriptions, Empty, Spin, Tag, Card} from "antd";
+import { Card, Descriptions, Empty, Spin, Tag } from "antd";
+import dayjs from "dayjs";
 import { useState } from "react";
 import { Link } from "react-router";
-import type { ObservationRecords, PatientList } from "../../../features/patient/domain/Patient";
+import type { ObservationRecords } from "../../../features/patient/domain/Patient";
+import { useUserStore } from "../../stores/userStore";
 import Modal from "../atoms/Modal";
 import PatientOverviewItem from "../molecules/PatientOverviewItem";
 import RegisteredPatientItem from "../molecules/RegisteredPatientItem";
-import dayjs from "dayjs";
-import { useUserStore } from "../../stores/userStore";
 
 interface PatientListCardProps {
   patients: ObservationRecords[];
@@ -20,14 +20,13 @@ interface PatientListCardProps {
 export default function PatientListCard({
   patients,
   isLoading = false,
-  title = "환자 리스트",
+  title = "시니어 리스트",
   linkTo,
   useGuardianItem = false,
   showModal = true,
 }: PatientListCardProps) {
-  const [selectedPatient, setSelectedPatient] = useState<ObservationRecords | null>(
-    null,
-  );
+  const [selectedPatient, setSelectedPatient] =
+    useState<ObservationRecords | null>(null);
   const [open, setOpen] = useState(false);
   const { user } = useUserStore();
   const handleStatusClick = (patient: ObservationRecords) => {
@@ -89,23 +88,28 @@ export default function PatientListCard({
       ) : (
         <div className="flex flex-col gap-4 max-h-[400px] overflow-y-auto pr-2">
           {patients.length === 0 && !isLoading ? (
-            <Empty description="환자가 없습니다." />
+            <Empty description="정보가 없습니다." />
           ) : (
             patients.map((patient) =>
-            useGuardianItem ? (
-              <RegisteredPatientItem key={patient.senior.id} {...patient} />
-            ) : (
-              <PatientOverviewItem
-                key={patient.senior.id}
-                patientId={patient.senior.id.toString()}
-                name={patient.senior.name}
-                age={patient.senior.age}
-                diagnosis={patient.senior.note}
-                lastVisit={patient.lastHospitalVisit ? dayjs(patient.lastHospitalVisit).format("YYYY-MM-DD") : ""}
-                status={patient.level as "HIGH" | "MEDIUM" | "LOW"}
-                onStatusClick={() => handleStatusClick(patient)}
-              />
-            ))
+              useGuardianItem ? (
+                <RegisteredPatientItem key={patient.senior.id} {...patient} />
+              ) : (
+                <PatientOverviewItem
+                  key={patient.senior.id}
+                  patientId={patient.senior.id.toString()}
+                  name={patient.senior.name}
+                  age={patient.senior.age}
+                  diagnosis={patient.senior.note}
+                  lastVisit={
+                    patient.lastHospitalVisit
+                      ? dayjs(patient.lastHospitalVisit).format("YYYY-MM-DD")
+                      : ""
+                  }
+                  status={patient.level as "HIGH" | "MEDIUM" | "LOW"}
+                  onStatusClick={() => handleStatusClick(patient)}
+                />
+              )
+            )
           )}
         </div>
       )}
@@ -117,7 +121,7 @@ export default function PatientListCard({
           footer={null}
           title={
             <div className="flex items-center gap-3">
-              <span className="text-lg font-semibold">환자 상태 정보</span>
+              <span className="text-lg font-semibold">시니어 상태 정보</span>
             </div>
           }
           width={550}
@@ -126,24 +130,35 @@ export default function PatientListCard({
           {selectedPatient && (
             <div className="space-y-6">
               <Descriptions column={1} size="small" bordered>
-                <Descriptions.Item label="환자명" className="font-medium">
+                <Descriptions.Item label="성함" className="font-medium">
                   {selectedPatient.senior.name}
                 </Descriptions.Item>
                 <Descriptions.Item label="나이">
                   {selectedPatient.senior.age}세
                 </Descriptions.Item>
                 <Descriptions.Item label="관찰내용">
-                  {selectedPatient.content || "최근 7일 이내의 관찰일지가 없습니다."}
+                  {selectedPatient.content ||
+                    "최근 7일 이내의 관찰일지가 없습니다."}
                 </Descriptions.Item>
                 <Descriptions.Item label="최근 진료일">
-                  {selectedPatient.lastHospitalVisit ? dayjs(selectedPatient.lastHospitalVisit).format("YYYY-MM-DD") : "최근 병원 방문일정이 없습니다."}
+                  {selectedPatient.lastHospitalVisit
+                    ? dayjs(selectedPatient.lastHospitalVisit).format(
+                        "YYYY-MM-DD"
+                      )
+                    : "최근 병원 방문일정이 없습니다."}
                 </Descriptions.Item>
                 <Descriptions.Item label="상태">
                   <Tag
-                    color={getStatusColor(selectedPatient.level as "HIGH" | "MEDIUM" | "LOW")}
+                    color={getStatusColor(
+                      selectedPatient.level as "HIGH" | "MEDIUM" | "LOW"
+                    )}
                     className="font-medium"
                   >
-                    {selectedPatient.level === "HIGH" ? "위험" : selectedPatient.level === "MEDIUM" ? "주의" : "양호"}
+                    {selectedPatient.level === "HIGH"
+                      ? "위험"
+                      : selectedPatient.level === "MEDIUM"
+                      ? "주의"
+                      : "양호"}
                   </Tag>
                 </Descriptions.Item>
                 {user?.role === "guardian" && (
@@ -161,7 +176,9 @@ export default function PatientListCard({
               <div className="border-t pt-4">
                 <h4 className="font-semibold text-gray-900 mb-3">상태 설명</h4>
                 <p className="text-gray-700 text-sm leading-relaxed">
-                  {getStatusDescription(selectedPatient.level as "HIGH" | "MEDIUM" | "LOW")}
+                  {getStatusDescription(
+                    selectedPatient.level as "HIGH" | "MEDIUM" | "LOW"
+                  )}
                 </p>
               </div>
 

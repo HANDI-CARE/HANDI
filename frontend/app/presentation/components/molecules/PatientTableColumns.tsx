@@ -5,7 +5,7 @@ import PatientTableItem from "./PatientTableItem";
 
 export const getPatientTableColumns = () => [
   {
-    title: "환자 정보",
+    title: "시니어 정보",
     dataIndex: "name",
     key: "name",
     render: (name: string, record: PatientData) => (

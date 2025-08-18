@@ -1,6 +1,8 @@
+import { UserOutlined } from "@ant-design/icons";
 import { Avatar, Col, Row, Typography } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
+import "dayjs/locale/ko";
 import { useState } from "react";
 import { useAllSchedules } from "~/features/hospital/application/hooks/useHospitals";
 import type { AllSchedules } from "~/features/hospital/domain/Hospital";
@@ -9,9 +11,6 @@ import GenericDetailList from "../../components/organisms/GenericDetailList";
 import GenericStatistics from "../../components/organisms/GenericStatistics";
 import { AppLayout } from "../../components/templates/AppLayout";
 import { useUserStore } from "../../stores/userStore";
-import BackToDashboardButton from "./components/BackToDashboardButton";
-import { UserOutlined } from "@ant-design/icons";
-import "dayjs/locale/ko";
 
 const { Text, Title } = Typography;
 dayjs.locale("ko");
@@ -28,7 +27,7 @@ export default function GuardianConsultationSchedules() {
         page: 1,
         size: 9999,
         startDate: "19900816",
-        endDate: dayjs().add(10000, 'day').format("YYYYMMDD"),
+        endDate: dayjs().add(10000, "day").format("YYYYMMDD"),
       }
     );
 
@@ -85,7 +84,7 @@ export default function GuardianConsultationSchedules() {
 
   return (
     <AppLayout>
-<div
+      <div
         style={{ padding: "24px", background: "#f5f5f5", minHeight: "100vh" }}
       >
         {/* 헤더 섹션 */}
@@ -150,14 +149,14 @@ export default function GuardianConsultationSchedules() {
               emptyIcon="📅"
               isLoading={isAllSchedulesLoading}
               renderAdditionalInfo={renderConsultationInfo}
-              primaryButtonText="환자 상세보기"
+              primaryButtonText="시니어 상세보기"
               secondaryButtonText="일정 수정하기"
             />
           </Col>
         </Row>
 
         <GenericStatistics
-          title="이번 달 통계 (등록된 환자)"
+          title="이번 달 통계 (등록된 시니어)"
           statistics={consultationStatistics}
         />
       </div>

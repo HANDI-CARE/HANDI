@@ -46,9 +46,9 @@ export default function RoleSelection() {
       key: "nurse",
       title: "근로자",
       icon: <UserOutlined />,
-      description: "환자 케어 계획 및 태스크 관리",
+      description: "시니어 케어 계획 및 태스크 관리",
       features: [
-        "환자 상태 모니터링",
+        "시니어 상태 모니터링",
         "케어 계획 수립",
         "의료 기록 관리",
         "상담 일정 관리",
@@ -59,9 +59,9 @@ export default function RoleSelection() {
       key: "guardian",
       title: "보호자",
       icon: <HeartOutlined />,
-      description: "환자 상태 모니터링 및 케어 지원",
+      description: "시니어 상태 모니터링 및 케어 지원",
       features: [
-        "환자 상태 확인",
+        "시니어 상태 확인",
         "상담 일정 확인",
         "의료진과 소통",
         "케어 기록 확인",

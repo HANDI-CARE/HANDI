@@ -12,7 +12,7 @@ export default function RegisteredPatientsCard({
 }) {
   return (
     <Card
-      title={<span className="text-xl font-semibold">등록된 환자</span>}
+      title={<span className="text-xl font-semibold">등록된 시니어</span>}
       className="h-full"
       styles={{ body: { padding: "24px" } }}
     >

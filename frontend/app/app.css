@@ -111,6 +111,25 @@ svg.recharts-surface {
   border-color: #004d52 !important;
 }
 
+/* Primary 버튼 비활성화 상태에서 텍스트 가독성 개선 */
+.ant-btn-primary.ant-btn-disabled,
+.ant-btn-primary.ant-btn-disabled:hover,
+.ant-btn-primary.ant-btn-disabled:active,
+.ant-btn-primary[disabled],
+.ant-btn-primary[disabled]:hover,
+.ant-btn-primary[disabled]:active,
+.ant-btn-primary:disabled,
+.ant-btn-primary:disabled:hover,
+.ant-btn-primary:disabled:active {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.ant-btn-primary.ant-btn-disabled .anticon,
+.ant-btn-primary[disabled] .anticon,
+.ant-btn-primary:disabled .anticon {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
 .ant-btn-link {
   color: #006d75 !important;
 }

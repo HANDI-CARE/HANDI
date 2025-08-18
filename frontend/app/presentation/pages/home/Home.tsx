@@ -224,7 +224,8 @@ export default function Home() {
                 <strong>처방전 촬영만 하면 끝</strong>
                 <span className="feature-desc-plain">
                   <br />
-                  환자별 복용 약품을 사진으로 등록하면 약품 정보를 안내드립니다.
+                  시니어별 복용 약품을 사진으로 등록하면 약품 정보를
+                  안내드립니다.
                 </span>
               </p>
             </div>
@@ -487,7 +488,7 @@ export default function Home() {
               >
                 주간 활력징후가 그래프로 표시됩니다. <br />
                 <span className="feature-desc-plain">
-                  매일 측정하는 혈압과 혈당, 체온을 환자별로 확인하세요.
+                  매일 측정하는 혈압과 혈당, 체온을 시니어별로 확인하세요.
                 </span>
               </Paragraph>
             </div>
@@ -559,7 +560,7 @@ export default function Home() {
               >
                 대시보드에서 오늘 일정을 확인하세요. <br />
                 <span className="feature-desc-plain">
-                  오늘의 상담 일정과 복약 스케줄, 환자 리스트 등이 표시됩니다.
+                  오늘의 상담 일정과 복약 스케줄, 시니어 리스트 등이 표시됩니다.
                 </span>
               </Paragraph>
             </div>

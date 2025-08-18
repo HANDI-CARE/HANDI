@@ -96,11 +96,11 @@ export default function MedicationCheck() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "완료":
-        return <CheckCircleOutlined style={{ color: '#52c41a' }} />;
+        return <CheckCircleOutlined style={{ color: "#52c41a" }} />;
       case "대기":
-        return <ClockCircleOutlined style={{ color: '#1890ff' }} />;
+        return <ClockCircleOutlined style={{ color: "#1890ff" }} />;
       case "지연":
-        return <ExclamationCircleOutlined style={{ color: '#faad14' }} />;
+        return <ExclamationCircleOutlined style={{ color: "#faad14" }} />;
       default:
         return <ClockCircleOutlined />;
     }
@@ -116,27 +116,43 @@ export default function MedicationCheck() {
 
   return (
     <AppLayout>
-      <div style={{ padding: '24px', background: '#f5f5f5', minHeight: '100vh' }}>
+      <div
+        style={{ padding: "24px", background: "#f5f5f5", minHeight: "100vh" }}
+      >
         {/* 헤더 섹션 */}
-        <div style={{ marginBottom: '24px', background: 'white', padding: '24px', borderRadius: '8px', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <Avatar 
-                size={48} 
-                style={{ backgroundColor: '#1890ff' }}
+        <div
+          style={{
+            marginBottom: "24px",
+            background: "white",
+            padding: "24px",
+            borderRadius: "8px",
+            boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <Avatar
+                size={48}
+                style={{ backgroundColor: "#1890ff" }}
                 icon={<MedicineBoxOutlined />}
               />
               <div>
-                <Title level={3} style={{ margin: 0, color: '#262626' }}>
+                <Title level={3} style={{ margin: 0, color: "#262626" }}>
                   복약 체크
                 </Title>
-                <Text type="secondary" style={{ fontSize: '14px' }}>
-                  환자들의 복약 상태를 확인하고 관리하세요.
+                <Text type="secondary" style={{ fontSize: "14px" }}>
+                  시니어들의 복약 상태를 확인하고 관리하세요.
                 </Text>
               </div>
             </div>
-            <div style={{ textAlign: 'right' }}>
-              <Text type="secondary" style={{ fontSize: '14px' }}>
+            <div style={{ textAlign: "right" }}>
+              <Text type="secondary" style={{ fontSize: "14px" }}>
                 {dayjs().format("YYYY년 M월 D일 dddd")}
               </Text>
             </div>
@@ -146,39 +162,71 @@ export default function MedicationCheck() {
         <Row gutter={[24, 24]}>
           {/* 통계 카드 */}
           <Col xs={24} lg={6}>
-            <Card style={{ borderRadius: '8px', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
-              <div style={{ textAlign: 'center' }}>
-                <Title level={2} style={{ margin: '0 0 8px 0', color: '#52c41a' }}>
-                  {mockMedications.filter(m => m.status === '완료').length}
+            <Card
+              style={{
+                borderRadius: "8px",
+                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+              }}
+            >
+              <div style={{ textAlign: "center" }}>
+                <Title
+                  level={2}
+                  style={{ margin: "0 0 8px 0", color: "#52c41a" }}
+                >
+                  {mockMedications.filter((m) => m.status === "완료").length}
                 </Title>
                 <Text type="secondary">완료</Text>
               </div>
             </Card>
           </Col>
           <Col xs={24} lg={6}>
-            <Card style={{ borderRadius: '8px', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
-              <div style={{ textAlign: 'center' }}>
-                <Title level={2} style={{ margin: '0 0 8px 0', color: '#1890ff' }}>
-                  {mockMedications.filter(m => m.status === '대기').length}
+            <Card
+              style={{
+                borderRadius: "8px",
+                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+              }}
+            >
+              <div style={{ textAlign: "center" }}>
+                <Title
+                  level={2}
+                  style={{ margin: "0 0 8px 0", color: "#1890ff" }}
+                >
+                  {mockMedications.filter((m) => m.status === "대기").length}
                 </Title>
                 <Text type="secondary">대기</Text>
               </div>
             </Card>
           </Col>
           <Col xs={24} lg={6}>
-            <Card style={{ borderRadius: '8px', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
-              <div style={{ textAlign: 'center' }}>
-                <Title level={2} style={{ margin: '0 0 8px 0', color: '#faad14' }}>
-                  {mockMedications.filter(m => m.status === '지연').length}
+            <Card
+              style={{
+                borderRadius: "8px",
+                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+              }}
+            >
+              <div style={{ textAlign: "center" }}>
+                <Title
+                  level={2}
+                  style={{ margin: "0 0 8px 0", color: "#faad14" }}
+                >
+                  {mockMedications.filter((m) => m.status === "지연").length}
                 </Title>
                 <Text type="secondary">지연</Text>
               </div>
             </Card>
           </Col>
           <Col xs={24} lg={6}>
-            <Card style={{ borderRadius: '8px', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
-              <div style={{ textAlign: 'center' }}>
-                <Title level={2} style={{ margin: '0 0 8px 0', color: '#262626' }}>
+            <Card
+              style={{
+                borderRadius: "8px",
+                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+              }}
+            >
+              <div style={{ textAlign: "center" }}>
+                <Title
+                  level={2}
+                  style={{ margin: "0 0 8px 0", color: "#262626" }}
+                >
                   {mockMedications.length}
                 </Title>
                 <Text type="secondary">전체</Text>
@@ -188,23 +236,26 @@ export default function MedicationCheck() {
 
           {/* 복약 목록 */}
           <Col xs={24}>
-            <Card 
+            <Card
               title={
                 <span>
-                  <MedicineBoxOutlined style={{ marginRight: '8px' }} />
+                  <MedicineBoxOutlined style={{ marginRight: "8px" }} />
                   오늘의 복약 목록
                 </span>
               }
-              style={{ borderRadius: '8px', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}
+              style={{
+                borderRadius: "8px",
+                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
+              }}
             >
               <List
                 dataSource={mockMedications}
                 renderItem={(medication) => (
                   <List.Item
                     actions={[
-                      medication.status === '대기' && (
-                        <Button 
-                          type="primary" 
+                      medication.status === "대기" && (
+                        <Button
+                          type="primary"
                           size="small"
                           loading={loading}
                           onClick={() => handleCheckMedication(medication.id)}
@@ -212,8 +263,8 @@ export default function MedicationCheck() {
                           복약 확인
                         </Button>
                       ),
-                      medication.status === '완료' && (
-                        <Text type="secondary" style={{ fontSize: '12px' }}>
+                      medication.status === "완료" && (
+                        <Text type="secondary" style={{ fontSize: "12px" }}>
                           {medication.checkedAt}
                         </Text>
                       ),
@@ -221,16 +272,16 @@ export default function MedicationCheck() {
                   >
                     <List.Item.Meta
                       avatar={
-                        <Avatar 
-                          icon={<UserOutlined />} 
-                          style={{ backgroundColor: '#1890ff' }}
+                        <Avatar
+                          icon={<UserOutlined />}
+                          style={{ backgroundColor: "#1890ff" }}
                         />
                       }
                       title={
                         <Space>
                           <Text strong>{medication.patientName}</Text>
                           <Tag color="blue">{medication.patientId}</Tag>
-                          <Badge 
+                          <Badge
                             status={getStatusColor(medication.status) as any}
                             text={
                               <Space>
