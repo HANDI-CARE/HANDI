@@ -1,0 +1,18 @@
+프로젝트에서 사용하는 외부 서비스정보
+
+1. AI 외부
+- Whiseper-1 API 사용
+- Chatgpt 4o-mini API 사용
+- Claude 3.5 API 사용
+
+2. Oauth
+- Naver Oauth2
+- Google Oauth2
+- KAKAO Oauth2
+
+3. Jenkins
+- EC2 내부에 CI/CD 파이프라이닝을 위한 Jenkins 가입 필요
+
+4. Lang-smith
+- 약물 분석 llm 모니터링을 위한 Langsmith 가입 및 정보 등록 필요
+- Project 명, api 키

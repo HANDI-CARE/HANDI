@@ -1,0 +1,44 @@
+## 0. 각 branch 별 맞는 환경변수 설정 
+
+ai-prod branch - ai 디렉토리 / ai_env
+be-prod branch - be 디렉토리 /be_env
+fe-prod branch - fe 디렉토리 / fe_env
+be-prod branch - openvidu 디렉토리 / openvidu-community_env
+
+## 2. FrontEnd 실행 방법
+
+a. fe-prod branch로 checkout을 한다.
+b. 소스코드를 clone 한 이후에 fe 폴더로 이동한다. 
+c. fe_env를 .env.local로 이름을 수정해서 넣는다.
+d. npm run dev로 넣는다.
+
+자세한 내용은 fe-prod의 jenkins 파일 참조
+
+
+## 3. BackEnd 실행 방법
+
+a. be-prod로 branch를 checkout을 한다.
+b. 소스코드를 clone 한 이후에 openvidu 폴더로 이동한다.
+c. be.env를 .env로 이름을 수정해서 넣는다.
+d. docker-compose-prod up -d를 이용해서 동작한다.
+
+## 4. Openvidu 실행 방법
+
+a. be-prod로 branch를 checkout을 한다.
+b. 소스코드를 clone 한 이후에 openvidu 폴더로 이동한다.
+c. openvidu-community_env를 .env로 이름을 수정해서 넣는다.
+d. docker-compose-prod up -d를 이용해서 동작한다.
+
+자세한 내용은 be-prod의 jenkins 파일 참조
+
+
+## 5. AI 서버 실행 방법
+
+a. ai-prod branch로 checkout을 한다.
+b. 소스코드를 clone 한 이후에 fe 폴더로 이동한다.
+c. ai_env를 .env로 이름을 수정해서 넣는다.
+d. docker-compose up -d를 이용해 ai 서버를 구동한다.
+
+자세한 내용은 ai-prod의 jenkins 파일 참조
+
+
