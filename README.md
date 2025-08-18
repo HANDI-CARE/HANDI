@@ -101,7 +101,7 @@
 - **React.js 19.x** - 모던 웹 애플리케이션 개발
 - **TypeScript** - 타입 안정성 보장
 - **TailwindCSS** - 효율적인 스타일링
-- **Styled-Components** - 컴포넌트 기반 스타일링
+- **Ant Design** - 컴포넌트 기반 스타일링
 - **HTML5** - 카메라 API, 알림 기능 지원
 - **WebRTC** - 실시간 화상 통화
 
@@ -149,14 +149,21 @@ S13P11A306/
 │   │       └── 📁 util/        # 공통 서비스
 │   ├── 📄 build.gradle         # 의존성 관리
 │   └── 📄 README.md           # 백엔드 문서
-├── 📁 frontend/                # React 프론트엔드
-│   ├── 📁 src/
-│   │   ├── 📁 components/      # React 컴포넌트
-│   │   ├── 📁 pages/          # 페이지 컴포넌트
-│   │   ├── 📁 services/       # API 호출 서비스
-│   │   └── 📁 utils/          # 유틸리티 함수
-│   ├── 📄 package.json        # 의존성 관리
-│   └── 📄 README.md          # 프론트엔드 문서
+📁 frontend/
+├── 📁 android/                       # Capacitor Android 프로젝트
+├── 📁 app/                           # 웹 앱 소스 (UI, 도메인, 서비스)
+│   ├── 📁 presentation/              # UI 레이어
+│   │   ├── 📁 components/            # 디자인 시스템(Atoms/Molecules/Organisms/Templates)
+│   │   ├── 📁 pages/                 # 라우트 페이지(역할별/기능별 화면)
+│   │   └── 📁 stores/                # 전역 상태 저장소
+│   ├── 📁 features/                  # 도메인 모듈(기능 단위)
+│   │   └── 📁 auth/                  # 예: 인증 기능
+│   │       ├── 📁 application/       # 기능 단위의 서비스, 훅 등
+│   │       ├── 📁 domain/            # 엔티티
+│   │       └── 📁 infrastructure/    # API, DTO
+│   └── 📁 shared/                    # 공용 모듈(상수/유틸/HTTP)
+├── 📁 public/                        # 정적 파일
+├── 📄 package.json
 ├── 📄 docker-compose.yml      # Docker 설정
 └── 📄 README.md              # 프로젝트 전체 문서
 ```
