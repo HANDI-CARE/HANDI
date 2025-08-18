@@ -20,20 +20,23 @@ Redis, PostgreSQL, MinIO, RabbitMQ 등 다양한 인프라 컴포넌트와 연�
 ## 🗂️ 프로젝트 구조
 ```
 src/main/java/com/handi/backend
-├─ config           # Spring 설정 (보안, DB, Redis, MinIO 등)
-├─ controller       # REST API 컨트롤러
-├─ dto              # 데이터 전송 객체 (요청/응답)
-│   ├─ ai           # AI 연동 (문서 분석, 약 정보, 영상 요약)
-│   ├─ document     # 전자문서 관리
-│   ├─ meeting      # 화상 회의 / 상담 관련
-│   ├─ medication   # 약 정보 및 복약 일정
-│   ├─ observation  # 관찰 기록
-│   └─ user         # 사용자 관리
-├─ entity           # JPA 엔티티
-├─ repository       # Spring Data JPA 리포지토리
-├─ service          # 비즈니스 로직
-├─ exception        # 전역 예외 처리
-└─ util             # 유틸리티 모듈
+├── 📁 backend/                 # Spring Boot 백엔드
+│   ├── 📁 src/main/java/
+│   │   └── 📁 com/handi/backend/
+│   │       ├── 📁 config/      # 설정 파일들
+│   │       ├── 📁 controller/  # REST API 컨트롤러
+│   │       ├── 📁 converter/   # dto, 시간 변환
+│   │       ├── 📁 dto/         # 데이터 전송 객체 (요청/응답)
+│   │       ├── 📁 Entity/      # JPA 엔티티
+│   │       ├── 📁 enum/        # ENUM 
+│   │       ├── 📁 exception/   # 전역 예외 처리
+│   │       ├── 📁 mapper/      # Mapper
+│   │       ├── 📁 service/     # 비즈니스 로직
+│   │       ├── 📁 repository/  # Spring Data JPA Repository
+│   │       └── 📁 util/        # 공통 서비스
+│   ├── 📄 build.gradle         # 의존성 관리
+│   └── 📄 README.md           # 백엔드 문서
+
 ```
 
 ---
@@ -53,6 +56,11 @@ src/main/java/com/handi/backend
 - **전자 문서 관리**
   - MinIO를 통한 전자문서 안전 저장
   - AI 기반 문서 마스킹 / 분석 기능 제공
+- **FCM 기반 알림 서비스 구현**
+  - FCM Token을 통해 복약, 상담 알림 서비스
+- **자동 상담 매칭 시스템**
+  - 매일 자정(00시) 자동 상담 매칭 시스템
+  - Redis 및 백트래킹 알고리즘을 활용한 효율적인 매칭 시스템
 
 ---
 
@@ -105,5 +113,5 @@ http://localhost:8080
 ## 🧪 개발용 빌드 및 실행
 ```bash
 ./gradlew clean build
-java -jar build/libs/handi-backend.jar
+java -jar build/libs/handi-backend-0.0.1-SNAPSHOT.jar
 ```
