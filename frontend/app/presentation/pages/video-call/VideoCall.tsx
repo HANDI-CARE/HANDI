@@ -148,7 +148,7 @@ export default function VideoCall() {
         <Descriptions.Item label="보호자">
           {meetingData.guardian?.name}
         </Descriptions.Item>
-        <Descriptions.Item label="환자">
+        <Descriptions.Item label="시니어">
           {meetingData.senior?.name}
         </Descriptions.Item>
       </Descriptions>

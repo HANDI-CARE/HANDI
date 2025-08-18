@@ -1,7 +1,7 @@
 import { Card, Col, Descriptions, Radio, Row, Tag } from "antd";
 import dayjs from "dayjs";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { useAllSchedules } from "../../../features/hospital/application/hooks/useHospitals";
 import { useRecentObservationRecord } from "../../../features/patient/application/hooks/usePatients";
 import ConsultationScheduleCard from "../../components/organisms/ConsultationScheduleCard";
@@ -24,7 +24,7 @@ export default function GuardianDashboard() {
     {
       page: 1,
       size: 5,
-      startDate: dayjs().format("YYYYMMDD")
+      startDate: dayjs().format("YYYYMMDD"),
     }
   );
   const { data: allDoctorSchedulesData, isLoading: allDoctorSchedulesLoading } =
@@ -109,7 +109,7 @@ export default function GuardianDashboard() {
             <Card
               title={
                 <div className="flex items-center justify-between">
-                  <span>환자 요약 정보</span>
+                  <span>시니어 요약 정보</span>
                 </div>
               }
             >
@@ -122,8 +122,8 @@ export default function GuardianDashboard() {
                 </Descriptions.Item>
                 <Descriptions.Item label="관찰 내용">
                   {selectedPatient.content
-                  ? selectedPatient.content
-                  : "관찰 내용 없음"}
+                    ? selectedPatient.content
+                    : "관찰 내용 없음"}
                 </Descriptions.Item>
                 <Descriptions.Item label="최근 진료일">
                   {selectedPatient.lastHospitalVisit
@@ -162,7 +162,7 @@ export default function GuardianDashboard() {
               <PatientListCard
                 patients={recentObservationRecord}
                 isLoading={recentObservationRecordLoading}
-                title="등록된 환자"
+                title="등록된 시니어"
                 showModal={true}
               />
             </Col>

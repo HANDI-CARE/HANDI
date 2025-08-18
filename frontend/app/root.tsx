@@ -106,7 +106,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=0.9" />
-        <meta name="description" content="Handi - 환자 관리 서비스" />
+        <meta name="description" content="Handi" />
         <Links />
         <title>Handi | 스마트 돌봄 솔루션</title>
       </head>
