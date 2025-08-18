@@ -427,7 +427,7 @@ export default function TodayWorkListCard({
                                                       schedule.type ===
                                                       "hospital"
                                                         ? `/nurse/hospital-schedules`
-                                                        : `/nurse/consultation-schedules`
+                                                        : `/nurse/consultation`
                                                     }
                                                   >
                                                     일정보기
