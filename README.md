@@ -5,7 +5,7 @@
 
 <div align="center">
 
-![Project Status](https://img.shields.io/badge/Status-In%20Development-orange)
+![Project Status](https://img.shields.io/badge/Status-Production-brightgreen)
 ![Frontend](https://img.shields.io/badge/Frontend-React%2019.x-61DAFB?logo=react)
 ![Backend](https://img.shields.io/badge/Backend-Spring%20Boot%203.4-6DB33F?logo=spring)
 ![Database](https://img.shields.io/badge/Database-PostgreSQL-336791?logo=postgresql)
