@@ -19,6 +19,11 @@ configurations {
 	}
 }
 
+// prod 환경에서 spring-jcl 권고에 따라 commons-logging 충돌 방지
+configurations.all {
+    exclude group: 'commons-logging', module: 'commons-logging'
+}
+
 repositories {
 	mavenCentral()
 }
@@ -66,6 +71,35 @@ dependencies {
 
 	// oauth2-client
 	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+
+	// MiniO
+	implementation("io.minio:minio:8.5.17")
+
+	// Twilio
+	implementation 'com.twilio.sdk:twilio:11.0.0-rc.3'
+
+	// Apache Tika for file type detection ( 파일 확장자 검증 )
+	implementation 'org.apache.tika:tika-core:2.9.1'
+
+
+	// LiveKit Server SDK 추가
+	implementation 'io.livekit:livekit-server:0.8.2'
+
+	// OkHttp (LiveKit에서 사용)
+	implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+
+	// Retrofit (LiveKit Egress에서 사용)
+	implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+	implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+
+	// RabbitMQ
+	implementation 'org.springframework.boot:spring-boot-starter-amqp'
+
+	// MultipartFile 변환용
+	implementation 'org.springframework:spring-test'
+
+	// Json 타입 저장용
+	implementation 'com.vladmihalcea:hibernate-types-60:2.21.1'
 
 }
 

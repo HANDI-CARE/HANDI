@@ -12,7 +12,7 @@ public class CookieUtil {
 
     private String cookieDomain;
 
-    private final Integer accessTokenExpiration = 60 * 30;  // 30분
+    private final Integer accessTokenExpiration = 60 * 60 * 24;  // 30분
     private final Integer refreshTokenExpiration = 60 * 60 * 24 * 7; // 7일
 
     // Access Token Cookie 생성

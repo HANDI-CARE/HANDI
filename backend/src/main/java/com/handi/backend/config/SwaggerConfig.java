@@ -3,9 +3,6 @@ package com.handi.backend.config;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.servers.Server;
-import io.swagger.v3.oas.models.security.SecurityScheme;
-import io.swagger.v3.oas.models.security.SecurityRequirement;
-import io.swagger.v3.oas.models.Components;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -52,26 +49,13 @@ public class SwaggerConfig {
                 // 서버 정보 설정
                 .servers(List.of(
                         new Server()
+                                .url("https://api.brewprint.xyz")
+                                .description("Remote server"),
+
+                        new Server()
                                 .url("http://localhost:" + serverPort)
                                 .description("Local Server")
-                ))
-
-
-                // 보안 설정
-                .components(new Components()
-                        .addSecuritySchemes("Bearer Authentication",
-                                new SecurityScheme()
-                                        .type(SecurityScheme.Type.HTTP)
-                                        .scheme("bearer")
-                                        .bearerFormat("JWT")
-                                        .description("JWT 토큰을 입력하세요 (Bearer 접두사 없이)")))
-
-
-                .addSecurityItem(new SecurityRequirement()
-                        .addList("Bearer Authentication"));
-
-
-
+                ));
     }
 
 }

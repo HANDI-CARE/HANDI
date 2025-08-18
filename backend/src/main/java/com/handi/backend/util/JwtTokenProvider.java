@@ -16,7 +16,7 @@ import java.util.Date;
 public class JwtTokenProvider {
 
     private final SecretKey secretKey;
-    private final long accessTokenExpiration = 1000 * 60 * 30;  // 30분
+    private final long accessTokenExpiration = 1000 * 60 * 60 * 24;  // 30분 ( 임시 24시간 )
     private final long refreshTokenExpiration = 1000 * 60 * 60 * 24 * 7; // 7일
 
     public JwtTokenProvider(@Value("${JWT_SECRET}") String secret) {

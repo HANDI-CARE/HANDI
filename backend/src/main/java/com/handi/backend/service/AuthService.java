@@ -30,51 +30,44 @@ public class AuthService {
 
 
     // Access Token 이 없을 때, 쿠키에서 Refresh Token 가져와서 Access Token 발급하기
-    public Map<String, Object> refreshTokens(HttpServletRequest request, HttpServletResponse response) {
-        // 1. 쿠키에서 Refresh Token 추출
-        String refreshToken = cookieUtil.getCookieValue(request, "accessToken")
-                .orElseThrow(() -> new IllegalArgumentException("accessToken 쿠키에 없음"));
+    public String refreshAccessToken(HttpServletRequest request, HttpServletResponse response) {
+        try {
 
-        // 2. Refresh Token 유효성 검증
-        if(!jwtTokenProvider.validateToken(refreshToken)) {
-            throw new IllegalArgumentException("유효하지 않은 토큰");
-        }
+            String refreshToken = cookieUtil.getCookieValue(request, "refreshToken").orElseThrow(() -> new IllegalArgumentException("[AUTH] refreshToken 쿠키에 없음"));
 
-        // 3. Refresh Token 에서 사용자 ID 추출
-        String refreshId = jwtTokenProvider.getRefreshIdFromToken(refreshToken);
-        Integer userId = jwtTokenProvider.getUserIdFromToken(refreshToken);
-        if(refreshId == null) {
-            throw new IllegalArgumentException("Refresh Token에서 사용자 ID 없음");
-        }
+            // 2. Refresh Token 유효성 검증
+            if (!jwtTokenProvider.validateToken(refreshToken)) {
+                throw new IllegalArgumentException("[AUTH] 유효하지 않은 토큰");
+            }
 
-        // 4. Redis에서 해당 사용자의 Refresh Token 유효성 확인
-        String storedTokenKey = REFRESH_TOKEN_PREFIX + userId + ":" +  refreshId;
-        Boolean tokenExists = redisTemplate.hasKey(storedTokenKey);
+            // 3. Refresh Token 에서 사용자 ID 추출
+            String refreshId = jwtTokenProvider.getRefreshIdFromToken(refreshToken);
+            Integer oauthUserId = jwtTokenProvider.getOauthUserIdFromToken(refreshToken);
+            if (oauthUserId == null) {
+                throw new IllegalArgumentException("[AUTH] Refresh Token에서 oauthUserId 없음");
+            }
 
-        if(!Boolean.TRUE.equals(tokenExists)) {
-            throw new IllegalArgumentException("만료된 refresh token");
-        }
+            // 4. Redis에서 해당 사용자의 Refresh Token 유효성 확인
+            if (!redisService.validateRefreshTokenInRedis(refreshToken, oauthUserId)) {
+                throw new IllegalArgumentException("[AUTH] 만료된 refresh token");
+            }
 
-        // 5. 사용자 정보 조회
-        Users user = usersRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("사용자 없음"));
+            // 5. 사용자 정보 조회
+            Users user = usersRepository.findByOauthUserId(oauthUserId).orElseThrow(() -> new NotFoundException("[AUTH] 사용자 없음"));
 
-        // 6. 새로운 Access Token 생성
-        String newAccessToken = jwtTokenProvider.generateAccessToken(
-                user.getEmail(),
-                user.getName(),
-                user.getId()
-        );
+            // 6. 새로운 Access Token 생성
+            // oauthUserId
+            String newAccessToken = jwtTokenProvider.generateAccessToken(oauthUserId, user.getId(), user.getName(), user.getEmail());
 
         // 7. 새로운 Access Token 쿠키에 저장
         cookieUtil.createAccessTokenCookie(response, newAccessToken);
 
-        // 8. 응답 데이터 생성
-        Map<String, Object> result = new HashMap<>();
-        result.put("success", true);
-        result.put("message", "새로운 Access Token 생성");
-
-        return result;
+            log.info("[AUTH] Access Token 재발급 성공");
+            return newAccessToken;
+        } catch (Exception e) {
+            log.error("[AUTH] Access Token 재발급 실패: {}", e.getMessage());
+            return null;
+        }
     }
 
     // logout ( 쿠키 + Redis 삭제 )

@@ -37,4 +37,21 @@ public class KakaoResponse implements  OAuth2Response{
         if (properties == null) return null;
         return (String) properties.get("nickname");
     }
+
+    @Override
+    public String getPhoneNumber() {
+        Object phoneNumber = kakaoAccount.get("phone_number");
+        if (phoneNumber != null) {
+            return phoneNumber.toString();
+        }
+        return null;
+    }
+
+    @Override
+    public String getProfileImageUrl() {
+        if (kakaoAccount == null) return null;
+        Map<String, Object> profile = (Map<String, Object>) kakaoAccount.get("profile");
+        if (profile == null) return null;
+        return (String) profile.get("profile_image_url");
+    }
 }

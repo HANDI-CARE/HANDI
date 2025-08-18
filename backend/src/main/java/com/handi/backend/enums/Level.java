@@ -1,5 +1,28 @@
 package com.handi.backend.enums;
 
 public enum Level {
-    HIGH, MEDIUM, LOW
+    HIGH("HIGH"),
+    MEDIUM("MEDIUM"),
+    LOW("LOW");
+
+
+    private final String value;
+
+
+    // 역직렬화: JSON → enum
+    @JsonCreator
+    public static Level fromLevel(String string) {
+        for (Level level : values()) {
+            if (level.value.equals(string)) {
+                return level;
+            }
+        }
+        throw new IllegalArgumentException("알 수 없는 레벨: " + string);
+    }
+
+    // 직렬화: enum -> JSON
+    @JsonValue
+    public String toJson() {
+        return value;
+    }
 }
