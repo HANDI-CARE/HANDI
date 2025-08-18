@@ -135,12 +135,18 @@
 S13P11A306/
 ├── 📁 backend/                 # Spring Boot 백엔드
 │   ├── 📁 src/main/java/
-│   │   └── 📁 com/example/backend/
+│   │   └── 📁 com/handi/backend/
 │   │       ├── 📁 config/      # 설정 파일들
 │   │       ├── 📁 controller/  # REST API 컨트롤러
+│   │       ├── 📁 converter/   # dto, 시간 변환
+│   │       ├── 📁 dto/         # 요청, 응답 DTO
+│   │       ├── 📁 Entity/      # 엔티티 클래스
+│   │       ├── 📁 enum/        # ENUM 
+│   │       ├── 📁 exception/   # 예외 처리
+│   │       ├── 📁 mapper/      # Mapper
 │   │       ├── 📁 service/     # 비즈니스 로직
 │   │       ├── 📁 repository/  # 데이터 접근 계층
-│   │       └── 📁 domain/      # 엔티티 클래스
+│   │       └── 📁 util/        # 공통 서비스
 │   ├── 📄 build.gradle         # 의존성 관리
 │   └── 📄 README.md           # 백엔드 문서
 ├── 📁 frontend/                # React 프론트엔드
