@@ -36,6 +36,10 @@ pipeline {
         // 백엔드 배포 환경변수
         PASS               = credentials('PASS')
         FASTAPI_HTTP_URL = 'http://handi-pharmguard:5500/api/v1'
+
+        // AI image push success flags (gate for compose deploy)
+        AI_LLM_PUSHED = 'false'
+        AI_PHARM_PUSHED = 'false'
     }
 
     stages {
@@ -103,6 +107,7 @@ pipeline {
                     changeRequest(target: 'fe-dev')
                     changeRequest(target: 'be-prod')
                     changeRequest(target: 'fe-prod')
+                    changeRequest(target: 'ai-prod')
                 }
             }
             parallel {
@@ -392,6 +397,39 @@ pipeline {
                         }
                     }
                 }
+                
+                // AI Basic CI (ai-prod 대상 MR에서만): Python 구문 검증 및 경량 정적 검사
+                stage('AI Basic CI') {
+                    when {
+                        anyOf {
+                            changeRequest(target: 'ai-prod')
+                        }
+                    }
+                    steps {
+                        sh '''
+                            export PATH="/usr/local/bin:$DOCKER_PATH"
+                            echo "🐳 Docker 환경 확인 (AI Basic CI)..."
+                            if ! which docker > /dev/null 2>&1; then
+                                echo "❌ Docker not found in PATH"
+                                exit 1
+                            fi
+                            docker --version || exit 1
+
+                            set -e
+                            for dir in ai/llm ai/pharmguard; do
+                                if [ -d "$dir" ]; then
+                                    echo "🔎 Syntax compile & lightweight lint: $dir"
+                                    docker run --rm -v "$PWD/$dir":/app -w /app python:3.11-slim /bin/sh -lc "\
+                                        python -m compileall -q . && \
+                                        pip install --no-cache-dir ruff && \
+                                        ruff check --select E9,F63,F7,F82 .
+                                    "
+                                fi
+                            done
+                            echo "✅ AI Basic CI 완료"
+                        '''
+                    }
+                }
             }
         }
         
@@ -400,8 +438,11 @@ pipeline {
                 anyOf {
                     branch 'be-prod'
                     branch 'fe-prod'
+                    branch 'ai-prod'
                     expression { return env.GIT_BRANCH?.endsWith('be-prod') }
                     expression { return env.GIT_BRANCH?.endsWith('fe-prod') }
+                    expression { return env.GIT_BRANCH?.endsWith('ai-prod') }
+                    changeRequest(target: 'ai-prod')
                 }
             }
             stages {
@@ -492,6 +533,65 @@ pipeline {
 
                             echo "🚀 Docker 환경 검증 완료 (OpenVidu)!"
                         '''
+                    }
+                }
+                // AI용 ChromaDB 보장 단계 (없으면 기동 및 초기화)
+                stage('AI ChromaDB Ensure') {
+                    when {
+                        anyOf {
+                            branch 'ai-prod'
+                            expression { return env.GIT_BRANCH?.endsWith('ai-prod') }
+                            changeRequest(target: 'ai-prod')
+                        }
+                    }
+                    steps {
+                        withCredentials([file(credentialsId: 'AI_PROD_ENV', variable: 'ENV_FILE')]) {
+                            dir('ai') {
+                                sh '''
+                                    set -e
+                                    export PATH="/usr/local/bin:$DOCKER_PATH"
+                                    echo "🔎 chromadb 컨테이너 존재 여부 확인"
+                                    docker network create handi-network || true
+                                    if docker ps -a --format "{{.Names}}" | grep -w chromadb >/dev/null 2>&1; then
+                                        echo "✅ chromadb 이미 존재. 스킵"
+                                    else
+                                        echo "🚀 chromadb 기동 및 초기화"
+                                        docker-compose -f docker-compose-prod.yml --env-file "$ENV_FILE" up -d chromadb
+                                        docker-compose -f docker-compose-prod.yml --env-file "$ENV_FILE" run --rm vectordb-init
+                                    fi
+                                '''
+                            }
+                        }
+                    }
+                }
+                // AI용 RabbitMQ 보장 단계 (없으면 기동)
+                stage('AI RabbitMQ Ensure') {
+                    when {
+                        anyOf {
+                            branch 'ai-prod'
+                            expression { return env.GIT_BRANCH?.endsWith('ai-prod') }
+                            changeRequest(target: 'ai-prod')
+                        }
+                    }
+                    steps {
+                        withCredentials([
+                            string(credentialsId: 'PASS', variable: 'PASS')
+                        ]) {
+                            dir('ai') {
+                                sh '''
+                                    set -e
+                                    export PATH="/usr/local/bin:$DOCKER_PATH"
+                                    echo "🔎 rabbitmq 컨테이너 존재 여부 확인"
+                                    docker network create handi-network || true
+                                    if docker ps -a --format "{{.Names}}" | grep -w handi-rabbitmq-prod >/dev/null 2>&1; then
+                                        echo "✅ rabbitmq 이미 존재. 스킵"
+                                    else
+                                        echo "🚀 rabbitmq 기동"
+                                        docker-compose -f docker-compose-prod.yml up -d rabbitmq
+                                    fi
+                                '''
+                            }
+                        }
                     }
                 }
                 stage('Deploy') {
@@ -955,6 +1055,197 @@ pipeline {
                                 }
                             }
                         }
+
+
+                        // AI 배포 (ai-prod 브랜치 또는 ai-prod 대상 MR에서만)
+                        stage('AI Deploy - LLM') {
+                            when {
+                                anyOf {
+                                    branch 'ai-prod'
+                                    expression { return env.GIT_BRANCH?.endsWith('ai-prod') }
+                                    changeRequest(target: 'ai-prod')
+                                }
+                            }
+                            steps {
+                                sh '''
+                                    export PATH="/usr/local/bin:$DOCKER_PATH"
+                                    echo "🐳 Docker 환경 확인 중 (LLM)..."
+                                    if ! which docker > /dev/null 2>&1; then
+                                        echo "❌ Docker not found in PATH"
+                                        exit 1
+                                    fi
+                                    echo "✅ Docker binary: $(which docker)"
+                                    DOCKER_VERSION=$(docker --version 2>/dev/null || echo "")
+                                    if [ -z "$DOCKER_VERSION" ]; then
+                                        echo "❌ Docker version check failed"
+                                        exit 1
+                                    fi
+                                    echo "✅ Docker version: $DOCKER_VERSION"
+                                '''
+                                dir('ai/llm') {
+                                    withCredentials([usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                                        script {
+                                            try {
+                                                sh '''
+                                                    set -e
+                                                    echo "🔐 Docker Hub 로그인 (LLM)"
+                                                    echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
+                                                    echo "🔧 실행 권한 설정"
+                                                    chmod +x build_and_push.sh || true
+                                                    export DOCKER_PLATFORM=linux/amd64
+                                                    echo "🏷️ 태그: ${BUILD_TAG} (추가 태그: latest)"
+                                                    ./build_and_push.sh "${BUILD_TAG}" "$DOCKER_USER" latest
+                                                    docker logout || true
+                                                '''
+                                                env.AI_LLM_PUSHED = 'true'
+                                            } catch (Exception e) {
+                                                env.AI_LLM_PUSHED = 'false'
+                                                error("LLM 이미지 푸시 실패")
+                                            }
+                                        }
+                                    }
+                                }
+                                // LLM 전용 컨테이너 교체 (푸시된 새 태그로)
+                                withCredentials([
+                                    file(credentialsId: 'AI_PROD_ENV', variable: 'ENV_FILE'),
+                                    usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')
+                                ]) {
+                                    sh '''
+                                        set -e
+                                        export PATH="/usr/local/bin:$DOCKER_PATH"
+                                        echo "🔐 Docker Hub 로그인 (LLM Deploy)"
+                                        echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
+
+                                        export APP_TAG="${BUILD_TAG}"
+                                        REPO_LLM="$DOCKER_USER/handi-llm:${APP_TAG}"
+
+                                        echo "⏳ 레지스트리 반영 확인 (LLM)"
+                                        for i in {1..18}; do
+                                            if docker manifest inspect "$REPO_LLM" >/dev/null 2>&1; then
+                                                echo "✅ 이미지 사용 가능: $REPO_LLM"
+                                                break
+                                            fi
+                                            echo "⏳ 재시도 $i/18..."
+                                            sleep 5
+                                            if [ "$i" -eq 18 ]; then
+                                                echo "❌ 새 태그가 레지스트리에 아직 없습니다: $REPO_LLM"
+                                                exit 1
+                                            fi
+                                        done
+
+                                        echo "🛑 기존 LLM 컨테이너 정지/제거"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" stop handi-llm || true
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" rm -f handi-llm || true
+
+                                        echo "📥 LLM 이미지 Pull (APP_TAG=${APP_TAG})"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" pull handi-llm
+
+                                        echo "🚀 LLM 컨테이너 재기동"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" up -d --no-deps handi-llm
+
+                                        echo "📋 상태 확인"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" ps
+
+                                        docker logout || true
+                                    '''
+                                }
+                            }
+                        }
+                        stage('AI Deploy - Pharmguard') {
+                            when {
+                                anyOf {
+                                    branch 'ai-prod'
+                                    expression { return env.GIT_BRANCH?.endsWith('ai-prod') }
+                                    changeRequest(target: 'ai-prod')
+                                }
+                            }
+                            steps {
+                                sh '''
+                                    export PATH="/usr/local/bin:$DOCKER_PATH"
+                                    echo "🐳 Docker 환경 확인 중 (Pharmguard)..."
+                                    if ! which docker > /dev/null 2>&1; then
+                                        echo "❌ Docker not found in PATH"
+                                        exit 1
+                                    fi
+                                    echo "✅ Docker binary: $(which docker)"
+                                    DOCKER_VERSION=$(docker --version 2>/dev/null || echo "")
+                                    if [ -z "$DOCKER_VERSION" ]; then
+                                        echo "❌ Docker version check failed"
+                                        exit 1
+                                    fi
+                                    echo "✅ Docker version: $DOCKER_VERSION"
+                                '''
+                                dir('ai/pharmguard') {
+                                    withCredentials([usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                                        script {
+                                            try {
+                                                sh '''
+                                                    set -e
+                                                    echo "🔐 Docker Hub 로그인 (Pharmguard)"
+                                                    echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
+                                                    echo "🔧 실행 권한 설정"
+                                                    chmod +x build_and_push.sh || true
+                                                    export DOCKER_PLATFORM=linux/amd64
+                                                    echo "🏷️ 태그: ${BUILD_TAG} (추가 태그: latest)"
+                                                    ./build_and_push.sh "${BUILD_TAG}" "$DOCKER_USER" latest
+                                                    docker logout || true
+                                                '''
+                                                env.AI_PHARM_PUSHED = 'true'
+                                            } catch (Exception e) {
+                                                env.AI_PHARM_PUSHED = 'false'
+                                                error("Pharmguard 이미지 푸시 실패")
+                                            }
+                                        }
+                                    }
+                                }
+                                // Pharmguard 전용 컨테이너 교체 (푸시된 새 태그로)
+                                withCredentials([
+                                    file(credentialsId: 'AI_PROD_ENV', variable: 'ENV_FILE'),
+                                    usernamePassword(credentialsId: 'docker_hub_credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')
+                                ]) {
+                                    sh '''
+                                        set -e
+                                        export PATH="/usr/local/bin:$DOCKER_PATH"
+                                        echo "🔐 Docker Hub 로그인 (Pharmguard Deploy)"
+                                        echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
+
+                                        export APP_TAG="${BUILD_TAG}"
+                                        REPO_PHARM="$DOCKER_USER/handi-pharmguard:${APP_TAG}"
+
+                                        echo "⏳ 레지스트리 반영 확인 (Pharmguard)"
+                                        for i in {1..18}; do
+                                            if docker manifest inspect "$REPO_PHARM" >/dev/null 2>&1; then
+                                                echo "✅ 이미지 사용 가능: $REPO_PHARM"
+                                                break
+                                            fi
+                                            echo "⏳ 재시도 $i/18..."
+                                            sleep 5
+                                            if [ "$i" -eq 18 ]; then
+                                                echo "❌ 새 태그가 레지스트리에 아직 없습니다: $REPO_PHARM"
+                                                exit 1
+                                            fi
+                                        done
+
+                                        echo "🛑 기존 Pharmguard 컨테이너 정지/제거"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" stop handi-pharmguard || true
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" rm -f handi-pharmguard || true
+
+                                        echo "📥 Pharmguard 이미지 Pull (APP_TAG=${APP_TAG})"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" pull handi-pharmguard
+
+                                        echo "🚀 Pharmguard 컨테이너 재기동"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" up -d --no-deps handi-pharmguard
+
+                                        echo "📋 상태 확인"
+                                        docker-compose -f ai/docker-compose-prod.yml --env-file "$ENV_FILE" ps
+
+                                        docker logout || true
+                                    '''
+                                }
+                            }
+                        }
+
+                        // (참고) 통합 배포 스테이지는 제거되었습니다. 서비스별로 개별 배포합니다.
                     }
                 }
             }
