@@ -3,11 +3,13 @@ package com.handi.backend.util;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.Getter;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
 @Component
+@Getter
 public class CookieUtil {
 
     private String cookieDomain;
@@ -47,6 +49,7 @@ public class CookieUtil {
 
         return Optional.empty();
     }
+
 
     // Access Token Cookie 삭제
     public void deleteAccessTokenCookie(HttpServletResponse response) {

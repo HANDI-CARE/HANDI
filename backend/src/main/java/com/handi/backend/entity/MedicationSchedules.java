@@ -16,6 +16,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import jakarta.persistence.Convert;
 import org.hibernate.annotations.Type;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Map;
 
@@ -25,32 +26,48 @@ import java.util.Map;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@EntityListeners(AuditingEntityListener.class)
+@Schema(description = "투약 스케줄")
 public class MedicationSchedules {
     // PK
+    @Schema(description = "투약 스케줄 ID", example = "1")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
     // 환자 PK
+    @Schema(description = "시니어 정보")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "senior_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "medicationSchedules"})
     private Seniors senior;
 
     // 약 이름
-    @Column(name = "medication_name", nullable = false)
+    @Schema(description = "약물 이름", example = "아스피린")
+    @Column(name = "medication_name")
     private String medicationName;
 
     // 투약 시작 날짜
+    @Schema(description = "투약 시작 일자", example = "2024-01-15")
     @Column(name = "medication_startdate")
-    private String medicationStartdate;
+    private LocalDate medicationStartdate;
 
     // 투약 종료 날짜
+    @Schema(description = "투약 종료 일자", example = "2024-02-15")
     @Column(name = "medication_enddate")
-    private String medicationEnddate;
+    private LocalDate medicationEnddate;
 
     // 생성 일자
-    @Column(name = "created_at")
+    @Schema(description = "생성 시각", example = "2024-01-15T10:00:00")
+    @Column(name = "created_at", updatable = false)
+    @CreatedDate
     private LocalDateTime createdAt;
+
+    // 수정 시각
+    @Schema(description = "수정 시각", example = "2024-01-15T15:30:00")
+    @LastModifiedDate
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
     // 주의사항
     @Type(JsonType.class) // 핵심 매핑
@@ -72,6 +89,17 @@ public class MedicationSchedules {
     // 생성일자 default
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+        if (isDeleted == null) {
+            isDeleted = false;
+        }
+    }
+
+    // 수정 시각 default
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 }

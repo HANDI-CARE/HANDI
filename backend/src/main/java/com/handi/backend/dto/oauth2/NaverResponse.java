@@ -1,5 +1,6 @@
-package com.handi.backend.dto.oauth.response;
+package com.handi.backend.dto.oauth2;
 
+import com.handi.backend.enums.SocialProvider;
 import lombok.RequiredArgsConstructor;
 
 import java.util.Map;
@@ -9,8 +10,8 @@ public class NaverResponse implements OAuth2Response {
     private final Map<String, Object> attributes;
 
     @Override
-    public String getSocialProvider() {
-        return "naver";
+    public SocialProvider getSocialProvider() {
+        return SocialProvider.NAVER;
     }
 
     @Override

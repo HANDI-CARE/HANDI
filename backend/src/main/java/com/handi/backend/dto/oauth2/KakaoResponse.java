@@ -1,10 +1,10 @@
-package com.handi.backend.dto.oauth.response;
+package com.handi.backend.dto.oauth2;
 
-import lombok.RequiredArgsConstructor;
+import com.handi.backend.enums.SocialProvider;
 
 import java.util.Map;
 
-public class KakaoResponse implements  OAuth2Response{
+public class KakaoResponse implements OAuth2Response {
 
     private final Map<String, Object> attributes;
     private final Map<String, Object> kakaoAccount;
@@ -18,8 +18,8 @@ public class KakaoResponse implements  OAuth2Response{
     }
 
     @Override
-    public String getSocialProvider() {
-        return "kakao";
+    public SocialProvider getSocialProvider() {
+        return SocialProvider.KAKAO;
     }
 
     @Override

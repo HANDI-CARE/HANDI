@@ -1,8 +1,7 @@
 package com.handi.backend.util;
 
-import com.handi.backend.entity.Users;
-import com.handi.backend.repository.UsersRepository;
 import com.handi.backend.service.AuthService;
+import io.jsonwebtoken.Jwts;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -18,7 +17,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.io.IOException;
 import java.util.Date;
 
-// 인증 성공 후 사용자를 Redirect 하도록
+// 인증 성공 후 프론트엔드로 리다이렉트
 @Component
 @Slf4j
 @RequiredArgsConstructor
@@ -57,22 +56,21 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         }
 
         clearAuthenticationAttributes(request);
-        getRedirectStrategy().sendRedirect(request, response, targetUrl);
 
+        // 쿠키 설정 (리다이렉트 전에)
+        setCookies(response, authentication);
+
+        getRedirectStrategy().sendRedirect(request, response, targetUrl);
     }
 
-
-    protected String determineTargetUrl(HttpServletRequest request,
-                                        HttpServletResponse response,
-                                        Authentication authentication) {
-
-
-        // 임시로 로그인 성공하면 저 주소로 리다이렉트
-        String authorizedRedirectUri =  "http://localhost:8080/swagger-ui.html";
-
+    /**
+     * 쿠키 설정하기
+     */
+    private void setCookies(HttpServletResponse response, Authentication authentication) {
         try {
             OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
 
+            Integer oauthUserId = (Integer) oAuth2User.getAttributes().get("oauthUserId");
             Integer userId = (Integer) oAuth2User.getAttributes().get("userId");
             String email = (String) oAuth2User.getAttributes().get("email");
             String name = (String) oAuth2User.getAttributes().get("name");
@@ -109,11 +107,7 @@ public class CustomSuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
             log.info("[AUTH:COOKIES] 토큰 생성 및 Redis + 쿠키에 저장 완료 : oauthUserId={}", oauthUserId);
         } catch (Exception e) {
-            log.error("OAuth2 로그인 성공 처리 중 오류 발생: {}", e.getMessage());
-            return UriComponentsBuilder.fromUriString(authorizedRedirectUri)
-                    .queryParam("error", "authentication_processing_failed")
-                    .queryParam("message", URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8))
-                    .build().toUriString();
+            log.error("쿠키 설정 중 오류 발생: {}", e.getMessage());
         }
     }
 }

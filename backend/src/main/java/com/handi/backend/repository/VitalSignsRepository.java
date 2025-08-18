@@ -1,5 +1,6 @@
 package com.handi.backend.repository;
 
+import com.handi.backend.entity.Seniors;
 import com.handi.backend.entity.VitalSigns;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;

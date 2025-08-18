@@ -1,5 +1,13 @@
 package com.handi.backend.enums;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+
+@Getter
+@AllArgsConstructor
 public enum Level {
     HIGH("HIGH"),
     MEDIUM("MEDIUM"),

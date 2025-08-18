@@ -1,7 +1,8 @@
 package com.handi.backend.repository;
 
+import com.handi.backend.entity.MedicationSchedules;
 import com.handi.backend.entity.Medications;
-import com.handi.backend.enums.MedicationSchedule;
+import com.handi.backend.enums.MedicationTime;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
