@@ -1,5 +1,26 @@
-1. ai-prod branch로 이동
-2. ai/vectordb에 들어가면 setup 자동화 쉘파일 존재
-	- setup_chromadb.bat
-	- setup_chromadb.sh
-	- 해당 파일 실행시 자동으로 약품 데이터 등록 가능
+1. (Jenkins 자동) ai-prod 브랜치 머지 시 ChromaDB 준비 및 데이터 인제스트가 파이프라인에서 수행됩니다.
+   - Jenkins stage: "AI ChromaDB Ensure" → chromadb 기동 + `vectordb-init` 실행
+   - 필요 ENV: Jenkins Credentials `AI_PROD_ENV` (file)
+
+2. (수동 실행) 서버에서 직접 초기화/재인제스트가 필요한 경우
+   - `ai/vectordb` 디렉토리에 자동화 스크립트 존재
+   	- Windows: `setup_chromadb.bat`
+   	- Linux/Mac: `setup_chromadb.sh`
+   - 사용 방법(예시)
+   	- `.env` 준비 후(또는 Jenkins의 `AI_PROD_ENV` 내용을 반영)
+   	- Linux/Mac:
+   	  ```bash
+   	  cd ai
+   	  docker-compose -f docker-compose-prod.yml --env-file ./ai_env up -d chromadb
+   	  docker-compose -f docker-compose-prod.yml --env-file ./ai_env run --rm vectordb-init
+   	  ```
+   	- Windows PowerShell:
+   	  ```powershell
+   	  cd ai
+   	  docker-compose -f docker-compose-prod.yml --env-file .\ai_env up -d chromadb
+   	  docker-compose -f docker-compose-prod.yml --env-file .\ai_env run --rm vectordb-init
+   	  ```
+
+3. (참고) setup 스크립트로도 자동 등록 가능
+   - `ai/vectordb/setup_chromadb.sh` 또는 `setup_chromadb.bat` 실행 시 ChromaDB 컨테이너 기동 및 CSV 인제스트 자동화
+   - 내부적으로 `medicine_total_info`, `medicine_detail_info`, `senior_danger_medicine`, `senior_danger_ingredient` 컬렉션을 생성/갱신합니다.

@@ -1,44 +1,78 @@
-## 0. 각 branch 별 맞는 환경변수 설정 
+## 0. 브랜치/환경변수 관리 (post-merge, Jenkins 기반)
 
-ai-prod branch - ai 디렉토리 / ai_env
-be-prod branch - be 디렉토리 /be_env
-fe-prod branch - fe 디렉토리 / fe_env
-be-prod branch - openvidu 디렉토리 / openvidu-community_env
+- 멀티브랜치 전략은 유지됩니다. 배포 대상 브랜치로 푸시/머지 시 Jenkins가 자동 배포합니다.
+  - 백엔드(OpenVidu 포함): `be-prod`
+  - 프론트엔드: `fe-prod`
+  - AI(LLM/Pharmguard/Chroma/RabbitMQ): `ai-prod`
+- Jenkins Credentials / Env 파일
+  - OpenVidu/Backend: `OPENVIDU_PROD_ENV` (file)
+  - AI: `AI_PROD_ENV` (file)
+  - Docker Hub: `docker_hub_credentials` (username/password)
+  - AWS(S3/CloudFront): `aws_credentials`
+  - 기타: OAuth/Twilio/JWT 등은 Jenkinsfile 참조
 
-## 2. FrontEnd 실행 방법
+## 1. Jenkins 파이프라인 개요
 
-a. fe-prod branch로 checkout을 한다.
-b. 소스코드를 clone 한 이후에 fe 폴더로 이동한다. 
-c. fe_env를 .env.local로 이름을 수정해서 넣는다.
-d. npm run dev로 넣는다.
+- 파일: 루트 `Jenkinsfile`
+- 트리거
+  - PR의 Target이 `be-prod`/`fe-prod`/`ai-prod`인 경우 → [CI] Build & Test 실행
+  - 브랜치가 `be-prod`/`fe-prod`/`ai-prod`로 푸시/머지된 경우 → [CD] Deploy Services 실행
+- 주요 스테이지
+  - [SETUP] Credentials/환경 검증(예: LiveKit 키 길이 체크)
+  - [CI] Backend/Frontend/AI Basic CI(파이썬 구문/경량 린트)
+  - [CD]
+    - Backend/OpenVidu 환경 검증 → OpenVidu(옵션) → Backend 빌드/도커 빌드·푸시 → docker-compose 배포/헬스체크(롤백 포함)
+    - Frontend 빌드 → S3 업로드 → CloudFront 무효화
+    - AI: ChromaDB 보장(미존재시 기동+인제스트) → RabbitMQ 보장 → LLM/Pharmguard 이미지 빌드·푸시 → docker-compose 교체 기동
 
-자세한 내용은 fe-prod의 jenkins 파일 참조
+## 2. FrontEnd 배포 (fe-prod)
 
+a. `fe-prod` 브랜치에 머지/푸시 → Jenkins 자동 실행
+b. Jenkins가 npm ci → test:ci → build → Android Debug APK 빌드(아티팩트 업로드) → S3 동기화 → CloudFront 무효화 순으로 진행
+c. 필요 Credentials: `aws_credentials`, `CLOUDFRONT_DISTRIBUTION_ID`(Jenkins Credentials), 선택적으로 Vite 환경 변수
 
-## 3. BackEnd 실행 방법
+수동 점검
+- S3 버킷: `handi-frontend-bucket`의 `dist/`
+- CloudFront 무효화 이력 확인
 
-a. be-prod로 branch를 checkout을 한다.
-b. 소스코드를 clone 한 이후에 openvidu 폴더로 이동한다.
-c. be.env를 .env로 이름을 수정해서 넣는다.
-d. docker-compose-prod up -d를 이용해서 동작한다.
+## 3. BackEnd(+OpenVidu) 배포 (be-prod)
 
-## 4. Openvidu 실행 방법
+a. `be-prod` 브랜치에 머지/푸시 → Jenkins 자동 실행
+b. OpenVidu 환경 검증(필요시 배포 스크립트 활성화 가능) 후 Backend Gradle 빌드/테스트
+c. Backend Docker 이미지 빌드/푸시(`kyngmn/handi-backend:${BUILD_NUMBER}` 및 `latest`)
+d. `backend/docker-compose-prod.yml` 기준 docker-compose 교체 기동, 헬스체크 실패 시 자동 롤백(latest)
 
-a. be-prod로 branch를 checkout을 한다.
-b. 소스코드를 clone 한 이후에 openvidu 폴더로 이동한다.
-c. openvidu-community_env를 .env로 이름을 수정해서 넣는다.
-d. docker-compose-prod up -d를 이용해서 동작한다.
+필요 Credentials/Env
+- `OPENVIDU_PROD_ENV` (file) – Compose 환경에서 사용
+- OAuth/Twilio/JWT 시크릿(각 Credentials)
 
-자세한 내용은 be-prod의 jenkins 파일 참조
+## 4. AI 배포 (ai-prod)
 
+a. `ai-prod` 브랜치에 머지/푸시 → Jenkins 자동 실행
+b. ChromaDB 보장(`ai/docker-compose-prod.yml`의 chroma + `vectordb-init` 실행으로 데이터 인제스트)
+c. RabbitMQ 보장(미존재 시 기동)
+d. LLM/Pharmguard 각각 Docker 이미지 빌드·푸시(`$DOCKER_USER/handi-llm:${BUILD_NUMBER}`, `$DOCKER_USER/handi-pharmguard:${BUILD_NUMBER}`)
+   - 푸시 확인 후 `ai/docker-compose-prod.yml`로 해당 서비스만 무중단 교체 기동
 
-## 5. AI 서버 실행 방법
+필요 Credentials/Env
+- `AI_PROD_ENV` (file) – AI compose용 .env
+- `docker_hub_credentials`
 
-a. ai-prod branch로 checkout을 한다.
-b. 소스코드를 clone 한 이후에 fe 폴더로 이동한다.
-c. ai_env를 .env로 이름을 수정해서 넣는다.
-d. docker-compose up -d를 이용해 ai 서버를 구동한다.
+## 5. 수동 배포/롤백 (필요 시)
 
-자세한 내용은 ai-prod의 jenkins 파일 참조
+- Backend
+  - 최신 배포 실패 시 Jenkins가 자동으로 `latest`로 롤백 실행
+  - 수동: `cd backend && docker-compose -f docker-compose-prod.yml up -d`
+- Frontend
+  - 빌드 산출물 수동 업로드: `aws s3 sync build/client/ s3://handi-frontend-bucket/dist/ --delete`
+  - 캐시 무효화: `aws cloudfront create-invalidation --distribution-id <ID> --paths "/*"`
+- AI
+  - ChromaDB 인제스트 수동 재실행: `cd ai && docker-compose -f docker-compose-prod.yml run --rm vectordb-init`
+  - 개별 서비스 재시작: `docker-compose -f ai/docker-compose-prod.yml up -d --no-deps handi-llm`(또는 `handi-pharmguard`)
+
+## 6. 참고
+
+- 상세 단계/명령어는 루트 `Jenkinsfile` 내 각 stage 스크립트를 참조하세요.
+- 브랜치 네이밍 규칙 준수: `be-prod`/`fe-prod`/`ai-prod`에 머지되어야 프로덕션 배포가 동작합니다.
 
 
