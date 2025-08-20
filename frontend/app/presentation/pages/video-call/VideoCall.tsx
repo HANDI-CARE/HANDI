@@ -39,7 +39,7 @@ import { DEFAULT_LIVEKIT_URL } from "~/shared/constants/url";
 import { httpClient } from "~/shared/infrastructure/api/httpClient";
 import { CustomControlBar } from "./components/CustomControlBar";
 
-import "./VideoCall.module.css";
+import styles from "./VideoCall.module.css";
 
 const { Title, Text } = Typography;
 
@@ -288,10 +288,11 @@ function Stage() {
   const screenShareTrackRef = useTracks([Track.Source.ScreenShare])[0];
 
   return (
-    <div className="track-container grid grid-cols-1 lg:grid-cols-2 gap-4 place-items-center-safe">
+    <div
+      className={`${styles.trackContainer} grid grid-cols-1 lg:grid-cols-2 gap-4 place-items-center-safe`}
+    >
       {screenShareTrackRef && (
         <ParticipantTile
-          className="[&>*:only-child]:col-span-2"
           style={{
             width: "100%",
             aspectRatio: "16/9",
@@ -305,7 +306,6 @@ function Stage() {
         <TrackRefContext.Consumer>
           {(trackRef) => (
             <ParticipantTile
-              className="[&>*:only-child]:col-span-2"
               style={{
                 width: "100%",
                 aspectRatio: "16/9",
