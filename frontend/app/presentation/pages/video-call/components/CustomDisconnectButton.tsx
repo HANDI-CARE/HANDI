@@ -52,6 +52,10 @@ export const CustomDisconnectButton: (
       onClick={handleDisconnectClick}
       disabled={disabled}
       danger
+      style={{
+        paddingLeft: "24px",
+        paddingRight: "24px",
+      }}
     >
       {props.children}
     </Button>

@@ -40,7 +40,7 @@ export default function MiniVideoCall() {
         algorithm: theme.darkAlgorithm,
       }}
     >
-      <div className="relative shadow-md">
+      <div className="relative" data-lk-theme="default">
         <Link
           to={`/video-call/${room.name}`}
           className="absolute left-[0.25rem] top-[0.25rem] z-10 select-none"
@@ -49,23 +49,22 @@ export default function MiniVideoCall() {
           <div className="lk-participant-metdata">
             <div className="lk-participant-metadata-item">
               <span className="lk-participant-name flex items-center gap-2">
-                <ArrowLeftOutlined />
-                <RoomName />
+                <span className="flex flex-row gap-2 text-white">
+                  <ArrowLeftOutlined />
+                  <RoomName />
+                </span>
               </span>
             </div>
           </div>
         </Link>
 
-        <div
-          className="w-[20vw] aspect-video overflow-hidden"
-          data-lk-theme="default"
-        >
+        <div className="w-[20vw] aspect-video" data-lk-theme="default">
           <RoomAudioRenderer />
           {cameraTracks.length > 0 && (
             <div className="w-full h-full">
               <ParticipantTile
                 trackRef={cameraTracks[0]}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain shadow-lg"
               />
             </div>
           )}

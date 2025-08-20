@@ -95,7 +95,7 @@ export function CustomControlBar({
     }
   }, [layoutContext?.widget.state?.showChat]);
   const isTooLittleSpace = useMediaQuery(
-    `(max-width: ${isChatOpen ? 1000 : 760}px)`,
+    `(max-width: ${isChatOpen ? 1000 : 760}px)`
   );
 
   const defaultVariation = isTooLittleSpace ? "minimal" : "verbose";
@@ -116,7 +116,7 @@ export function CustomControlBar({
         localPermissions.canPublish &&
         (localPermissions.canPublishSources.length === 0 ||
           localPermissions.canPublishSources.includes(
-            trackSourceToProtocol(source),
+            trackSourceToProtocol(source)
           ))
       );
     };
@@ -128,11 +128,11 @@ export function CustomControlBar({
 
   const showIcon = React.useMemo(
     () => variation === "minimal" || variation === "verbose",
-    [variation],
+    [variation]
   );
   const showText = React.useMemo(
     () => variation === "textOnly" || variation === "verbose",
-    [variation],
+    [variation]
   );
 
   const browserSupportsScreenSharing = supportsScreenSharing();
@@ -143,7 +143,7 @@ export function CustomControlBar({
     (enabled: boolean) => {
       setIsScreenShareEnabled(enabled);
     },
-    [setIsScreenShareEnabled],
+    [setIsScreenShareEnabled]
   );
 
   const htmlProps = mergeProps({ className: "lk-control-bar" }, props);
@@ -158,13 +158,13 @@ export function CustomControlBar({
   const microphoneOnChange = React.useCallback(
     (enabled: boolean, isUserInitiated: boolean) =>
       isUserInitiated ? saveAudioInputEnabled(enabled) : null,
-    [saveAudioInputEnabled],
+    [saveAudioInputEnabled]
   );
 
   const cameraOnChange = React.useCallback(
     (enabled: boolean, isUserInitiated: boolean) =>
       isUserInitiated ? saveVideoInputEnabled(enabled) : null,
-    [saveVideoInputEnabled],
+    [saveVideoInputEnabled]
   );
 
   return (
@@ -178,6 +178,10 @@ export function CustomControlBar({
             onDeviceError={(error) =>
               onDeviceError?.({ source: Track.Source.Microphone, error })
             }
+            style={{
+              paddingLeft: "24px",
+              paddingRight: "24px",
+            }}
           >
             {showText && "마이크"}
           </CustomTrackToggle>
@@ -201,6 +205,10 @@ export function CustomControlBar({
               onDeviceError={(error) =>
                 onDeviceError?.({ source: Track.Source.Camera, error })
               }
+              style={{
+                paddingLeft: "24px",
+                paddingRight: "24px",
+              }}
             >
               {showText && "Camera"}
             </CustomTrackToggle>
@@ -224,6 +232,10 @@ export function CustomControlBar({
           onDeviceError={(error) =>
             onDeviceError?.({ source: Track.Source.ScreenShare, error })
           }
+          style={{
+            paddingLeft: "24px",
+            paddingRight: "24px",
+          }}
         >
           {showText &&
             (isScreenShareEnabled ? "Stop screen share" : "Share screen")}
