@@ -29,7 +29,7 @@ import {
   RoomEvent,
   Track,
 } from "livekit-client";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useGetMeeting } from "~/features/hospital/application/hooks/useHospitals";
 import { AppLayout } from "~/presentation/components/templates/AppLayout";
@@ -59,6 +59,20 @@ export default function VideoCall() {
   const videoCallState = useVideoCallStore();
 
   const [isRoomEnded, setIsRoomEnded] = useState(false);
+
+  // 연결 중에는 페이지 이탈 시 확인창을 띄움
+  useEffect(() => {
+    if (videoCallState.connectionState === LiveKitConnectionState.Connected) {
+      const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+        event.preventDefault();
+        event.returnValue = "";
+      };
+      window.addEventListener("beforeunload", handleBeforeUnload);
+      return () => {
+        window.removeEventListener("beforeunload", handleBeforeUnload);
+      };
+    }
+  }, [videoCallState.connectionState]);
 
   const { data: meetingData, isLoading: isMeetingLoading } = useGetMeeting(
     Number(roomName)
@@ -116,42 +130,52 @@ export default function VideoCall() {
   const renderMeetingInfo = useCallback(() => {
     if (!meetingData) {
       console.warn("Meeting data is null");
-      return <></>;
+      return <div></div>;
     }
     return (
-      <Descriptions
-        bordered
-        column={{
-          xs: 1,
-          sm: 1,
-          lg: 3,
+      <Card
+        style={{
+          maxWidth: "768px",
         }}
-        size="small"
-        title="상담 정보"
       >
-        <Descriptions.Item label="제목">{meetingData.title}</Descriptions.Item>
-        <Descriptions.Item label="상담 시간">
-          {dayjs(meetingData.meetingTime).locale("ko").format("YYYY-MM-DD")}
-          <br />
-          {meetingData.meetingTime.toLocaleString("ko-KR", {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: true,
-          })}
-        </Descriptions.Item>
-        <Descriptions.Item label="유형">
-          {meetingData.meetingType === "withDoctor" ? "병원 상담" : "일반 상담"}
-        </Descriptions.Item>
-        <Descriptions.Item label="간호사">
-          {meetingData.nurse?.name}
-        </Descriptions.Item>
-        <Descriptions.Item label="보호자">
-          {meetingData.guardian?.name}
-        </Descriptions.Item>
-        <Descriptions.Item label="시니어">
-          {meetingData.senior?.name}
-        </Descriptions.Item>
-      </Descriptions>
+        <Descriptions
+          bordered
+          column={{
+            xs: 1,
+            sm: 1,
+            lg: 3,
+          }}
+          size="small"
+          title="상담 정보"
+        >
+          <Descriptions.Item label="제목">
+            {meetingData.title}
+          </Descriptions.Item>
+          <Descriptions.Item label="상담 시간">
+            {dayjs(meetingData.meetingTime).locale("ko").format("YYYY-MM-DD")}
+            <br />
+            {meetingData.meetingTime.toLocaleString("ko-KR", {
+              hour: "2-digit",
+              minute: "2-digit",
+              hour12: true,
+            })}
+          </Descriptions.Item>
+          <Descriptions.Item label="유형">
+            {meetingData.meetingType === "withDoctor"
+              ? "병원 상담"
+              : "일반 상담"}
+          </Descriptions.Item>
+          <Descriptions.Item label="간호사">
+            {meetingData.nurse?.name}
+          </Descriptions.Item>
+          <Descriptions.Item label="보호자">
+            {meetingData.guardian?.name}
+          </Descriptions.Item>
+          <Descriptions.Item label="시니어">
+            {meetingData.senior?.name}
+          </Descriptions.Item>
+        </Descriptions>
+      </Card>
     );
   }, [meetingData]);
 
@@ -168,16 +192,21 @@ export default function VideoCall() {
               justifyContent: "space-between",
             }}
           >
-            <Card
-              style={{
-                maxWidth: "768px",
-              }}
-            >
-              {renderMeetingInfo()}
-            </Card>
+            {renderMeetingInfo()}
             <RoomAudioRenderer />
             <Stage />
-            <CustomControlBar className="my-4" variation="minimal" />
+            <Card
+              title={null}
+              extra={null}
+              className="my-4"
+              styles={{
+                body: {
+                  padding: "8px 16px",
+                },
+              }}
+            >
+              <CustomControlBar variation="minimal" />
+            </Card>
           </div>
         ) : (
           // 통화 시작 전 or 종료 후
@@ -228,13 +257,17 @@ export default function VideoCall() {
                       roomName: roomName,
                     }}
                   >
-                    <Form.Item>
+                    <Form.Item className="!mb-0">
                       <Button
                         type="primary"
                         htmlType="submit"
                         size="large"
                         block
                         disabled={!roomName}
+                        loading={
+                          videoCallState.connectionState ===
+                          LiveKitConnectionState.Connecting
+                        }
                       >
                         참가하기
                       </Button>
@@ -258,7 +291,7 @@ function Stage() {
     <div className="track-container grid grid-cols-1 lg:grid-cols-2 gap-4 place-items-center-safe">
       {screenShareTrackRef && (
         <ParticipantTile
-          className=""
+          className="[&>*:only-child]:col-span-2"
           style={{
             width: "100%",
             aspectRatio: "16/9",
@@ -272,6 +305,7 @@ function Stage() {
         <TrackRefContext.Consumer>
           {(trackRef) => (
             <ParticipantTile
+              className="[&>*:only-child]:col-span-2"
               style={{
                 width: "100%",
                 aspectRatio: "16/9",

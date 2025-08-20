@@ -506,7 +506,7 @@ export default function TodayWorkListCard({
                             </div>
 
                             {schedulesForCategory.length > 0 ? (
-                              <div className="space-y-3">
+                              <div className="space-y-3 flex flex-col gap-4">
                                 {schedulesForCategory.map((schedule) => (
                                   <Card
                                     key={`${schedule.id}-${schedule.schedulesId}`}
