@@ -17,6 +17,7 @@ import {
   ConnectionState as LiveKitConnectionState,
   Track,
 } from "livekit-client";
+import { useEffect } from "react";
 import { Link, useMatch } from "react-router";
 import { useVideoCallStore } from "~/presentation/stores/videoCallStore";
 
@@ -25,6 +26,20 @@ export default function MiniVideoCall() {
   const match = useMatch("video-call/:roomName");
   const videoCallState = useVideoCallStore();
   const cameraTracks = useTracks([Track.Source.Camera]);
+
+  // 연결 중에는 페이지 이탈 시 확인창을 띄움
+  useEffect(() => {
+    if (videoCallState.connectionState === LiveKitConnectionState.Connected) {
+      const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+        event.preventDefault();
+        event.returnValue = "";
+      };
+      window.addEventListener("beforeunload", handleBeforeUnload);
+      return () => {
+        window.removeEventListener("beforeunload", handleBeforeUnload);
+      };
+    }
+  }, [videoCallState.connectionState]);
 
   if (
     !room ||

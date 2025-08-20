@@ -29,7 +29,7 @@ import {
   RoomEvent,
   Track,
 } from "livekit-client";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useGetMeeting } from "~/features/hospital/application/hooks/useHospitals";
 import { AppLayout } from "~/presentation/components/templates/AppLayout";
@@ -59,6 +59,20 @@ export default function VideoCall() {
   const videoCallState = useVideoCallStore();
 
   const [isRoomEnded, setIsRoomEnded] = useState(false);
+
+  // 연결 중에는 페이지 이탈 시 확인창을 띄움
+  useEffect(() => {
+    if (videoCallState.connectionState === LiveKitConnectionState.Connected) {
+      const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+        event.preventDefault();
+        event.returnValue = "";
+      };
+      window.addEventListener("beforeunload", handleBeforeUnload);
+      return () => {
+        window.removeEventListener("beforeunload", handleBeforeUnload);
+      };
+    }
+  }, [videoCallState.connectionState]);
 
   const { data: meetingData, isLoading: isMeetingLoading } = useGetMeeting(
     Number(roomName)

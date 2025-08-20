@@ -135,6 +135,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 serverUrl={LIVEKIT_URL}
                 audio={true}
                 video={true}
+                options={{
+                  // 페이지 이탈 이벤트(beforeunload/pagehide)에서 자동으로 끊지 않도록 설정
+                  disconnectOnPageLeave: false,
+                }}
               >
                 {children}
                 <Draggable nodeRef={miniVideoCallRef}>
