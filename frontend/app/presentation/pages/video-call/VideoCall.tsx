@@ -163,8 +163,9 @@ export default function VideoCall() {
             className="flex flex-col justify-center items-center"
             data-lk-theme="default"
             style={{
-              height: "80vh",
+              height: "calc(95vh - 64px)",
               gap: "1rem",
+              justifyContent: "space-between",
             }}
           >
             <Card
@@ -176,11 +177,11 @@ export default function VideoCall() {
             </Card>
             <RoomAudioRenderer />
             <Stage />
-            <CustomControlBar variation="minimal" />
+            <CustomControlBar className="my-4" variation="minimal" />
           </div>
         ) : (
           // 통화 시작 전 or 종료 후
-          <div className="h-full flex flex-col justify-center pb-24">
+          <div className="min-w-[480px] max-w-[800px] justify-self-center-safe h-full flex flex-col items-center justify-center pb-24">
             <Card
               title={isRoomEnded ? "통화 종료" : undefined}
               className="w-full"
@@ -261,7 +262,7 @@ function Stage() {
           style={{
             width: "100%",
             aspectRatio: "16/9",
-            minWidth: "320px",
+            minWidth: "0px",
             maxWidth: "768px",
           }}
           trackRef={screenShareTrackRef}
@@ -274,7 +275,7 @@ function Stage() {
               style={{
                 width: "100%",
                 aspectRatio: "16/9",
-                minWidth: "320px",
+                minWidth: "0px",
                 maxWidth: "768px",
               }}
               trackRef={trackRef}
