@@ -47,6 +47,7 @@ export const CustomDisconnectButton: (
 
   return (
     <Button
+      size="large"
       ref={ref}
       onClick={handleDisconnectClick}
       disabled={disabled}

@@ -66,7 +66,7 @@ export function CustomMediaDeviceMenu({
 
   const handleActiveDeviceChange = (
     kind: MediaDeviceKind,
-    deviceId: string,
+    deviceId: string
   ) => {
     log.debug("handle device change");
     setIsOpen(false);
@@ -112,7 +112,7 @@ export function CustomMediaDeviceMenu({
         setIsOpen(false);
       }
     },
-    [isOpen, tooltip, button],
+    [isOpen, tooltip, button]
   );
 
   React.useEffect(() => {
@@ -125,6 +125,7 @@ export function CustomMediaDeviceMenu({
   return (
     <>
       <Button
+        size="large"
         aria-pressed={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         ref={button}
