@@ -185,14 +185,12 @@ export function CustomControlBar({
           >
             {showText && "마이크"}
           </CustomTrackToggle>
-          <div className="lk-button-group-menu">
-            <CustomMediaDeviceMenu
-              kind="audioinput"
-              onActiveDeviceChange={(_kind, deviceId) =>
-                saveAudioInputDeviceId(deviceId ?? "default")
-              }
-            />
-          </div>
+          <CustomMediaDeviceMenu
+            kind="audioinput"
+            onActiveDeviceChange={(_kind, deviceId) =>
+              saveAudioInputDeviceId(deviceId ?? "default")
+            }
+          />
         </Space.Compact>
       )}
       {visibleControls.camera && (
@@ -212,14 +210,12 @@ export function CustomControlBar({
             >
               {showText && "Camera"}
             </CustomTrackToggle>
-            <div className="lk-button-group-menu">
-              <CustomMediaDeviceMenu
-                kind="videoinput"
-                onActiveDeviceChange={(_kind, deviceId) =>
-                  saveVideoInputDeviceId(deviceId ?? "default")
-                }
-              />
-            </div>
+            <CustomMediaDeviceMenu
+              kind="videoinput"
+              onActiveDeviceChange={(_kind, deviceId) =>
+                saveVideoInputDeviceId(deviceId ?? "default")
+              }
+            />
           </Space.Compact>
         </div>
       )}

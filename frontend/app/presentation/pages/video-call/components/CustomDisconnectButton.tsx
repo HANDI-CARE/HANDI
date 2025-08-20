@@ -56,6 +56,8 @@ export const CustomDisconnectButton: (
         paddingLeft: "24px",
         paddingRight: "24px",
       }}
+      color="danger"
+      variant="solid"
     >
       {props.children}
     </Button>
