@@ -243,13 +243,17 @@ export default function VideoCall() {
                       roomName: roomName,
                     }}
                   >
-                    <Form.Item>
+                    <Form.Item className="!mb-0">
                       <Button
                         type="primary"
                         htmlType="submit"
                         size="large"
                         block
                         disabled={!roomName}
+                        loading={
+                          videoCallState.connectionState ===
+                          LiveKitConnectionState.Connecting
+                        }
                       >
                         참가하기
                       </Button>
