@@ -50,12 +50,12 @@ export interface TrackToggleProps<T extends ToggleSource>
  * @public
  */
 export const CustomTrackToggle: <T extends ToggleSource>(
-  props: TrackToggleProps<T> & React.RefAttributes<HTMLButtonElement>,
+  props: TrackToggleProps<T> & React.RefAttributes<HTMLButtonElement>
 ) => React.ReactNode = /* @__PURE__ */ React.forwardRef(function TrackToggle<
-  T extends ToggleSource,
+  T extends ToggleSource
 >(
   { showIcon, type, color, ...props }: TrackToggleProps<T>,
-  ref: React.ForwardedRef<HTMLButtonElement>,
+  ref: React.ForwardedRef<HTMLButtonElement>
 ) {
   // useTrackToggle에 전달할 props에서 Ant Design Button 전용 속성들을 제거
   const trackToggleProps = {
@@ -80,7 +80,7 @@ export const CustomTrackToggle: <T extends ToggleSource>(
 
   return (
     isClient && (
-      <Button ref={ref} type={type} {...restButtonProps}>
+      <Button ref={ref} size="large" type={type} {...restButtonProps}>
         {(showIcon ?? true) && getSourceIcon(props.source, enabled)}
         {props.children}
       </Button>

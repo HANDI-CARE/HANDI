@@ -47,10 +47,17 @@ export const CustomDisconnectButton: (
 
   return (
     <Button
+      size="large"
       ref={ref}
       onClick={handleDisconnectClick}
       disabled={disabled}
       danger
+      style={{
+        paddingLeft: "24px",
+        paddingRight: "24px",
+      }}
+      color="danger"
+      variant="solid"
     >
       {props.children}
     </Button>

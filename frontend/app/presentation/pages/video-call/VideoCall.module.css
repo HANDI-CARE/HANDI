@@ -1,4 +1,4 @@
-:global(.track-container) > :only-child {
+.trackContainer > :only-child {
   grid-column: 1 / -1;
   justify-self: center;
   align-self: center;
